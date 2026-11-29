@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile} from 'node:fs/promises';
+import {readFile,mkdir} from 'node:fs/promises';
 import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engineName=process.env.RUNLOAD_BROWSER==='webkit'?'webkit':'chromium';
+const engineName=(process.env.RUNLOAD_BROWSER_ENGINE||process.env.RUNLOAD_BROWSER)==='webkit'?'webkit':'chromium';
 const engine=engineName==='webkit'?webkit:chromium;
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{try{
@@ -17,6 +17,8 @@ const server=createServer(async(req,res)=>{try{
 await new Promise(done=>server.listen(0,'127.0.0.1',done));
 const base='http://127.0.0.1:'+server.address().port+'/';
 const browser=await engine.launch({headless:true});
+const out=resolve(root,'audit-output','learning-cross-course-'+engineName);
+await mkdir(out,{recursive:true});
 const cases=[
  {id:'pace-basics',selector:'#lr-explore',key:'distance-time-pace',title:'平均ペースと区間ペース',noRecord:true},
  {id:'running-motion-basics',selector:'#lm-explore',key:'body-movement',title:'走るときの脚の動き',noRecord:false},
@@ -77,6 +79,7 @@ try{
    const raw=await page.evaluate(async()=>{const c=await import('/ui/manualRunCanonical.js');return (await c.readCanonical()).raw;});
    assert.equal(raw,runs.raw,'learning-origin inquiry must not modify saved runs');
    assert.deepEqual(errors,[],'browser errors '+example.id+' '+width);
+   await page.screenshot({path:resolve(out,width+'-'+example.id+'.png'),fullPage:true});
   }
   // Explicit typed run choice always wins, including if entry=learning appears.
   await page.goto(base+'#/exploration-tree?source=manual&record='+encodeURIComponent(runs.prior)+
