@@ -9,6 +9,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
+import {dictionaryKeys,installDictionaryObservation,summarizeDictionaryObservations} from './dictionaryRuntimeObservation.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const auditWidth=Number(process.env.RUNLOAD_ENGLISH_AUDIT_WIDTH||390);
@@ -162,7 +163,8 @@ async function record(page,screen,route,selector){
    overflowNodes,statsCount:conditionStats.length,cardTextOverflow,recordTextClipping,latestMetricOverlap,title:document.title,
    lang:document.documentElement.lang,navLabels,layoutDiagnostics,internalScroll};
  });
- reports.push({screen,route:route||'(in-place)',mode:font200?'root-font-200':'normal',...sample});
+ const dictionaryObservation=await page.evaluate(()=>window.__runloadDictionaryObservation());
+ reports.push({dictionaryObservation,screen,route:route||'(in-place)',mode:font200?'root-font-200':'normal',...sample});
  console.log('ENGLISH-SURFACE '+engine+' '+screen+' remaining='+sample.remaining.length+' overflow='+Math.max(0,sample.scrollWidth-sample.width)+' samples='+JSON.stringify(sample.remaining.slice(0,14)));
  if(sample.overflowNodes.length)console.log('ENGLISH-OVERFLOW '+engine+' '+auditWidth+' '+screen+' '+JSON.stringify(sample.overflowNodes));
  if(sample.scrollWidth>sample.width+3)console.log('STAGE7-LAYOUT '+engine+' '+auditWidth+' '+screen+' '+JSON.stringify({frames:sample.layoutDiagnostics,inner:sample.internalScroll}));
@@ -175,6 +177,7 @@ async function record(page,screen,route,selector){
 }
 try{
  const first=await browser.newContext({viewport:{width:auditWidth,height:auditWidth===1440?900:844},reducedMotion:'reduce',serviceWorkers:'block'});
+ await first.addInitScript(installDictionaryObservation,dictionaryKeys);
  const splash=await first.newPage();
  splash.on('pageerror',e=>scriptErrors.push('S01 '+e.message));
  await splash.goto(host+'home',{waitUntil:'networkidle'});
@@ -187,6 +190,7 @@ try{
  await first.close();
 
  const ctx=await browser.newContext({viewport:{width:auditWidth,height:auditWidth===1440?900:844},reducedMotion:'reduce',serviceWorkers:'block'});
+ await ctx.addInitScript(installDictionaryObservation,dictionaryKeys);
  await ctx.addInitScript(()=>{
   localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'en'}));
   localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({textSize:'standard',motion:'system',language:'en'}));
@@ -248,6 +252,8 @@ try{
  assert.equal(reports.some(x=>x.screen==='LEARNING-CATALOG'),true,'learning catalogue is a mandatory English surface');
  assert.equal(reports.some(x=>x.screen==='LEARNING-LESSON'),true,'learning detail is a mandatory English surface');
  assert.deepEqual(scriptErrors,[],'browser JavaScript exceptions');
+ assert.ok(reports.some(r=>r.dictionaryObservation.common.includes('ホーム')),'dictionary monitor must observe a canonical navigation key');
+ assert.ok(reports.some(r=>r.dictionaryObservation.redesign.length>0),'dictionary monitor must observe Explore redesign keys');
  const leftover=reports.flatMap(entry=>entry.remaining.map(text=>entry.screen+': '+text));
  assert.deepEqual(leftover,[],'all inspected visible English UI must be translated, excluding legal originals and user text');
  const cardOverlaps=reports.flatMap(entry=>entry.cardTextOverflow.map(hit=>({screen:entry.screen,...hit})));
@@ -262,6 +268,8 @@ try{
  assert.deepEqual(brokenNav,[],'English mobile nav labels must not split into fragments or overflow their targets');
 }finally{
  const summary={engine,width:auditWidth,font200,scope:'English displayed copy inventory; Japanese legal original and user-authored data excluded',observed:reports.length,byScreen:reports,errors:scriptErrors,
+  dictionaryObservationScope:'Exact known keys seen in DOM or mutation old values; not branch coverage or proof of dead code. No arbitrary user text retained.',
+  dictionaryObservation:summarizeDictionaryObservations(reports.map(r=>r.dictionaryObservation)),
   totalUntranslated:reports.reduce((sum,x)=>sum+x.remaining.length,0),
   totalCardOverlaps:reports.reduce((sum,x)=>sum+x.cardTextOverflow.length,0),
   totalRecordTextClipping:reports.reduce((sum,x)=>sum+x.recordTextClipping.length,0),
