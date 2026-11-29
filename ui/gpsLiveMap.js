@@ -57,16 +57,21 @@ export function segmentPaths(track,center,w,h,zoom){
  if(chunk.length)chunks.push(chunk);
  return chunks.filter(c=>c.length>1).map(c=>`<path d="${c.map((v,i)=>`${i?'L':'M'}${v[0].toFixed(1)} ${v[1].toFixed(1)}`).join(' ')}"/>`).join('');
 }
+const renderedMaps=new WeakMap();
 export function updateGpsLiveMap(root,s){
  const map=root?.querySelector?.('[data-gps-map]');if(!map)return;
  const p=s?.lastPosition;
  if(!isCoordinate(p)||!(p.accuracyM>=0&&p.accuracyM<=50)){
-  map.replaceChildren();map.dataset.mapStatus='waiting';map.dataset.tileStatus='waiting';
+  if(map.dataset.mapStatus==='waiting')return;
+  renderedMaps.delete(map);map.replaceChildren();map.dataset.mapStatus='waiting';map.dataset.tileStatus='waiting';
   const label=document.createElement('span');label.className='gps-map-waiting';label.textContent='GPS測位後に、この場所の地図を表示します。';map.append(label);
   return;
  }
  const zoom=16, width=map.clientWidth||360,height=map.clientHeight||260;
+ const previous=renderedMaps.get(map),count=s.flags?.length||0;
+ if(previous&&previous.position===p&&previous.track===s.track&&previous.trackLength===s.track?.length&&previous.flags===s.flags&&previous.count===count&&previous.width===width&&previous.height===height)return;
  const center=worldPoint(p.lat,p.lon,zoom);if(!center)return;
+ renderedMaps.set(map,{position:p,track:s.track,trackLength:s.track?.length,flags:s.flags,count,width,height});
  ensureFrame(map);map.dataset.mapStatus='active';
  const deck=map.querySelector('[data-gps-map-tiles]');
  const old=new Map([...deck.children].map(el=>[el.dataset.tileKey,el]));

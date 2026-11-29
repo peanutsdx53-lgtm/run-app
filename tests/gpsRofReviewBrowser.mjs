@@ -66,14 +66,29 @@ try{
   assert.equal(await page.locator('.gps-live-steps span').count(),3);
   assert.equal(await page.locator('.gps-live-steps .is-current').count(),1);
   await safe('ready');await shot('01-ready');
+  for(const mode of ['time','distance']){
+   await page.locator('[data-gps-goal-mode]').selectOption(mode);
+   const start=page.locator('[data-gps-action="start"]');
+   assert.equal(await start.isEnabled(),false,'missing target must prevent consent');
+   await page.locator('[data-gps-goal-value]').fill('0');assert.equal(await start.isEnabled(),false);
+   await page.locator('[data-gps-goal-value]').fill('5');assert.equal(await start.isEnabled(),true);
+   await page.locator('[data-gps-goal-value]').fill('');assert.equal(await start.isEnabled(),false);
+   assert.equal(await page.locator('[data-gps-consent-confirm]').count(),0);
+  }
+  await page.locator('[data-gps-goal-mode]').selectOption('free');
+  assert.equal(await page.locator('[data-gps-action="start"]').isEnabled(),true);
+
+  await page.locator('[data-gps-action="start"]').scrollIntoViewIfNeeded();
   const readyRect=await page.evaluate(()=>{
    const b=document.querySelector('[data-gps-action="start"]').getBoundingClientRect();
    const n=document.querySelector('.mobile-nav').getBoundingClientRect();
-   return {top:b.top,bottom:b.bottom,left:b.left,right:b.right,navTop:n.top,h:innerHeight,w:innerWidth};
+   return {top:b.top,bottom:b.bottom,left:b.left,right:b.right,navTop:n.top,h:innerHeight,w:innerWidth,position:getComputedStyle(document.querySelector('[data-gps-action="start"]')).position,noticeBottom:document.querySelector('.gps-prestart-scope').getBoundingClientRect().bottom};
   });
   assert.ok(readyRect.top>=0&&readyRect.bottom<readyRect.navTop-8,
    'ready CTA must clear fixed navigation '+JSON.stringify(readyRect));
   assert.ok(readyRect.left>=0&&readyRect.right<=readyRect.w+1);
+  assert.notEqual(readyRect.position,'fixed','preparation is a normal-flow form');
+  assert.ok(readyRect.top>=readyRect.noticeBottom,'read notice before starting');
   await shot('stage2-ready-cta');
   const available=await page.locator('[data-gps-activity] option').evaluateAll(options=>options.map(o=>o.value));
   assert.deepEqual(available,['WALK','JOGGING','RUNNING'],'no new mixed activity option');
@@ -147,6 +162,16 @@ try{
   assert.match(await page.locator('[data-gps-status]').innerText(),/GPS受信中・計測中/);
   assert.match(await page.locator('[data-gps-accuracy]').innerText(),/受信精度/,'show accuracy after an accepted fix');
   assert.match(await page.locator('[data-gps-map-flags]').innerText(),/1件/,'flags remain available');
+  await page.locator('.gps-live-info summary').evaluate(el=>{el.parentElement.open=true;});
+  await page.evaluate(()=>{window.scrollTo(0,document.documentElement.scrollHeight);window.__scopeNode=document.querySelector('.gps-live-info');window.__mapNode=document.querySelector('[data-gps-map]');});
+  const beforeScroll=await page.evaluate(()=>scrollY);
+  await page.waitForTimeout(2200);
+  const stable=await page.evaluate(()=>({same:window.__mapNode===document.querySelector('[data-gps-map]')&&window.__scopeNode===document.querySelector('.gps-live-info'),y:scrollY,open:document.querySelector('.gps-live-info').open,scopeBottom:document.querySelector('.gps-live-info').getBoundingClientRect().bottom,barTop:document.querySelector('.gps-live-actions--measuring').getBoundingClientRect().top}));
+  assert.ok(stable.same&&stable.open,'timer updates must not recreate the map or disclosure');
+  assert.ok(Math.abs(beforeScroll-stable.y)<=2,'timer must not move the page');
+  assert.ok(stable.scopeBottom<=stable.barTop+2,'storage explanation must clear controls');
+  await shot('stage2-storage-scope-visible');
+
   await page.waitForTimeout(1250);
   await page.locator('[data-gps-action="finish"]').click();
   const dialog=page.locator('[data-gps-finish-dialog]');
@@ -329,7 +354,10 @@ try{
    { // All smartphone widths must review translated post-run input.
     await enPage.locator('[data-gps-activity]').selectOption('JOGGING');
     await enPage.locator('[data-gps-goal-mode]').selectOption('time');
+    assert.equal(await enPage.locator('[data-gps-action="start"]').isEnabled(),false);
+    await enPage.waitForFunction(()=>!/[ぁ-んァ-ン一-龯]/.test(document.querySelector('[data-gps-action="start"]').textContent));
     await enPage.locator('[data-gps-goal-value]').fill('8');
+    assert.equal(await enPage.locator('[data-gps-action="start"]').isEnabled(),true);
     await enPage.locator('[data-gps-action="start"]').click();
     await enPage.locator('[data-gps-consent-confirm]').waitFor();
     await enPage.locator('[data-gps-consent-confirm]').click();

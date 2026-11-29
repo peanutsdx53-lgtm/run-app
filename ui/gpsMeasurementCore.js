@@ -129,6 +129,12 @@ export function gpsElapsedMs(s,now){
 }
 export function formatGpsClock(ms){const secs=Math.floor(Math.max(0,ms)/1000);return `${String(Math.floor(secs/3600)).padStart(2,'0')}:${String(Math.floor(secs/60)%60).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`;}
 export function gpsPace(distanceM,elapsedMs){if(!(distanceM>=GPS_LIMITS.minFinishM&&elapsedMs>0))return '—';const seconds=Math.round(elapsedMs/1000/(distanceM/1000));return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;}
+export function isGpsGoalValid({goalMode,goalValue}={}){
+ if(goalMode==='free')return true;
+ if(!['time','distance'].includes(goalMode)||!/^\d+(?:\.\d+)?$|^\.\d+$/.test(String(goalValue??'').trim()))return false;
+ const value=Number(goalValue);
+ return Number.isFinite(value)&&value>=0.1&&value<=1000&&Math.abs(value*10-Math.round(value*10))<1e-8;
+}
 export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{}}={}){
  const source=geo;let watchId=null,epoch=0;
  const s={phase:'ready',activity:'RUNNING',distanceM:0,track:[],replayTrack:[],replayTrackAvailable:true,flags:[],startedAt:0,pausedAt:0,pausedMs:0,finishedAt:0,accepted:0,rejected:0,positionError:'',lastPosition:null,saveRoute:false,keepScreenAwake:false,bodyMassKg:null,trackSimplified:false,notice:'',goalMode:'free',goalValue:'',goalReached:false,finalized:false};
@@ -180,7 +186,7 @@ export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{}}={}){
   }catch{s.positionError='GPSを開始できませんでした';changed();return false;}
   return true;
  };
- function start(){if(s.phase!=='ready')return false;if(s.goalMode!=='free'&&!(Number(s.goalValue)>0&&Number(s.goalValue)<=1000)){s.notice='時間または距離の目標を正しく入力してください';changed();return false;}s.startedAt=now();s.phase='running';s.notice='';if(!watch()){s.phase='ready';s.startedAt=0;return false;}changed();return true;}
+ function start(){if(s.phase!=='ready')return false;if(!isGpsGoalValid(s)){s.notice='時間または距離の目標を正しく入力してください';changed();return false;}s.startedAt=now();s.phase='running';s.notice='';if(!watch()){s.phase='ready';s.startedAt=0;return false;}changed();return true;}
  function pause(){if(s.phase!=='running')return false;s.pausedAt=now();s.phase='paused';stopWatch();changed();return true;}
  function resume(){if(s.phase!=='paused')return false;s.pausedMs+=Math.max(0,now()-s.pausedAt);s.pausedAt=0;s.phase='running';s.lastPosition=null;s.nextGap=true;if(!watch()){s.phase='paused';s.pausedAt=now();return false;}changed();return true;}
  function finish(){if(!['running','paused'].includes(s.phase))return false;const t=now();if(s.phase==='paused')s.pausedMs+=Math.max(0,t-s.pausedAt);s.finishedAt=t;s.phase='finished';stopWatch();

@@ -31,11 +31,11 @@ test('Result shadow root has matching semantic button colors and no unrelated sc
 });
 test('PWA loads the new semantic button stylesheet before iOS input safeguards and caches its exact URL',()=>{
  const html=read('index.html'),sw=read('sw.js');
- const a='ui/buttonContrastSystem.css?v=20261126-cleanup-v5';
+ const a='ui/buttonContrastSystem.css?v=20261129-gps-controls-v1';
  assert.ok(html.includes(a));
  assert.ok(html.indexOf(a)<html.indexOf('mobileInputFocus.css'),'preserve iOS input CSS last');
  assert.ok(sw.includes(a)&&sw.includes('ui/buttonContrastSystem.css'));
- assert.ok(sw.includes('runload-ui-next-shell-20261126-cleanup-v5'));
- assert.ok(html.includes('app.js?v=20261126-cleanup-v5-css-retired-mirror-stage3-readable-history-daily-compact-daily-only'));
+ assert.ok(sw.includes('runload-ui-next-shell-20261129-gps-controls-v1'));
+ assert.ok(html.includes('app.js?v=20261129-gps-controls-v1'));
  assert.ok(sw.includes('resultExperience.js?v=20261126-cleanup-v5-readable-history-compact-daily-only'));
 });

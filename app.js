@@ -1,6 +1,6 @@
 import * as restDayStore from './ui/restDayStore.js';
 import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261116-gps-stage5-v1';
-import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261126-cleanup-v5-readable-history-daily-compact-daily-only-stage3-copy-notes-copy-dictionary-core-copy-remaining-copy-condition-copy-usability1-inquiry2-copyfix-ux109-terms-retirednav-quiz-feedback';
+import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261129-gps-controls-v1';
 import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-v1';
 (async function appMain(){
   "use strict";
@@ -63,8 +63,8 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-
     import("./ui/environmentExperience.js?v=20261123-ux09-environment-states-v1"),
     import("./ui/bodyContextExperience.js?v=20261126-cleanup-v5-daily-only"),
     import("./ui/gpsPlatform.js?v=20261101-gps-mobile-v1"),
-    import("./ui/measurementExperience.js?v=20261126-cleanup-v5-daily-only"),
-    import("./ui/gpsMeasurementCore.js?v=20261116-gps-stage2-controls-v1"),
+    import("./ui/measurementExperience.js?v=20261129-gps-controls-v1"),
+    import("./ui/gpsMeasurementCore.js?v=20261129-gps-controls-v1"),
     import("./ui/gpsReplayIndexedDbStore.js?v=20261126-cleanup-v5"),
     import("./ui/gpsDynamicResult.js?v=20261126-cleanup-v5"),
     import("./ui/gpsStorageHealth.js?v=20261027-gps-storage-v40"),
@@ -575,6 +575,7 @@ function recordExtras(){
       }catch{return null;}
     }
     function render(){
+      measurementExperience.releaseGpsControlSpace(app.querySelector('[data-gps-live-page]'));
       if(dynamicPlayback){dynamicPlayback.dispose?.();dynamicPlayback=null;}
       if(stopHomeDrag){stopHomeDrag();stopHomeDrag=null;}
       const previousConditionStrip=app.querySelector("[data-cj-chart]");
@@ -889,7 +890,7 @@ function recordExtras(){
     if(event.target.matches('[data-gps-keep-awake]')){ensureGps().setKeepScreenAwake(!!event.target.checked);return;}
     if(event.target.matches('[data-gps-activity]')){const gps=ensureGps();gps.setActivity(event.target.value);const y=window.scrollY;render();window.scrollTo(0,y);return;}
     if(event.target.matches('[data-gps-goal-mode]')){ensureGps().setGoalMode(event.target.value);const y=window.scrollY;render();window.scrollTo(0,y);return;}
-    if(event.target.matches('[data-gps-goal-value]')){ensureGps().setGoalValue(event.target.value);return;}
+    if(event.target.matches('[data-gps-goal-value]')){const gps=ensureGps();gps.setGoalValue(event.target.value);measurementExperience.updateGpsGoalControls(app.querySelector('[data-gps-live-page]'),gps.state);return;}
     if(event.target.matches("[data-onboard-purpose]"))onboardingState.purpose=event.target.value;
     if(event.target.matches("[data-cj-daily-date]")){
       conditionUi.dailySelected=event.target.value;
@@ -920,7 +921,7 @@ function recordExtras(){
       if(button)button.disabled=!(dataUi.deleteAgreed&&confirmedDeleteWord());
       return;
     }
-    if(event.target.matches('[data-gps-goal-value]')){ensureGps().setGoalValue(event.target.value);return;}
+    if(event.target.matches('[data-gps-goal-value]')){const gps=ensureGps();gps.setGoalValue(event.target.value);measurementExperience.updateGpsGoalControls(app.querySelector('[data-gps-live-page]'),gps.state);return;}
     if(event.target.matches("[data-ex-search]")){
       const input=event.target;
       explorationUi.search=input.value;
@@ -1626,9 +1627,18 @@ function recordExtras(){
       if(action==='start'){
         if(!gpsPlatform.currentGpsSmartphone()){gps.state.notice='GPS測定はスマートフォン専用です';render();return;}
         if(!window.isSecureContext){gps.state.notice='GPS計測はHTTPSで開いてください';render();return;}
-        if(gps.state.phase==='ready'){gpsConsentAction='start';render();app.querySelector('[data-gps-consent-confirm]')?.focus();return;}
-      }else if(action==='flag'){gps.addFlag();}
-      else if(action==='pause'){gps.pause();releaseGpsWakeLock();}
+        if(gps.state.phase==='ready'){if(!gpsCore.isGpsGoalValid(gps.state)){measurementExperience.updateGpsGoalControls(app.querySelector('[data-gps-live-page]'),gps.state);app.querySelector('[data-gps-goal-value]')?.focus({preventScroll:true});return;}gpsConsentAction='start';render();app.querySelector('[data-gps-consent-confirm]')?.focus();return;}
+      }else if(action==='flag'){
+        // The live view already receives the changed flag and notice; keep the scroll position and focus.
+        gps.addFlag();return;
+      }
+      else if(action==='pause'){
+        // The session change callback renders the paused state exactly once.
+        const focused=document.activeElement===gpsAction;
+        gps.pause();releaseGpsWakeLock();
+        if(focused)app.querySelector('[data-gps-action="resume"]')?.focus({preventScroll:true});
+        return;
+      }
       else if(action==='resume'){
         if(gps.state.phase==='paused'){gpsConsentAction='resume';render();app.querySelector('[data-gps-consent-confirm]')?.focus();return;}
       }
@@ -2227,6 +2237,11 @@ function recordExtras(){
     await canonical.refresh();
     gpsV2Cache=await gpsV2.readGpsV2Summaries();
     if(location.hash!==route)return;
+    const live=app.querySelector('[data-gps-live-page]');
+    if(currentPage()==='measurement'&&gpsController&&live?.dataset.phase===gpsController.state.phase&&['running','paused'].includes(gpsController.state.phase)){
+      // A live session is not a stored-record view. Retain the map, disclosure and focus.
+      measurementExperience.updateMeasurementDom(live,gpsController.state,gpsController.elapsed());return;
+    }
     const fresh=focusInputSnapshot();
     if(fresh!==null&&focusRenderedRoute===route&&fresh===focusRenderedInputs)return;
     render();
