@@ -78,7 +78,11 @@ try{
   await page.locator('[data-gps-goal-mode]').selectOption('free');
   assert.equal(await page.locator('[data-gps-action="start"]').isEnabled(),true);
 
-  await page.locator('[data-gps-action="start"]').scrollIntoViewIfNeeded();
+  // A normal-flow action may be partially covered by fixed navigation until
+  // the user scrolls farther. Test actual reachability, not viewport intersection.
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+  await page.locator('[data-gps-action="start"]').click({trial:true});
+  assert.equal(await page.locator('[data-gps-consent-confirm]').count(),0,'trial click must not request consent');
   const readyRect=await page.evaluate(()=>{
    const b=document.querySelector('[data-gps-action="start"]').getBoundingClientRect();
    const n=document.querySelector('.mobile-nav').getBoundingClientRect();
