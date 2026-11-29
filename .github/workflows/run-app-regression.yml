@@ -313,6 +313,10 @@ jobs:
           RUNLOAD_ENGLISH_AUDIT_WIDTH: '1440'
           RUNLOAD_STAGE7_CAPTURE_ALL: '1'
         run: node tests/englishSurfaceAuditBrowser.mjs
+      - name: Verify same-day consultation selection in both languages at 200-percent text
+        env:
+          RUNLOAD_SHARE_ONLY: '1'
+        run: node tests/ux16to19FinalBrowser.mjs
       - name: Preserve cross-screen, English and 200-percent stage 7 audit evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -322,6 +326,7 @@ jobs:
             audit-output/p8-font200-current-19-${{ matrix.engine }}-320-390-768.json
             audit-output/${{ matrix.engine }}-font200-*.png
             audit-output/english-surface-${{ matrix.engine }}-*/
+            audit-output/ux16-19-final/
           if-no-files-found: warn
           retention-days: 7
       - name: Inspect populated record and optional screens in Japanese and English at four widths

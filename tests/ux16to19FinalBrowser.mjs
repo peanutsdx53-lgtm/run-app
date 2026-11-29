@@ -12,7 +12,8 @@ const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
 const phoneUA='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 const rows=[],failures=[];
 const geometry=page=>page.evaluate(()=>{const box=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,font:s.fontSize,scroll:e.scrollWidth,client:e.clientWidth,text:(e.innerText||'').slice(0,300)}};return {width:innerWidth,doc:document.documentElement.scrollWidth,root:getComputedStyle(document.documentElement).fontSize,controls:[...document.querySelectorAll('.cp-edit button,.cp-check,.cp-label,.cp-description,.cp-preview-top button,.lr-course,.lr-formula,.s2-item>summary,.s2-item-copy small,[data-gps-action],.gps-live-info')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(box)}});
-try{for(const lang of ['ja','en'])for(const width of [320,390,768,1440])for(const font of [100,200]){
+const shareOnly=process.env.RUNLOAD_SHARE_ONLY==='1';
+try{for(const lang of ['ja','en'])for(const width of (shareOnly?[390]:[320,390,768,1440]))for(const font of (shareOnly?[200]:[100,200])){
  const key=lang+'-'+width+'-'+font,ctx=await browser.newContext({viewport:{width,height:844},locale:lang==='en'?'en-US':'ja-JP',reducedMotion:'reduce',serviceWorkers:'block'}),page=await ctx.newPage();
  await ctx.addInitScript(l=>{localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:l}));localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({language:l,textSize:'standard',motion:'system'}));},lang);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -32,7 +33,16 @@ try{for(const lang of ['ja','en'])for(const width of [320,390,768,1440])for(cons
   await page.locator('#cp-purpose').fill('本人原文 / Private note');assert.equal(await page.locator('[data-share="notes"]').isChecked(),false);
   if(width<=800)await page.locator('[data-switch="preview"]').click();await capture(page,'ux16','preview-excluded','B');assert.equal(await page.locator('[data-report-purpose]').isVisible(),false);assert.ok((await page.locator('[data-cp-scope="preview"]').innerText()).includes(lang==='en'?'Nothing is sent automatically.':'自動送信はしません。'));assert.equal(await page.locator('[data-cp-scope="print"]').isVisible(),true);
   if(width<=800)await page.locator('[data-switch="edit"]').click();await page.locator('[data-share="summary"]').uncheck();assert.equal(await page.locator('[data-cp-scope="print"]').isVisible(),false);await page.locator('[data-share="summary"]').check();
+  // Distinct saved IDs must have distinguishable choices even on the same day.
+  const extra=await page.evaluate(async()=>{const c=await import('./ui/manualRunCanonical.js'),m=await import('./ui/manualRunStore.js');await c.refresh();const d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');const result=[];for(const [distance,minutes] of [['8','48'],['5','30']]){const x=await c.mutate(s=>m.saveManualRun(s,{date,distance,hours:'',minutes,seconds:'',steps:'',stepsProvenance:'UNKNOWN',activityGait:'RUNNING',runningFormat:'UNKNOWN'}));if(!x.ok)throw Error(x.reason);result.push(x.record.id);}return result;});
+  await page.reload({waitUntil:'networkidle'});await page.locator('#consultation-root').waitFor();await zoom(page);
+  const options=await page.locator('#cp-target option').evaluateAll(es=>es.map(e=>({id:e.value,label:e.textContent})));
+  assert.equal(options.length,3);assert.equal(new Set(options.map(o=>o.label)).size,3);
+  const scopes=[];for(const o of options){await page.locator('#cp-target').selectOption(o.id);const scope=await page.locator('[data-cp-scope="edit"]').innerText();const distance=o.id===extra[0]?'8.00 km':'5.00 km';assert.ok(scope.includes(distance));assert.ok((await page.locator('[data-metric2-val]').innerText()).includes(distance));assert.equal(await page.locator('[data-cp-scope="print"]').innerText(),scope);scopes.push(scope);}
+  assert.equal(new Set(scopes).size,3);assert.equal(await page.locator('[data-share="notes"]').isChecked(),false);await capture(page,'ux16','same-day-selection','B');
+  if(width<=800)await page.locator('[data-switch="preview"]').click();assert.ok((await page.locator('[data-cp-scope="preview"]').innerText()).startsWith(scopes.at(-1)));assert.equal(await page.locator('[data-report-purpose]').isVisible(),false);
  });
+ if(shareOnly){if(errors.length)failures.push({key,round:'pageerrors',errors});await ctx.close();continue;}
  await check('ux17',async()=>{
   await go('learning','.lr-catalog');assert.equal(await page.locator('.lr-course').count(),3);const before=await page.locator('.lr-catalog').innerText();await capture(page,'ux17','catalog','B');assert.equal(await page.locator('.lr-catalog').innerText(),before);
   for(const id of ['pace-basics','running-motion-basics','effort-fatigue-recovery','record-origin-missing']){
