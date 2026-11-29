@@ -75,7 +75,11 @@ export function assessPartialExample(distanceValue,paceValue){
  return {valid:true,correct:true,feedback:"正解です。24分÷4km＝6分/km。先ほどの6km・33分の例と、同じ計算手順を使えました。"};
 }
 export function evaluateQuiz(answers){
- return QUIZ.map(item=>{const chosen=answers?.[item.id];return {id:item.id,correct:chosen!==null&&chosen!==undefined&&chosen!==""&&Number(chosen)===item.correct,explanation:item.rationales?.[Number(chosen)]||item.explanation};});
+ return QUIZ.map(item=>{
+  const chosen=answers?.[item.id],index=Number(chosen);
+  const answered=(typeof chosen==='string'&&chosen.trim()!==''||typeof chosen==='number')&&Number.isInteger(index)&&index>=0&&index<item.choices.length;
+  return {id:item.id,answered,correct:answered&&index===item.correct,explanation:answered?item.rationales[index]:'未回答です。問題文と選択肢を確認してから選べます。'};
+ });
 }
 /* P12: the existing learning guidance is shown once beside the screen title. */
 function learningHeading(selected=null){
@@ -200,7 +204,7 @@ export function mountLearning(host,params){
   evaluated.forEach(result=>{
    const place=host.querySelector('[data-lr-feedback="'+result.id+'"]');
    place.hidden=false;
-   place.textContent=(result.correct?"正解。":"もう一度考えてみましょう。")+result.explanation;
+   place.textContent=(result.answered?(result.correct?"正解。":"もう一度考えてみましょう。"):"")+result.explanation;
    place.dataset.correct=String(result.correct);
    const button=place.parentElement.querySelector("[data-lr-relearn]");if(button)button.hidden=result.correct;
   });

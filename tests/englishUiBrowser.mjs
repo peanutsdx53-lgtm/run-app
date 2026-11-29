@@ -164,10 +164,22 @@ try{
    assert.doesNotMatch(await first.locator('legend').innerText(),/[ぁ-ゟァ-ヿ]/);
    assert.doesNotMatch((await first.locator('label').allInnerTexts()).join(' '),/[ぁ-ゟァ-ヿ]/);
    await first.evaluate(el=>{const chapter=el.closest('details.lr-chapter');if(chapter)chapter.open=true;});
+   if(lesson==='pace-basics'){
+    const submit=page.locator('.lr-lesson .lr-review [type=submit]');
+    await submit.click();
+    await page.waitForFunction(()=>[...document.querySelectorAll('[data-lr-feedback]')].every(el=>!el.hidden&&el.dataset.correct==='false'&&el.textContent.startsWith('No answer selected.')));
+    for(const [qid,value] of [['q1','0'],['q2','0'],['q3','1'],['q4','0']])await page.locator('.lr-lesson input[name="'+qid+'"][value="'+value+'"]').check();
+    await submit.click();
+    await page.waitForFunction(()=>[...document.querySelectorAll('[data-lr-feedback]')].every(el=>!el.hidden&&el.dataset.correct==='false'&&el.textContent.startsWith('Try Reviewing This. ')&&!/[ぁ-ゟァ-ヿ一-龯]/.test(el.textContent)));
+    await page.screenshot({path:resolve(out,width+'-english-pace-incorrect.png'),fullPage:true});
+   }
    await first.locator('input[name="'+id+'"][value="'+answer+'"]').check();
    if(lesson==='pace-basics')for(const [qid,value] of [['q2','1'],['q3','0'],['q4','1']])await page.locator('.lr-lesson input[name="'+qid+'"][value="'+value+'"]').check();
    await page.locator('.lr-lesson .lr-review [type=submit]').click();
    await page.waitForFunction(id=>document.querySelector('.lr-lesson [data-lr-feedback="'+id+'"],.lr-lesson [data-lo-feedback="'+id+'"],.lr-lesson [data-lm-feedback="'+id+'"],.lr-lesson [data-lf-feedback="'+id+'"]')?.textContent?.startsWith('Correct.'),id);
+   if(lesson==='pace-basics'){
+    await page.waitForFunction(()=>[...document.querySelectorAll('[data-lr-feedback]')].every(el=>!el.hidden&&el.dataset.correct==='true'&&el.textContent.startsWith('Correct. ')&&!/Correct\. Correct\.|[ぁ-ゟァ-ヿ一-龯]/.test(el.textContent)));
+   }
    await page.screenshot({path:resolve(out,width+'-english-'+lesson+'.png'),fullPage:true});
   }
   await page.goto(origin+'consultation',{waitUntil:'networkidle'});
