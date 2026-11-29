@@ -29,7 +29,7 @@
  .cp-mode-button.active,
  .home-v3 .dashboard-edit-toolbar .btn.primary,
  .record-v3 .rv-main-button,
- .gps-v2-primary,
+ .gps-v2-primary:not(:disabled),
  .rr-page .rr-foot-actions .rr-save:not(:disabled),
  .cp-button.primary
 ){

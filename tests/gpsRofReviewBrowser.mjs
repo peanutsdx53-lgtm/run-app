@@ -66,14 +66,33 @@ try{
   assert.equal(await page.locator('.gps-live-steps span').count(),3);
   assert.equal(await page.locator('.gps-live-steps .is-current').count(),1);
   await safe('ready');await shot('01-ready');
+  for(const mode of ['time','distance']){
+   await page.locator('[data-gps-goal-mode]').selectOption(mode);
+   const start=page.locator('[data-gps-action="start"]');
+   assert.equal(await start.isEnabled(),false,'missing target must prevent consent');
+   await page.locator('[data-gps-goal-value]').fill('0');assert.equal(await start.isEnabled(),false);
+   await page.locator('[data-gps-goal-value]').fill('5');assert.equal(await start.isEnabled(),true);
+   await page.locator('[data-gps-goal-value]').fill('');assert.equal(await start.isEnabled(),false);
+   assert.equal(await page.locator('[data-gps-consent-confirm]').count(),0);
+  }
+  await page.locator('[data-gps-goal-mode]').selectOption('free');
+  assert.equal(await page.locator('[data-gps-action="start"]').isEnabled(),true);
+
+  // A normal-flow action may be partially covered by fixed navigation until
+  // the user scrolls farther. Test actual reachability, not viewport intersection.
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+  await page.locator('[data-gps-action="start"]').click({trial:true});
+  assert.equal(await page.locator('[data-gps-consent-confirm]').count(),0,'trial click must not request consent');
   const readyRect=await page.evaluate(()=>{
    const b=document.querySelector('[data-gps-action="start"]').getBoundingClientRect();
    const n=document.querySelector('.mobile-nav').getBoundingClientRect();
-   return {top:b.top,bottom:b.bottom,left:b.left,right:b.right,navTop:n.top,h:innerHeight,w:innerWidth};
+   return {top:b.top,bottom:b.bottom,left:b.left,right:b.right,navTop:n.top,h:innerHeight,w:innerWidth,position:getComputedStyle(document.querySelector('[data-gps-action="start"]')).position,noticeBottom:document.querySelector('.gps-prestart-scope').getBoundingClientRect().bottom};
   });
   assert.ok(readyRect.top>=0&&readyRect.bottom<readyRect.navTop-8,
    'ready CTA must clear fixed navigation '+JSON.stringify(readyRect));
   assert.ok(readyRect.left>=0&&readyRect.right<=readyRect.w+1);
+  assert.notEqual(readyRect.position,'fixed','preparation is a normal-flow form');
+  assert.ok(readyRect.top>=readyRect.noticeBottom,'read notice before starting');
   await shot('stage2-ready-cta');
   const available=await page.locator('[data-gps-activity] option').evaluateAll(options=>options.map(o=>o.value));
   assert.deepEqual(available,['WALK','JOGGING','RUNNING'],'no new mixed activity option');
@@ -85,8 +104,10 @@ try{
   const selectedActivity=width===320?'WALK':width===390?'JOGGING':'RUNNING';
   await page.locator('[data-gps-activity]').selectOption(selectedActivity);
   assert.equal(await page.locator('[data-gps-rof="before"]').count(),0,'no inline fatigue selector');
+  assert.doesNotMatch(await page.locator('[data-gps-rof-entry="before"]').innerText(),/ROF-J/,'preparation entry uses plain language');
   await page.locator('[data-gps-rof-entry="before"]').click();
   await page.locator('[data-rof-v4-root]').waitFor();
+  assert.match(await page.locator('[data-rof-v4-root] header').innerText(),/ROF-J/,'dedicated fatigue screen identifies the validated scale');
   assert.equal(await page.locator('[data-rof-v4-phase]').count(),1,'before phase only');
   assert.equal(await page.locator('.rv4-anchor').count(),5);
   await shot('01-rof-before');
@@ -147,6 +168,16 @@ try{
   assert.match(await page.locator('[data-gps-status]').innerText(),/GPS受信中・計測中/);
   assert.match(await page.locator('[data-gps-accuracy]').innerText(),/受信精度/,'show accuracy after an accepted fix');
   assert.match(await page.locator('[data-gps-map-flags]').innerText(),/1件/,'flags remain available');
+  await page.locator('.gps-live-info summary').evaluate(el=>{el.parentElement.open=true;});
+  await page.evaluate(()=>{window.scrollTo(0,document.documentElement.scrollHeight);window.__scopeNode=document.querySelector('.gps-live-info');window.__mapNode=document.querySelector('[data-gps-map]');});
+  const beforeScroll=await page.evaluate(()=>scrollY);
+  await page.waitForTimeout(2200);
+  const stable=await page.evaluate(()=>({same:window.__mapNode===document.querySelector('[data-gps-map]')&&window.__scopeNode===document.querySelector('.gps-live-info'),y:scrollY,open:document.querySelector('.gps-live-info').open,scopeBottom:document.querySelector('.gps-live-info').getBoundingClientRect().bottom,barTop:document.querySelector('.gps-live-actions--measuring').getBoundingClientRect().top}));
+  assert.ok(stable.same&&stable.open,'timer updates must not recreate the map or disclosure');
+  assert.ok(Math.abs(beforeScroll-stable.y)<=2,'timer must not move the page');
+  assert.ok(stable.scopeBottom<=stable.barTop+2,'storage explanation must clear controls');
+  await shot('stage2-storage-scope-visible');
+
   await page.waitForTimeout(1250);
   await page.locator('[data-gps-action="finish"]').click();
   const dialog=page.locator('[data-gps-finish-dialog]');
@@ -184,12 +215,11 @@ try{
   assert.equal(await surfaceSelect.inputValue(),chosenSurface);
   const surfaceBox=await surfaceSelect.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,w:innerWidth}});
   assert.ok(surfaceBox.left>=0&&surfaceBox.right<=surfaceBox.w+1&&surfaceBox.width>=200,'surface selector fits '+JSON.stringify(surfaceBox));
-  const rofTerm=await page.locator('[data-gps-rof-entry="after"] .gps-rof-term').evaluate(el=>({whiteSpace:getComputedStyle(el).whiteSpace,fragments:el.getClientRects().length}));
-  assert.equal(rofTerm.whiteSpace,'nowrap','ROF-J name cannot split at a hyphen in narrow layout');
-  assert.equal(rofTerm.fragments,1,'ROF-J scientific term must remain a single visual fragment');
+  assert.doesNotMatch(await page.locator('[data-gps-rof-entry="after"]').innerText(),/ROF-J/,'review entry uses plain language; scale name belongs on dedicated screen');
   await safe('review');await shot('03-review-empty-after');
   await page.locator('[data-gps-rof-entry="after"]').click();
   await page.locator('[data-rof-v4-root]').waitFor();
+  assert.match(await page.locator('[data-rof-v4-root] header').innerText(),/ROF-J/,'dedicated fatigue screen identifies the validated scale');
   assert.equal(await page.locator('[data-rof-v4-phase]').count(),1,'after phase only');
   await shot('03-rof-after');
   await page.locator('[data-rof-v4-range]').evaluate(el=>{el.value='7';el.dispatchEvent(new Event('input',{bubbles:true}));});
@@ -329,7 +359,10 @@ try{
    { // All smartphone widths must review translated post-run input.
     await enPage.locator('[data-gps-activity]').selectOption('JOGGING');
     await enPage.locator('[data-gps-goal-mode]').selectOption('time');
+    assert.equal(await enPage.locator('[data-gps-action="start"]').isEnabled(),false);
+    await enPage.waitForFunction(()=>!/[ぁ-んァ-ン一-龯]/.test(document.querySelector('[data-gps-action="start"]').textContent));
     await enPage.locator('[data-gps-goal-value]').fill('8');
+    assert.equal(await enPage.locator('[data-gps-action="start"]').isEnabled(),true);
     await enPage.locator('[data-gps-action="start"]').click();
     await enPage.locator('[data-gps-consent-confirm]').waitFor();
     await enPage.locator('[data-gps-consent-confirm]').click();

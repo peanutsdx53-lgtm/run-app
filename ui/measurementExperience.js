@@ -1,7 +1,7 @@
 /* Real GPS presentation. Unlike the former mock, the UI never fabricates metrics.
  * Measurement is user-triggered and GPS samples remain device-local by default.
  */
-import {GPS_ACTIVITY,formatGpsClock,gpsPace} from './gpsMeasurementCore.js';
+import {GPS_ACTIVITY,formatGpsClock,gpsPace,isGpsGoalValid} from './gpsMeasurementCore.js';
 import {gpsEnergyDisplay} from './gpsEnergyDisplay.js';
 import {updateGpsLiveMap} from './gpsLiveMap.js';
 import {SURFACES} from './recordExperience.js';
@@ -47,7 +47,7 @@ export function gpsReviewPage(s,elapsedMs=0,experience={},reviewUi={}){
  '<section class="gps-v35-panel gps-review-facts"><h2>GPSで取得した記録</h2><dl><div><dt>活動</dt><dd>'+esc(GPS_ACTIVITY[s.activity])+'</dd></div><div><dt>GPS移動距離</dt><dd>'+data.distance+' km</dd></div><div><dt>測定した活動時間</dt><dd>'+data.time+'</dd></div><div><dt>平均ペース</dt><dd>'+data.pace+' /km</dd></div></dl></section>'+
  '<section class="gps-v35-panel gps-review-subjective"><h2>任意の記録</h2>'+
  '<div class="gps-review-surface"><label for="gps-reported-surface"><span class="gps-review-surface-heading"><strong>路面（本人入力・任意）</strong><small>GPSでは測定していません</small></span><select id="gps-reported-surface" data-gps-surface>'+opt(gpsSurfaceChoices,experience.surface||'UNKNOWN')+'</select></label><details><summary>路面について</summary><p>GPSから路面は判定できません。本人が把握している場合だけ選択してください。複数の路面を通った場合や不確かな場合は「不明・回答しない」を選べます。路面の回答はGPS距離・時間・文献参考値を変更しません。</p></details></div>'+
- '<a href="#/gps-rof" class="gps-rof-link" data-gps-rof-entry="after"><span><strong>運動後の疲労感</strong><small>任意・イラストで選択</small><small class="gps-rof-term">ROF-J</small></span><output>'+reportedScore(experience.rofAfter)+'</output><span aria-hidden="true">›</span></a>'+
+ '<a href="#/gps-rof" class="gps-rof-link" data-gps-rof-entry="after"><span><strong>運動後の疲労感</strong><small>任意・イラストで選択</small></span><output>'+reportedScore(experience.rofAfter)+'</output><span aria-hidden="true">›</span></a>'+
  '<p class="gps-review-rof-before"><span>運動前</span>: <output>'+reportedScore(experience.rofBefore)+'</output></p>'+
  '<p class="gps-review-provenance">疲労感は本人の任意回答（0〜10）です。0は回答済み、未回答は未回答のまま保存します。「運動前／後」の区分だけで実際の時間的前後差を判定しません。</p>'+
  '<label class="gps-review-note">今回の気づき・メモ（任意）<textarea data-gps-note maxlength="500" rows="3" placeholder="次に確かめたいこと、気づいたことなど">'+esc(experience.memo||'')+'</textarea></label>'+
@@ -58,10 +58,18 @@ export function gpsReviewPage(s,elapsedMs=0,experience={},reviewUi={}){
  '<div class="gps-live-actions"><button type="button" data-gps-action="save" class="gps-v2-button gps-v2-primary" '+(ready&&!reviewUi.saving?'':'disabled')+'>'+(reviewUi.notice?'同じ保存操作を再確認':'走行記録を保存する')+'</button><a href="#/measurement" class="gps-v2-button gps-v2-secondary">測定終了画面に戻る</a></div>'+
  (!ready?'<p role="alert">有効なGPS移動距離が10m未満のため保存できません。</p>':'')+'</section></div>';
 }
+const goalHint=s=>s.goalMode==='time'?'目標時間を入力してください（0.1〜1000分）。':s.goalMode==='distance'?'目標距離を入力してください（0.1〜1000km）。':'';
+export function updateGpsGoalControls(root,s){
+ if(!root||s.phase!=='ready')return;
+ const valid=isGpsGoalValid(s),input=root.querySelector('[data-gps-goal-value]'),hint=root.querySelector('[data-gps-goal-hint]'),start=root.querySelector('[data-gps-action="start"]');
+ if(input){input.required=s.goalMode!=='free';input.disabled=s.goalMode==='free';input.setAttribute('aria-invalid',String(!valid));}
+ if(hint){hint.hidden=valid;const copy=goalHint(s);if(hint.dataset.copy!==copy){hint.dataset.copy=copy;hint.textContent=copy;}}
+ if(start){start.disabled=!valid;if(valid)start.removeAttribute('aria-describedby');else start.setAttribute('aria-describedby','gps-goal-hint');const copy=valid?'位置情報を許可して測定開始':'目標を入力すると開始できます';if(start.dataset.copy!==copy){start.dataset.copy=copy;start.textContent=copy;}}
+}
 export function measurementPage(s,elapsedMs=0,experience={},reviewUi={}){
  const ready=s.phase==='ready',active=s.phase==='running',paused=s.phase==='paused',finished=s.phase==='finished',working=active||paused;
  const data=format(s,elapsedMs);
- const status=gpsMeasurementStatus(s);
+ const status=gpsMeasurementStatus(s),goalValid=isGpsGoalValid(s);
  const goal=gpsGoalProgress(s,elapsedMs);
  const actions=working?`<div class="gps-live-actions gps-live-actions--measuring ${active?'':'gps-live-actions--paused'}" role="group" aria-label="測定中の操作">${active?`<button data-gps-action="flag" class="gps-v2-button gps-v2-secondary gps-action-flag" type="button">⚑ フラッグ <span data-gps-flag-count>${s.flags.length?`(${s.flags.length})`:''}</span></button>`:''}<button data-gps-action="${active?'pause':'resume'}" class="gps-v2-button gps-v2-primary gps-action-pause" type="button">${active?'一時停止':'測定を再開'}</button><button data-gps-action="finish" class="gps-v2-button gps-action-finish" type="button">測定を終了</button></div>`:'';
 
@@ -71,11 +79,11 @@ export function measurementPage(s,elapsedMs=0,experience={},reviewUi={}){
   <div class="gps-live-steps" aria-label="操作順序"><span class="${ready?'is-current':''}" ${ready?'aria-current="step"':''}><b>01</b> 準備</span><span class="${working?'is-current':''}" ${working?'aria-current="step"':''}><b>02</b> 測定</span><span class="${finished?'is-current':''}" ${finished?'aria-current="step"':''}><b>03</b> 保存</span></div>
   ${ready?`<section class="gps-v35-panel gps-live-prep"><div class="gps-live-section-head"><b>01</b><div><h2>今回の活動</h2></div></div>
    <div class="gps-activity-surface"><label for="gps-activity"><span class="gps-activity-icon">${gpsIcon}</span><span><small>運動の形式</small><select id="gps-activity" data-gps-activity>${opt(Object.entries(GPS_ACTIVITY),s.activity)}</select></span><span class="gps-activity-arrow" aria-hidden="true">⌄</span></label></div>
-   <div class="gps-live-prep-grid"><label>測定の目標<select data-gps-goal-mode>${opt([['free','自由に測る'],['time','時間を決めて測る'],['distance','距離を決めて測る']],s.goalMode||'free')}</select></label><label ${s.goalMode==='free'?'hidden':''}>${s.goalMode==='time'?'目標時間（分）':'目標距離（km）'}<span class="gps-goal-input"><input type="number" data-gps-goal-value inputmode="decimal" step="0.1" min="0.1" max="1000" value="${esc(s.goalValue||'')}"><small>${s.goalMode==='time'?'分':'km'}</small></span></label></div>
-   <a href="#/gps-rof" class="gps-rof-link" data-gps-rof-entry="before"><span><strong>運動前の疲労感</strong><small>任意・イラストで選択</small><small class="gps-rof-term">ROF-J</small></span><output>${reportedScore(experience.rofBefore)}</output><span aria-hidden="true">›</span></a>
-   <label class="gps-live-checkbox gps-screen-awake-pref"><input type="checkbox" data-gps-keep-awake ${s.keepScreenAwake?'checked':''}><span><b>測定中は画面を点灯したままにする（任意）</b><small>初期OFF・対応端末のみ</small></span></label>
+   <div class="gps-live-prep-grid"><label>測定の目標<select data-gps-goal-mode>${opt([['free','目標なし'],['time','時間で設定'],['distance','距離で設定']],s.goalMode||'free')}</select></label><label ${s.goalMode==='free'?'hidden':''}>${s.goalMode==='time'?'目標時間（分）':'目標距離（km）'}<span class="gps-goal-input"><input type="number" data-gps-goal-value inputmode="decimal" step="0.1" min="0.1" max="1000" aria-describedby="gps-goal-hint" aria-invalid="${!goalValid}" ${s.goalMode==='free'?'disabled':'required'} value="${esc(s.goalValue||'')}"><small>${s.goalMode==='time'?'分':'km'}</small></span></label><p id="gps-goal-hint" data-gps-goal-hint data-copy="${esc(goalHint(s))}" ${goalValid?'hidden':''} role="status">${esc(goalHint(s))}</p></div>
+   <a href="#/gps-rof" class="gps-rof-link" data-gps-rof-entry="before"><span><strong>運動前の疲労感</strong><small>任意・イラストで選択</small></span><output>${reportedScore(experience.rofBefore)}</output><span aria-hidden="true">›</span></a>
+   <label class="gps-live-checkbox gps-screen-awake-pref"><input type="checkbox" data-gps-keep-awake ${s.keepScreenAwake?'checked':''}><span><b>測定中は画面を点灯したままにする（任意）</b><small>対応する端末で利用できます</small></span></label>
    <div class="gps-prestart-scope"><strong>測定前に確認</strong><p>位置情報の許可が必要です。測定した距離・時間は終了後に確認して保存し、詳細な軌跡は本人が選択した場合だけ保存します。</p><p>未保存の測定は再読み込み・強制終了で失われます。</p></div>
-   <button class="gps-v2-button gps-v2-primary" type="button" data-gps-action="start">位置情報を許可して測定開始</button></section>`:''}
+   <button class="gps-v2-button gps-v2-primary" type="button" data-gps-action="start" data-copy="${goalValid?'位置情報を許可して測定開始':'目標を入力すると開始できます'}" ${goalValid?'':'disabled aria-describedby="gps-goal-hint"'}>${goalValid?'位置情報を許可して測定開始':'目標を入力すると開始できます'}</button></section>`:''}
   <section class="gps-v35-panel gps-live-measure"><div class="gps-live-section-head"><b>02</b><div><h2>走行の記録</h2></div></div>
    <div class="gps-live-status" role="status"><i class="gps-v2-dot ${gpsPositionIndicator(s)}"></i><strong data-gps-status>${status}</strong><span data-gps-accuracy ${active&&s.lastPosition&&!s.positionError?'':'hidden'}>${active&&s.lastPosition&&!s.positionError?`受信精度 ±${Math.round(s.lastPosition.accuracyM)}m`:''}</span></div>
    ${working&&goal?`<p class="gps-live-goal" data-gps-goal>${esc(goal)}</p>`:''}
@@ -95,16 +103,28 @@ export function measurementPage(s,elapsedMs=0,experience={},reviewUi={}){
    <div class="gps-finish-dialog-actions"><button class="gps-v2-button gps-v2-secondary" type="button" data-gps-action="finish-cancel">測定を続ける</button><button class="gps-v2-button gps-action-finish" type="button" data-gps-action="finish-confirm">測定を終了する</button></div>
   </dialog></div>`;
 }
+const liveTextSources=new WeakMap(),controlObservers=new WeakMap();
+export function releaseGpsControlSpace(root){if(!root)return;controlObservers.get(root)?.disconnect();controlObservers.delete(root);}
+function reserveGpsControlSpace(root){
+ const bar=root.querySelector('.gps-live-actions--measuring');if(!bar)return;
+ const sync=()=>{const height=bar.getBoundingClientRect().height;if(height>0){const size=Math.ceil(height)+'px';if(root.style.getPropertyValue('--gps-controls-height')!==size)root.style.setProperty('--gps-controls-height',size);}};
+ sync();
+ if(typeof ResizeObserver==='function'&&!controlObservers.has(root)){const observer=new ResizeObserver(sync);observer.observe(bar);controlObservers.set(root,observer);}
+}
 export function updateMeasurementDom(root,s,elapsedMs){
  if(!root)return;
  // Sensor callbacks update the view without a full render: keep global navigation
  // inaccessible while a running or paused measurement has not been saved.
  const navigation=root.closest('.app-shell')?.querySelector('.mobile-nav');
  if(navigation)navigation.hidden=s.phase==='running'||s.phase==='paused';
- const d=format(s,elapsedMs);const set=(sel,v)=>{const e=root.querySelector(sel);if(e)e.textContent=v;};
+ if(s.phase==='ready')updateGpsGoalControls(root,s);
+ const d=format(s,elapsedMs);const set=(sel,v)=>{const e=root.querySelector(sel),copy=String(v??'');if(!e||liveTextSources.get(e)===copy)return;liveTextSources.set(e,copy);if(e.textContent!==copy)e.textContent=copy;};
+ // Reserve space after the final content for the actual measured control bar.
+ reserveGpsControlSpace(root);
+
  set('[data-gps-elapsed]',d.time);set('[data-gps-distance]',d.distance);set('[data-gps-pace]',d.pace);set('[data-gps-energy]',d.energy.text);set('[data-gps-energy-note]',d.energy.text==='—'?'':d.energy.note);set('[data-gps-flag-count]',s.flags?.length?'('+s.flags.length+')':'');set('[data-gps-map-flags]',s.flags?.length?'⚑ フラッグ '+s.flags.length+'件を地図に表示中':'フラッグを記録すると地図上に番号が表示されます');set('[data-gps-status]',gpsMeasurementStatus(s));set('[data-gps-accuracy]',s.phase==='running'&&s.lastPosition&&!s.positionError?`受信精度 ±${Math.round(s.lastPosition.accuracyM)}m`:'');const accuracy=root.querySelector('[data-gps-accuracy]');if(accuracy)accuracy.hidden=!(s.phase==='running'&&s.lastPosition&&!s.positionError);set('[data-gps-goal]',gpsGoalProgress(s,elapsedMs));set('[data-gps-notice]',s.positionError||s.notice||'');
  const indicator=root.querySelector('.gps-live-status .gps-v2-dot');
- if(indicator)indicator.className='gps-v2-dot '+gpsPositionIndicator(s);
+ if(indicator){const next='gps-v2-dot '+gpsPositionIndicator(s);if(indicator.className!==next)indicator.className=next;}
  const notice=root.querySelector('[data-gps-notice]');if(notice)notice.hidden=!(s.positionError||s.notice);
  const flags=root.querySelector('[data-gps-map-flags]');if(flags)flags.hidden=!s.flags?.length;
  updateGpsLiveMap(root,s);
