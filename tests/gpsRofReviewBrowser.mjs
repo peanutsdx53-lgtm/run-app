@@ -104,8 +104,10 @@ try{
   const selectedActivity=width===320?'WALK':width===390?'JOGGING':'RUNNING';
   await page.locator('[data-gps-activity]').selectOption(selectedActivity);
   assert.equal(await page.locator('[data-gps-rof="before"]').count(),0,'no inline fatigue selector');
+  assert.doesNotMatch(await page.locator('[data-gps-rof-entry="before"]').innerText(),/ROF-J/,'preparation entry uses plain language');
   await page.locator('[data-gps-rof-entry="before"]').click();
   await page.locator('[data-rof-v4-root]').waitFor();
+  assert.match(await page.locator('[data-rof-v4-root] header').innerText(),/ROF-J/,'dedicated fatigue screen identifies the validated scale');
   assert.equal(await page.locator('[data-rof-v4-phase]').count(),1,'before phase only');
   assert.equal(await page.locator('.rv4-anchor').count(),5);
   await shot('01-rof-before');
@@ -213,12 +215,11 @@ try{
   assert.equal(await surfaceSelect.inputValue(),chosenSurface);
   const surfaceBox=await surfaceSelect.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,w:innerWidth}});
   assert.ok(surfaceBox.left>=0&&surfaceBox.right<=surfaceBox.w+1&&surfaceBox.width>=200,'surface selector fits '+JSON.stringify(surfaceBox));
-  const rofTerm=await page.locator('[data-gps-rof-entry="after"] .gps-rof-term').evaluate(el=>({whiteSpace:getComputedStyle(el).whiteSpace,fragments:el.getClientRects().length}));
-  assert.equal(rofTerm.whiteSpace,'nowrap','ROF-J name cannot split at a hyphen in narrow layout');
-  assert.equal(rofTerm.fragments,1,'ROF-J scientific term must remain a single visual fragment');
+  assert.doesNotMatch(await page.locator('[data-gps-rof-entry="after"]').innerText(),/ROF-J/,'review entry uses plain language; scale name belongs on dedicated screen');
   await safe('review');await shot('03-review-empty-after');
   await page.locator('[data-gps-rof-entry="after"]').click();
   await page.locator('[data-rof-v4-root]').waitFor();
+  assert.match(await page.locator('[data-rof-v4-root] header').innerText(),/ROF-J/,'dedicated fatigue screen identifies the validated scale');
   assert.equal(await page.locator('[data-rof-v4-phase]').count(),1,'after phase only');
   await shot('03-rof-after');
   await page.locator('[data-rof-v4-range]').evaluate(el=>{el.value='7';el.dispatchEvent(new Event('input',{bubbles:true}));});
