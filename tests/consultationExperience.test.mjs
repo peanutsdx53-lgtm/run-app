@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {consultationSources,gpsV2ConsultationOverview,periodRecords,trendSvg,renderConsultation,reportRecordContext,reportRofInterpretation} from '../ui/consultationExperience.js';
+import {consultationSources,gpsV2ConsultationOverview,periodRecords,trendSvg,renderConsultation,reportRecordContext,reportRofInterpretation,consultationChoiceLabels} from '../ui/consultationExperience.js';
 const saved=(id,date,distanceKm,extra={})=>({id,date,distanceKm,source:'manual',durationSeconds:1800,createdAt:date+'T12:00:00Z',...extra});
 test('read-only reporting uses only validated saved records and does not mutate inputs',()=>{
  const records=[saved('real','2026-10-25',5),saved('bad','2026-10-24',NaN)];
@@ -143,8 +143,24 @@ test('GPS V2 sharing must require an explicit unchecked option and never request
  assert.match(src,/check\.addEventListener\('change'/);
  assert.match(src,/gpsV2Records|v2Records/);
  assert.ok(src.includes("record.source==='gps-v2'?'GPSの保存記録（概要のみ）'"),'system-only option keeps GPS summary provenance');
- assert.match(src,/consultationTargetLabel\(r,host\.ownerDocument\?\.documentElement\?\.lang\)/,'option labels are rendered at the actual interface language');
+ assert.match(src,/consultationChoiceLabels\(available,host\.ownerDocument\?\.documentElement\?\.lang\)/,'option labels are rendered at the actual interface language');
  assert.match(src,/GPS記録の部位別参考値は含めません/);
  assert.match(app,/gpsV2:gpsV2Cache/);
  assert.doesNotMatch(src,/readGpsV2Detail\(|gpsV2DetailToFeature\(/);
+});
+
+
+test('same-day choices distinguish measured record values and exact label collisions without exposing IDs',()=>{
+ const rows=[saved('private-a','2026-11-29',5),saved('private-b','2026-11-29',8),saved('private-c','2026-11-29',5)];
+ const before=JSON.stringify(rows);
+ for(const lang of ['ja','en']){
+  const labels=consultationChoiceLabels(rows,lang);
+  assert.equal(new Set([...labels.values()].map(x=>x.label)).size,3);
+  assert.match(labels.get('private-a').detail,/1\/2.*5\.00 km \/ (?:Duration|運動時間) 30:00/);
+  assert.match(labels.get('private-b').detail,/^8\.00 km \/ (?:Duration|運動時間) 30:00$/);
+  assert.match(labels.get('private-c').detail,/2\/2.*5\.00 km \/ (?:Duration|運動時間) 30:00/);
+  assert.doesNotMatch(JSON.stringify([...labels.values()]),/private-[abc]/);
+  assert.equal(consultationChoiceLabels([],lang).size,0);
+ }
+ assert.equal(JSON.stringify(rows),before);
 });

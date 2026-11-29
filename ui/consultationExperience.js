@@ -27,6 +27,23 @@ const pace=r=>Number.isFinite(secs(r))&&r.distanceKm>0?clock(Math.round(secs(r)/
 const dateLabel=s=>String(s||'').replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$1/$2/$3');
 const sorted=records=>(Array.isArray(records)?records:[]).filter(isValid).sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||'').localeCompare(a.createdAt||''));
 const formatDist=n=>Number.isFinite(n)?(Math.round(n*100)/100).toFixed(2)+' km':'—';
+/** Display-only discriminators. A collision index is list order, never activity time. */
+export function consultationChoiceLabels(records,language='ja'){
+ const rows=records.map(record=>{
+  const base=consultationTargetLabel(record,language);
+  const detail=formatDist(record.distanceKm)+' / '+(language==='en'?'Duration ':'運動時間 ')+clock(secs(record));
+  return {record,base,detail,key:JSON.stringify([base,detail])};
+ });
+ const counts=new Map(),seen=new Map();
+ rows.forEach(({key})=>counts.set(key,(counts.get(key)||0)+1));
+ return new Map(rows.map(({record,base,detail,key})=>{
+  const n=(seen.get(key)||0)+1;seen.set(key,n);
+  const suffix=counts.get(key)>1?(language==='en'?'List ':'一覧順 ')+n+'/'+counts.get(key)+' · ':'';
+  const distinction=suffix+detail;
+  return [record.id,{label:distinction+' · '+base,detail:distinction}];
+ }));
+}
+
 const isoLocal=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 const periodStart=days=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-days+1);return isoLocal(d)};
 // Immutable-by-construction output allowlist: no GPS route, flags, experience
@@ -105,6 +122,7 @@ export function mountConsultation(host,source,entry={}){
  const standardRecords=source.records,v2Records=source.v2Records||[],conditions=source.conditions;
  const panel=host.querySelector('.cp-preview-panel'),app=host.closest('.cp-app');
  const target=host.querySelector('#cp-target'),noteFields=['purpose','observation','question'];
+ let choiceLabels=new Map();
  const state={mode:'single',periodDays:30,includeGpsV2:false,chosen:consultationInitialRecord(standardRecords,entry)};
  const addScope=(after,key)=>{const p=host.ownerDocument.createElement('p');p.className='cp-active-scope';p.dataset.cpScope=key;after.insertAdjacentElement('afterend',p);};
  addScope(target,'edit');addScope(host.querySelector('.cp-preview-top'),'preview');
@@ -122,7 +140,7 @@ export function mountConsultation(host,source,entry={}){
   const en=host.ownerDocument.documentElement.lang==='en';
   const noSelection=entry.fromExplore&&state.mode==='single'&&!single&&records().length>0;
   const recordScope=record=>noSelection&&!record?'共有する記録は未選択です。':reportRecordContext(record,state.mode);
-  const scope=state.mode==='single'?(en?englishReportRecordContext(single):recordScope(single)):
+  const scope=state.mode==='single'?(en?englishReportRecordContext(single):recordScope(single))+(single&&choiceLabels.has(single.id)?' · '+choiceLabels.get(single.id).detail:''):
    (en?'Selected period: ':'選択した期間：')+periodStart(state.periodDays)+' – '+isoLocal(new Date())+' / '+group.length+(en?(group.length===1?' saved activity':' saved activities'):'件の保存済み活動');
   for(const el of host.querySelectorAll('[data-cp-scope]')){
    const value=scope+(el.dataset.cpScope==='preview'?(en?' · Preview only. Nothing is sent automatically.':' ／ プレビューのみ。自動送信はしません。'):'');
@@ -196,10 +214,11 @@ export function mountConsultation(host,source,entry={}){
  };
  const options=()=>{const old=state.chosen;target.innerHTML='';if(state.mode==='single'){
   const available=records();
+  choiceLabels=consultationChoiceLabels(available,host.ownerDocument?.documentElement?.lang);
   if(!available.length)target.add(new Option('保存された運動記録がありません',''));
   else {
    if(entry.fromExplore)target.add(new Option(host.ownerDocument?.documentElement?.lang==='en'?'Select a Record':'記録を選択してください',''));
-   available.forEach(r=>target.add(new Option(consultationTargetLabel(r,host.ownerDocument?.documentElement?.lang),r.id)));
+   available.forEach(r=>target.add(new Option(choiceLabels.get(r.id).label,r.id)));
   }
   state.chosen=available.filter(r=>r.id===old).length===1?old:entry.fromExplore?'':available[0]?.id||'';
  }else{target.add(new Option('直近30日間','30'));target.add(new Option('直近7日間','7'));target.value=String(state.periodDays);}
