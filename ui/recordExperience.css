@@ -495,6 +495,9 @@
 .record-v3 [data-required-field][data-required-ok="false"]>.rv-unit-input input{border-color:#bf9973}
 .record-v3 .rv-gait-entry[data-required-ok="false"]{border-color:#a98258}
 .record-v3 .rv-field>span{display:flex;align-items:center;gap:8px}
+/* Course-name label and optional/required explanation must reflow independently. */
+.record-v3.rv-course .rv-course-name-inline .rv-field>span{flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0}
+.record-v3.rv-course .rv-course-name-inline .rv-field>span>small{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .record-v3 .rv-gait-entry-title strong{display:flex;align-items:center;gap:7px}
 @media(max-width:800px){.record-v3 .rv-required-progress{font-size:11px}.record-v3 .rv-gait-entry{margin-top:13px}}
 
