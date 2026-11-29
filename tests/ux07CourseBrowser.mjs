@@ -103,6 +103,16 @@ try{
   }
   assert.equal(await page.locator('[data-draft="courseName"]').getAttribute('required'),null,
    'courseName is optional for an actual run');
+  // Range geometry catches a compressed anonymous flex text item even when
+  // the page itself has no horizontal overflow.
+  const nameLayout=await page.locator('.rv-course-name-inline .rv-field>span').evaluate(el=>{
+   const range=document.createRange();range.selectNodeContents(el.firstChild);
+   const note=el.querySelector('small'),box=el.getBoundingClientRect(),hint=note.getBoundingClientRect();
+   return {lines:[...range.getClientRects()].filter(r=>r.width>0).length,
+    noteFits:hint.left>=box.left-1&&hint.right<=box.right+1&&note.scrollWidth<=note.clientWidth+1};
+  });
+  assert.equal(nameLayout.lines,1,'course name label must not be compressed into multiple lines');
+  assert.ok(nameLayout.noteFits,'course-name explanation must fit the available width');
   const empty=await dimensions(page);
   checkNoOverflow(empty,width,engine+' '+lang+' '+width+' '+font+' empty');
   await page.locator('[data-rv-grade="SECTIONS"]').click();
