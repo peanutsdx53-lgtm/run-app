@@ -327,10 +327,13 @@ export function translateLessonComposite(text){
  if(total)return raw.replace(trimmed,'Total '+total[1]+' min · Average '+total[2]+' min/km');
  const question=trimmed.match(/^問([1-9][0-9]*)｜(.+)$/);
  if(question&&Object.hasOwn(ENGLISH_UI_TEXT,question[2]))return raw.replace(trimmed,'Question '+question[1]+' | '+ENGLISH_UI_TEXT[question[2]]);
- for(const prefix of ['正解。','確認しましょう。','確かめましょう。']){
+ for(const prefix of ['正解。','確認しましょう。','確かめましょう。','もう一度考えてみましょう。']){
   if(trimmed.startsWith(prefix)){
    const reason=trimmed.slice(prefix.length);
-   if(Object.hasOwn(ENGLISH_UI_TEXT,reason))return raw.replace(trimmed,(ENGLISH_UI_TEXT[prefix]||'Review: ')+ENGLISH_UI_TEXT[reason]);
+   if(Object.hasOwn(ENGLISH_UI_TEXT,reason)){
+    const translated=ENGLISH_UI_TEXT[reason];
+    return raw.replace(trimmed,prefix==='正解。'&&translated.startsWith('Correct. ')?translated:(ENGLISH_UI_TEXT[prefix]||'Review: ')+translated);
+   }
   }
  }
  return raw;

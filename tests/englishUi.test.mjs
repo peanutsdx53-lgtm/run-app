@@ -419,3 +419,22 @@ test('daily-condition English copy preserves source, date, user notes and input 
  assert.equal(translateUiText('就寝',{element:{closest:q=>q==='[data-user-authored]'?{}:null}}),'就寝');
  assert.equal(translateUiText('良い'), '良い');
 });
+
+
+test('pace quiz preserves unanswered state and translates every feedback choice without duplicate correctness prefix',async()=>{
+ const {QUIZ,evaluateQuiz}=await import('../ui/learningExperience.js');
+ for(const value of [null,undefined,'',' ','-1','3','1.5',false]){
+  for(const result of evaluateQuiz(Object.fromEntries(QUIZ.map(q=>[q.id,value])))){
+   assert.equal(result.answered,false);assert.equal(result.correct,false);
+   assert.match(translateUiText(result.explanation),/^No answer selected\./);
+  }
+ }
+ for(const q of QUIZ)for(let i=0;i<q.choices.length;i++){
+  const result=evaluateQuiz({[q.id]:String(i)}).find(r=>r.id===q.id);
+  assert.equal(result.answered,true);assert.equal(result.correct,i===q.correct);
+  const feedback=translateLessonComposite((result.correct?'正解。':'もう一度考えてみましょう。')+result.explanation);
+  assert.doesNotMatch(feedback,/[ぁ-ゟァ-ヿ一-龯]/);
+  assert.match(feedback,result.correct?/^Correct\. /:/^Try Reviewing This\. /);
+  assert.doesNotMatch(feedback,/Correct\. Correct\./);
+ }
+});
