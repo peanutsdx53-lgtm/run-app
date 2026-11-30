@@ -10,6 +10,8 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 import {dictionaryKeys,installDictionaryObservation,summarizeDictionaryObservations} from './dictionaryRuntimeObservation.mjs';
+import {CONTENT} from '../ui/explorationContent.js';
+import {LESSON_CONTENT} from '../ui/learningContent.js';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const auditWidth=Number(process.env.RUNLOAD_ENGLISH_AUDIT_WIDTH||390);
@@ -253,7 +255,13 @@ try{
  assert.equal(reports.some(x=>x.screen==='LEARNING-LESSON'),true,'learning detail is a mandatory English surface');
  assert.deepEqual(scriptErrors,[],'browser JavaScript exceptions');
  assert.ok(reports.some(r=>r.dictionaryObservation.common.includes('ホーム')),'dictionary monitor must observe a canonical navigation key');
- assert.ok(reports.some(r=>r.dictionaryObservation.redesign.length>0),'dictionary monitor must observe Explore redesign keys');
+ // These views render English directly, not through the retired Japanese-key
+ // translation path. Check the actual selected article and lesson in the
+ // monitor, while retaining the legacy dictionary inventory in the report.
+ const warmup=CONTENT['practice-warmup'];
+ const pace=LESSON_CONTENT.find(x=>x.id==='pace-basics');
+ for(const key of [warmup.title[1],warmup.question[1]])assert.ok(reports.find(r=>r.screen==='S12').dictionaryObservation.inquiry.includes(key),'direct inquiry monitor must observe the selected article: '+key);
+ for(const key of [pace.title[1],pace.question[1]])assert.ok(reports.find(r=>r.screen==='LEARNING-LESSON').dictionaryObservation.learning.includes(key),'direct learning monitor must observe the selected lesson: '+key);
  const leftover=reports.flatMap(entry=>entry.remaining.map(text=>entry.screen+': '+text));
  assert.deepEqual(leftover,[],'all inspected visible English UI must be translated, excluding legal originals and user text');
  const cardOverlaps=reports.flatMap(entry=>entry.cardTextOverflow.map(hit=>({screen:entry.screen,...hit})));
@@ -268,7 +276,7 @@ try{
  assert.deepEqual(brokenNav,[],'English mobile nav labels must not split into fragments or overflow their targets');
 }finally{
  const summary={engine,width:auditWidth,font200,scope:'English displayed copy inventory; Japanese legal original and user-authored data excluded',observed:reports.length,byScreen:reports,errors:scriptErrors,
-  dictionaryObservationScope:'Exact known keys seen in DOM or mutation old values; not branch coverage or proof of dead code. No arbitrary user text retained.',
+  dictionaryObservationScope:'Exact known legacy keys and scoped directly rendered English title/question strings seen in DOM or mutation old values; not branch coverage or proof of dead code. No arbitrary user text retained.',
   dictionaryObservation:summarizeDictionaryObservations(reports.map(r=>r.dictionaryObservation)),
   totalUntranslated:reports.reduce((sum,x)=>sum+x.remaining.length,0),
   totalCardOverlaps:reports.reduce((sum,x)=>sum+x.cardTextOverflow.length,0),
