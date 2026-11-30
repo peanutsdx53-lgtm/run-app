@@ -11,15 +11,17 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const prior=process.env.P08J_PUBLIC_SOURCE;
 assert(prior,'fixed public checkout required');
 const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
-const mime={'.js':'text/javascript;charset=utf-8','.html':'text/html;charset=utf-8','.json':'application/json'};
+const mime={'.js':'text/javascript;charset=utf-8','.html':'text/html;charset=utf-8','.json':'application/json','.css':'text/css;charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
+let deployed='old',deliveryBlocked=false;
 const server=createServer(async(req,res)=>{
  try{
   const path=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
   const [_,version,...parts]=path.split('/');
-  assert(['old','new'].includes(version));
-  const base=version==='old'?resolve(prior):root;
+  assert(['old','new','app'].includes(version));
+  if(deliveryBlocked&&version==='app'){req.socket.destroy();return;}
+  const base=(version==='app'?deployed:version)==='old'?resolve(prior):root;
   if(parts.join('/')==='check.html'){res.setHeader('Content-Type',mime['.html']);res.end('<!doctype html><title>Namespace transfer</title>');return;}
-  const file=resolve(base,...parts);assert(file.startsWith(base+sep));
+  const file=resolve(base,...(parts.join('/')?parts:['index.html']));assert(file.startsWith(base+sep));
   res.setHeader('Content-Type',mime[extname(file)]||'application/octet-stream');res.end(await readFile(file));
  }catch{res.statusCode=404;res.end('Not found');}
 });
@@ -148,7 +150,64 @@ const readOld=async()=>{
  const result=await lock.withManualRunWriteLock(()=>canonical.snapshotTask(localStorage,s=>privateFlow.exportPrivatePortableV3(s)));
  if(!result.ok)throw Error(result.reason);const data=JSON.parse(result.text);delete data.exportedAt;return data;
 };
+/** Real app/worker update at one unchanged scope. The earlier module test does
+ * not count as proof of user-facing file download, restore, or update. */
+async function updateUi(){
+ const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow',acceptDownloads:true});
+ const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(25000);
+ const host=origin+'/app/',oldRelease='20261129-gps-controls-v1',newRelease='20261130-inquiry-namespace-v1';
+ const oldCache='runload-ui-next-shell-'+oldRelease,newCache='running-app-ui-shell-'+newRelease,otherCache='runload-ui-next-shell-other-scope';
+ const canonical=x=>{const a=JSON.parse(x);delete a.exportedAt;return a;};
+ const openBackup=async()=>{const panel=page.locator('.s2-item').filter({has:page.locator('[data-dm-include-gps]')});await panel.waitFor({state:'attached'});if(!await panel.evaluate(el=>el.open))await panel.locator(':scope > summary').click();return page.locator('[data-dm-ui]');};
+ const download=async area=>{const [file]=await Promise.all([page.waitForEvent('download',{timeout:20000}),area.locator('[data-dm-export]').click()]);const text=await readFile(await file.path(),'utf8');await page.waitForFunction(()=>/ファイルの保存を開始しました|download|saving/i.test(document.querySelector('[data-dm-ui] [role=status]')?.textContent||''));return text;};
+ const release=async(legacy,expected)=>{await page.waitForFunction(async({legacy,expected})=>{const worker=navigator.serviceWorker.controller;if(!worker)return false;return await new Promise(resolve=>{const c=new MessageChannel();const timer=setTimeout(()=>{c.port1.close();resolve(false)},1200);c.port1.onmessage=e=>{clearTimeout(timer);c.port1.close();resolve(e.data?.type===(legacy?'RUNLOAD_RELEASE':'RUNNING_APP_RELEASE')&&e.data.release===expected)};worker.postMessage({type:legacy?'RUNLOAD_GET_RELEASE':'RUNNING_APP_GET_RELEASE'},[c.port2]);});},{legacy,expected},{timeout:90000});};
+ try{
+  // The seed uses the prior module APIs, then the actual UI reads them on boot.
+  await page.goto(host+'check.html');const seed=await page.evaluate(seedPublic);
+  await page.evaluate(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await page.goto(host+'#/settings',{waitUntil:'load'});await release(true,oldRelease);
+  assert.equal(await page.locator('#app-update-notice').count(),0);
+  let area=await openBackup();assert.equal(await area.locator('[data-dm-include-gps]').isChecked(),false);assert.equal(await area.locator('[data-dm-include-private]').isDisabled(),true);
+  await area.locator('[data-dm-include-gps]').check();await area.locator('[data-dm-include-private]').check();
+  const oldText=await download(area);assert.deepEqual(canonical(oldText),canonical(seed.v3),'old UI V3 must include every seeded field');
+  // Positive fixture uses accepted historical display shape, not a claim that the
+  // currently deployed UI can export every real user's saved preferences.
+  await page.evaluate(async({otherCache})=>{const c=await caches.open(otherCache);await c.put(location.origin+'/other/index.html',new Response('other scope'));window.__p08kDocument='old-page';},{otherCache});
+  const before=await page.evaluate(async()=>({local:Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith('runload-v2-')).sort().map(k=>[k,localStorage.getItem(k)])),db:(await indexedDB.databases()).map(x=>x.name).filter(k=>k.startsWith('runload-v2-')).sort()}));
+  deployed='new';
+  // Ask the registration created by the production UI to check; never register a test SW.
+  await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration('./');if(!r?.active)throw Error('no prior worker');await r.update();});
+  await page.locator('#app-update-notice').waitFor({state:'visible',timeout:90000});
+  await release(true,newRelease);assert.equal(await page.evaluate(()=>window.__p08kDocument),'old-page','no automatic reload before confirmation');
+  await page.waitForFunction(async({oldCache,newCache,otherCache})=>{const keys=await caches.keys();return !keys.includes(oldCache)&&keys.includes(newCache)&&keys.includes(otherCache)},{oldCache,newCache,otherCache},{timeout:30000});
+  assert.equal(await page.evaluate(async k=>await (await (await caches.open(k)).match(location.origin+'/other/index.html')).text(),otherCache),'other scope');
+  await page.locator('#app-update-notice button').first().click();
+  await page.waitForFunction(()=>document.querySelector('script[src*="pwa.js?v=20261130-inquiry-namespace-v1"]')!==null,{},{timeout:40000});await release(false,newRelease);
+  // The new namespace does not silently copy the previous consent. Explicitly
+  // complete the normal new first-use flow; do not set display/profile keys.
+  const next=page.locator('[data-onboard-next]');await next.waitFor({state:'visible'});await next.click();await page.locator('[data-onboard-terms]').check();await page.locator('[data-onboard-privacy]').check();await next.click();await page.locator('[data-onboard-skip-guide]').click();await page.locator('[data-onboard-skip-profile]').click();
+  await page.goto(host+'#/settings',{waitUntil:'load'});area=await openBackup();
+  const empty=await page.evaluate(async()=>{const m=await import('./ui/manualRunCanonical.js');return (await m.readCanonical()).raw;});assert.equal(empty,null,'new canonical initially empty');
+  await area.locator('[data-dm-file]').setInputFiles({name:'synthetic-v3.json',mimeType:'application/json',buffer:Buffer.from(oldText)});
+  await area.locator('[data-dm-private-restore-agree]').waitFor();assert.equal(await area.locator('[data-dm-restore]').isDisabled(),true);await area.locator('[data-dm-private-restore-agree]').check();
+  if(await area.locator('[data-dm-safety]').count())throw Error('unexpected pre-existing new portable data; do not silently override');
+  await Promise.all([page.waitForEvent('load',{timeout:40000}),area.locator('[data-dm-restore]').click()]);area=await openBackup();
+  await area.locator('[data-dm-include-gps]').check();await area.locator('[data-dm-include-private]').check();const newText=await download(area);assert.deepEqual(canonical(newText),canonical(oldText),'UI round trip V3');
+  // Real UI change to English must now permit export, unlike prior release.
+  const lang=page.locator('[data-settings-language="en"]');await lang.locator('xpath=ancestor::details').locator(':scope > summary').click();await lang.click();await page.waitForFunction(()=>document.documentElement.lang==='en');area=await openBackup();if(!await area.locator('[data-dm-include-gps]').isChecked())await area.locator('[data-dm-include-gps]').check();if(!await area.locator('[data-dm-include-private]').isChecked())await area.locator('[data-dm-include-private]').check();
+  const englishText=await download(area);const english=canonical(englishText),original=canonical(oldText);const prefs=JSON.parse(english.local.displayPreferences);assert.equal(prefs.language,'en');english.local.displayPreferences=original.local.displayPreferences;assert.deepEqual(english,original,'only explicit display setting changed');
+  const after=await page.evaluate(async()=>({local:Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith('runload-v2-')).sort().map(k=>[k,localStorage.getItem(k)])),db:(await indexedDB.databases()).map(x=>x.name).filter(k=>k.startsWith('runload-v2-')).sort()}));assert.deepEqual(after,before,'old data/DB inventory unchanged');
+  if(engine==='chromium')await context.setOffline(true);else deliveryBlocked=true;
+  await page.goto(host+'#/result?record='+encodeURIComponent(seed.manualId),{waitUntil:'load',timeout:40000});await page.locator('.rv4-distance strong').waitFor();assert.match(await page.locator('.rv4-distance strong').innerText(),/6\.00/);
+  await page.goto(host+'#/exploration-tree?record='+encodeURIComponent(seed.manualId),{waitUntil:'load',timeout:40000});await page.locator('.xc-record-context').waitFor();
+  await page.goto(host+'#/learning',{waitUntil:'load',timeout:40000});await page.locator('.lc-panel').first().waitFor();
+  const result={engine,status:'PASS',oldRelease,newRelease,actualSettingsDownload:true,explicitUpdate:true,noAutoReload:true,oldCacheRemoved:true,unrelatedCachePreserved:true,actualFilePickerAndRestore:true,roundTripV3:true,languageExport:true,oldDataUnchanged:true,offline:engine==='chromium'?'browser-offline':'origin-disconnected-real-cache',actualPhysicalInstall:false,oldDisplayFailureStillRequiresPrePublicationPath:true};
+  assert.deepEqual(errors,[]);console.log(JSON.stringify(result,null,2));const out=resolve(root,'audit-output','namespace-update-ui-'+engine);await mkdir(out,{recursive:true});await writeFile(resolve(out,'result.json'),JSON.stringify(result,null,2));
+ }finally{deliveryBlocked=false;await context.close();}
+}
 try{
+ if(process.env.P08K_UPDATE_UI==='1'){await updateUi();}
+ else{
  const context=await browser.newContext({serviceWorkers:'block'}),page=await context.newPage();
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(origin+'/old/check.html');const seed=await page.evaluate(seedPublic);
@@ -163,4 +222,5 @@ try{
  const out=resolve(root,'audit-output','namespace-transfer-'+engine);await mkdir(out,{recursive:true});
  await writeFile(resolve(out,'result.json'),JSON.stringify({engine,...result},null,2));
  await context.close();
+ }
 }finally{await browser.close();await new Promise(ok=>server.close(ok));}
