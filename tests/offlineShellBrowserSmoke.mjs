@@ -117,9 +117,9 @@ try{
  const seenId=await page.locator('#cp-target').inputValue();
  assert.equal(seenId,state.records[0].id,'offline consultation must use the same saved ID');
  await page.goto(host+'#/exploration-tree?record='+encodeURIComponent(state.records[0].id),{waitUntil:'load',timeout:18000});
- await page.locator('.ex-record-return').waitFor({state:'visible'});
- assert.match(await page.locator('.ex-record-return').innerText(),/保存した走行/);
- assert.match(await page.locator('.ex-record-return a').getAttribute('href'),/#\/result\?record=/);
+ await page.locator('.xc-record-context').waitFor({state:'visible'});
+ assert.match(await page.locator('.xc-record-context').innerText(),/選んだ走行/);
+ assert.match(await page.locator('.xc-record-context a').getAttribute('href'),/#\/result\?record=/);
  await page.goto(host+'#/result?record='+encodeURIComponent(state.records[0].id),{waitUntil:'load',timeout:18000});
  await page.locator('.rv4-distance strong').waitFor();
  assert.match(await page.locator('.rv4-distance strong').innerText(),/4\.00/);
@@ -144,7 +144,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('#activity-result')?.shadowRoot?.querySelector('.rv4-card-heading h2')?.textContent==='Research Reference Values by Body Region',null,{timeout:18000});
  assert.equal((await page.locator('.rv4-note p').allTextContents()).includes('オフラインの走行メモ'),true,'offline English must preserve original Japanese user memo');
  await page.goto(host+'#/learning?lesson=pace-basics',{waitUntil:'load',timeout:18000});
- await page.waitForFunction(()=>document.querySelector('.lr-lesson-title')?.textContent==='Average Pace and Split Pace',null,{timeout:18000});
+ await page.waitForFunction(()=>document.querySelector('.lc-top h1')?.textContent==='Average pace and splits',null,{timeout:18000});
  await page.goto(host+'#/consultation',{waitUntil:'load',timeout:18000});
  await page.waitForFunction(()=>document.querySelector('.cp-report-head h2')?.textContent==='Activity and Consultation Report',null,{timeout:18000});
  assert.equal(await page.evaluate(()=>navigator.onLine),false,'English screens stay offline');

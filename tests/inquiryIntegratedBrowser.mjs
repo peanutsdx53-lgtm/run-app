@@ -13,11 +13,11 @@ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const base='http://127.0.0.1:'+server.address().port+'/';
 const browser=await (name==='webkit'?webkit:chromium).launch({headless:true});
 const dir=resolve(root,'audit-output','inquiry-integrated-'+name);await mkdir(dir,{recursive:true});
-const markers={draft:'PRIVATE-DRAFT-P07',edited:'PRIVATE-EDIT-P07'};
+const markers={draft:'PRIVATE-DRAFT-P07',edited:'PRIVATE-EDIT-P07'};const failures=[];
 try{
  for(const lang of ['ja','en'])for(const width of [390,768]){
   const context=await browser.newContext({viewport:{width,height:844},serviceWorkers:'allow',reducedMotion:'reduce'});
-  const page=await context.newPage();page.setDefaultTimeout(18000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const page=await context.newPage();page.setDefaultTimeout(18000);const errors=[];page.on('pageerror',e=>errors.push(e.message));try{
   await page.addInitScript(l=>{if(!localStorage.getItem('runload-v2-introduction-preview-v1'))localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:l}));},lang);
   const go=async(hash,sel)=>{await page.evaluate(h=>{location.hash=h},hash);await page.locator(sel).first().waitFor();};
   const topic=(id)=>`[data-xc-article="${id}"]`;
@@ -34,7 +34,7 @@ try{
   const first=await save('2026-10-18',5,0),second=await save('2026-10-21',4,null),raw=(await canonical()).raw;
   await go('#/result?record='+encodeURIComponent(first)+'&view=compare','.rv4-mobile-tabs [data-tab]');
   assert.equal(await page.locator('.rv4-mobile-tabs [data-tab]').count(),3);
-  const resultLink=page.locator('.rv4-next-path .rv4-learn-link');assert.match(await resultLink.getAttribute('href'),/record=/);await resultLink.click();await page.locator('.xc-record-context').waitFor();assert.match(await page.locator('.xc-record-context').innerText(),/2026-10-18/);
+  const resultLink=page.locator('[data-result-to-reflection]');assert.match(await resultLink.getAttribute('href'),/record=/);await resultLink.click();await page.locator('.xc-record-context').waitFor();assert.match(await page.locator('.xc-record-context').innerText(),/2026-10-18/);
   await go(await href('reference-reading',first),topic('reference-reading'));await page.locator('[data-xc-region="R05"]').click();await page.locator('[data-xc-note]').fill(markers.draft);await page.locator('[data-xc-choice="1"]').click();
   await page.locator('[data-xc-lesson="tissue-stress"]').click();await page.locator('.lc-root').waitFor();assert.doesNotMatch(page.url(),/record=|source=|gps=/);assert.ok(!(await page.locator('#app').innerText()).includes(markers.draft));assert.ok(!(await page.locator('#app').innerHTML()).includes(first));
   await page.locator('.inquiry-return').click();await page.locator(topic('reference-reading')).waitFor();assert.equal(await page.locator('[data-xc-note]').inputValue(),markers.draft);assert.equal(await page.locator('[data-xc-region="R05"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('[data-xc-choice="1"]').getAttribute('aria-pressed'),'true');
@@ -47,6 +47,8 @@ try{
   await go(await href('felt-fatigue','run-v1-33333333-3333-4333-8333-333333333333'),topic('felt-fatigue'));assert.equal(await state(),'missing');assert.equal(await page.locator('[data-xc-action="note"]').isDisabled(),true);
   await go(await href('reference-reading',first),topic('reference-reading'));await page.locator('[data-xc-region="R05"]').click();await page.screenshot({path:resolve(dir,`${lang}-${width}-explore.png`),fullPage:true});
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:40000});await context.setOffline(true);await page.reload({waitUntil:'domcontentloaded'});await page.locator(topic('reference-reading')).waitFor();assert.equal(await state(),'ready');await page.locator('[data-xc-region="R05"]').click();await page.locator('[data-xc-lesson="tissue-stress"]').click();await page.locator('.lc-root').waitFor();await page.screenshot({path:resolve(dir,`${lang}-${width}-offline-learn.png`),fullPage:true});await page.locator('.inquiry-return').click();await page.locator(topic('reference-reading')).waitFor();await page.locator('[data-xc-action="memories"]').click();await page.locator('[data-note-delete="0"]').click();await page.locator('dialog [data-confirm]').click();await page.waitForFunction(()=>!JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]').length);assert.equal((await canonical()).raw,raw);
-  assert.deepEqual(errors,[]);await context.close();console.log(name,lang,width,'PASS');
+  assert.deepEqual(errors,[]);console.log(name,lang,width,'PASS');
+  }catch(e){failures.push({lang,width,error:String(e),url:page.url(),pageErrors:errors});console.error(name,lang,width,e);await page.screenshot({path:resolve(dir,`${lang}-${width}-failure.png`),fullPage:true}).catch(()=>{});}finally{await context.close();}
  }
 }finally{await browser.close();await new Promise(ok=>server.close(ok));}
+assert.deepEqual(failures,[],'Actual application integration failures');

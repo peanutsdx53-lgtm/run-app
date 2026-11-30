@@ -75,14 +75,14 @@ try{
    const params=new URLSearchParams(new URL(page.url()).hash.split('?')[1]);
    assert.equal(params.get('source'),'manual');assert.equal(params.get('record'),savedId);
    assert.equal(params.get('category'),'01');assert.equal(params.get('topic'),'気付きと次の確認');
-   await page.locator('.ex-record-return').waitFor({state:'visible'});
-   await page.locator('[data-ex-action="note"]').first().click();
-   await page.locator('#ex-note').fill('MY_OWN_NOTE_FROM_RESULTS');
-   await page.locator('[data-ex-action="save-note"]').click();
+   await page.locator('.xc-record-context').waitFor({state:'visible'});
+   await page.locator('[data-xc-action="note"]').first().click();
+   await page.locator('#inquiry-save').fill('MY_OWN_NOTE_FROM_RESULTS');
+   await page.locator('dialog [data-confirm]').click();
    await page.waitForFunction(id=>{
     try{return JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]').some(n=>n.text==='MY_OWN_NOTE_FROM_RESULTS'&&n.recordId===id&&n.topicId==='voluntary-reflection');}catch{return false}
    },savedId);
-   await page.locator('.ex-record-return a[href^="#/result?record="]').click();
+   await page.locator('.xc-record-context a[href^="#/result?record="]').click();
    await page.waitForURL(u=>u.hash.startsWith('#/result?record='));
    assert.equal(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('record'),savedId,'return retains the exact run id');
    await btn.waitFor({state:'visible'});
