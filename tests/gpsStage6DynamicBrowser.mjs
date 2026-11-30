@@ -1,3 +1,4 @@
+import {auditWidths,dedicatedWidth} from './p09DedicatedWidth.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
@@ -93,7 +94,7 @@ const createFixture=async page=>page.evaluate(async()=>{
  return {id:withDetails.summary.id,emptyId:withoutDetails.summary.id};
 });
 try{
- for(const language of ['ja','en'])for(const width of [320,390,414,768,1024,1440]){
+ for(const language of ['ja','en'])for(const width of auditWidths([320,390,414,768,1024,1440])){
   const ctx=await browser.newContext({viewport:{width,height:900},locale:language==='en'?'en-US':'ja-JP',reducedMotion:'reduce',serviceWorkers:'block'});
   await ctx.addInitScript(lang=>{
    localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));

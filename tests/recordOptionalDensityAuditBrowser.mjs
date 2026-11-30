@@ -1,3 +1,4 @@
+import {auditWidths,dedicatedWidth} from './p09DedicatedWidth.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
@@ -135,7 +136,7 @@ async function enter(page,route,selector,w,id){
  await page.goto(host+route,{waitUntil:'networkidle'});await page.locator(selector).waitFor({timeout:12000});await take(page,w,id+'-empty');
 }
 try{
- for(const language of ['ja','en'])for(const w of [320,390,768,1440]){
+ for(const language of ['ja','en'])for(const w of auditWidths([320,390,768,1440])){
   activeLanguage=language;
   const ctx=await browser.newContext({viewport:{width:w,height:w===1440?900:844},locale:language==='en'?'en-US':'ja-JP',reducedMotion:'reduce',serviceWorkers:'block'});
   await ctx.addInitScript(lang=>{

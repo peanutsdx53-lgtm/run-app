@@ -1,3 +1,4 @@
+import {auditWidths,dedicatedWidth} from './p09DedicatedWidth.mjs';
 /** Home copy regression: real Chromium/WebKit screenshots for Japanese and English.
  * Uses empty isolated storage per viewport. Source data/science are not changed.
  */
@@ -41,7 +42,7 @@ const expected={
 };
 function within(rect,w){return rect.left>=-2&&rect.right<=w+2&&rect.width>0&&rect.height>0}
 try{
- for(const width of [320,390,768,1440]){
+ for(const width of auditWidths([320,390,768,1440])){
   for(const language of ['ja','en']){
    const context=await browser.newContext({viewport:{width,height:width===1440?900:844},reducedMotion:'reduce',locale:language==='ja'?'ja-JP':'en-US',serviceWorkers:'block'});
    await context.addInitScript(lang=>{

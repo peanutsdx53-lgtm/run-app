@@ -46,6 +46,7 @@ export const ENGLISH_RECORD_HISTORY_COPY=Object.freeze({
  "次の月": "Next Month",
  "運動記録": "Activity Record",
  "休養記録": "Rest Day Record",
+ "休養日：走行結果・参考値なし": "Rest Day: No Running Results or Reference Values",
  "日付を選ぶと一覧を絞れます": "Choose a Date to Filter the List",
  "日付未取得": "Date Not Available",
  "走行記録": "Activity Records",

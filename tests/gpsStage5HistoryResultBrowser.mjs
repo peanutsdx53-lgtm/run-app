@@ -1,3 +1,4 @@
+import {auditWidths,dedicatedWidth} from './p09DedicatedWidth.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
@@ -80,7 +81,7 @@ async function capture(page,width,language,stage){
 }
 try{
  for(const language of ['ja','en']){
-  for(const width of [320,390,414,768,1440]){
+  for(const width of auditWidths([320,390,414,768,1440])){
    const context=await browser.newContext({viewport:{width,height:width===1440?900:900},
     reducedMotion:'reduce',locale:language==='en'?'en-US':'ja-JP',serviceWorkers:'block'});
    await context.addInitScript(lang=>{

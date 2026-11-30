@@ -1,3 +1,4 @@
+import {auditWidths,dedicatedWidth} from './p09DedicatedWidth.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
@@ -105,7 +106,7 @@ const waitEnglish=async(page,language)=>{
 };
 try{
  for(const language of ['ja','en']){
-  for(const width of [320,390,414,768,1440]){
+  for(const width of auditWidths([320,390,414,768,1440])){
    const ctx=await prepareContext(width,language),page=await ctx.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto(base+'record',{waitUntil:'networkidle'});
@@ -123,7 +124,7 @@ try{
    assert.equal(await page.locator('.rr-save').isEnabled(),true);
    assert.equal(await page.locator('.sv4-review-help').getAttribute('open'),null,'help folded');
    await capture(page,language,width,'manual-before-save');
-   if(width===390){
+   if(width===390||dedicatedWidth!==null){
     await page.locator('.sv4-review-help summary').click();
     await capture(page,language,width,'manual-help-open');
     // Fail the first authoritative IndexedDB mutation, not the next retry.
@@ -175,7 +176,7 @@ try{
   }
  }
  for(const language of ['ja','en']){
-  const width=390,ctx=await prepareContext(width,language);
+  const width=dedicatedWidth??390,ctx=await prepareContext(width,language);
   const page=await ctx.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'measurement',{waitUntil:'networkidle'});

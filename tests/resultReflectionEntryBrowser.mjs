@@ -1,3 +1,4 @@
+import {missingCases,dedicatedWidth} from './p09DedicatedWidth.mjs';
 /** G2 result-to-note round trip; no participant efficacy claims. */
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -20,7 +21,7 @@ const server=createServer(async(req,res)=>{
 await mkdir(out,{recursive:true});await new Promise(done=>server.listen(0,'127.0.0.1',done));
 const origin='http://127.0.0.1:'+server.address().port+'/';
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
-const cases=[[320,'ja',200],[390,'ja',100],[390,'en',200],[1440,'en',100]];
+const cases=missingCases([[320,'ja',200],[390,'ja',100],[390,'en',200],[1440,'en',100]]);
 const successes=[],failures=[];
 try{
  for(const [width,language,zoom] of cases){

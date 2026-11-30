@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const shell=read('ui/unifiedLearningShell.css');
 const html=read('index.html'),sw=read('sw.js');
@@ -30,9 +31,15 @@ test('UX03 fixed-pixel Settings labels now enlarge without shortening content or
  assert.ok(shell.includes('font-size:max(12px,.58rem)'));
  assert.match(browser,/settingsOptionalSize>=original\.settingsOptionalSize\*1\.5/);
  assert.match(browser,/for\(const lang of \['ja','en'\]\)/);
- assert.match(browser,/for\(const width of \[320,390,768,1440\]\)/);
+ assert.match(browser,/for\(const width of auditWidths\(\[320,390,768,1440\]\)\)/);
  assert.match(browser,/for\(const percent of \[100,200\]\)/);
- assert.match(browser,/assert\.equal\(results\.length,96/);
+ assert.match(browser,/assert\.equal\(results\.length,6\*2\*auditWidths\(\[320,390,768,1440\]\)\.length\*2/);
+ // Default regression must remain exactly 96 conditions. The independent gap
+ // job can select a width but cannot silently narrow the default matrix.
+ const probe=(width)=>{const env={...process.env};delete env.P09_DEDICATED_WIDTH;if(width!==null)env.P09_DEDICATED_WIDTH=String(width);return JSON.parse(execFileSync(process.execPath,['--input-type=module','-e',`import {auditWidths} from ${JSON.stringify(new URL('./p09DedicatedWidth.mjs',import.meta.url).href)}; console.log(JSON.stringify(auditWidths([320,390,768,1440])))`],{env,encoding:'utf8'}));};
+ assert.deepEqual(probe(null),[320,390,768,1440]);
+ for(const width of [360,375,414,430])assert.deepEqual(probe(width),[width]);
+ assert.equal(6*2*probe(null).length*2,96);
 });
 
 test('UX03 new stylesheet generation is cached consistently for offline use',()=>{

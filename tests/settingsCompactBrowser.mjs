@@ -1,3 +1,4 @@
+import {missingCases,dedicatedWidth} from './p09DedicatedWidth.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
@@ -27,10 +28,10 @@ const samples=[],failures=[];
 try{
  // Representative iPhone 16e standard and zoom widths, narrow viewport,
  // medium screen, desktop, both languages and 100/200% text scaling.
- const cases=[[320,'ja',100],[320,'ja',200],[320,'en',200],
+ const cases=missingCases([[320,'ja',100],[320,'ja',200],[320,'en',200],
   [375,'ja',200],[390,'ja',100],[390,'ja',200],
   [390,'en',100],[390,'en',200],[414,'ja',200],
-  [768,'ja',200],[768,'en',200],[1440,'ja',100],[1440,'en',100]];
+  [768,'ja',200],[768,'en',200],[1440,'ja',100],[1440,'en',100]]);
  for(const [width,language,font] of cases){
   const ctx=await browser.newContext({viewport:{width,height:width>=1024?900:844},locale:language==='en'?'en-US':'ja-JP',reducedMotion:'reduce',serviceWorkers:'block'});
   const page=await ctx.newPage(),errors=[];page.setDefaultTimeout(9000);page.setDefaultNavigationTimeout(14000);
@@ -73,7 +74,7 @@ try{
    assert.equal(await rootNode.locator('[data-settings-language="ja"]').count(),1);
    assert.equal(await rootNode.locator('[data-settings-language="en"]').count(),1);
    const snap=engine+'-'+language+'-'+width+'-'+font;
-   if([320,390,414].includes(width)&&([320,390].includes(width)||font===100)){
+   if(dedicatedWidth!==null||([320,390,414].includes(width)&&([320,390].includes(width)||font===100))){
     await page.screenshot({path:resolve(out,snap+'-overview.png'),fullPage:true,animations:'disabled'});
    }
    const profile=rootNode.locator('.s2-panel[data-settings-tone="mint"] details.s2-item').first();
@@ -90,7 +91,7 @@ try{
     statusBounds.x+statusBounds.width<=chevronBounds.x+2&&chevronBounds.x+chevronBounds.width<=width+2,
     'single Optional sits at Profile right without clipping '+JSON.stringify({width,language,font,statusBounds,chevronBounds}));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'expanded profile must not overflow');
-   if(width===390&&font===200)await page.screenshot({path:resolve(out,snap+'-profile.png'),fullPage:true,animations:'disabled'});
+   if(dedicatedWidth!==null||(width===390&&font===200))await page.screenshot({path:resolve(out,snap+'-profile.png'),fullPage:true,animations:'disabled'});
    await profileHeader.click();
    const backup=rootNode.locator('details.s2-item').filter({has:page.locator('[data-dm-export]')});
    await backup.locator('summary').first().click();
@@ -103,7 +104,7 @@ try{
    if(language==='en'){
     await page.waitForFunction(()=>document.querySelector('[data-dm-export]')?.closest('.dm-section')?.textContent?.includes('Save activity records'),null,{timeout:5000});
    }
-   if(width===390&&font===200)await page.screenshot({path:resolve(out,snap+'-backup.png'),fullPage:true,animations:'disabled'});
+   if(dedicatedWidth!==null||(width===390&&font===200))await page.screenshot({path:resolve(out,snap+'-backup.png'),fullPage:true,animations:'disabled'});
    await backup.locator('details.dm-details').first().locator('summary').click();
    assert.equal(await backup.locator('details.dm-details').first().evaluate(e=>e.open),true);
    await backup.locator('summary').first().click();
@@ -123,7 +124,7 @@ try{
    assert.equal(await deletion.locator('[data-dm-delete-confirm]').isEnabled(),true,'both confirmation steps required');
    await deletion.locator('[data-dm-delete-agree]').uncheck();
    assert.equal(await deletion.locator('[data-dm-delete-confirm]').isDisabled(),true,'revoke consent disables deletion');
-   if(width===390&&font===200)await page.screenshot({path:resolve(out,snap+'-delete.png'),fullPage:true,animations:'disabled'});
+   if(dedicatedWidth!==null||(width===390&&font===200))await page.screenshot({path:resolve(out,snap+'-delete.png'),fullPage:true,animations:'disabled'});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'expanded controls must not introduce horizontal overflow');
    assert.deepEqual(errors,[]);
    samples.push({language,width,font,title:layout.title,help:layout.help,overview:layout.documentWidth,keyword:word});

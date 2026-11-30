@@ -1,3 +1,4 @@
+import {dedicatedWidth} from './p09DedicatedWidth.mjs';
 import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
@@ -13,7 +14,7 @@ const phoneUA='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKi
 const rows=[],failures=[];
 const geometry=page=>page.evaluate(()=>{const box=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,font:s.fontSize,scroll:e.scrollWidth,client:e.clientWidth,text:(e.innerText||'').slice(0,300)}};return {width:innerWidth,doc:document.documentElement.scrollWidth,root:getComputedStyle(document.documentElement).fontSize,controls:[...document.querySelectorAll('.cp-edit button,.cp-check,.cp-label,.cp-description,.cp-preview-top button,.lc-lesson,.lc-interaction,.s2-item>summary,.s2-item-copy small,[data-gps-action],.gps-live-info')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(box)}});
 const shareOnly=process.env.RUNNING_APP_SHARE_ONLY==='1';
-try{for(const lang of ['ja','en'])for(const width of (shareOnly?[390]:[320,390,768,1440]))for(const font of (shareOnly?[200]:[100,200])){
+try{for(const lang of ['ja','en'])for(const width of (dedicatedWidth!==null?[dedicatedWidth]:shareOnly?[390]:[320,390,768,1440]))for(const font of (dedicatedWidth!==null?([320,768,1440].includes(width)?[100,200]:[100]):shareOnly?[200]:[100,200])){
  const key=lang+'-'+width+'-'+font,ctx=await browser.newContext({viewport:{width,height:844},locale:lang==='en'?'en-US':'ja-JP',reducedMotion:'reduce',serviceWorkers:'block'}),page=await ctx.newPage();
  await ctx.addInitScript(l=>{localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:l}));localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:l,textSize:'standard',motion:'system'}));},lang);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));

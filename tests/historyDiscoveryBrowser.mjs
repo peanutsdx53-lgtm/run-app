@@ -1,3 +1,4 @@
+import {auditWidths,dedicatedWidth} from './p09DedicatedWidth.mjs';
 /** UX-013: actual SPA and IndexedDB search/month discovery acceptance.
  * Uses isolated browser profiles and self-entered test records, never production user data.
  */
@@ -21,7 +22,7 @@ const out=resolve(root,'audit-output','history-discovery-'+engine);
 await mkdir(out,{recursive:true});
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
 const host='http://127.0.0.1:4316/#/',results=[];
-async function capture(page,width,label){
+async function capture(page,width,label,lang='ja'){
  const metrics=await page.evaluate(()=>{
  const root=document.querySelector('#activity-history')?.shadowRoot;
  const controls=[...(root?.querySelectorAll('.hx-scope button')||[])];
@@ -36,14 +37,14 @@ async function capture(page,width,label){
   assert.ok(metrics.scopeTouchHeights.length===2&&metrics.scopeTouchHeights.every(h=>h>=43.5),'44px scope targets '+JSON.stringify(metrics.scopeTouchHeights));
   assert.ok(metrics.bounds.every(b=>b.left>=-3&&b.right<=width+3),'history panels inside viewport '+label+': '+JSON.stringify(metrics.bounds));
  }
- const filename=engine+'-'+width+'-'+label+'.png';
+ const filename=engine+'-'+(dedicatedWidth!==null?lang+'-':'')+width+'-'+label+'.png';
  await page.screenshot({path:resolve(out,filename),fullPage:true,animations:'disabled'});
- results.push({width,label,filename,...metrics});
+ results.push({width,lang,label,filename,...metrics});
 }
 try{
- for(const width of [320,390,1440]){
-  const ctx=await browser.newContext({viewport:{width,height:width===1440?900:844},locale:'ja-JP',reducedMotion:'reduce'});
-  await ctx.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+ for(const width of auditWidths([320,390,1440]))for(const lang of (dedicatedWidth===null?['ja']:[...([320,390,1440].includes(width)?[]:['ja']),'en'])){
+  const ctx=await browser.newContext({viewport:{width,height:width===1440?900:844},locale:lang==='en'?'en-US':'ja-JP',reducedMotion:'reduce'});
+  await ctx.addInitScript(language=>{localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language}));localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language,textSize:'standard',motion:'system'}));},lang);
   const page=await ctx.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   const old=new Date();old.setDate(15);old.setMonth(old.getMonth()-2);
@@ -54,8 +55,9 @@ try{
   await page.goto(host+'history',{waitUntil:'networkidle'});
   const rootSel=page.locator('#activity-history');
   await rootSel.waitFor();
+  await page.waitForFunction(l=>document.documentElement.lang===l,lang);
   await rootSel.locator('.empty[data-history-unconnected="false"]').waitFor({state:'visible',timeout:12000});
-  assert.match(await rootSel.locator('.empty').innerText(),/保存した記録はまだありません/);
+  await rootSel.locator('.empty').filter({hasText:lang==='en'?/No Saved Records Yet/:/保存した記録はまだありません/}).waitFor();
   assert.equal(await rootSel.locator('[data-select-id]').count(),0,'never synthesize history');
   const cal=rootSel.locator('.hx-calendar-fold');
   assert.equal(await cal.evaluate(el=>el.open),width>870,'mobile calendar folded, desktop expanded');
@@ -63,7 +65,7 @@ try{
    assert.equal(await cal.locator('summary').isVisible(),true,'date search remains immediately available');
    assert.ok(await cal.locator('summary').evaluate(el=>el.getBoundingClientRect().height)>=43.5);
   }
-  await capture(page,width,'01-no-saved-records');
+  await capture(page,width,'01-no-saved-records',lang);
   await page.goto(host+'record',{waitUntil:'networkidle'});
   await page.locator('[data-draft="date"]').fill(date);
   await page.locator('[data-draft="distance"]').fill('4.5');
@@ -84,41 +86,41 @@ try{
   await page.goto(host+'history',{waitUntil:'networkidle'});
   await rootSel.waitFor();
   await rootSel.locator('.empty[data-history-unconnected="false"]').waitFor({state:'visible',timeout:12000});
-  assert.match(await rootSel.locator('.empty').innerText(),/この月の記録はありません/);
-  assert.match(await rootSel.locator('.empty').innerText(),/別の月に保存済み/);
-  await capture(page,width,'02-other-month-exists');
+  await rootSel.locator('.empty').filter({hasText:lang==='en'?/No Records This Month/:/この月の記録はありません/}).waitFor();
+  await rootSel.locator('.empty').filter({hasText:lang==='en'?/Some saved records are in other months/:/別の月に保存済み/}).waitFor();
+  await capture(page,width,'02-other-month-exists',lang);
   const recent=rootSel.locator('.hx-recent-shortcut[data-history-recent]');
   assert.equal(await recent.count(),1,'recent records remain reachable above the large calendar');
   assert.equal(await recent.getAttribute('data-history-scope'),null,'shortcut is not a period-filter option');
   assert.equal(await rootSel.locator('.hx-scope [data-history-scope]').count(),2,'exactly two period filters remain');
   await recent.click();
-  assert.match(await rootSel.locator('.hx-active-conditions').innerText(),/全期間を表示/);
+  await rootSel.locator('.hx-active-conditions').filter({hasText:lang==='en'?/All Dates/:/全期間を表示/}).waitFor();
   assert.equal(await rootSel.locator('[data-open-record]').count(),0,'recent shortcut must not select a run implicitly');
   await rootSel.locator('.hx-scope [data-history-scope="all"]').click();
   await rootSel.locator('[data-select-id="'+runId+'"]').waitFor({state:'visible'});
-  assert.match(await rootSel.locator('.hx-entry-month').innerText(),new RegExp(String(old.getFullYear())+'年'));
-  await capture(page,width,'03-all-months');
+  assert.match(await rootSel.locator('.hx-entry-month').innerText(),new RegExp(String(old.getFullYear())+(lang==='en'?'':'年')));
+  await capture(page,width,'03-all-months',lang);
   const input=rootSel.locator('#hx-search');
   await input.fill('月をまたぐ検索用');
   assert.equal(await input.evaluate(el=>el===el.getRootNode().activeElement),true,'search input should retain keyboard focus');
   assert.equal(await rootSel.locator('[data-select-id]').count(),1);
-  assert.match(await rootSel.locator('.hx-active-conditions').innerText(),/検索語/);
+  await rootSel.locator('.hx-active-conditions').filter({hasText:lang==='en'?/Keyword/:/検索語/}).waitFor();
   assert.match(await rootSel.locator('.hx-active-conditions').innerText(),/月をまたぐ検索用/);
-  await capture(page,width,'04-search-match');
+  await capture(page,width,'04-search-match',lang);
   await input.fill('存在しない文字列');
   assert.equal(await rootSel.locator('[data-select-id]').count(),0);
-  assert.match(await rootSel.locator('.empty').innerText(),/全期間で一致する記録はありません/);
-  await capture(page,width,'05-search-no-match');
+  await rootSel.locator('.empty').filter({hasText:lang==='en'?/No Matching Records Across All Dates/:/全期間で一致する記録はありません/}).waitFor();
+  await capture(page,width,'05-search-no-match',lang);
   await input.fill('');
   await rootSel.locator('[data-select-id="'+runId+'"]').click();
   assert.equal(await rootSel.locator('[data-open-record]').isEnabled(),true);
   assert.equal(await rootSel.locator('.selected-footer .hx-record-id').count(),0,'internal saved ID must not appear in the public history UI');
   assert.equal(await rootSel.locator('[data-select-id="'+runId+'"]').count(),1,'selection retains the exact saved ID internally');
-  await capture(page,width,'06-selected-run');
+  await capture(page,width,'06-selected-run',lang);
   await rootSel.locator('[data-open-record]').click();
   await page.waitForFunction((id)=>location.hash.includes(encodeURIComponent(id)),runId);
   await page.locator('#activity-result').waitFor({state:'visible'});
-  await capture(page,width,'07-selected-result');
+  await capture(page,width,'07-selected-result',lang);
   await page.goto(host+'history',{waitUntil:'networkidle'});
   await rootSel.locator('[data-history-scope="month"]').click();
   await rootSel.locator('[data-jump-month="'+month+'"]').click();
@@ -131,20 +133,20 @@ try{
    assert.equal(await rootSel.locator('[data-select-id="'+runId+'"]').count(),1,'selected ISO day retains exact record');
    assert.equal(await rootSel.locator('[data-open-record]').count(),0,'calendar day must not select run implicitly');
   }
-  assert.match(await rootSel.locator('.month-nav').innerText(),new RegExp(String(old.getFullYear())+'年'));
+  assert.match(await rootSel.locator('.month-nav').innerText(),new RegExp(String(old.getFullYear())+(lang==='en'?'':'年')));
   assert.equal(await rootSel.locator('[data-select-id="'+runId+'"]').count(),1);
   assert.equal(await rootSel.locator('[data-history-scope="month"]').getAttribute('aria-pressed'),'true');
-  await capture(page,width,'08-jump-to-record-month');
+  await capture(page,width,'08-jump-to-record-month',lang);
   await page.reload({waitUntil:'networkidle'});
   await rootSel.waitFor();
   await rootSel.locator('.hx-scope [data-history-scope="all"]').click();
   assert.equal(await rootSel.locator('[data-select-id="'+runId+'"]').count(),1,'reload retains IndexedDB record');
-  await capture(page,width,'09-reload-all-months');
+  await capture(page,width,'09-reload-all-months',lang);
   assert.deepEqual(errors,[],'no script errors');
   await ctx.close();
   // An independent profile with only a rest day must not synthesize a run or result.
-  const restCtx=await browser.newContext({viewport:{width,height:width===1440?900:844},locale:'ja-JP',reducedMotion:'reduce'});
-  await restCtx.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  const restCtx=await browser.newContext({viewport:{width,height:width===1440?900:844},locale:lang==='en'?'en-US':'ja-JP',reducedMotion:'reduce'});
+  await restCtx.addInitScript(language=>{localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language}));localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language,textSize:'standard',motion:'system'}));},lang);
   const restPage=await restCtx.newPage(),restErrors=[];
   restPage.on('pageerror',e=>restErrors.push(e.message));
   await restPage.goto(host+'record',{waitUntil:'networkidle'});
@@ -152,7 +154,7 @@ try{
   await restPage.locator('[data-draft="date"]').fill(date);
   await restPage.locator('[data-open-record-review]').click();
   await restPage.locator('[data-record-review]').waitFor();
-  assert.match(await restPage.locator('[data-record-review]').innerText(),/走行の結果画面は表示しません/);
+  await restPage.locator('[data-record-review]').filter({hasText:lang==='en'?/No running-results screen is displayed/:/走行の結果画面は表示しません/}).waitFor();
   await restPage.locator('[data-rest-day-save]').click();
   const restHistory=restPage.locator('#activity-history');await restHistory.waitFor();
   await restHistory.locator('.hx-scope [data-history-scope="all"]').click();
@@ -161,26 +163,26 @@ try{
   const restItem=restHistory.locator('[data-select-id^="rest-v1-"]');
   assert.equal(await restItem.count(),1,'rest-only profile has one rest record');
   assert.equal(await restHistory.locator('[data-open-record]').count(),0);
-  await capture(restPage,width,'10-rest-only');
+  await capture(restPage,width,'10-rest-only',lang);
   await restItem.click();
   const restNotice=restHistory.locator('.selected-footer .pill');
   await restNotice.waitFor({state:'visible'});
-  assert.match(await restNotice.innerText(),/休養日：走行結果・参考値なし/);
+  if(lang==='ja')assert.match(await restNotice.innerText(),/休養日：走行結果・参考値なし/);else await restNotice.filter({hasText:/Rest Day: No Running Results or Reference Values/i}).waitFor();
   assert.equal(await restHistory.locator('.selected-footer .hx-record-id').count(),0,'rest record ID is not exposed in user-facing copy');
   assert.equal(await restHistory.locator('[data-select-id^="rest-v1-"]').count(),1,'the selected rest record keeps its internal ID');
   assert.equal(await restHistory.locator('[data-open-record]').count(),0,'rest selection must not open running result');
-  await capture(restPage,width,'11-rest-selected');
+  await capture(restPage,width,'11-rest-selected',lang);
   await restPage.reload({waitUntil:'networkidle'});
   await restHistory.waitFor();
   await restHistory.locator('.hx-scope [data-history-scope="all"]').click();
   assert.equal(await restHistory.locator('[data-select-id^="rest-v1-"]').count(),1,'rest survives reload without adding a run');
   const savedRuns=await restPage.evaluate(async()=>{const {readCanonical}=await import('/ui/manualRunCanonical.js');return (await readCanonical()).read.records.length;});
   assert.equal(savedRuns,0,'rest-only profile must have zero manual runs');
-  await capture(restPage,width,'12-rest-reloaded');
+  await capture(restPage,width,'12-rest-reloaded',lang);
   assert.deepEqual(restErrors,[],'rest-only profile page errors');
   await restCtx.close();
  }
- console.log('PASS '+engine+' history search, month jump, saved run and reload at 320/390/1440');
+ console.log('PASS '+engine+' history search, month jump, saved run and reload '+JSON.stringify({widths:auditWidths([320,390,1440]),captures:results.length}));
 }finally{
  await writeFile(resolve(out,engine+'-metrics.json'),JSON.stringify(results,null,2));
  await browser.close();await new Promise(done=>server.close(done));
