@@ -46,6 +46,105 @@ try{
   await page.locator('[data-xc-action="record"]').click();await page.locator('[data-unlink]').click();await page.waitForFunction(()=>document.querySelector('.xc-evidence')?.dataset.xcState==='none');assert.doesNotMatch(page.url(),/record=/);
   await page.locator('[data-xc-lesson="pace-basics"]').click();await page.locator('.lc-root').waitFor();await page.locator('[data-lc-explore]').click();await page.locator('.xc-root').waitFor();assert.equal(await state(),'none');
   await go(await href('felt-fatigue','run-v1-33333333-3333-4333-8333-333333333333'),topic('felt-fatigue'));assert.equal(await state(),'missing');assert.equal(await page.locator('[data-xc-action="note"]').isDisabled(),true);
+  // P07 acceptance: explicit comparison, persisted GPS source isolation, stale confirmation.
+  await go(await href('saved-comparison',first),topic('saved-comparison'));
+  const compare=page.locator('.xc-evidence');
+  const compareLink=()=>compare.locator('a[href*="view=compare"]');
+  assert.equal(await compareLink().count(),0,'no implicit comparison');
+  await compare.locator('[data-xc-action="compare"]').click();
+  assert.equal(await page.locator('dialog [data-run-index]').count(),1,'self excluded');
+  await page.locator('dialog [data-run-index]').filter({hasText:'2026-10-21'}).click();
+  await compareLink().waitFor();
+  assert.match(await compare.innerText(),/4\.00 km → 5\.00 km/);
+  const comparisonQuery=new URLSearchParams((await compareLink().getAttribute('href')).split('?')[1]);
+  assert.equal(comparisonQuery.get('record'),first);assert.equal(comparisonQuery.get('compare'),second);
+  await page.screenshot({path:resolve(dir,lang+'-'+width+'-explicit-comparison.png'),fullPage:true});
+  await page.reload({waitUntil:'networkidle'});await page.locator(topic('saved-comparison')).waitFor();
+  assert.match(await compare.innerText(),/4\.00 km → 5\.00 km/);
+  await compare.locator('[data-xc-action="compare"]').click();await page.locator('dialog [data-unlink]').click();
+  assert.equal(await compareLink().count(),0,'comparison cleared');
+  const compareRoute=await href('saved-comparison',first);
+  for(const bad of [first,'run-v1-33333333-3333-4333-8333-333333333333']){
+   await page.goto(base+compareRoute+'&compare='+encodeURIComponent(bad),{waitUntil:'networkidle'});await page.locator(topic('saved-comparison')).waitFor();
+   assert.equal(await compareLink().count(),0,'invalid pair must not substitute a record');
+   assert.doesNotMatch(await compare.innerText(),/4\.00 km → 5\.00 km/);
+  }
+  assert.equal((await canonical()).raw,raw);
+  console.log('P07 explicit comparison PASS',name,lang,width);
+
+  const gps=await page.evaluate(async()=>{
+   const g=await import('/ui/gpsReplayIndexedDbStore.js');
+   const track=[0,.0125,.025].map((km,i)=>({lat:37.501+i*.00005,lon:139.91,ele:null,altitudeAccuracy:null,altitudeQuality:'missing',km,t:1700000000000+i*5000,breakBefore:i===0,activity:'RUNNING'}));
+   const session={phase:'finished',activity:'RUNNING',distanceM:25,elapsedMs:10000,accepted:3,rejected:0,track,trackSimplified:false,replayTrack:track.map(p=>({t:p.t,km:p.km,breakBefore:p.breakBefore})),replayTrackAvailable:true,flags:[{id:'flag-000001',t:track[1].t,km:track[1].km,lat:track[1].lat,lon:track[1].lon,note:'PRIVATE-GPS-MARKER-P07'}]};
+   const saved=await g.saveGpsV2Run(session,{saveDetails:true,date:'2026-10-25',experience:{rofBefore:0,rofAfter:null,beforeCapturedAt:null,afterCapturedAt:null,memo:'',surface:'track'}});
+   if(!saved.ok)throw Error('GPS fixture save failed: '+saved.reason);
+   const read=await g.readGpsV2RunById(saved.summary.id);if(!read.ok||!read.found||!read.detail)throw Error('GPS fixture read failed');
+   return {id:saved.summary.id,original:JSON.stringify(read)};
+  });
+  const beforeGpsNotes=await notes();
+  await page.reload({waitUntil:'networkidle'});await page.locator(topic('saved-comparison')).waitFor();
+  await page.locator('.xc-evidence [data-xc-action="compare"]').click();
+  assert.equal(await page.locator('dialog [data-run-index]').count(),1,'GPS excluded from manual pair');
+  await page.locator('dialog [data-close]').click();
+  await go(await href('practice-during',first),topic('practice-during'));
+  await page.locator('.xc-evidence [data-xc-action="record"]').click();
+  await page.locator('dialog [data-run-index]').filter({hasText:'2026-10-25'}).click();
+  await page.waitForFunction(id=>new URLSearchParams(location.hash.split('?')[1]).get('record')===id,gps.id);
+  await page.waitForFunction(()=>document.querySelector('.xc-record-context')?.textContent.includes('2026-10-25'));
+  assert.equal(await state(),'ready');
+  assert.match(await page.locator('.xc-record-context').innerText(),/GPS/);
+  assert.equal(await page.locator('.xc-record-context a').getAttribute('href'),'#/result?gps='+gps.id);
+  assert.equal(await page.locator('[data-xc-action="note"]').isDisabled(),true);
+  assert.doesNotMatch(await page.locator('#app').innerText(),/PRIVATE-GPS-MARKER-P07/);
+  await page.locator('[data-xc-action="reveal"]').click();
+  await page.locator('.xc-evidence [data-user-authored]').filter({hasText:'PRIVATE-GPS-MARKER-P07'}).waitFor();
+  assert.equal(await page.locator('[data-xc-action="note"]').isDisabled(),true);
+  await page.screenshot({path:resolve(dir,lang+'-'+width+'-gps-readonly.png'),fullPage:true});
+  await go(await href('practice-during',first),topic('practice-during'));
+  await page.waitForFunction(()=>document.querySelector('.xc-record-context')?.textContent.includes('2026-10-18'));
+  assert.doesNotMatch(await page.locator('#app').innerText(),/PRIVATE-GPS-MARKER-P07/);
+  assert.deepEqual(await notes(),beforeGpsNotes);
+  assert.equal(await page.evaluate(async id=>JSON.stringify(await (await import('/ui/gpsReplayIndexedDbStore.js')).readGpsV2RunById(id)),gps.id),gps.original);
+  console.log('P07 GPS source isolation PASS',name,lang,width);
+
+  // Use a second real page and its production save function under the production
+  // lock. No storage API monkey-patch or mock lock. Keep the first page in
+  // the foreground while the second executes its real storage operation.
+  await go(await href('reference-reading',first),topic('reference-reading'));
+  const otherPage=await context.newPage();
+  try{
+   await otherPage.goto(base+'#/learning',{waitUntil:'networkidle'});await otherPage.locator('.lc-root').waitFor();
+   await page.bringToFront();await page.locator(topic('reference-reading')).waitFor();
+   await page.locator('[data-xc-note]').fill('STALE-P07-DRAFT');await page.locator('[data-xc-action="note"]').click();await page.locator('#inquiry-save').waitFor();
+   const winner=await otherPage.evaluate(async id=>{
+    const [n,c,lock]=await Promise.all([import('/ui/explorationExperience.js'),import('/ui/manualRunCanonical.js'),import('/ui/manualRunLock.js')]);
+    return lock.withManualRunWriteLock(async()=>{
+     const refreshed=await c.refresh();if(!refreshed.ok)throw Error('second tab refresh failed');
+     const u=n.makeUi(localStorage);Object.assign(u,{selected:'01',topic:'距離・時間・ペース'});
+     const result=n.saveNote(u,'WINNER-P07-NOTE',{focusRunId:id,manualRuns:(await c.readCanonical()).read});
+     if(!result.ok)throw Error('second tab save failed: '+result.reason);
+     return localStorage.getItem(n.EXPLORATION_NOTE_KEY);
+    });
+   },second);
+   assert.ok(winner.includes('WINNER-P07-NOTE'));
+   assert.equal(await page.locator('#inquiry-save').count(),1,'stale confirmation must remain available for rejection test');
+   await page.locator('dialog [data-confirm]').click();
+   await page.waitForFunction(()=>document.querySelector('[data-inquiry-status]')?.textContent.trim().length>0);
+   assert.equal(await page.locator('#inquiry-save').inputValue(),'STALE-P07-DRAFT');
+   assert.match(await page.locator('[data-inquiry-status]').innerText(),lang==='en'?/Unable to verify the save/:/他の画面で変更されています/);
+   assert.equal(await page.evaluate(()=>localStorage.getItem('runload-v2-exploration-notes-v1')),winner);
+   assert.equal((await canonical()).raw,raw);
+   await page.screenshot({path:resolve(dir,lang+'-'+width+'-stale-confirmation.png'),fullPage:true});
+   await page.locator('dialog [data-close]').click();
+   // Remove only the synthetic second-tab note via the real note API, so the
+   // unchanged offline deletion test still sees the original single note.
+   await otherPage.evaluate(async()=>{
+    const [n,l]=await Promise.all([import('/ui/explorationExperience.js'),import('/ui/manualRunLock.js')]);
+    const result=await l.withManualRunWriteLock(()=>{const u=n.makeUi(localStorage),x=u.notes.find(x=>x.text==='WINNER-P07-NOTE');return !!x&&n.deleteNote(u,x.id);});if(result!==true)throw Error('fixture cleanup failed');
+   });
+   assert.deepEqual(await notes(),beforeGpsNotes);
+   console.log('P07 stale confirmation PASS',name,lang,width);
+  }finally{await otherPage.close();}
   await go(await href('reference-reading',first),topic('reference-reading'));await page.locator('[data-xc-region="R05"]').click();await page.screenshot({path:resolve(dir,`${lang}-${width}-explore.png`),fullPage:true});
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:40000});// WebKit's context offline emulation raises an internal navigation error before the app runs.
   // Independently test real origin loss without a mocked response or a different worker.
