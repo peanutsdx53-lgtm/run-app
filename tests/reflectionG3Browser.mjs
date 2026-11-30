@@ -71,29 +71,30 @@ try{
    await review.click();
    await page.waitForURL(u=>u.hash.includes('memories=1'));
    stage='await explicit run-scoped memory dialog';
-   const modal=page.locator('.ex-dialog');await modal.waitFor({state:'visible'});
+   const modal=page.locator('.inquiry-dialog');await modal.waitFor({state:'visible'});
    assert.match(await modal.innerText(),/NOTE_FOR_EXACT_A/);
    assert.match(await modal.innerText(),/LEGACY_NO_TOPIC_FOR_A/);
    assert.ok(!(await modal.innerText()).includes('OTHER_RUN_B_PRIVATE'),'B must not leak into run A dialog');
    assert.ok(!(await modal.innerText()).includes('UNLINKED_OLD_NOTE'),'unlinked must not be reattached to A');
    assert.ok(!(await modal.innerText()).includes('ORPHAN_NO_PARENT'),'orphan must not be rebound to A');
    stage='edit same-run memo';
-   await page.locator('[data-ex-edit="g3-note-a"]').click();
-   const relation=page.locator('[data-ex-note-relation]');
+   await modal.locator('article').filter({hasText:'NOTE_FOR_EXACT_A'}).locator('[data-note-edit]').click();
+   const relation=page.locator('[data-note-relation]');
    await relation.waitFor({state:'visible'});
-   await page.waitForFunction(lang=>document.querySelector('[data-ex-note-relation]')?.innerText.includes(lang==='en'?'Linked activity:':'関連する走行記録：'),language);
+   await page.waitForFunction(lang=>document.querySelector('[data-note-relation]')?.innerText.includes(lang==='en'?'Linked activity:':'関連する走行記録：'),language);
    assert.equal(await relation.locator('time').innerText(),'2026-11-15');
    const editText=await modal.innerText();
    assert.ok(!editText.includes(savedId)&&!editText.includes(otherId)&&!editText.includes('g3-note-a'),'internal identifiers are never visible in note editor');
    assert.doesNotMatch(editText,/元の走行ID|メモID|Original Run ID|Note ID/i);
    await page.screenshot({path:resolve(out,engine+'-'+language+'-'+width+'-'+zoom+'-note-edit.png'),fullPage:true,animations:'disabled'});
-   await page.locator('#ex-note-edit').fill('A_REVISED_BY_THE_USER');
-   await page.locator('[data-ex-action="save-edited-note"]').click();
+   await page.locator('#inquiry-edit').fill('A_REVISED_BY_THE_USER');
+   await page.locator('dialog [data-confirm]').click();
    await page.waitForFunction(id=>{
     try{const n=JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]').find(n=>n.id==='g3-note-a');return n?.recordId===id&&n?.text==='A_REVISED_BY_THE_USER'&&n.revisions?.[0]?.text==='NOTE_FOR_EXACT_A'}catch{return false}
    },savedId);
-   await page.locator('[data-ex-action="close"]').click();
-   await page.locator('.ex-record-return a[href^="#/result?record="]').click();
+   await modal.locator('article').filter({hasText:'A_REVISED_BY_THE_USER'}).waitFor();
+   await page.locator('dialog [data-close]').click();
+   await page.locator('.xc-record-context a[href^="#/result?record="]').click();
    await page.waitForURL(u=>u.hash.startsWith('#/result?record='));
    await summary.waitFor({state:'visible'});
    assert.equal(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('record'),savedId,'exact same result after edit');
@@ -107,19 +108,19 @@ try{
    assert.ok(!historyText.includes('OTHER_RUN_B_PRIVATE')&&!historyText.includes('A_REVISED_BY_THE_USER'),'history never auto-discloses memo body');
    stage='open review from history';
    await page.locator('[data-open-reflections]').click();
-   await page.locator('.ex-dialog').waitFor({state:'visible'});
-   assert.match(await page.locator('.ex-dialog').innerText(),/A_REVISED_BY_THE_USER/);
-   assert.ok(!(await page.locator('.ex-dialog').innerText()).includes('OTHER_RUN_B_PRIVATE'));
+   await page.locator('.inquiry-dialog').waitFor({state:'visible'});
+   assert.match(await page.locator('.inquiry-dialog').innerText(),/A_REVISED_BY_THE_USER/);
+   assert.ok(!(await page.locator('.inquiry-dialog').innerText()).includes('OTHER_RUN_B_PRIVATE'));
    // User can explicitly view all historical notes from general inquiry; missing parents retain identity.
    stage='open global all-notes view';
    await page.goto(origin+'#/exploration-tree?category=01&topic='+encodeURIComponent('気付きと次の確認')+'&memories=1',{waitUntil:'networkidle'});
-   await page.locator('.ex-dialog').waitFor({state:'visible'});
-   const all=await page.locator('.ex-dialog').innerText();
+   await page.locator('.inquiry-dialog').waitFor({state:'visible'});
+   const all=await page.locator('.inquiry-dialog').innerText();
    assert.match(all,/OTHER_RUN_B_PRIVATE/);assert.match(all,/UNLINKED_OLD_NOTE/);assert.match(all,/ORPHAN_NO_PARENT/);
    assert.deepEqual(errors,[],'no browser runtime exception');
    successes.push({width,language,zoom,selectedRunOnly:true,legacyVisible:true,revisionKept:true,historyLinked:true,orphanNotRebound:true});
   }catch(e){
-   const context=await page.evaluate(()=>({hash:location.hash,explore:!!document.querySelector('.ex-page'),dialog:!!document.querySelector('.ex-dialog'),invalid:document.querySelector('[data-ex-inquiry-error]')?.innerText||'',text:(document.querySelector('#app')?.innerText||'').slice(0,600)})).catch(()=>null);
+   const context=await page.evaluate(()=>({hash:location.hash,explore:!!document.querySelector('.xc-root'),dialog:!!document.querySelector('.inquiry-dialog'),invalid:document.querySelector('[data-ex-inquiry-error]')?.innerText||'',text:(document.querySelector('#app')?.innerText||'').slice(0,600)})).catch(()=>null);
    failures.push({width,language,zoom,stage,context,error:String(e)});
   }finally{await ctx.close();}
  }

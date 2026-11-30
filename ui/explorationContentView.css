@@ -9,3 +9,6 @@
 
 /* Header help remains in the upper-right position at large text sizes. */
 .xc-top{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;gap:.6rem}.xc-top>div{min-width:0}.xc-top>button{grid-column:1/-1;justify-self:start;max-width:100%;white-space:normal!important}.xc-top>.rl-screen-help>p{width:min(320px,calc(100vw - 64px))!important;max-width:calc(100vw - 64px)!important}
+
+/* At 200% text the application shell and panel consume additional space. */
+@media(max-width:400px){.xc-top>.rl-screen-help>p{width:min(320px,calc(100vw - 96px))!important;max-width:calc(100vw - 96px)!important}}
