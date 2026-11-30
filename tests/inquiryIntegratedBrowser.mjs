@@ -23,7 +23,7 @@ try{
   const go=async(hash,sel)=>{await page.evaluate(h=>{location.hash=h},hash);await page.locator(sel).first().waitFor();};
   const topic=(id)=>`[data-xc-article="${id}"]`;
   const state=()=>page.locator('.xc-evidence').getAttribute('data-xc-state');
-  const notes=()=>page.evaluate(async()=>{const n=await import('/ui/explorationExperience.js');return JSON.parse(localStorage.getItem(n.EXPLORATION_NOTE_KEY)||'[]')});
+  const notes=()=>page.evaluate(async()=>{const n=await import('/ui/inquiryNotes.js');return JSON.parse(localStorage.getItem(n.EXPLORATION_NOTE_KEY)||'[]')});
   const canonical=()=>page.evaluate(async()=>{const c=await import('/ui/manualRunCanonical.js');const r=await c.readCanonical();if(!r.ok)throw Error('canonical read failed');return {raw:r.raw,count:r.read?.records?.length};});
   const save=(date,distance,rofBefore)=>page.evaluate(async({date,distance,rofBefore})=>{const [c,m]=await Promise.all([import('/ui/manualRunCanonical.js'),import('/ui/manualRunStore.js')]);const opened=await c.refresh();if(!opened.ok)throw Error('refresh failed');const r=await c.mutate(s=>m.saveManualRun(s,{date,distance:String(distance),hours:'',minutes:'30',seconds:'',rofBefore,rofAfter:null,steps:'',stepsProvenance:'UNKNOWN',activityGait:'RUNNING',runningFormat:'UNKNOWN',memo:'',shoeName:'',courseName:''}));if(!r.ok)throw Error(r.reason||'save failed');return r.record.id;},{date,distance,rofBefore});
   const href=(id,record=null)=>page.evaluate(async({id,record})=>{const m=await import('/ui/inquiryIntegration.js');return m.inquiryHref(record?{sourceType:'MANUAL',recordId:record}:null,id)},{id,record});
@@ -46,6 +46,53 @@ try{
   await page.locator('[data-xc-action="record"]').click();await page.locator('[data-unlink]').click();await page.waitForFunction(()=>document.querySelector('.xc-evidence')?.dataset.xcState==='none');assert.doesNotMatch(page.url(),/record=/);
   await page.locator('[data-xc-lesson="pace-basics"]').click();await page.locator('.lc-root').waitFor();await page.locator('[data-lc-explore]').click();await page.locator('.xc-root').waitFor();assert.equal(await state(),'none');
   await go(await href('felt-fatigue','run-v1-33333333-3333-4333-8333-333333333333'),topic('felt-fatigue'));assert.equal(await state(),'missing');assert.equal(await page.locator('[data-xc-action="note"]').isDisabled(),true);
+  // P08: use the real annotation writer, then explicitly reveal only that exact run.
+  const laterBody='P08-LATER-BODILY-OBSERVATION';
+  const writeBody=async(action)=>page.evaluate(async({id,action,laterBody})=>{
+   const ref={sourceType:'MANUAL',recordId:id};
+   const [editor,core]=await Promise.all([import('/ui/annotationEditor.js'),import('/ui/annotationEditorCore.js')]);
+   const prior=await editor.inspectPostHoc(ref,'bodyObservation');if(!prior.ok)throw Error('annotation read failed');
+   const options={declaredPhase:'AFTER',timeBasis:'RECALLED',latest:prior.value.latest||null};
+   const request=core.makePostHocRequest(ref,'bodyObservation',action,prior.value.status,action==='RETRACT'?null:{text:laterBody},options);
+   if(!request.ok)throw Error(request.reason);const saved=await editor.commitPostHocRequest(request.request);if(!saved.ok)throw Error(saved.reason);
+   return (await editor.inspectPostHoc(ref,'bodyObservation')).value.status;
+  },{id:first,action,laterBody});
+  assert.equal(await writeBody('ADD'),'ACTIVE');
+  await go(await href('body-movement',first),topic('body-movement'));
+  assert.doesNotMatch(await page.locator('#inquiry-root').innerText(),/P08-LATER-BODILY-OBSERVATION/);
+  await page.locator('[data-xc-action="reveal"]').click();
+  await page.locator('.xc-evidence [data-user-authored]').filter({hasText:laterBody}).waitFor();
+  assert.match(await page.locator('.xc-evidence').innerText(),lang==='en'?/Separately saved later observation/:/別に保存した後日追記/);
+  assert.match(await page.locator('.xc-evidence').innerText(),lang==='en'?/Retrospective report/:/過去を思い出した申告/);
+  await page.screenshot({path:resolve(dir,lang+'-'+width+'-later-body-observation.png'),fullPage:true});
+  await go(await href('body-posture',second),topic('body-posture'));
+  assert.doesNotMatch(await page.locator('#inquiry-root').innerText(),/P08-LATER-BODILY-OBSERVATION/);
+  await page.locator('[data-xc-action="reveal"]').click();
+  await page.waitForFunction(lang=>document.querySelector('.xc-evidence')?.innerText.includes(lang==='en'?'Unanswered; this does not mean no symptoms':'未回答。異常なしという意味ではありません'),lang);
+  assert.doesNotMatch(await page.locator('#inquiry-root').innerText(),/P08-LATER-BODILY-OBSERVATION/);
+  assert.equal(await writeBody('RETRACT'),'RETRACTED');
+  await go(await href('recovery-discomfort',first),topic('recovery-discomfort'));
+  await page.locator('[data-xc-action="reveal"]').click();
+  await page.waitForFunction(lang=>document.querySelector('.xc-evidence')?.innerText.includes(lang==='en'?'Withdrawn':'撤回済み'),lang);
+  assert.doesNotMatch(await page.locator('#inquiry-root').innerText(),/P08-LATER-BODILY-OBSERVATION/);
+  assert.equal((await canonical()).raw,raw);
+  console.log('P08 bodily observation provenance PASS',name,lang,width);
+  // P08: a rest declaration is separate from a run, including when dates match.
+  const restDate='2026-10-18',restMarkers=['P08-REST-NOTE','P08-REST-BODY','P08-REST-ENV'];
+  const restRaw=await page.evaluate(async({restDate,restMarkers})=>{const r=await import('/ui/restDayStore.js');const saved=r.saveRestDay(localStorage,{date:restDate,memo:restMarkers[0],bodyObservation:restMarkers[1],environmentNote:restMarkers[2]});if(!saved.ok)throw Error(saved.reason);return localStorage.getItem(r.REST_DAY_KEY);},{restDate,restMarkers});
+  for(const record of [null,first]){
+   await go(await href('recovery-context',record),topic('recovery-context'));
+   // The same topic can be reached through a different run reference. Wait for its exact context.
+   await page.waitForFunction(selected=>document.querySelector('.xc-evidence')?.dataset.xcState===(selected?'ready':'none'),!!record);
+   assert.doesNotMatch(await page.locator('.xc-evidence').innerText(),/P08-REST-/);
+   await page.locator('[data-xc-action="day"]').click();await page.locator('#inquiry-day').fill(restDate);await page.locator('#inquiry-kind').selectOption('rest');await page.locator('[data-day]').click();
+   const values=await page.locator('.xc-evidence [data-user-authored]').allTextContents();assert.deepEqual(values,restMarkers);
+   assert.match(await page.locator('.xc-evidence').innerText(),lang==='en'?/Personal declaration, not a measurement/:/本人による申告。走らなかったことの計測ではありません/);
+   await page.locator('[data-xc-action="day"]').click();await page.locator('#inquiry-day').fill('2026-10-19');await page.locator('[data-day]').click();assert.doesNotMatch(await page.locator('.xc-evidence').innerText(),/P08-REST-/);
+   await page.locator('[data-xc-action="day"]').click();await page.locator('[data-clear-day]').click();assert.doesNotMatch(await page.locator('.xc-evidence').innerText(),/P08-REST-/);
+  }
+  assert.equal(await page.evaluate(async()=>{const r=await import('/ui/restDayStore.js');return localStorage.getItem(r.REST_DAY_KEY);}),restRaw);assert.equal((await canonical()).raw,raw);
+  console.log('P08 explicit rest-day provenance PASS',name,lang,width);
   // P07 acceptance: explicit comparison, persisted GPS source isolation, stale confirmation.
   await go(await href('saved-comparison',second),topic('saved-comparison'));
   const compare=page.locator('.xc-evidence');
@@ -121,7 +168,7 @@ try{
    await page.bringToFront();await page.locator(topic('reference-reading')).waitFor();
    await page.locator('[data-xc-note]').fill('STALE-P07-DRAFT');await page.locator('[data-xc-action="note"]').click();await page.locator('#inquiry-save').waitFor();
    const winner=await otherPage.evaluate(async id=>{
-    const [n,c,lock]=await Promise.all([import('/ui/explorationExperience.js'),import('/ui/manualRunCanonical.js'),import('/ui/manualRunLock.js')]);
+    const [n,c,lock]=await Promise.all([import('/ui/inquiryNotes.js'),import('/ui/manualRunCanonical.js'),import('/ui/manualRunLock.js')]);
     return lock.withManualRunWriteLock(async()=>{
      const refreshed=await c.refresh();if(!refreshed.ok)throw Error('second tab refresh failed');
      const u=n.makeUi(localStorage);Object.assign(u,{selected:'01',topic:'距離・時間・ペース'});
@@ -143,7 +190,7 @@ try{
    // Remove only the synthetic second-tab note via the real note API, so the
    // unchanged offline deletion test still sees the original single note.
    await otherPage.evaluate(async()=>{
-    const [n,l]=await Promise.all([import('/ui/explorationExperience.js'),import('/ui/manualRunLock.js')]);
+    const [n,l]=await Promise.all([import('/ui/inquiryNotes.js'),import('/ui/manualRunLock.js')]);
     const result=await l.withManualRunWriteLock(()=>{const u=n.makeUi(localStorage),x=u.notes.find(x=>x.text==='WINNER-P07-NOTE');return !!x&&n.deleteNote(u,x.id);});if(result!==true)throw Error('fixture cleanup failed');
    });
    assert.deepEqual(await notes(),beforeGpsNotes);

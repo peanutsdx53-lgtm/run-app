@@ -1,48 +1,18 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {
- LEARNING_COURSES,READY_LESSON,QUIZ,paceSecondsPerKm,paceLabel,
- splitPractice,assessPartialExample,evaluateQuiz,mountLearning
-} from '../ui/learningExperience.js';
-
-assert.equal(LEARNING_COURSES.length,3);
-assert.equal(LEARNING_COURSES.filter(x=>x.ready).length,3);
-assert.equal(READY_LESSON.id,'pace-basics');
-assert.equal(READY_LESSON.version,'0.3-content-audit');
-assert.equal(QUIZ.length,4);
-assert.ok(QUIZ.every(q=>q.rationales.length===q.choices.length && q.relearn));
-assert.equal(paceSecondsPerKm(6,33*60),330);
-assert.equal(paceLabel(paceSecondsPerKm(6,33*60)),'5:30/km');
-assert.equal(paceLabel(paceSecondsPerKm(4,24*60)),'6:00/km');
-assert.equal(paceSecondsPerKm(0,600),null);
-assert.equal(paceSecondsPerKm(4,0),null);
-assert.equal(paceSecondsPerKm(NaN,600),null);
-assert.equal(paceLabel(null),'—');
-assert.deepEqual(splitPractice(5),{first:5,second:7,average:'6:00/km'});
-assert.deepEqual(splitPractice(8),{first:8,second:4,average:'6:00/km'});
-assert.equal(splitPractice(9),null);
-assert.equal(splitPractice(5.5),null);
-assert.deepEqual(assessPartialExample("4","6"),{valid:true,correct:true,feedback:"正解です。24分÷4km＝6分/km。先ほどの6km・33分の例と、同じ計算手順を使えました。"});
-assert.equal(assessPartialExample("5","6").correct,false);
-assert.equal(assessPartialExample("4","5").correct,false);
-assert.equal(assessPartialExample("","6").valid,false);
-assert.equal(assessPartialExample("4.5","6").valid,false);
-assert.deepEqual(evaluateQuiz({q1:'1',q2:'1',q3:'0',q4:'1'}).map(r=>r.correct),[true,true,true,true]);
-assert.deepEqual(evaluateQuiz({q1:'0',q2:'2',q3:'1',q4:'0'}).map(r=>r.correct),[false,false,false,false]);
-assert.deepEqual(evaluateQuiz({q1:null,q2:undefined,q3:'',q4:''}).map(r=>r.correct),[false,false,false,false]);
-const catalogue={innerHTML:''};
-mountLearning(catalogue,new URLSearchParams());
-assert.match(catalogue.innerHTML,/平均ペースと区間ペースを学ぶ/);
-assert.match(catalogue.innerHTML,/記録の出所・欠測・後日申告を学ぶ/);
-assert.doesNotMatch(catalogue.innerHTML,/原著・教材確認中/);
-assert.equal((catalogue.innerHTML.match(/研究と教材を確認しています/g)||[]).length,0);
-assert.match(catalogue.innerHTML,/きつさ・疲労感・休養を学ぶ/);
-assert.match(catalogue.innerHTML,/脚の動きと測定方法を学ぶ/);
-const invalid={innerHTML:''};
-mountLearning(invalid,new URLSearchParams('lesson=invalid'));
-assert.match(invalid.innerHTML,/この教材は利用できません/);
-assert.match(invalid.innerHTML,/学習の一覧から利用できる教材を選んでください/);
-assert.doesNotMatch(invalid.innerHTML,/学習の一覧へ戻る.*平均ペースと区間ペースを学ぶ/);
+import {LESSON_IDS,paceSeconds} from '../ui/learningContentView.js';
+import {checkLesson,markup} from './learningCurrentContract.mjs';
+assert.equal(LESSON_IDS.length,17);
+for(const lang of ['ja','en']){
+ const html=markup(null,lang);
+ assert.equal((html.match(/data-lc-open=/g)||[]).length,17);
+ assert.equal((html.match(/class="lc-panel lc-category"/g)||[]).length,5);
+ for(const id of LESSON_IDS)assert.ok(html.includes(`data-lc-open="${id}"`));
+ assert.equal(markup('invalid',lang),html,'invalid ID falls back to catalogue in view');
+}
+for(const id of ['pace-basics','record-origin-missing','running-motion-basics','effort-fatigue-recovery'])checkLesson(id);
+assert.equal(paceSeconds(6,33),330);assert.equal(paceSeconds(4,24),360);
+for(const [d,t] of [[0,10],[4,0],[NaN,20],[4,NaN],[-1,10]])assert.equal(paceSeconds(d,t),null);
 const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
 const shell=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
 const index=readFileSync(new URL('../index.html',import.meta.url),'utf8');
@@ -50,9 +20,9 @@ assert.match(app,/learning:"学習"/);
 assert.match(app,/inquiryIntegration\.mountLearn\(app\.querySelector\('#learning-root'\),location\.hash\)/);
 assert.match(app,/import \{createInquiryIntegration,inquiryTopicId\} from '\.\/ui\/inquiryIntegration\.js'/);
 assert.match(app,/href="#\/\$\{path\}"/);
-assert.match(shell,/"\.\/ui\/learningExperience\.js"/);
-assert.match(shell,/"\.\/ui\/learningExperience\.css"/);
-assert.match(index,/ui\/learningExperience\.css/);
+assert.match(shell,/"\.\/ui\/learningContentView\.js"/);
+assert.match(shell,/"\.\/ui\/learningContentView\.css"/);
+assert.match(index,/ui\/learningContentView\.css/);
 const current=index.match(/app\.js\?v=([\w-]+)/)?.[1];
 assert.ok(current,'app entry must be versioned');
 assert.ok(shell.includes('app.js?v='+current),'app entry must be precached');

@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs';
 import {RUNNING_REGION_SERIES} from '../core/runningEvidence/runningEvidenceRegistry.js';
 import {engineReferenceBodyId} from '../ui/bodyReferencePresentation.js';
 import {describeRegionEvidence} from '../ui/referenceEvidenceInfo.js';
-import {makeUi,render} from '../ui/explorationExperience.js';
+import {markup} from './inquiryCurrentContract.mjs';
+import {lesson,markup as lessonMarkup} from './learningCurrentContract.mjs';
 
 test('all 12 running regions expose their own metric, original source, source scope and reference',()=>{
  assert.equal(RUNNING_REGION_SERIES.length,12);
@@ -55,17 +56,10 @@ test('body evidence panel is additive; it does not alter calculators or storage'
  assert.doesNotMatch(body,/localStorage\.setItem\(/);
 });
 test('both fatigue lessons cite the open Japanese ROF-J validation with its scope',()=>{
- const storage={getItem:()=>null,setItem:()=>{}};
- const categories=[{id:'01',name:'走りの記録',topics:['自分が感じた疲れ']},{id:'04',name:'疲労と回復',topics:['疲れの感じ方']}];
- for(const [category,topic] of [['01','自分が感じた疲れ'],['04','疲れの感じ方']]){
-  const ui=makeUi(storage);ui.selected=category;ui.topic=topic;ui.modal='';
-  const html=render(ui,{categories,draft:{},conditions:{entries:[],canSave:true},manualRuns:{ok:true,records:[]}});
-  assert.match(html,/Suzuki・Arai（2026）/);
-  assert.doesNotMatch(html,/href="https?:/);
-  assert.match(html,/ROF-J/);
-  assert.match(html,/大学生/);
-  assert.match(html,/参考文献・研究条件/);
+ for(const id of ['felt-fatigue','fatigue-reading'])for(const lang of ['ja','en']){
+  const html=markup(id,{},lang);assert.match(html,/Suzuki.*Arai/);assert.match(html,/data-xc-lesson="effort-fatigue-recovery"/);
  }
+ const html=lessonMarkup('effort-fatigue-recovery');assert.match(html,/ROF-J/);assert.match(html,/大学生85名と運動部員35名/);assert.match(html,/運動前後の回答区分と実際の回答時刻は別/);assert.ok(lesson('effort-fatigue-recovery').sources.includes('R'));
 });
 
 // Source-scope audit: Li 2020 is not a generalizable all-beginners foot load measurement.

@@ -32,7 +32,7 @@
 .ex-page .ex-heading .ex-top-help:focus-visible{
  outline:3px solid #a4f7ed!important;outline-offset:3px!important
 }
-:is(.rl-screen-help,.rv-screen-help,.cx-screen-help,.rr-screen-help):not(.hx-ach-help)>:is(p,.lr-screen-help-content){
+:is(.rl-screen-help,.rv-screen-help,.cx-screen-help,.rr-screen-help):not(.hx-ach-help)>p{
  box-sizing:border-box!important;position:absolute!important;
  right:0!important;left:auto!important;top:calc(100% + 8px)!important;
  width:min(320px,calc(100vw - 32px))!important;

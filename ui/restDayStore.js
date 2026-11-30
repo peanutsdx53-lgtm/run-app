@@ -9,7 +9,7 @@ const isoDate=x=>{
  return v.getUTCFullYear()===y&&v.getUTCMonth()===m-1&&v.getUTCDate()===d;
 };
 const text=(x,max)=>typeof x==='string'&&x.length<=max;
-const entryOk=x=>x&&typeof x==='object'&&!Array.isArray(x)&&
+export const validRestDay=x=>x&&typeof x==='object'&&!Array.isArray(x)&&
  Object.keys(x).sort().join(',')==='bodyObservation,createdAt,date,environmentNote,id,memo,shoeName,source,type'&&
  x.id==='rest-v1-'+x.date&&isoDate(x.date)&&x.type==='rest'&&x.source==='manual'&&
  typeof x.createdAt==='string'&&Number.isFinite(Date.parse(x.createdAt))&&
@@ -22,7 +22,7 @@ export function readRestDays(storage){
   const parsed=JSON.parse(raw);
   if(!parsed||parsed.revision!==1||Object.keys(parsed).sort().join(',')!=='records,revision'||
    !Array.isArray(parsed.records)||parsed.records.length>LIMIT||
-   !parsed.records.every(entryOk))throw Error('invalid');
+   !parsed.records.every(validRestDay))throw Error('invalid');
   const dates=new Set(parsed.records.map(r=>r.date));
   if(dates.size!==parsed.records.length)throw Error('duplicate');
   return {ok:true,records:parsed.records,raw};

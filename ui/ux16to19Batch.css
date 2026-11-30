@@ -18,12 +18,12 @@
  .gps-v35 .gps-prestart-scope strong{color:#eaffff}
 }
 @media screen and (max-width:480px){
- .lr-root .lr-course{padding:12px;gap:7px}
- .lr-root .lr-course-top{gap:8px;align-items:center}
- .lr-root .lr-course-meta{min-width:0}
- .lr-root .lr-course .lr-number{overflow-wrap:break-word}
- .lr-root .lr-course p{line-height:1.45}
- .lr-root .lr-formula{padding:10px;overflow-wrap:break-word}
+
+
+
+
+
+
  .s2-page .s2-item:not(:has(.s3-profile-form))>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 9px}
  .s2-page .s2-item:not(:has(.s3-profile-form)) .s2-item-copy{grid-column:2;grid-row:1;min-width:0}
  .s2-page .s2-item:not(:has(.s3-profile-form)) .s2-item-icon{grid-column:1;grid-row:1;align-self:start}
@@ -41,13 +41,3 @@
  * available width relative to root text, the heading needs its own row.
  * A rem-based container query responds to text enlargement, unlike a
  * viewport media query with a fixed pixel threshold. */
-@media screen and (max-width:355px){
- .lr-root{container:ux20-learning / inline-size}
- .lr-root .lr-page-heading{display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px!important;align-items:center!important;gap:7px!important}
- .lr-root .lr-page-heading .lr-page-back{grid-column:1;grid-row:1}
- .lr-root .lr-page-heading .lr-screen-help{grid-column:3;grid-row:1;justify-self:end}
- .lr-root .lr-page-heading h1{grid-column:2;grid-row:1;min-width:0;max-width:100%;overflow-wrap:normal}
- @container ux20-learning (max-width:15rem){
-  .lr-root .lr-page-heading h1{grid-column:1/-1;grid-row:2}
- }
-}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {HISTORY_STYLES} from '../ui/historyInlineStyles.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const cacheVersion='20261129-gps-controls-v1';
+const cacheVersion='20261130-inquiry-cleanup-v1';
 
 test('P14: History matches GPS card density, and Shadow DOM no longer adds blank viewport height',()=>{
  const history=HISTORY_STYLES;
@@ -25,13 +25,9 @@ test('P14: History matches GPS card density, and Shadow DOM no longer adds blank
 
 test('P14: exploration leaving to learning seals private content but no longer flashes orange notice',()=>{
  const app=read('app.js');
- assert.match(app,/outgoingExploration\.style\.setProperty\('display','none','important'\)/);
- assert.match(app,/if\(currentPage\(\)==='exploration-tree'\)\{/);
- assert.match(app,/pending\.className='ex-route-pending'/);
- assert.doesNotMatch(app,/pending\.className='ex-notice'/);
- const css=read('ui/screenCoherenceP14.css');
- assert.match(css,/\.ex-route-pending\{/);
- assert.match(css,/background:#0b3445/);
+ assert.match(app,/outgoingInquiry.hidden=true;outgoingInquiry.replaceChildren\(\)/);
+ assert.doesNotMatch(app,/pending.className='ex-notice'|pending.className='ex-route-pending'/);
+ assert.match(app,/inquiryIntegration.onRoute\(destination\)/);
 });
 
 test('P14: six navigation screens share the same explicit heading scale',()=>{
@@ -39,11 +35,12 @@ test('P14: six navigation screens share the same explicit heading scale',()=>{
  assert.match(css,/--rl-screen-title-size:1\.625rem/);
  for(const sel of [
   '.home-v3 .home-head h1','.ex-page .ex-heading h1',
-  '.lr-root .lr-page-heading h1','.s2-page .s2-heading h1',
+  '.s2-page .s2-heading h1',
   '.record-v3 .rv-head h1','.cj-screen .cj-page-head h1',
   '.rr-page .rr-heading h1','.sm-page .sm-heading h1'
  ])assert.ok(css.includes(sel),'missing screen heading '+sel);
  assert.match(css,/font-size:var\(--rl-screen-title-size\)!important/);
+ assert.match(read('ui/learningContentView.css'),/\.lc-root h1\{font-size:1\.65rem/);
  assert.match(css,/max-width:420px/,'long screen titles need a narrow-phone exception');
 });
 
@@ -65,7 +62,7 @@ test('P14: Condition shares neutral theme tokens across Home and history; Achiev
 
 test('P14: app, worker, and style versions are aligned without deleting local history data',()=>{
  const index=read('index.html'),sw=read('sw.js'),app=read('app.js');
- const v='20261110-p14-visual-v4-daily',entryV='20261129-gps-controls-v1',pwaV='20261129-gps-controls-v1';
+ const v='20261110-p14-visual-v4-daily',entryV='20261130-inquiry-cleanup-v1',pwaV='20261130-inquiry-cleanup-v1';
  assert.ok(index.includes('app.js?v='+entryV),'HTML missing app.js');
  assert.ok(sw.includes('app.js?v='+entryV),'SW missing app.js');
  assert.ok(index.includes('pwa.js?v='+pwaV),'HTML missing pwa.js');

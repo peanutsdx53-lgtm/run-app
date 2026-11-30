@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {resultReflectionEntry,resultConditionHref} from '../ui/resultExperience.js';
 import {resolveExplorationContext} from '../ui/explorationLinkPolicy.js';
-import {EXPLORATION_NOTE_KEY,makeUi,saveNote} from '../ui/explorationExperience.js';
+import {EXPLORATION_NOTE_KEY,makeUi,saveNote} from '../ui/inquiryNotes.js';
 import {ENGLISH_RESULT_COPY} from '../ui/englishResultCopy.js';
 const id=n=>'run-v1-00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const record=n=>({id:id(n),source:'manual',type:'run',schema:2,date:'2026-11-17',distanceKm:5,durationSeconds:1800});

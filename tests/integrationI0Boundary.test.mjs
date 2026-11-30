@@ -1,19 +1,32 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
-import {QUIZ,LEARNING_COURSES} from '../ui/learningExperience.js';
-import {MOTION_QUESTIONS} from '../ui/learningMotionLesson.js';
-import {FATIGUE_QUESTIONS} from '../ui/learningFatigueLesson.js';
-import {ORIGIN_QUIZ} from '../ui/learningOriginLesson.js';
-import {LEARNING_TOPICS} from '../ui/explorationExperience.js';
+import {LESSON_CONTENT} from '../ui/learningContent.js';
+import {inquiryHref,parseInquiryRoute} from '../ui/inquiryIntegration.js';
+import {CONTENT} from '../ui/explorationContent.js';
+import {markup} from './learningCurrentContract.mjs';
+import {EXPLORE_LEGACY} from '../ui/inquiryTopics.js';
 import {parseLegacyOrTypedLink} from '../ui/recordRef.js';
 
 test('I0 cross-feature scientific and personal-data contract: learning never becomes a saved run',()=>{
-  assert.deepEqual(LEARNING_COURSES.filter(x=>x.ready).map(x=>x.id),['data','movement','fatigue']);
-  assert.deepEqual(LEARNING_COURSES.map(x=>x.id),['data','movement','fatigue'],'only available curriculum is retained');
-  assert.equal(QUIZ.length+MOTION_QUESTIONS.length+FATIGUE_QUESTIONS.length+ORIGIN_QUIZ.length,16);
+  assert.equal(LESSON_CONTENT.length,17);
+  assert.equal(new Set(LESSON_CONTENT.map(x=>x.group)).size,5);
+  assert.equal(LESSON_CONTENT.flatMap(x=>[x.practice,x.review]).length,34);
+  for(const x of LESSON_CONTENT){
+    assert.ok(CONTENT[x.topic]);
+    const h=inquiryHref(null,x.topic,{entry:'learning'});
+    assert.equal(parseInquiryRoute(h).ref,null);
+    assert.equal(parseInquiryRoute(h).topicId,x.topic);
+    assert.doesNotMatch(h,/record=|source=|gps=|compare=/);
+    for(const lang of ['ja','en']){
+      const html=markup(x.id,lang);
+      assert.ok(html.includes('data-lc-explore'));
+      assert.ok(html.includes('data-lc-home'));
+      assert.doesNotMatch(html,/data-xc-note|data-record-id/);
+    }
+  }
   for(const k of ['01|距離・時間・ペース','02|足・膝・股関節','04|疲れの感じ方','01|過去の走りとの比較']){
-    assert.ok(LEARNING_TOPICS[k],k+' existing topic contract');
+    assert.ok(EXPLORE_LEGACY[k]?.id,k+' existing topic contract');
   }
   for(const [category,topic] of [['01','距離・時間・ペース'],['02','足・膝・股関節'],['04','疲れの感じ方']]){
     const hash='#/exploration-tree?category='+category+'&topic='+encodeURIComponent(topic)+'&entry=learning';
@@ -25,16 +38,11 @@ test('I0 cross-feature scientific and personal-data contract: learning never bec
   const parsed=parseLegacyOrTypedLink('#/exploration-tree?source=manual&record='+selected+'&category=01&entry=learning','exploration');
   assert.deepEqual(parsed.value,{sourceType:'MANUAL',recordId:selected},'explicit user choice is not overwritten');
   const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
-  assert.match(app,/params\.get\('entry'\)==='learning'/);
-  assert.match(app,/!params\.has\('record'\)/);
-  assert.match(app,/manualRuns:fromLearning&&saved\.ok===true\?\{ok:true,records:\[\]\}:saved/);
-  const ui=readFileSync(new URL('../ui/explorationExperience.js',import.meta.url),'utf8');
-  assert.match(ui,/data-ex-learning-entry/);
-  assert.match(ui,/data-ex-no-auto-record/);
-  const formal=readFileSync(new URL('../ui/learningExperience.js',import.meta.url),'utf8');
-  assert.match(formal,/学習でできること/);
-  for(const s of ['読み直す','関連する説明に戻る']){
-    assert.ok([formal,readFileSync(new URL('../ui/learningMotionLesson.js',import.meta.url),'utf8'),
-     readFileSync(new URL('../ui/learningFatigueLesson.js',import.meta.url),'utf8')].some(x=>x.includes(s)));
-  }
+  assert.match(app,/inquiryIntegration\.mountLearn\(/);
+  const route=readFileSync(new URL('../ui/inquiryIntegration.js',import.meta.url),'utf8');
+  assert.match(route,/inquiryHref\(null,id,\{entry:'learning'\}\)/);
+  const view=readFileSync(new URL('../ui/learningContentView.js',import.meta.url),'utf8');
+  assert.doesNotMatch(view,/localStorage|sessionStorage|indexedDB|fetch\(|RecordRef|recordId/);
+  const explicit=inquiryHref({sourceType:'MANUAL',recordId:selected},'distance-time-pace',{entry:'learning'});
+  assert.deepEqual(parseInquiryRoute(explicit).ref,{sourceType:'MANUAL',recordId:selected});
 });

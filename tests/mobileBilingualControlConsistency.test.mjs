@@ -49,10 +49,10 @@ test('Selected bright controls use dark ink, neutral controls stay pale, and nat
  for(const selector of ['.gait-v4 .g4-choice button[aria-pressed="true"]',
    '.environment-v4 .e4-chip[aria-pressed="true"]',
    '.record-v3.rv-course .rv-surface-pick button[aria-pressed="true"]',
-   '.record-v3.rv-course .rv-surface-tile.is-selected',
-   '.lr-root .lr-action:not(.lr-secondary):not(.lr-outline):not(:disabled)']){
+   '.record-v3.rv-course .rv-surface-tile.is-selected']){
   assert.ok(css.includes(selector),selector);
  }
+ assert.match(read('ui/learningContentView.css'),/\.lc-root button\[aria-pressed=true\]\{background:var\(--accent\);color:#092735/);
  assert.match(css,/color:var\(--rl-button-bright-text\)!important/);
  assert.match(css,/\.gait-v4 \.g4-choice button\{[\s\S]*?white-space:normal/);
  assert.ok(css.includes('.rv4-page .rv4-done'));
@@ -68,11 +68,11 @@ test('Selected bright controls use dark ink, neutral controls stay pale, and nat
 
 test('The revision is aligned across active shell and PWA; scientific and persistence contracts remain intact',()=>{
  const html=read('index.html'),app=read('app.js'),sw=read('sw.js');
- const ver='20261122-record-return-v1',prior='20261122-mobile-controls-v1',previous='20261122-gait-learning-type-v1',shell='20261129-gps-controls-v1',cacheGeneration='20261129-gps-controls-v1';
- for(const [src,fragment] of [[html,'ui/buttonContrastSystem.css?v=20261129-gps-controls-v1'],
+ const ver='20261122-record-return-v1',prior='20261122-mobile-controls-v1',previous='20261122-gait-learning-type-v1',shell='20261130-inquiry-cleanup-v1',cacheGeneration='20261130-inquiry-cleanup-v1';
+ for(const [src,fragment] of [[html,'ui/buttonContrastSystem.css?v=20261130-inquiry-cleanup-v1'],
   [html,'ui/recordReturnActions.css?v=20261123-ux09-environment-states-v1'],
-  [html,'app.js?v=20261129-gps-controls-v1'],[app,'recordExperience.js?v=20261126-cleanup-v5'],
-  [app,'historyExperience.js?v=20261126-cleanup-v5'],[app,'gaitExperience.js?v=20261126-cleanup-v5'],[app,'learningExperience.js?v=20261126-cleanup-v5'],[app,'consultationExperience.js?v=20261126-cleanup-v5-daily-only-usability1-terms'],
+  [html,'app.js?v=20261130-inquiry-cleanup-v1'],[app,'recordExperience.js?v=20261126-cleanup-v5'],
+  [app,'historyExperience.js?v=20261126-cleanup-v5'],[app,'gaitExperience.js?v=20261126-cleanup-v5'],[app,'inquiryIntegration.mountLearn('],[app,'consultationExperience.js?v=20261126-cleanup-v5-daily-only-usability1-terms'],
   [app,'bodyContextExperience.js?v=20261126-cleanup-v5-daily-only'],[app,'environmentExperience.js?v=20261123-ux09-environment-states-v1'],[app,'rofExperience.js?v=20261126-cleanup-v5-terms'],
   [sw,'runload-ui-next-shell-'+cacheGeneration],[sw,'ui/gaitExperience.js?v=20261126-cleanup-v5'],[sw,'ui/recordReturnActions.css?v=20261123-ux09-environment-states-v1']])
   assert.ok(src.includes(fragment),'missing active '+fragment);

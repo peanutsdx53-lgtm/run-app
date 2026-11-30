@@ -1,15 +1,9 @@
-import {ENGLISH_EXPLORE_REDESIGN} from './explorationRedesign.js?v=20261128-inquiry2-ux109';
 import {translateOptInActionText} from './actionCopyKeys.js?v=20261122-ux04-stable-actions-v1';
 import {ENGLISH_RECORD_HISTORY_COPY} from './englishRecordHistoryCopy.js?v=20261128-dictionary';
 import {ENGLISH_RESULT_COPY} from './englishResultCopy.js?v=20261123-ux11-result-source-v1-readable-history-compact-remaining-copy-terms';
 import {ENGLISH_GPS_EXPLORATION_COPY} from './englishGpsExplorationCopy.js?v=20261127-daily-only-notes-copy-remaining-copy-usability1-ux109-retirednav';
 import {ENGLISH_SETTINGS_COPY} from './englishSettingsCopy.js?v=20261128-guide-learning-settings-copy';
 import {ENGLISH_GUIDE_COPY} from './englishGuideCopy.js?v=20261128-guide-learning-settings-copy';
-import {ENGLISH_LEARNING_COPY} from './englishLearningCopy.js?v=20261128-guide-learning-settings-copy';
-import {ENGLISH_CURRICULUM_ORIGIN} from './englishCurriculumCopy.js?v=20261128-remaining-copy-terms';
-import {ENGLISH_CURRICULUM_PACE} from './englishCurriculumPace.js?v=20261128-remaining-copy';
-import {ENGLISH_CURRICULUM_MOTION} from './englishCurriculumMotion.js?v=20261128-remaining-copy';
-import {ENGLISH_CURRICULUM_FATIGUE} from './englishCurriculumFatigue.js?v=20261128-remaining-copy-terms';
 import {ENGLISH_SHARING_COPY} from './englishSharingCopy.js?v=20261125-ux16-19-batch-v1-daily-only-remaining-copy-terms';
 import {ENGLISH_ERRORS_COPY} from './englishErrorsCopy.js?v=20261128-remaining-copy-terms';
 import {ENGLISH_FINAL_ONBOARDING} from './englishFinalOnboarding.js?v=20261128-remaining-copy';
@@ -17,11 +11,9 @@ import {ENGLISH_FINAL_RECORDING} from './englishFinalRecording.js?v=20261123-ux1
 import {ENGLISH_FINAL_CONDITIONS} from './englishFinalConditions.js?v=20261126-cleanup-v5-daily-only-remaining-copy';
 import {ENGLISH_FINAL_HOME_DATA} from './englishFinalHomeData.js?v=20261125-ux15-condition-v1-daily-compact-stage3-copy-notes-copy-remaining-copy-condition-copy';
 import {ENGLISH_FINAL_BACKUP} from './englishFinalBackup.js?v=20261126-cleanup-v5-daily-only-remaining-copy';
-import {ENGLISH_FINAL_GPS} from './englishFinalGps.js?v=20261129-gps-controls-v1';
+import {ENGLISH_FINAL_GPS} from './englishFinalGps.js?v=20261130-inquiry-cleanup-v1';
 import {ENGLISH_FINAL_ANNOTATION} from './englishFinalAnnotation.js?v=20261128-remaining-copy-terms';
 import {ENGLISH_FINAL_INQUIRY} from './englishFinalInquiry.js';
-import {ENGLISH_EXPLORE_KNOWLEDGE} from './englishExploreKnowledge.js?v=20261122-explore-clean-v1-retirednav';
-import {translateExploreDynamic} from './englishExploreDynamic.js?v=20261128-notes-copy-usability1-copyfix-ux109-retirednav';
 import {ENGLISH_FINAL_APP_SHELL} from './englishFinalAppShell.js';
 import {ENGLISH_SURFACE_REMAINDERS,translateResidualDynamic} from './englishSurfaceRemainders.js?v=20261125-ux16-19-batch-v1-readable-history-daily-only-stage3-copy-notes-copy-condition-copy-usability1-terms-retirednav';
 
@@ -221,11 +213,79 @@ export const ENGLISH_UI_TEXT=Object.freeze({
  ...ENGLISH_GPS_EXPLORATION_COPY,
  ...ENGLISH_SETTINGS_COPY,
  ...ENGLISH_GUIDE_COPY,
- ...ENGLISH_LEARNING_COPY,
- ...ENGLISH_CURRICULUM_ORIGIN,
- ...ENGLISH_CURRICULUM_PACE,
- ...ENGLISH_CURRICULUM_MOTION,
- ...ENGLISH_CURRICULUM_FATIGUE,
+ // Shared phrases retained from retired lesson dictionaries; not a lesson translation path.
+ "Li, Dey & Forlizzi（2011）": "Li, Dey and Forlizzi (2011)",
+ "次は走るときの股関節の動きを意識してみたい": "Next time I might pay attention to hip motion while running",
+ "足首の動きについてもう少し調べたい": "I would like to learn more about ankle movement",
+ "次は上りと下りで感じ方を確かめたい": "Next time I might compare how uphill and downhill sections feel",
+ "坂道のある日とない日の記録を見比べたい": "I would like to compare records from routes with and without hills",
+ "次は起床時の調子も記録してみたい": "Next time I might also record how I feel on waking",
+ "睡眠の記録を数日分見返してみたい": "I would like to review several days of sleep records",
+ "出所": "Source",
+ "欠測": "Missing Data",
+ "後日申告": "Later Self-report",
+ "文献参考値": "Research References",
+ "復習": "Review",
+ "探究": "Explore",
+ "本人が入力した情報": "User-Entered Information",
+ "選んでください": "Please Select",
+ "理由を確認": "Review Reason",
+ "読取失敗": "Read Failure",
+ "本人の後日申告": "The Person's Retrospective Report",
+ "確認しましょう。": "Review this. ",
+ "使い方": "How to Use Learning",
+ "学習の目的と使い方": "About Learning and How to Use It",
+ "学習済み": "Studied",
+ "教材": "Lesson",
+ "前の問": "Previous Question",
+ "Suzuki & Arai（2026）": "Suzuki and Arai (2026)",
+ "きつさ・疲労感・休養": "Exertion, Fatigue and Rest",
+ "平均ペースと区間ペース": "Average Pace and Split Pace",
+ "一定の配分": "Even Pacing",
+ "体験": "Try It",
+ "5分30秒/km": "5 minutes 30 seconds/km",
+ "身体の動き": "Body Movement",
+ "記録の読み方": "Interpreting Records",
+ "股関節": "Hip",
+ "膝": "Knee",
+ "足関節": "Ankle",
+ "脚の関節": "Leg Joints",
+ "測定方法": "Measurement Methods",
+ "練習": "Exercise",
+ "探究へ": "Go to Explore",
+ "接地": "Foot Strike",
+ "支持期": "Stance",
+ "離地": "Toe-Off",
+ "遊脚期": "Swing",
+ "次の接地": "Next Foot Strike",
+ "Fukuchiら（2017）": "Fukuchi et al. (2017)",
+ "Gazendam・Hof（2007）": "Gazendam and Hof (2007)",
+ "地面から受ける力": "Forces From the Ground",
+ "走行中": "During Running",
+ "走行後": "After Running",
+ "生活・睡眠": "Daily Life and Sleep",
+ "感じ方": "How It Feels",
+ "要約": "Abstract",
+ "原著": "Original Study",
+ "自転車運動": "Cycling Exercise",
+ "Micklewrightら（2017）": "Micklewright et al. (2017)",
+ "Walshら（2021）": "Walsh et al. (2021)",
+ "目標：": "Goal:",
+ "部分練習": "Short Exercise",
+ "計算された情報": "Calculated Information",
+ "文献からの参考情報": "Research Reference Information",
+ "研究文献の参考値": "Reference Value From a Research Publication",
+ "適用範囲外の不算出": "Not Calculated: Outside Applicability",
+ "基礎": "Basics",
+ "ヒントを見る": "Show Hint",
+ "研究の例": "Research Examples",
+ "筋電図（EMG）": "Electromyography (EMG)",
+ "表面筋電図（EMG）": "Surface EMG",
+ "ヒント": "Hint",
+ "睡眠と生活": "Sleep and Daily Life",
+ "正解。": "Correct. ",
+ "確かめましょう。": "Review this. ",
+ "理由を確認する": "Review the Reason",
  ...ENGLISH_SHARING_COPY,
  ...ENGLISH_ERRORS_COPY,
  ...ENGLISH_FINAL_ONBOARDING,
@@ -238,12 +298,16 @@ export const ENGLISH_UI_TEXT=Object.freeze({
  ...ENGLISH_FINAL_INQUIRY,
  ...ENGLISH_FINAL_APP_SHELL,
  ...ENGLISH_SURFACE_REMAINDERS,
- ...ENGLISH_EXPLORE_KNOWLEDGE
+ "記録の選択と比較の範囲": "Record Selection and Comparison Scope",
+ "別の走行や数値に自動で差し替えません。比較は結果画面で本人が選んだ記録に限ります。": "No other run or value is substituted automatically. Comparisons are limited to the records you choose in Results.",
+ "任意のメモについて": "About Optional Notes",
+ "メモを読み取れません。保存済みのデータは変更していません。": "Saved notes could not be read. Existing data was not changed.",
+ "Fukuchi ほか（2017）": "Fukuchi et al. (2017)",
+ "Walsh ほか（2021）": "Walsh et al. (2021)"
 });
 export function translateUiText(text,context={}){
  const raw=String(text??'');const trimmed=raw.trim();
  if(context.element?.closest?.('[data-user-authored]'))return raw;
- if(context.element?.closest?.('.ex-page')&&Object.hasOwn(ENGLISH_EXPLORE_REDESIGN,trimmed))return raw.replace(trimmed,ENGLISH_EXPLORE_REDESIGN[trimmed]);
  // S09 T10: this card describes one selected region. The conditions screen
  // uses the same Japanese words for a multiple-region picker, so its plural
  // English dictionary entry must remain untouched.
@@ -296,47 +360,8 @@ export function translateUiText(text,context={}){
  const keyed=translateOptInActionText(trimmed,context);
  if(keyed!==null)return raw.replace(trimmed,keyed);
  const exact=Object.prototype.hasOwnProperty.call(ENGLISH_UI_TEXT,trimmed)?ENGLISH_UI_TEXT[trimmed]:null;
- const translated=exact??translateExploreDynamic(trimmed,context)??translateResidualDynamic(trimmed,context);
+ const translated=exact??translateResidualDynamic(trimmed,context);
  return translated===null?raw:raw.replace(trimmed,translated);
-}
-export function translateLessonComposite(text){
- const raw=String(text??''),trimmed=raw.trim();
- const numbered=trimmed.match(/^問\s+([1-9][0-9]*)$/);
- if(numbered)return raw.replace(trimmed,'Question '+numbered[1]);
- const progress=trimmed.match(/^学習済みとして記録 (\d+) \/ (\d+)教材$/);
- if(progress)return raw.replace(trimmed,'Marked as Studied '+progress[1]+' / '+progress[2]+' Lessons');
- const counter=trimmed.match(/^問 (\d+) \/ (\d+) · 回答 (\d+)\/(\d+)$/);
- if(counter)return raw.replace(trimmed,'Question '+counter[1]+' / '+counter[2]+' · Answered '+counter[3]+'/'+counter[4]);
- const all=trimmed.match(/^全(\d+)問 · 回答 (\d+)\/(\d+)$/);
- if(all)return raw.replace(trimmed,'All '+all[1]+' Questions · Answered '+all[2]+'/'+all[3]);
- const reviewed=trimmed.match(/^回答を確認しました · (\d+)\/(\d+)問に回答$/);
- if(reviewed)return raw.replace(trimmed,'Answers Reviewed · '+reviewed[1]+'/'+reviewed[2]+' Questions Answered');
- const progressCount=trimmed.match(/^(\d+)件を学習済みとして記録$/);
- if(progressCount)return raw.replace(trimmed,progressCount[1]+' lessons marked as studied');
- const minute=trimmed.match(/^(\d+)分$/);
- if(minute)return raw.replace(trimmed,minute[1]+' min');
- const paceDynamic=trimmed.match(/^合計 (\d+)分 ／ 平均 ([0-9:]+\/km)$/);
- if(paceDynamic)return raw.replace(trimmed,'Total '+paceDynamic[1]+' min / Average '+paceDynamic[2]);
- const splitIndex=trimmed.match(/^例([ABC])｜(.+)$/);
- if(splitIndex)return raw.replace(trimmed,'Example '+splitIndex[1]+' | '+(ENGLISH_UI_TEXT[splitIndex[2]]||splitIndex[2]));
- const profile=trimmed.match(/^基礎教材 (\d+) · (.+)$/);
- if(profile)return raw.replace(trimmed,'Foundations Lesson '+profile[1]+' · '+(ENGLISH_UI_TEXT[profile[2]]||profile[2]));
- const split=trimmed.match(/^(\d+) km目：$/);
- if(split)return raw.replace(trimmed,'Kilometer '+split[1]+':');
- const total=trimmed.match(/^合計(\d+)分・平均([0-9.]+)分\/km$/);
- if(total)return raw.replace(trimmed,'Total '+total[1]+' min · Average '+total[2]+' min/km');
- const question=trimmed.match(/^問([1-9][0-9]*)｜(.+)$/);
- if(question&&Object.hasOwn(ENGLISH_UI_TEXT,question[2]))return raw.replace(trimmed,'Question '+question[1]+' | '+ENGLISH_UI_TEXT[question[2]]);
- for(const prefix of ['正解。','確認しましょう。','確かめましょう。','もう一度考えてみましょう。']){
-  if(trimmed.startsWith(prefix)){
-   const reason=trimmed.slice(prefix.length);
-   if(Object.hasOwn(ENGLISH_UI_TEXT,reason)){
-    const translated=ENGLISH_UI_TEXT[reason];
-    return raw.replace(trimmed,prefix==='正解。'&&translated.startsWith('Correct. ')?translated:(ENGLISH_UI_TEXT[prefix]||'Review: ')+translated);
-   }
-  }
- }
- return raw;
 }
 const SKIP='script,style,textarea,input,code,pre,[contenteditable], [data-legal-backdrop], .fu-doc-scroll, [data-user-authored], .hx-discovery-note, .rv4-note p, .focus-fact strong, .entry-caption:not([data-history-system-caption]), [data-ax-editor] [data-ax-notice], [data-report-purpose], [data-report-observation], [data-report-question], .cp-condition strong, #cp-target, .cp-report-mode-usertext';
 export function startEnglishUi(doc,{language='ja'}={}){
@@ -366,13 +391,11 @@ export function startEnglishUi(doc,{language='ja'}={}){
     for(const attr of ['aria-label','title','placeholder','alt','aria-valuetext']){
      const old=element.getAttribute(attr);if(old===null)continue;
      let next=translateUiText(old,{element,attribute:attr});
-     // Translate composed learning counts in accessibility text as well as visible text.
-     if(next===old&&element.closest('.lr-root'))next=translateLessonComposite(old);
      if(next!==old)element.setAttribute(attr,next);
     }
    }else if(node.nodeType===3){
     const parent=node.parentElement;
-    if(parent&&!parent.closest(SKIP)){let next=translateUiText(node.data,{element:parent});if(next===node.data&&parent.closest('.lr-root'))next=translateLessonComposite(node.data);if(next!==node.data)node.data=next;}
+    if(parent&&!parent.closest(SKIP)){let next=translateUiText(node.data,{element:parent});if(next!==node.data)node.data=next;}
    }
    for(const child of node.childNodes)visit(child);
   };

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
+import {markup} from './learningCurrentContract.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const cacheVersion='20261129-gps-controls-v1';
+const cacheVersion='20261130-inquiry-cleanup-v1';
 
 test('P12: Home guide, learning header, History and Exploration controls preserve behavior',()=>{
  const home=read('app.js');
@@ -10,23 +11,17 @@ test('P12: Home guide, learning header, History and Exploration controls preserv
  assert.doesNotMatch(home,/？ この画面の使い方/);
  assert.match(home,/homeUi\.guideOpen=!homeUi\.guideOpen/);
  assert.doesNotMatch(home,/historyHeading\.after\(shortcut\)/);
- const learning=read('ui/learningExperience.js');
- assert.match(learning,/function learningHeading\(selected=null\)/);
- assert.match(learning,/aria-label="学習の目的と使い方"/);
- assert.doesNotMatch(learning,/lr-help-disclosure/);
- assert.match(learning,/class="lr-course" data-lr-course=/);
- assert.match(learning,/class="lr-course-icon"/);
- assert.match(learning,/lr-support-card/);
+ const learning=markup(null);assert.match(learning,/aria-label="学習の目的と使い方"/);assert.match(learning,/class="lc-top"/);assert.equal((learning.match(/class="lc-panel lc-category"/g)||[]).length,5);assert.equal((learning.match(/data-lc-open=/g)||[]).length,17);assert.doesNotMatch(learning,/lr-help-disclosure|lr-support-card/);assert.match(markup('pace-basics'),/data-lc-explore/);
  assert.match(read('ui/historyExperience.js'),/hx-screen-help rl-screen-help/);
- const exploration=read('ui/explorationExperience.js');
- assert.match(exploration,/ex-reflection-footer/);
- assert.match(exploration,/保存したメモはふり返りノートから読み返せます/);
+ const exploration=read('ui/explorationContentView.js');
+ assert.match(exploration,/xc-reflect/);
+ assert.match(exploration,/ふり返りノート/);
  assert.doesNotMatch(exploration,/あとから画面上部の「ふり返り」/);
 });
 
 test('P12: newest stylesheet, module imports and PWA precache share one release version',()=>{
  const html=read('index.html'),sw=read('sw.js'),css=read('ui/screenCoherenceP12.css'),app=read('app.js');
- const version='20261129-gps-controls-v1',pwaVersion='20261129-gps-controls-v1',presentationVersion='20261110-p14-visual-v4-daily';
+ const version='20261130-inquiry-cleanup-v1',pwaVersion='20261130-inquiry-cleanup-v1',presentationVersion='20261110-p14-visual-v4-daily';
  const previous='20261110-p12-card-help-v1';
  assert.ok(html.indexOf('unifiedLearningShell.css')<html.indexOf('screenCoherenceP12.css'));
  assert.ok(html.indexOf('screenCoherenceP12.css')<html.indexOf('screenRefinementP13.css'));
@@ -39,6 +34,8 @@ test('P12: newest stylesheet, module imports and PWA precache share one release 
  assert.ok(sw.includes('ui/screenCoherenceP14.css?v='+presentationVersion),'P14 CSS unchanged');
  assert.ok(sw.includes('ui/historyExperience.js?v=20261126-cleanup-v5'),'current history precache');
  assert.ok(app.includes('ui/historyExperience.js?v=20261126-cleanup-v5'),'current dynamic history module');
- for(const selector of ['.lr-course-icon','.lr-screen-help-content','.ex-reflection-footer','.hx-help-toggle'])
+ assert.match(read('ui/explorationContentView.css'),/\.xc-reflect/);
+ for(const selector of ['.hx-help-toggle'])
   assert.ok(css.includes(selector),'missing P12 style '+selector);
+ const learning=read('ui/learningContentView.css');assert.match(learning,/\.lc-category/);assert.match(learning,/\.lc-top>\.rl-screen-help/);
 });

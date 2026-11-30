@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {linkedReflectionNotes} from '../ui/noteRunLink.js';
 import {createHistoryUi,renderHistory} from '../ui/historyExperience.js';
-import {makeUi,render} from '../ui/explorationExperience.js';
+import {integratedMarkup} from './inquiryCurrentContract.mjs';
 const id=n=>'run-v1-00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const saved=n=>({id:id(n),source:'manual',sourceType:'MANUAL',type:'run',schema:2,date:'2026-11-15',activityGait:'RUNNING',distanceKm:5,durationSeconds:1800});
 const manualRuns={ok:true,records:[saved(1),saved(2)]};
@@ -42,14 +42,10 @@ test('G3 linked notes in History are shown only for the selected run and do not 
  assert.doesNotMatch(html,/data-history-reflection-count/);
 });
 test('G3 explicit focused Explore memory dialog does not include another run; general all notes retains legacy',()=>{
- const u=makeUi({getItem:()=>JSON.stringify(notes)});
- u.selected='01';u.topic='気付きと次の確認';u.modal='memories';
- let html=render(u,{categories:cats,focusRunId:id(1),focusRun:saved(1),manualRuns});
- assert.match(html,/RUN_A_PRIVATE_TEXT|OLD_A_WITHOUT_TOPIC_ID/);assert.match(html,/OLD_A_WITHOUT_TOPIC_ID/);
- assert.doesNotMatch(html,/RUN_B_PRIVATE_TEXT|LEGACY_UNLINKED_TEXT/);
- assert.match(html,/<span>テーマ未設定<\/span>/);
-  assert.doesNotMatch(html,/旧メモ（テーマ未設定）/);
- html=render(u,{categories:cats,focusRunId:null,focusRun:null,manualRuns});
+ let html=integratedMarkup('voluntary-reflection',{ref:{sourceType:'MANUAL',recordId:id(1)},raw:JSON.stringify(notes),reads:{MANUAL:manualRuns},memories:true}).dialog;
+ assert.match(html,/RUN_A_PRIVATE_TEXT/);assert.match(html,/OLD_A_WITHOUT_TOPIC_ID/);
+ assert.doesNotMatch(html,/RUN_B_PRIVATE_TEXT|LEGACY_UNLINKED_TEXT/);assert.match(html,/テーマ未設定/);
+ html=integratedMarkup('voluntary-reflection',{raw:JSON.stringify(notes),reads:{MANUAL:manualRuns},memories:true}).dialog;
  assert.match(html,/RUN_B_PRIVATE_TEXT/);assert.match(html,/LEGACY_UNLINKED_TEXT/);
 });
 test('G3 result links to explicit memories view; print and privacy remain protected',()=>{
@@ -59,9 +55,11 @@ test('G3 result links to explicit memories view; print and privacy remain protec
  assert.match(src,/\&memories=1/);
  assert.match(src,/@media print\{[^}]*\.rv4-condition-link,\.rv4-run-details\{display:none!important\}\.rv4-reflection-next\{display:none!important\}\}/);
  const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
- assert.match(app,/explorationUi\.modal=params\.get\('memories'\)==='1'/);
+ const active=readFileSync(new URL('../ui/inquiryIntegration.js',import.meta.url),'utf8');
+ assert.match(active,/memories:params.get\('memories'\)==='1'/);
+ assert.match(active,/if\(ctx.memories\)showNotes\(\)/);
  assert.match(app,/onOpenReflection:/);
- assert.match(app,/if\(page!=="exploration-tree"\)lastExploreRoute=null/);
+ assert.match(active,/function dispose\(\)\{epoch\+\+;closeDialog\(\);view\?\.destroy\(\)/);
  const css=readFileSync(new URL('../ui/historyExperience.js',import.meta.url),'utf8');
  assert.match(css,/@media print\{\.hx-focus-reflection\{display:none!important\}\}/);
 });

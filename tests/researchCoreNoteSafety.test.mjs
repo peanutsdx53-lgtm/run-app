@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeUi,saveNote,EXPLORATION_NOTE_KEY} from '../ui/explorationExperience.js';
-import {renderObservationGuide} from '../ui/explorationTopicView.js';
-import {EXPLORATION_DRAFT_GUIDES} from '../ui/explorationTopicGuides.js';
-const key=Object.keys(EXPLORATION_DRAFT_GUIDES).find(k=>k.startsWith('02|'));
-const [cat,topic]=key.split('|'),id=n=>'run-v1-00000000-0000-4000-8000-'+String(n).padStart(12,'0');
-const note=(label,recordId)=>({id:label,category:cat,topicId:EXPLORATION_DRAFT_GUIDES[key].id,text:label+'の経験',createdAt:'2026-10-20T01:00:00Z',...(recordId?{recordId}:{})});
-const view=(notes,focusRunId=null,focusRun=null)=>renderObservationGuide({notes},{focusRunId,focusRun},{id:cat,name:'身体'},topic,'観察したこと');
+import {makeUi,saveNote,EXPLORATION_NOTE_KEY} from '../ui/inquiryNotes.js';
+import {projectEvidence} from '../ui/explorationEvidenceView.js';
+import {EXPLORE_LEGACY} from '../ui/inquiryTopics.js';
+import {manualId as id,manualRecord,manualReads} from './inquiryCurrentContract.mjs';
+const key=Object.keys(EXPLORE_LEGACY).find(k=>k.startsWith('02|'));
+const [cat,topic]=key.split('|'),topicId=EXPLORE_LEGACY[key].id;
+const note=(label,recordId)=>({id:label,category:cat,topicId,text:label+'の経験',createdAt:'2026-10-20T01:00:00Z',...(recordId?{recordId}:{})});
+const view=(notes,focusRunId=null,focusRun=null)=>JSON.stringify(projectEvidence(topicId,{ref:focusRunId?{sourceType:'MANUAL',recordId:focusRunId}:null,reads:focusRun?manualReads:{MANUAL:{ok:true,records:[]}},noteId:notes.find(n=>(n.recordId||null)===focusRunId)?.id,notes:{ok:true,records:notes}}));
 const storage=()=>{const m=new Map();return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v))}};
 test('P0 observed notes: run A, run B, unlinked general and missing runs do not cross',()=>{
  const notes=[note('A',id(1)),note('B',id(2)),note('unlinked')];

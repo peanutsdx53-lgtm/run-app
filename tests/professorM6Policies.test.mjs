@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {explorationHref,resolveExplorationContext,gpsInquiryBridge,FATIGUE_TOPIC} from '../ui/explorationLinkPolicy.js';
+import {explorationHref,resolveExplorationContext,FATIGUE_TOPIC} from '../ui/explorationLinkPolicy.js';
+import {gpsFixture,markup} from './inquiryCurrentContract.mjs';
+import {projectEvidence} from '../ui/explorationEvidenceView.js';
 import {resultExportDisclosure,PRIVATE_EXPORT_DEFAULTS,sourceProvenance} from '../ui/resultSharingPolicy.js';
 const manualId='run-v1-12345678-1234-4234-a234-123456789abc';
 const v2Id='gps-v2-12345678-1234-4234-a234-123456789abc';
@@ -17,14 +19,15 @@ test('M6 never falls back on explicit unknown, corrupt, mismatched or deleted ID
  for(const path of cases)assert.equal(resolveExplorationContext(path,sources).ok,false,path);
  assert.equal(resolveExplorationContext('#/exploration-tree?category=01&topic='+encodeURIComponent(FATIGUE_TOPIC.topic),sources).value.kind,'GENERAL');
  assert.equal(resolveExplorationContext('#/exploration-tree?source=manual&record='+manualId,{...sources,manual:{ok:false}}).code,'READ_FAILED');
+ assert.equal(resolveExplorationContext('#/exploration-tree?record='+manualId,{...sources,manual:{ok:true,records:[sources.manual.records[0],sources.manual.records[0]]}}).code,'DUPLICATE_RECORD');
 });
 test('M6 current GPS is read-only, never invented manual record',()=>{
- for(const [id,kind] of [[v2Id,'GPS_V2']]){
-  const r=resolveExplorationContext(explorationHref({sourceType:kind,recordId:id},'01',FATIGUE_TOPIC.topic),sources);
-  assert.equal(r.ok,true);assert.equal(r.value.kind,'GPS_READONLY');
-  const html=gpsInquiryBridge(r.value);assert.match(html,/data-gps-inquiry-bridge/);assert.match(html,/既存の手入力専用探究メモへ自動的には関連づけません/);assert.doesNotMatch(html,/[?&]record=run-v1-/);
- }
- assert.match(gpsInquiryBridge(resolveExplorationContext(explorationHref({sourceType:'GPS_V2',recordId:v2Id},'01',FATIGUE_TOPIC.topic),sources).value),/運動前 0／運動後 7/);
+ const r=resolveExplorationContext(explorationHref({sourceType:'GPS_V2',recordId:v2Id},'01',FATIGUE_TOPIC.topic),sources);
+ assert.equal(r.ok,true);assert.equal(r.value.kind,'GPS_READONLY');
+ const ctx=gpsFixture(),m=projectEvidence('felt-fatigue',ctx);assert.equal(m.state,'ready');assert.equal(m.canWrite,false);
+ assert.equal(m.rows.find(x=>x.label[0]==='運動前の回答').value,'0');assert.equal(m.rows.find(x=>x.label[0]==='運動後の回答').value,'7');
+ for(const lang of ['ja','en']){const html=markup('felt-fatigue',ctx,lang);assert.match(html,/data-xc-action="note" disabled/);assert.doesNotMatch(html,/[?&]record=run-v1-/);}
+
 });
 test('M6 sensitive export opt-in is explicit; no free text, GPS route or mental answer',()=>{
  assert.deepEqual(PRIVATE_EXPORT_DEFAULTS,{includeDate:false,includeRof:false});

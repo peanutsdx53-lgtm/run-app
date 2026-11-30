@@ -4,7 +4,7 @@ import {CONTENT} from '../ui/explorationContent.js';
 import {LESSON_IDS} from '../ui/learningContentView.js';
 import {inquiryHref,parseInquiryRoute,noteTarget} from '../ui/inquiryIntegration.js';
 import {saveManualRun,readManualRuns} from '../ui/manualRunStore.js';
-import {makeUi,saveNote,editNote,deleteNote,EXPLORATION_NOTE_KEY} from '../ui/explorationExperience.js';
+import {makeUi,saveNote,editNote,deleteNote,EXPLORATION_NOTE_KEY} from '../ui/inquiryNotes.js';
 import {projectEvidence} from '../ui/explorationEvidenceView.js';
 import {withManualRunWriteLock} from '../ui/manualRunLock.js';
 import {readFileSync} from 'node:fs';

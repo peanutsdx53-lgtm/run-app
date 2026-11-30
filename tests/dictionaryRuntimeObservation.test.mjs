@@ -18,6 +18,6 @@ test('direct localized content observation keys cover every adopted title and qu
   const key=directKeys[scope][0];
   const report=summarizeDictionaryObservations([{[scope]:[key]}]);
   assert.deepEqual(report[scope].observed,[key]);
-  assert.deepEqual(report.redesign.observed,[]);
+  assert.deepEqual(report.common.observed,[]);
  }
 });

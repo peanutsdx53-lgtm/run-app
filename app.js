@@ -1,7 +1,7 @@
 import {createInquiryIntegration,inquiryTopicId} from './ui/inquiryIntegration.js';
 import * as restDayStore from './ui/restDayStore.js';
 import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261116-gps-stage5-v1';
-import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261129-gps-controls-v1';
+import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261130-inquiry-cleanup-v1';
 import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-v1';
 (async function appMain(){
   "use strict";
@@ -33,8 +33,6 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-
     historyExperience,
     settingsExperience,
     dataManagement,
-    explorationBodyInquiry,
-    explorationConditionInquiry,
     recordRef,
     explorationLinkPolicy,
     annotationEditor,
@@ -42,8 +40,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-
     firstUseExperience,
     legalDocuments,
     consultationExperience,
-    explorationExperience,
-    learningExperience,
+    inquiryNotes,
     interpretationRules,
     actionIntentStore,
     conditionJourney,
@@ -64,8 +61,8 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-
     import("./ui/environmentExperience.js?v=20261123-ux09-environment-states-v1"),
     import("./ui/bodyContextExperience.js?v=20261126-cleanup-v5-daily-only"),
     import("./ui/gpsPlatform.js?v=20261101-gps-mobile-v1"),
-    import("./ui/measurementExperience.js?v=20261129-gps-controls-v1"),
-    import("./ui/gpsMeasurementCore.js?v=20261129-gps-controls-v1"),
+    import("./ui/measurementExperience.js?v=20261130-inquiry-cleanup-v1"),
+    import("./ui/gpsMeasurementCore.js?v=20261130-inquiry-cleanup-v1"),
     import("./ui/gpsReplayIndexedDbStore.js?v=20261126-cleanup-v5"),
     import("./ui/gpsDynamicResult.js?v=20261126-cleanup-v5"),
     import("./ui/gpsStorageHealth.js?v=20261027-gps-storage-v40"),
@@ -74,8 +71,6 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-
     import("./ui/historyExperience.js?v=20261126-cleanup-v5"),
     import("./ui/settingsExperience.js?v=20261125-ux16-19-batch-v1"),
     import("./ui/portableDataV2.js?v=20261126-cleanup-v5"),
-    import("./ui/explorationBodyInquiry.js"),
-    import("./ui/explorationConditionInquiry.js"),
     import("./ui/recordRef.js"),
     import("./ui/explorationLinkPolicy.js?v=20261108-professor-m6-v1-daily-only-usability1-ux109"),
     import("./ui/annotationEditor.js?v=20261126-cleanup-v5-daily-only-terms"),
@@ -83,8 +78,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-
     import("./ui/firstUseExperience.js?v=20261126-cleanup-v5"),
     import("./ui/legalDocuments.js?v=20261028-first-use-v1"),
     import("./ui/consultationExperience.js?v=20261126-cleanup-v5-daily-only-usability1-terms-share-choice"),
-    import("./ui/explorationExperience.js?v=20261126-cleanup-v5-daily-only-stage3-copy-notes-copy-usability1-inquiry2-searchfix-copyfix-ux109-terms-retirednav"),
-    import("./ui/learningExperience.js?v=20261126-cleanup-v5-quiz-feedback"),
+    import("./ui/inquiryNotes.js"),
     import("./ui/interpretationRules.js?v=20261126-cleanup-v5"),
     import("./ui/actionIntentStore.js?v=20261026-interpret-v14"),
     import("./ui/conditionJourney.js?v=20261125-ux15-condition-v1-daily-compact-stage3-copy-notes-copy"),
@@ -225,20 +219,10 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-
   const historyUi=historyExperience.createHistoryUi();
   // Presentation-only state; never persisted to saved-run or GPS storage.
   let gpsHistoryExpanded=false,gpsHistoryManageExpanded=false;
-  let learningEntryHintShown=false;
-  let lastExploreRoute=null;
+
   const exploreConsultationRoute='#/consultation?from=explore';
   let exploreConsultation=null;
-  let exploreLearningReturn=null;
   const consultationEntry=()=>location.hash===exploreConsultationRoute?{fromExplore:true,recordId:exploreConsultation?.recordId||null,returnHref:exploreConsultation?.route||'#/exploration-tree'}:{};
-  const explorationUi=explorationExperience.makeUi((()=>{try{return window.localStorage}catch{return null}})());
-  // Return keyboard users to the inquiry control that opened a modal, after re-rendering.
-  let explorationReturnAction="";
-  function restoreExplorationFocus(){
-    const action=explorationReturnAction;explorationReturnAction="";
-    if(!action)return;
-    [...app.querySelectorAll('[data-ex-action]')].find(el=>el.dataset.exAction===action)?.focus();
-  }
   const lifeCompareUi={a:"",b:"",open:false,notice:""};
   let manualSaveNotice="";
   // When the success acknowledgment is lost, a repeated click must reuse one
@@ -354,6 +338,8 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-
     </section>`;
   }
   function home(){
+    const homeNotes=inquiryNotes.makeUi(onboardStorage);
+    const visibleNotes=homeNotes.canSave?homeNotes.notes:[];
  const editing=homeEditState.editing;
  const pref=editing?homeEditState.draft:homePreferenceState.layout;
  const names=dashboardPrefs.HOME_DASHBOARD_WIDGETS;
@@ -364,12 +350,12 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-
   topics:homeExperience.achievementCard(savedRunState),
   shortcuts:homeExperience.shortcutsCard(),
   trend:homeExperience.trendCard(savedRunState),
-  discovery:homeExperience.discoveryCard(explorationUi.notes)
+  discovery:homeExperience.discoveryCard(visibleNotes)
  };
  const storedLayout=pref||dashboardPrefs.defaultHomeDashboardLayout();
  // Only for the uncustomized default: a voluntary reflection makes the
  // optional continuation card relevant. Never override a saved hide choice.
- const hasReflection=explorationUi.notes.some(n=>n&&typeof n.text==='string'&&n.text.trim());
+ const hasReflection=visibleNotes.some(n=>n&&typeof n.text==='string'&&n.text.trim());
  const defaultUncustomized=(()=>{try{return homePreferenceStorage?.getItem(dashboardPrefs.HOME_DASHBOARD_KEY)===null}catch{return false}})();
  const current=!editing&&hasReflection&&defaultUncustomized&&!storedLayout.visible.includes('discovery')?
   {...storedLayout,visible:[...storedLayout.visible,'discovery']}:storedLayout;
@@ -462,76 +448,6 @@ function recordExtras(){
       const insights=conditionInsights.loadConditionInsights(onboardStorage);
       return '<section class="cj-screen" aria-label="コンディションの歩み"><header class="cj-page-head"><a href="#/home" class="cj-back" aria-label="ホームに戻る">‹</a><div><h1>コンディションの歩み</h1></div><details class="rl-screen-help"><summary aria-label="コンディションの見方">？</summary><p>保存した睡眠・在床時間と、その日の調子を日付から確認できます。本人の記録であり、睡眠や健康状態を測定・診断するものではありません。</p></details></header>'+conditionJourney.renderConditionJourney(conditions,conditionUi,insights)+'</section>';
     }
-    function explore(){
-      const conditions=homeExperience.readConditions(onboardStorage);
-      const saved=manualRunStore.readManualRuns(onboardStorage);
-      const params=new URLSearchParams(location.hash.split('?')[1]||'');
-      // An earlier topic link opens only the current daily-condition inquiry; no data migration.
-      if(params.getAll('category').length===1&&params.getAll('topic').length===1&&params.get('category')==='05'&&params.get('topic')==='気分・ストレス'){
-        params.set('topic','日々のコンディション');
-        window.history.replaceState(null,'','#/exploration-tree?'+params.toString());
-      }
-      const route=location.hash;
-      const resolved=explorationLinkPolicy.resolveExplorationContext(route,{
-        manual:saved,gpsV2:gpsV2Cache
-      });
-      // A deleted manual record must never be rebound to another run, but its
-      // earlier exploration notes remain accessible and editable by the user.
-      let deletedManualId=null;
-      if(!resolved.ok){
-        const parsed=recordRef.parseLegacyOrTypedLink(route,'exploration');
-        if(resolved.code==='NOT_FOUND'&&parsed.ok&&parsed.value?.sourceType==='MANUAL')
-          deletedManualId=parsed.value.recordId;
-        else
-          return '<section class="ex-page ex-inquiry-invalid" role="alert" data-ex-inquiry-error><h1>記録を照合できません</h1><p>'+esc(resolved.reason)+'</p><a href="#/history">保存履歴に戻る</a></section>';
-      }
-      const t06=params.get('category')==='05'&&params.get('topic')==='日々のコンディション';
-      const lifeSelection=t06&&(params.has('lifeKind')||params.has('lifeDate'))?{
-       kind:params.get('lifeKind'),date:params.get('lifeDate'),
-       duplicate:params.getAll('lifeKind').length!==1||params.getAll('lifeDate').length!==1
-      }:null;
-      const lifeContext=t06?{
-       conditions,rests:restDayStore.readRestDays(onboardStorage),selection:lifeSelection
-      }:null;
-      if(resolved.ok&&resolved.value.kind==='GPS_READONLY')return explorationLinkPolicy.gpsInquiryBridge(resolved.value,{topic:params.get('topic'),lifeContext});
-      if(route!==lastExploreRoute){
-        lastExploreRoute=route;
-        const cat=CATEGORIES.find(c=>c.id===params.get('category'));
-        if(cat&&cat.topics.includes(params.get('topic'))){
-          explorationUi.selected=cat.id;explorationUi.topic=params.get('topic');explorationUi.modal=params.get('memories')==='1'?'memories':'';
-          if(explorationUi.modal==='memories'){const fresh=explorationExperience.makeUi(onboardStorage);explorationUi.notes=fresh.notes;explorationUi.canSave=fresh.canSave;explorationUi.emptyNotesRaw=fresh.emptyNotesRaw;explorationUi.notice=fresh.notice;explorationReturnAction='memories';}
-        }
-      }
-      if(exploreLearningReturn?.route===route){
-        Object.assign(explorationUi,exploreLearningReturn.selection,{modal:""});
-        exploreLearningReturn=null;
-      }
-      if(exploreConsultation?.route===route){
-        const fresh=explorationExperience.makeUi(onboardStorage);
-        Object.assign(explorationUi,exploreConsultation.selection,{modal:"",notes:fresh.notes,canSave:fresh.canSave,emptyNotesRaw:fresh.emptyNotesRaw,notice:fresh.notice});
-        exploreConsultation=null;
-      }
-      const focusRun=resolved.ok&&resolved.value.kind==='MANUAL'?resolved.value.record:null;
-      const focusRunId=focusRun?.id||deletedManualId||null;
-      // L6 C-02: learning transfers the topic only, never an implicit run.
-      // Explicit RecordRef routes remain under the existing validation policy.
-      const fromLearning=params.get('entry')==='learning'&&!params.has('record')&&!params.has('source')&&!params.has('gps');
-      const compareRequested=params.has('compare'),compareId=compareRequested?params.get('compare'):null;
-      const compareRun=compareRequested&&saved.ok===true?saved.records.find(r=>r.id===compareId)||null:null;
-      const comparisonInquiry={
-       explicit:compareRequested,duplicate:compareRequested&&params.getAll('compare').length!==1,
-       previousRef:compareRequested?{sourceType:'MANUAL',recordId:compareId}:null,
-       previous:compareRun,readable:saved.ok===true
-      };
-
-      return explorationExperience.render(explorationUi,{
-        categories:CATEGORIES,draft:fromLearning?null:focusRunId?null:state.recordDraft,
-        conditions:fromLearning?null:conditions,
-        manualRuns:fromLearning&&saved.ok===true?{ok:true,records:[]}:saved,
-        focusRunId,focusRun,comparisonInquiry,lifeContext:fromLearning?null:lifeContext,
-        learningEntry:fromLearning
-      });
-    }
     function settings(){return settingsExperience.renderSettings({...settingsUi,dataUi});}
     function secondary(page){
  const title=pageLabels[page]||"その他";
@@ -579,7 +495,7 @@ function recordExtras(){
       storage:onboardStorage,language:()=>settingsUi.display.language,
       reads:()=>({MANUAL:manualRunStore.readManualRuns(onboardStorage),GPS_V2:gpsV2Cache}),
       conditions:()=>homeExperience.readConditions(onboardStorage),rests:()=>restDayStore.readRestDays(onboardStorage),
-      notes:explorationExperience,lock:manualRunLock.withManualRunWriteLock,refreshManual:canonical.refresh,gpsDetail:gpsV2.readGpsV2Detail
+      notes:inquiryNotes,lock:manualRunLock.withManualRunWriteLock,refreshManual:canonical.refresh,gpsDetail:gpsV2.readGpsV2Detail
     });
     function render(){
       inquiryIntegration.dispose();
@@ -592,11 +508,11 @@ function recordExtras(){
       app.querySelector('#consultation-root')?._consultationAbort?.abort();
       const openedRecordSections=app.querySelectorAll(".record-extra-section[open]");
       if(openedRecordSections.length||app.querySelector(".record-extra-section"))state.recordOpenSections=[...openedRecordSections].map(el=>el.dataset.recordSection);
- const page=currentPage();if(page!=="exploration-tree")lastExploreRoute=null;
+ const page=currentPage();
   // Never retain an opened GPS private text panel after leaving that exact run.
   if(page!=='result'||!location.hash.includes('?gps=')||new URLSearchParams(location.hash.split('?')[1]||'').get('gps')!==gpsNotesUi.recordId)
    Object.assign(gpsNotesUi,{recordId:null,loaded:null,selectedId:null,draft:null,busy:false,notice:''});
- const content={home,condition,record,"record-review":recordReview,result:()=>'<section id="activity-result" aria-label="走行結果"></section>',"dynamic-result":()=>`<section data-gps-dynamic aria-label="GPS動的結果"><p class="gd-empty" role="status">${settingsUi.display.language==='en'?'Loading dynamic results…':'動的結果を読み込んでいます…'}</p></section>`,annotation:()=>'<section id="annotation-editor-root" aria-label="保存済み走行の後日補完"></section>',history,"exploration-tree":()=>'<section id="inquiry-root" class="ex-page" aria-label="探究"></section>',learning:()=>'<section id="learning-root" aria-label="学習"></section>',settings,"record-start":recordStart,"record-course":recordCourse,course:()=>recordCourse(true),"record-rof":recordRof,"record-more":recordMore,"record-compare":recordCompare,"record-reflection":recordReflection,"record-environment":recordEnvironment}[page]?.()||secondary(page);
+ const content={home,condition,record,"record-review":recordReview,result:()=>'<section id="activity-result" aria-label="走行結果"></section>',"dynamic-result":()=>`<section data-gps-dynamic aria-label="GPS動的結果"><p class="gd-empty" role="status">${settingsUi.display.language==='en'?'Loading dynamic results…':'動的結果を読み込んでいます…'}</p></section>`,annotation:()=>'<section id="annotation-editor-root" aria-label="保存済み走行の後日補完"></section>',history,"exploration-tree":()=>'<section id="inquiry-root" class="inquiry-page" aria-label="探究"></section>',learning:()=>'<section id="learning-root" aria-label="学習"></section>',settings,"record-start":recordStart,"record-course":recordCourse,course:()=>recordCourse(true),"record-rof":recordRof,"record-more":recordMore,"record-compare":recordCompare,"record-reflection":recordReflection,"record-environment":recordEnvironment}[page]?.()||secondary(page);
  const navPage=page==="condition"?"home":page==="result"||page==="dynamic-result"?"result":["measurement","gps-review"].includes(page)?"record":["record-review","record-course","record-rof","record-more","record-compare","record-reflection","record-environment","gps-rof"].includes(page)?"record":page;
  // Return links to the common confirmation when a detail was opened from that screen.
  const detailPages=["record-course","record-rof","record-more","record-compare","record-environment","record-reflection"];
@@ -634,7 +550,7 @@ function recordExtras(){
    const found=manualRunStore.findManualRun(onboardStorage,runId);
    const record=found.ok?found.record:null;
    const resultHost=app.querySelector("#activity-result");
-   const reflectionState=record?explorationExperience.makeUi(onboardStorage):null;
+   const reflectionState=record?inquiryNotes.makeUi(onboardStorage):null;
    if(params.has("record")&&!record){
     // Explicit deleted/unknown IDs never fall through to another saved run.
     const message=found.ok
@@ -652,10 +568,9 @@ function recordExtras(){
         {sourceNoteId,text,fromRunId,toRunId:record.id}));
       state.toast=saved.ok?'元の問いと今回の振り返りを関連づけて保存しました。':'振り返りを保存できません：'+saved.reason;
       if(saved.ok){
-       explorationUi.notes=explorationExperience.makeUi(onboardStorage).notes;
        const selectedCategory=CATEGORIES.find(c=>c.id===saved.note.category);
        const matchingTopic=selectedCategory?.topics.find(topic=>
-         explorationExperience.LEARNING_TOPICS[saved.note.category+'|'+topic]===saved.note.topicId||inquiryTopicId(saved.note.category,topic)===saved.note.topicId);
+         inquiryTopicId(saved.note.category,topic)===saved.note.topicId);
        // Never relabel a follow-up from a different topic as "distance and pace".
        const topic=matchingTopic||selectedCategory?.topics[0]||'距離・時間・ペース';
        location.hash='#/exploration-tree?record='+encodeURIComponent(record.id)+
@@ -752,7 +667,7 @@ function recordExtras(){
      gpsHistoryManageExpanded=event.currentTarget.open;
    });
    app.querySelector('#activity-history')?.after(gpsPanel);
-   const historyNoteState=explorationExperience.makeUi(onboardStorage);
+   const historyNoteState=inquiryNotes.makeUi(onboardStorage);
    historyExperience.mountHistory(app.querySelector("#activity-history"),{
     reflectionData:{readable:historyNoteState.canSave,notes:historyNoteState.notes,manualRuns:saved},
     onOpenReflection:(id,sourceType)=>{if(sourceType==='MANUAL'&&manualRunStore.findManualRun(onboardStorage,id).record?.id===id){
@@ -797,18 +712,6 @@ function recordExtras(){
  if(page==="record-more"){
   for(const id of state.recordOpenSections){const el=app.querySelector('.record-extra-section[data-record-section="'+id+'"]');if(el)el.open=true}
  }
- if(page==="exploration-tree"){
-   const entryHint=app.querySelector('[data-ex-learning-entry]');
-   if(entryHint){
-     if(learningEntryHintShown)entryHint.remove();
-     else{
-       learningEntryHintShown=true;
-       // One-time route transition hint: never leave a permanent banner or
-       // resurrect it when a topic switch rerenders the same inquiry.
-       setTimeout(()=>{if(entryHint.isConnected)entryHint.remove();},6500);
-     }
-   }
- }else learningEntryHintShown=false;
  if(page==="home"&&homeEditState.editing){
   stopHomeDrag=dashboardDrag.bindHomeDashboardDrag(app.querySelector(".dashboard-custom-grid"),{
    onDrop:({sourceId,targetId,after})=>{
@@ -928,13 +831,6 @@ function recordExtras(){
       return;
     }
     if(event.target.matches('[data-gps-goal-value]')){const gps=ensureGps();gps.setGoalValue(event.target.value);measurementExperience.updateGpsGoalControls(app.querySelector('[data-gps-live-page]'),gps.state);return;}
-    if(event.target.matches("[data-ex-search]")){
-      const input=event.target;
-      explorationUi.search=input.value;
-      const list=app.querySelector(".ex-catalog-grid");
-      if(list){list.hidden=!input.value.trim();list.innerHTML=list.hidden?"":explorationExperience.catalogCards(CATEGORIES,input.value);}
-      return;
-    }
     const target=event.target,ui=state.recordCourseUi,d=state.recordDraft;
     if(target.matches('.hx-time-control input[type=time]')){
       const visual=target.closest('.hx-time-control')?.querySelector('[data-time-display]');
@@ -1262,95 +1158,6 @@ function recordExtras(){
      refresh();return;
     }
 
-    const dismissEntry=event.target.closest('[data-ex-entry-dismiss]');
-    if(dismissEntry){dismissEntry.closest('[data-ex-learning-entry]')?.remove();return;}
-    // E6: the user chooses both the source type and one exact saved date.
-    // Do not use run.date as a default; no persistent relation is written.
-    const lifeChoice=event.target.closest('[data-e-life-kind]');
-    if(lifeChoice){
-      const panel=lifeChoice.closest('[data-e-life-inquiry]');
-      if(!panel||currentPage()!=='exploration-tree')return;
-      const kind=lifeChoice.dataset.eLifeKind;
-      const selectedDate=panel.querySelector('[data-e-life-date]')?.value;
-      const notice=panel.querySelector('[data-e-life-notice]');
-      if(!['life','rest'].includes(kind)||!selectedDate||!/^\d{4}-\d{2}-\d{2}$/.test(selectedDate)){
-       if(notice)notice.textContent='日付を指定してください。自動的には選択しません。';
-       return;
-      }
-      const route=location.hash,params=new URLSearchParams(route.split('?')[1]||'');
-      const typedTopic=params.get('category')==='05'&&params.get('topic')==='日々のコンディション';
-      const localTopic=explorationUi.selected==='05'&&explorationUi.topic==='日々のコンディション';
-      if(!typedTopic&&!localTopic)return;
-      // Other topic tabs change the in-memory selection without changing the
-      // hash. Persist the CURRENT topic along with the deliberate day choice.
-      params.set('category','05');params.set('topic','日々のコンディション');
-      params.delete('lifeKind');params.delete('lifeDate');
-      params.set('lifeKind',kind);params.set('lifeDate',selectedDate);
-      const target='#/exploration-tree?'+params.toString();
-      if(target===location.hash)render();else location.hash=target;
-      return;
-    }
-    // E5 T05: five separate typed M5 field heads, with one user opt-in.
-    // An unreadable field blocks ALL private data; no weather/road inference.
-    const conditionReveal=event.target.closest('[data-e-condition-reveal]');
-    if(conditionReveal){
-      const panel=conditionReveal.closest('[data-e-condition-inquiry]');
-      if(!panel||conditionReveal.disabled||currentPage()!=='exploration-tree')return;
-      const route=location.hash,params=new URLSearchParams(route.split('?')[1]||'');
-      if(params.get('category')!=='03'||params.get('topic')!=='気温・天候')return;
-      conditionReveal.disabled=true;conditionReveal.textContent='保存した条件を照合しています…';
-      panel.setAttribute('aria-busy','true');
-      const ctx=explorationLinkPolicy.resolveExplorationContext(route,{
-       manual:manualRunStore.readManualRuns(onboardStorage),
-       gpsV2:gpsV2Cache
-      });
-      let reads;
-      if(ctx.ok&&ctx.value.ref){
-        const fields=explorationConditionInquiry.CONDITION_FIELDS.map(x=>x.field);
-        const outcomes=await Promise.all(fields.map(async field=>{
-         try{return await annotationEditor.inspectPostHoc(ctx.value.ref,field)}
-         catch{return {ok:false,code:'READ_FAILED',reason:'後日申告を読み取れません'}}
-        }));
-        reads=Object.fromEntries(fields.map((field,i)=>[field,outcomes[i]]));
-      }else reads={};
-      if(!panel.isConnected||currentPage()!=='exploration-tree'||location.hash!==route)return;
-      panel.outerHTML=explorationConditionInquiry.renderConditionInquiry({
-       ref:ctx.ok?ctx.value.ref:(recordRef.parseLegacyOrTypedLink(route,'exploration').value??null),
-       record:ctx.ok?ctx.value.record:null,reads
-      });
-      const nextPanel=app.querySelector('[data-e-condition-inquiry]');
-      (nextPanel?.querySelector('[data-e-condition-reveal]')||nextPanel?.querySelector('#ex-e-t05-title'))
-       ?.focus({preventScroll:true});
-      return;
-    }
-    // E4 T04: original and subsequent body observations are private. Read them
-    // only on an explicit click and only through the verified M5 typed stream.
-    const bodyReveal=event.target.closest('[data-e-body-reveal]');
-    if(bodyReveal){
-      const panel=bodyReveal.closest('[data-e-body-inquiry]');
-      if(!panel||bodyReveal.disabled||currentPage()!=='exploration-tree')return;
-      const route=location.hash;
-      const params=new URLSearchParams(route.split('?')[1]||'');
-      if(params.get('category')!=='04'||params.get('topic')!=='筋肉痛・違和感')return;
-      bodyReveal.disabled=true;bodyReveal.textContent='身体の記述を確認しています…';
-      panel.setAttribute('aria-busy','true');
-      const ctx=explorationLinkPolicy.resolveExplorationContext(route,{
-       manual:manualRunStore.readManualRuns(onboardStorage),
-       gpsV2:gpsV2Cache
-      });
-      const read=ctx.ok&&ctx.value.ref?
-       await annotationEditor.inspectPostHoc(ctx.value.ref,'bodyObservation'):
-       {ok:false,code:ctx.code||'READ_FAILED',reason:ctx.reason||'記録を確認できません'};
-      if(!panel.isConnected||currentPage()!=='exploration-tree'||location.hash!==route)return;
-      panel.outerHTML=explorationBodyInquiry.renderBodyInquiry({
-       ref:ctx.ok?ctx.value.ref:(recordRef.parseLegacyOrTypedLink(route,'exploration').value??null),
-       record:ctx.ok?ctx.value.record:null,read
-      });
-      const newPanel=app.querySelector('[data-e-body-inquiry]');
-      (newPanel?.querySelector('[data-e-body-reveal]')||newPanel?.querySelector('#ex-e-t04-title'))
-       ?.focus({preventScroll:true});
-      return;
-    }
     const dataAction=event.target.closest('[data-dm-export],[data-dm-isolate],[data-dm-restore],[data-dm-delete-confirm]');
     if(dataAction){
       if(dataUi.busy)return;
@@ -1999,117 +1806,13 @@ function recordExtras(){
       commitHomeLayout(next);
       render();window.scrollTo(0,y);return;
     }
-    const relatedLearning=event.target.closest("[data-ex-related-learning]");
-    if(relatedLearning&&currentPage()==="exploration-tree"){
-      const captured=explorationLinkPolicy.captureConsultationFromExplore(location.hash,explorationUi,{manual:manualRunStore.readManualRuns(onboardStorage),gpsV2:gpsV2Cache});
-      exploreLearningReturn={route:captured.route,selection:captured.selection};
-      return;
-    }
-    const exploreSelect=event.target.closest("[data-ex-category]");
-    if(exploreSelect){
-      const id=exploreSelect.dataset.exCategory,c=CATEGORIES.find(c=>c.id===id);
-      if(c){const fromSearch=!!exploreSelect.closest(".ex-inline-search");explorationUi.search="";explorationUi.selected=id;explorationUi.topic=exploreSelect.dataset.exPickTopic||c.topics[0]||"";explorationUi.notice="";render();
-        const heading=app.querySelector(".ex-focus h2"),map=app.querySelector(".ex-map-card");
-        if(fromSearch)heading?.focus({preventScroll:true});else {
-          const selected=app.querySelector('.ex-area-choice[aria-pressed="true"]');
-          selected?.focus({preventScroll:true});
-          // Replacing the article and translating it may reflow the selected card.
-          // Keep the focused card within the unobscured viewport after layout.
-          const keepAreaVisible=()=>{
-            if(!selected?.isConnected||document.activeElement!==selected)return;
-            const rect=selected.getBoundingClientRect(),nav=app.querySelector('.mobile-nav');
-            const navTop=nav?.getBoundingClientRect().top;
-            const bottom=nav&&getComputedStyle(nav).display!=='none'&&navTop>0?Math.min(innerHeight,navTop):innerHeight;
-            const top=8,limit=bottom-8;
-            const delta=rect.height>limit-top||rect.top<top?rect.top-top:rect.bottom>limit?rect.bottom-limit:0;
-            if(Math.abs(delta)>0.5)window.scrollTo({top:window.scrollY+delta,behavior:'instant'});
-          };
-          keepAreaVisible();
-          requestAnimationFrame(keepAreaVisible);
-        }
-        // In a stacked layout the selected content follows the map; do not infer
-        // columns from viewport width alone (root-font enlargement can reflow desktop).
-        if(fromSearch&&heading&&map&&(heading.getBoundingClientRect().top>=map.getBoundingClientRect().bottom-1||heading.getBoundingClientRect().top<0||heading.getBoundingClientRect().bottom>innerHeight))heading.scrollIntoView({block:"start",behavior:"instant"});}
-      return;
-    }
-    const exploreTopic=event.target.closest("[data-ex-topic]");
-    if(exploreTopic){
-       const nextCategory=exploreTopic.dataset.exTopicCategory||explorationUi.selected;
-       const nextTopic=exploreTopic.dataset.exTopic;
-       if(!CATEGORIES.some(c=>c.id===nextCategory&&c.topics.includes(nextTopic)))return;
-       const view=exploreTopic.dataset.exView,scrollY=window.scrollY;
-       explorationUi.selected=nextCategory;explorationUi.topic=nextTopic;explorationUi.followup="";
-       render();
-       if(view){[...app.querySelectorAll('[data-ex-view]')].find(el=>el.dataset.exView===view)?.focus({preventScroll:true});window.scrollTo(0,scrollY);return;}
-       const rail=app.querySelector('.ex-topic-set'),active=rail?.querySelector('.ex-topic.is-picked');
-       if(rail&&active){
-         // S12: topic switches replace the learning card; keep focus on its selected topic.
-         active.focus({preventScroll:true});
-       }
-       return;
-     }
-    const bodyChoice=event.target.closest("[data-ex-body]");
-    if(bodyChoice){const y=window.scrollY;explorationUi.bodyChoice=bodyChoice.dataset.exBody;render();window.scrollTo(0,y);return;}
-    const slopeChoice=event.target.closest("[data-ex-slope]");
-    if(slopeChoice){const y=window.scrollY;explorationUi.toolChoice=slopeChoice.dataset.exSlope;render();window.scrollTo(0,y);return;}
-    const nextChoice=event.target.closest("[data-ex-next]");
-    if(nextChoice){explorationReturnAction="note";const prompts={"02|足・膝・股関節":["次は走るときの股関節の動きを意識してみたい","足首の動きについてもう少し調べたい"],"03|上り坂・下り坂":["次は上りと下りで感じ方を確かめたい","坂道のある日とない日の記録を見比べたい"],"05|睡眠":["次は起床時の調子も記録してみたい","睡眠の記録を数日分見返してみたい"]};const options=prompts[explorationUi.selected+"|"+explorationUi.topic]||[];explorationUi.followup=options[Number(nextChoice.dataset.exNext)]||"";explorationUi.modal="note";render();app.querySelector("#ex-note")?.focus();return;}
     const consultationLink=event.target.closest('[data-ex-consultation]');
     if(consultationLink&&currentPage()==='exploration-tree'){
       if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
       event.preventDefault();
-      exploreConsultation=explorationLinkPolicy.captureConsultationFromExplore(location.hash,explorationUi,{manual:manualRunStore.readManualRuns(onboardStorage),gpsV2:gpsV2Cache});
+      exploreConsultation=explorationLinkPolicy.captureConsultationFromExplore(location.hash,{},{manual:manualRunStore.readManualRuns(onboardStorage),gpsV2:gpsV2Cache});
       location.hash=exploreConsultationRoute;return;
     }
-    const exploreAction=event.target.closest("[data-ex-action]");
-    if(exploreAction){
-      const action=exploreAction.dataset.exAction;
-      if(action==="close"){const deleting=explorationUi.modal==="delete-note";const id=explorationUi.deletingNoteId;explorationUi.modal=deleting?"memories":"";explorationUi.editingNoteId=null;explorationUi.deletingNoteId=null;render();if(deleting)[...app.querySelectorAll('[data-ex-delete]')].find(el=>el.dataset.exDelete===id)?.focus({preventScroll:true});else restoreExplorationFocus();return;}
-      if(action==="cancel-delete-note"){const id=explorationUi.deletingNoteId;explorationUi.deletingNoteId=null;explorationUi.modal="memories";render();[...app.querySelectorAll('[data-ex-delete]')].find(el=>el.dataset.exDelete===id)?.focus({preventScroll:true});return;}
-      if(action==="confirm-delete-note"){
-        const id=explorationUi.deletingNoteId;
-        if(!id||explorationUi.modal!=="delete-note"||!explorationUi.notes.some(n=>n.id===id))return;
-        const deleteResult=await manualRunLock.withManualRunWriteLock(()=>explorationExperience.deleteNote(explorationUi,id));
-        const success=deleteResult===true;
-        explorationUi.notice=success?"選択したメモを削除しました":"削除できませんでした。保存データは保護しています。";
-        explorationUi.deletingNoteId=null;explorationUi.modal="memories";render();app.querySelector('.ex-dialog-head button')?.focus({preventScroll:true});return;
-      }
-      if(action==="save-edited-note"){
-        const revised=await manualRunLock.withManualRunWriteLock(()=>explorationExperience.editNote(
-          explorationUi,explorationUi.editingNoteId,app.querySelector("#ex-note-edit")?.value));
-        explorationUi.notice=revised.ok?"文章を修正しました。以前の文章は履歴に保持しています":revised.reason;
-        if(revised.ok){explorationUi.modal="memories";explorationUi.editingNoteId=null;}
-        render();return;
-      }
-      if(action==="save-note"){
-        const noteParams=new URLSearchParams(location.hash.split('?')[1]||'');
-        const focusId=location.hash.startsWith('#/exploration-tree')&&noteParams.has('record')?noteParams.get('record'):null;
-        const noteText=app.querySelector("#ex-note")?.value;
-        const result=await manualRunLock.withManualRunWriteLock(()=>explorationExperience.saveNote(
-          explorationUi,noteText,
-          {focusRunId:focusId,manualRuns:manualRunStore.readManualRuns(onboardStorage)}));
-        explorationUi.notice=result.ok?"書いたことを保存しました":result.reason;if(result.ok)explorationUi.followup="";
-        if(result.ok)explorationUi.modal="";
-        render();if(result.ok)restoreExplorationFocus();return;
-      }
-      explorationReturnAction=action;
-      explorationUi.modal=action;explorationUi.notice="";render();app.querySelector(".ex-dialog-head button")?.focus();return;
-    }
-    const exploreEdit=event.target.closest("[data-ex-edit]");
-    if(exploreEdit){
-      explorationUi.editingNoteId=exploreEdit.dataset.exEdit;
-      explorationUi.modal="edit-note";explorationUi.notice="";
-      render();app.querySelector("#ex-note-edit")?.focus();return;
-    }
-    const exploreDelete=event.target.closest("[data-ex-delete]");
-    if(exploreDelete){
-      const id=exploreDelete.dataset.exDelete;
-      if(!explorationUi.canSave||!explorationUi.notes.some(n=>n.id===id))return;
-      explorationUi.deletingNoteId=id;explorationUi.modal="delete-note";explorationUi.notice="";
-      render();app.querySelector('[data-ex-action="cancel-delete-note"]')?.focus({preventScroll:true});return;
-    }
-    const openTopic=event.target.closest("[data-open-topic]");
-    if(openTopic){const [cat,topic]=openTopic.dataset.openTopic.split("|");if(CATEGORIES.some(c=>c.id===cat&&c.topics.includes(topic))){explorationUi.selected=cat;explorationUi.topic=topic;explorationUi.modal="";location.hash="#/exploration-tree";render();window.scrollTo(0,0)}return}
     const rofTab=event.target.closest("[data-rof-v4-phase]");
     if(rofTab){
       const ui=getRofUi(),d=getRofData();
@@ -2191,19 +1894,6 @@ function recordExtras(){
     if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-region-focus]")){
       event.preventDefault();event.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));return;
     }
-    const explorationDialog=app.querySelector('.ex-dialog');
-    if(explorationUi.modal&&explorationDialog){
-      if(event.key==="Escape"){event.preventDefault();if(explorationUi.modal==="delete-note"){const id=explorationUi.deletingNoteId;explorationUi.deletingNoteId=null;explorationUi.modal="memories";render();[...app.querySelectorAll('[data-ex-delete]')].find(el=>el.dataset.exDelete===id)?.focus({preventScroll:true});}else{explorationUi.modal="";render();restoreExplorationFocus();}return;}
-      if(event.key==="Tab"){
-        const items=[...explorationDialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
-          .filter(el=>el.getClientRects().length>0);
-        if(items.length){
-          const first=items[0],last=items.at(-1),inside=explorationDialog.contains(document.activeElement);
-          if(event.shiftKey&&(!inside||document.activeElement===first)){event.preventDefault();last.focus();return;}
-          if(!event.shiftKey&&(!inside||document.activeElement===last)){event.preventDefault();first.focus();return;}
-        }
-      }
-    }
     const homeDetail=app.querySelector(".hx-condition-dialog,.hx-ach-dialog");
     if(homeDetail&&(homeUi.conditionOpen||homeUi.achievementOpen)){
       if(event.key==="Escape"){
@@ -2258,43 +1948,13 @@ function recordExtras(){
     const destination=location.hash;
     inquiryIntegration.onRoute(destination);
     const returningFromConsultation=!!exploreConsultation&&destination===exploreConsultation.route;
-    const returningFromLearning=!!exploreLearningReturn&&destination===exploreLearningReturn.route;
-    if(currentPage()!=="learning"&&!returningFromLearning)exploreLearningReturn=null;
     if(location.hash!==exploreConsultationRoute&&!returningFromConsultation)exploreConsultation=null;
     if(currentPage()!=="condition")conditionUi.route=null;
     dismissLegalDialog();
-    // P8: even outside inquiry panels, the old exploration view can hold
-    // record-linked note previews and identifying context. Seal the ENTIRE
-    // outgoing exploration view synchronously before any awaited refresh.
-    const outgoingExploration=app.querySelector('.ex-page');
-    if(outgoingExploration){
-      outgoingExploration.hidden=true;
-      outgoingExploration.style.setProperty('display','none','important');
-      // Only show a neutral transient status when staying within Inquiry.
-      // Leaving for Learning does not switch a record and must not flash a
-      // misleading amber warning. The privacy seal above remains immediate.
-      if(currentPage()==='exploration-tree'){
-        const pending=document.createElement('p');
-        pending.className='ex-route-pending';
-        pending.setAttribute('role','status');
-        pending.textContent='表示を更新しています…';
-        outgoingExploration.before(pending);
-      }
-    }
-    // I3 / P8: immediately seal previously revealed private data before
-    // async record refresh. Never reuse a previous RecordRef's disclosure.
-    // DOM-only: no stored values are read, written or cleared.
-    app.querySelectorAll([
-      '[data-e-body-inquiry]',
-      '[data-e-condition-inquiry]',
-      '[data-e-life-inquiry]',
-      '[data-e-inquiry="T02"]',
-      '[data-e-inquiry="T08"]'
-    ].join(',')).forEach(panel=>{
-      panel.hidden=true;
-      panel.style.setProperty('display','none','important');
-      panel.dataset.eState='ROUTE_CHANGING';
-    });
+    // The current view disposes its host and closes dialogs synchronously.
+    // Seal the outgoing host as well, before any asynchronous record read.
+    const outgoingInquiry=app.querySelector('#inquiry-root');
+    if(outgoingInquiry){outgoingInquiry.hidden=true;outgoingInquiry.replaceChildren();}
     await canonical.refresh();
     if(currentPage()==='exploration-tree')gpsV2Cache=await gpsV2.readGpsV2Summaries();
     if(location.hash!==destination)return;

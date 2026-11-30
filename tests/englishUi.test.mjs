@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ENGLISH_UI_TEXT,translateUiText,translateLessonComposite} from '../ui/englishUi.js';
+import {ENGLISH_UI_TEXT,translateUiText} from '../ui/englishUi.js';
 import {readFileSync} from 'node:fs';
+import {LESSON_CONTENT} from '../ui/learningContent.js';
+import {grade} from '../ui/learningContentView.js';
+import {checkLesson,markup,lesson} from './learningCurrentContract.mjs';
 
 test('English phrase table covers shared navigation and evidence with precise terminology',()=>{
  for(const [ja,en] of [
@@ -63,7 +66,7 @@ test('English UI is an explicit reviewed dictionary with offline assets and no l
  const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
  const sw=read('sw.js');
  const assets=JSON.parse(sw.match(/const ASSETS=(\[[^\n]*\]);/)[1]);
- for(const path of ['englishUi.js','englishRecordHistoryCopy.js','englishResultCopy.js','englishGpsExplorationCopy.js','englishSettingsCopy.js','englishGuideCopy.js','englishLearningCopy.js']){
+ for(const path of ['englishUi.js','englishRecordHistoryCopy.js','englishResultCopy.js','englishGpsExplorationCopy.js','englishSettingsCopy.js','englishGuideCopy.js']){
   assert.ok(assets.includes('./ui/'+path),'offline copy unavailable: '+path);
  }
  const english=read('ui/englishUi.js');
@@ -72,16 +75,11 @@ test('English UI is an explicit reviewed dictionary with offline assets and no l
  assert.doesNotMatch(english,/\.value\s*=|localStorage\.setItem|indexedDB\.open/);
 });
 
-test('first-use guide and learning sources have exact English coverage without altering Japanese legal consent',()=>{
+test('first-use guide has exact English coverage without altering Japanese legal consent',()=>{
  const pairs=[
   ['運動の記録と日々の体調を保存し、運動の経過を確認できます。','daily-condition records'],
   ['記録・主観・文献参考値の意味と限界を区別して確かめます。','separately'],
-  ['初回の利用規約・プライバシー確認は日本語です。英語プレビューは利用開始後の設定で選択できます。','Official Terms and Privacy confirmation'],
-  ['平均ペースは1 km進むためにかかる平均時間です。平均速度は1時間に進む平均距離です。どちらも記録した距離と経過時間から求められます。','Average pace'],
-  ['Fukuchi ほか（2017）は習慣的に走る28人を対象に、2.5・3.5・4.5 m/sでのトレッドミル走行時の下肢関節角度・関節モーメント等を測定しました。利用者本人の関節を計測したものでも、負荷を個別推定できる根拠でもありません。','28 habitual runners'],
-  ['Vernillo ほか（2020）は成人19人のトレッドミル走で、速度2.50・3.33・4.17 m/s、傾斜角0・±5・±10度における地面反力・筋活動等を調べました。アプリの「上り30％」はコース構成比であり、実験の傾斜角度とは比較できません。','19 adults'],
-  ['日本語版ROF-Jは大学生85人と大学運動部員35人などで検討された、主観的な疲労感を記録する尺度です。初心者ランナー全員での妥当性や傷害リスクの予測を保証するものではありません。原著で運動前後を比較した大学運動部員35人の研究手順と、本アプリで本人が後から入力する記録は同じではありません。本人が回答した0と未回答を区別します。「運動前／後」は回答区分であり、記録した時点や運動との客観的な時間的順序を証明するものではありません。同一走行内の時間的な前後差は判定しません。','85 university students'],
-  ['記録した距離と時間を見て、今日はどんなペースだったか確かめてみましょう。','recorded distance']
+  ['初回の利用規約・プライバシー確認は日本語です。英語プレビューは利用開始後の設定で選択できます。','Official Terms and Privacy confirmation']
  ];
  for(const [ja,en] of pairs)assert.ok(translateUiText(ja).includes(en),'missing or unsafe translation: '+ja);
  const original=readFileSync(new URL('../ui/firstUseExperience.js',import.meta.url),'utf8');
@@ -90,28 +88,11 @@ test('first-use guide and learning sources have exact English coverage without a
  assert.doesNotMatch(readFileSync(new URL('../ui/englishUi.js',import.meta.url),'utf8'),/element\.closest\('\[data-legal-backdrop\],\.fu-doc-scroll,\[data-onboard-legal-step\]'\)/);
 });
 
-test('English quiz translations preserve score indexes, sources and missingness',async()=>{
- const modules=[
-  ['../ui/learningExperience.js','../ui/englishCurriculumPace.js','QUIZ','ENGLISH_CURRICULUM_PACE','prompt'],
-  ['../ui/learningOriginLesson.js','../ui/englishCurriculumCopy.js','ORIGIN_QUIZ','ENGLISH_CURRICULUM_ORIGIN','question'],
-  ['../ui/learningMotionLesson.js','../ui/englishCurriculumMotion.js','MOTION_QUESTIONS','ENGLISH_CURRICULUM_MOTION','prompt'],
-  ['../ui/learningFatigueLesson.js','../ui/englishCurriculumFatigue.js','FATIGUE_QUESTIONS','ENGLISH_CURRICULUM_FATIGUE','prompt']
- ];
- for(const [jp,ep,qkey,ekey,titleKey] of modules){
-  const source=await import(jp),translated=await import(ep),questions=source[qkey];
-  assert.equal(questions.length,4);
-  for(const q of questions){
-   assert.match(translateUiText(q[titleKey]),/[A-Za-z]/);
-   assert.ok(!/[ぁ-ゟァ-ヿ]/.test(translateUiText(q[titleKey])),'untranslated quiz prompt '+q.id);
-   assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length);
-   for(const entry of [...q.choices,...(q.reasons||q.rationales||[])]){
-    assert.notEqual(translateUiText(entry),entry,'missing translation: '+q.id+' '+entry);
-   }
-   assert.ok(translated[ekey]);
-  }
- }
- assert.match(translateLessonComposite('問1｜'+(await import('../ui/learningOriginLesson.js')).ORIGIN_QUIZ[0].question),/^Question 1 \| In a hypothetical example/);
+test('English current quiz prompts, choice reasons, source and missingness are explicitly bilingual',()=>{
+ for(const x of LESSON_CONTENT){checkLesson(x.id);for(const key of ['practice','review']){const q=x[key];assert.doesNotMatch(q.prompt[1],/[ぁ-ゟァ-ヿ一-龯]/);for(const v of [...q.choices,...q.reasons]){assert.ok(v[1].trim());assert.doesNotMatch(v[1],/[ぁ-ゟァ-ヿ一-龯]/);}}}
+ assert.match(markup('record-origin-missing','en'),/response of 0 is valid; unanswered means no value, read failure means the state is unknown/);
 });
+
 test('unreviewed English legal translation retains all Japanese articles and user consent',async()=>{
  const m=await import('../ui/englishLegalDocuments.js');
  assert.equal(m.ENGLISH_LEGAL_REVIEW_STATUS,'DRAFT_UNREVIEWED');
@@ -120,14 +101,12 @@ test('unreviewed English legal translation retains all Japanese articles and use
  assert.match(m.englishLegalDocumentMarkup('privacy'),/Article 17 \(Inquiries\)/);
 });
 
-test('lesson pagination and optional learning progress render without Japanese numeric labels',()=>{
- for(const [ja,en] of [
-  ['問 1','Question 1'],
-  ['学習済みとして記録 0 / 4教材','Marked as Studied 0 / 4 Lessons'],
-  ['問 1 / 4 · 回答 0/4','Question 1 / 4 · Answered 0/4'],
-  ['全4問 · 回答 3/4','All 4 Questions · Answered 3/4'],
-  ['回答を確認しました · 3/4問に回答','Answers Reviewed · 3/4 Questions Answered']
- ])assert.equal(translateLessonComposite(ja),en);
+test('current lessons use direct bilingual questions and no legacy translated pagination or checklist',()=>{
+ for(const x of LESSON_CONTENT)for(const lang of ['ja','en']){
+  const html=markup(x.id,lang);assert.equal((html.match(/data-quiz="(?:practice|review)"/g)||[]).length,2);
+  assert.doesNotMatch(html,/data-lr-progress|data-lr-quiz|lr-quiz-pages|data-lc-progress/);
+ }
+ assert.doesNotMatch(readFileSync(new URL('../ui/englishUi.js',import.meta.url),'utf8'),/translateLessonComposite|\.lr-root/);
 });
 
 test('English DELETE confirmation never weakens the destructive-action double check',async()=>{
@@ -145,20 +124,10 @@ test('English DELETE confirmation never weakens the destructive-action double ch
  assert.match(wrong,/data-dm-delete-confirm[^>]*disabled/);
 });
 
-test('English learning catalogue translates dynamic checklist, course numbers, and accessible counts',()=>{
- for(const [source,expected] of [
-  ['学習済みとして記録 0 / 4教材','Marked as Studied 0 / 4 Lessons'],
-  ['学習済みとして記録 3 / 4教材','Marked as Studied 3 / 4 Lessons'],
-  ['基礎教材 01 · 速さと配分','Foundations Lesson 01 · Speed & Pacing'],
-  ['基礎教材 02 · 身体の動き','Foundations Lesson 02 · Body Movement'],
-  ['基礎教材 03 · 疲労と休養','Foundations Lesson 03 · Fatigue & Rest'],
-  ['0件を学習済みとして記録','0 lessons marked as studied'],
-  ['4件を学習済みとして記録','4 lessons marked as studied']
- ]){
-  assert.equal(translateLessonComposite(source),expected,source);
-  assert.doesNotMatch(translateLessonComposite(source),/[ぁ-ゟァ-ヿ一-龯]/,source);
- }
- assert.equal(translateUiText('補助教材'),'Supplementary Lesson');
+test('English learning catalogue directly renders all 17 titles and leaves other shared labels unchanged',()=>{
+ const html=markup(null,'en');assert.equal((html.match(/data-lc-open=/g)||[]).length,17);
+ for(const x of LESSON_CONTENT)assert.ok(html.includes(x.title[1].replaceAll('&','&amp;')),x.id);
+ assert.doesNotMatch(html,/学習済みとして記録|Marked as Studied|data-lr-progress/);
  assert.equal(translateUiText('起床時の調子'),'Waking Condition');
  assert.equal(translateUiText('直近7日の入力'),'Days Logged');
  assert.equal(translateUiText('私が書いたメモ'),'私が書いたメモ','a novel user note is not translatable interface copy');
@@ -217,14 +186,11 @@ test('earlier shell dictionary contains no keys already defined in later final U
 });
 
 test('an unavailable Learning route has useful Japanese and English guidance',()=>{
- const learning=readFileSync(new URL('../ui/learningExperience.js',import.meta.url),'utf8');
- assert.match(learning,/この教材は利用できません/);
- assert.doesNotMatch(learning,/未公開の教材や不明なリンクを、別の授業へ置き換えずにお知らせします/);
- for(const [ja,en] of [
-  ['この教材は利用できません','This Lesson Is Unavailable'],
-  ['学習の一覧から利用できる教材を選んでください。','Choose an available lesson from the Learning list.'],
-  ['学習の一覧へ戻る','Back to Learning']
- ])assert.equal(translateUiText(ja),en);
+ const integration=readFileSync(new URL('../ui/inquiryIntegration.js',import.meta.url),'utf8');
+ assert.match(integration,/p\.has\('lesson'\)&&!id/);
+ assert.match(integration,/指定された教材は利用できません。一覧から選んでください。/);
+ assert.match(integration,/The requested lesson is unavailable. Choose a lesson from the list./);
+ for(const lang of ['ja','en'])assert.equal(markup('unavailable-lesson',lang),markup(null,lang));
 });
 
 test('S09 comparison retains English labels and translates only activity-type display composites',()=>{
@@ -421,20 +387,11 @@ test('daily-condition English copy preserves source, date, user notes and input 
 });
 
 
-test('pace quiz preserves unanswered state and translates every feedback choice without duplicate correctness prefix',async()=>{
- const {QUIZ,evaluateQuiz}=await import('../ui/learningExperience.js');
- for(const value of [null,undefined,'',' ','-1','3','1.5',false]){
-  for(const result of evaluateQuiz(Object.fromEntries(QUIZ.map(q=>[q.id,value])))){
-   assert.equal(result.answered,false);assert.equal(result.correct,false);
-   assert.match(translateUiText(result.explanation),/^No answer selected\./);
-  }
- }
- for(const q of QUIZ)for(let i=0;i<q.choices.length;i++){
-  const result=evaluateQuiz({[q.id]:String(i)}).find(r=>r.id===q.id);
-  assert.equal(result.answered,true);assert.equal(result.correct,i===q.correct);
-  const feedback=translateLessonComposite((result.correct?'正解。':'もう一度考えてみましょう。')+result.explanation);
-  assert.doesNotMatch(feedback,/[ぁ-ゟァ-ヿ一-龯]/);
-  assert.match(feedback,result.correct?/^Correct\. /:/^Try Reviewing This\. /);
-  assert.doesNotMatch(feedback,/Correct\. Correct\./);
+test('pace quiz preserves unanswered state and supplies an English reason for every choice',()=>{
+ const x=lesson('pace-basics');const html=markup(x.id,'en');
+ for(const key of ['practice','review']){const q=x[key];
+  for(const v of [null,undefined,'',' ','-1','3','1.5',false,NaN,-1,q.choices.length])assert.equal(grade(q,v),null);
+  for(let i=0;i<q.choices.length;i++){const r=grade(q,i);assert.equal(r.correct,i===q.correct);assert.equal(r.reason[1],q.reasons[i][1]);assert.doesNotMatch(r.reason[1],/[ぁ-ゟァ-ヿ一-龯]/);assert.doesNotMatch(r.reason[1],/^(Correct\. |Review the reason\. )/);}
+  assert.ok(html.includes(`data-feedback="${key}" role="status" hidden`));
  }
 });

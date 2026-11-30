@@ -5,11 +5,13 @@ import {CONDITION_KEY,readConditions} from "./homeExperience.js";
 import {COURSE_PRESET_KEY,readCoursePresets} from "./coursePresetStore.js";
 import {CONDITION_INSIGHTS_KEY,loadConditionInsights} from "./conditionInsights.js";
 import {ACTION_INTENT_KEY,loadIntent} from "./actionIntentStore.js";
-import {EXPLORATION_NOTE_KEY,makeUi as makeExplorationUi} from "./explorationExperience.js";
+import {EXPLORATION_NOTE_KEY,makeUi as makeExplorationUi} from "./inquiryNotes.js";
 import {HOME_DASHBOARD_KEY,loadHomeDashboardLayout} from "./homeDashboardLayout.js";
 const PROFILE_KEY="runload-v2-user-profile-v1",DISPLAY_KEY="runload-v2-display-preferences-v1";
 import {LEGAL_CONSENT_KEY} from "./legalDocuments.js";
-import {LEARNING_PROGRESS_KEY} from "./learningPresentation.js";
+// Delete the retired checklist key as part of a complete data reset.
+// No retired learning screen code is loaded for this operation.
+const LEARNING_PROGRESS_KEY="runload-v2-learning-checklist-v1";
 import * as gpsV2 from "./gpsReplayIndexedDbStore.js?v=20261126-cleanup-v5";
 
 export const PORTABLE_FORMAT="running-data-portable-backup";

@@ -24,8 +24,12 @@ test('manual run, correction, export, restore and deletion all use one exclusion
  assert.match(lock,/保存を停止しました/);
 });
 test('note write and delete use the same lock; failure is not accepted as deletion success',()=>{
- assert.match(app,/withManualRunWriteLock\(\(\)=>explorationExperience\.saveNote/);
- assert.match(app,/withManualRunWriteLock\(\(\)=>explorationExperience\.deleteNote/);
- assert.match(app,/const success=deleteResult===true/);
- assert.doesNotMatch(app,/const success=await manualRunLock\.withManualRunWriteLock/);
+ const active=readFileSync(new URL('../ui/inquiryIntegration.js',import.meta.url),'utf8');
+ assert.match(app,/notes:inquiryNotes,lock:manualRunLock.withManualRunWriteLock/);
+ assert.match(active,/result=await deps.lock\(operation\)/);
+ assert.match(active,/perform\(d,\(\)=>deps.notes.deleteNote\(snapshot,n.id\)/);
+ assert.match(active,/perform\(d,\(\)=>deps.notes.editNote\(snapshot,n.id,text\)/);
+ assert.match(active,/perform\(d,async\(\)=>\{const current=target.recordId\?await deps.refreshManual\(\)/);
+ assert.match(active,/deps.notes.saveNote\(snapshot,text,/);
+ assert.match(active,/if\(result===true\|\|result\?\.ok\)/);
 });

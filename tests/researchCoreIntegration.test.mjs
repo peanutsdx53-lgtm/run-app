@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {calculateActivityReference} from '../core/activity/activityReference.js';
 import {compareBodyReferenceRows} from '../ui/regionReferenceComparison.js';
-import {makeUi,saveNote,EXPLORATION_NOTE_KEY} from '../ui/explorationExperience.js';
+import {makeUi,saveNote,EXPLORATION_NOTE_KEY} from '../ui/inquiryNotes.js';
 import {saveManualRun,readManualRuns,MANUAL_RUN_KEY} from '../ui/manualRunStore.js';
 import {noteRunBackLink,visibleTopicNotes} from '../ui/noteRunLink.js';
 import {createLifeIntent,loadIntent,ACTION_INTENT_KEY} from '../ui/actionIntentStore.js';

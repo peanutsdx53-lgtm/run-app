@@ -15,3 +15,17 @@
 
 /* Scoped specificity wins over the common help width, including text zoom. */
 .xc-root .xc-top>.rl-screen-help:not(.hx-ach-help)>p{width:min(320px,calc(100vw - 96px))!important;max-width:calc(100vw - 96px)!important}
+
+/* Current inquiry shell palette and navigation (formerly separate old view stylesheet). */
+.app-shell:has(.inquiry-page){background:#061725;color:#ecf8fb}
+.app-shell:has(.inquiry-page) .topbar{display:none}
+.app-shell:has(.inquiry-page) .main-frame{min-height:100vh;background:radial-gradient(ellipse at 81% 0%,#15556b33,transparent 42%),#061725}
+.app-shell:has(.inquiry-page) .main-content{max-width:none;width:100%;background:transparent;padding:22px clamp(14px,3vw,46px) 82px}
+.app-shell:has(.inquiry-page) .sidebar{background:#081d2b;border-right:1px solid #2e5263}
+.app-shell:has(.inquiry-page) .side-link{color:#b5d1dd}
+.app-shell:has(.inquiry-page) .side-link.is-active{background:#174353;color:#55dce3}
+.app-shell:has(.inquiry-page) .mobile-nav{background:#0c1d2bef;border-top:1px solid #2e5263}
+.app-shell:has(.inquiry-page) .mobile-link{color:#b9d0db}
+.app-shell:has(.inquiry-page) .mobile-link.is-active{color:#59e4df;background:#174353}
+.app-shell:has(.inquiry-page) .main-content{min-width:0}
+.app-shell:has(.inquiry-page) .main-content{grid-template-columns:minmax(0,1fr)}

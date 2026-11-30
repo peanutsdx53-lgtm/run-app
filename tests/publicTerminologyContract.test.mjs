@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {translateUiText} from '../ui/englishUi.js';
+import {markup} from './learningCurrentContract.mjs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('Public screens do not expose project codenames or provisional labels',()=>{
  assert.doesNotMatch(read('app.js'),/simulationExperience|data-gps-v2-use/);
- assert.doesNotMatch(read('ui/explorationExperience.js'),/研究Current|研究用の出典台帳|RunLoadで本人|RunLoadの本人|Runloadの効果/);
- assert.doesNotMatch(read('ui/learningOriginLesson.js'),/Reference-100|補助教材（試行版）|研究系列の条件付き参考情報/);
- assert.doesNotMatch(read('ui/learningMotionLesson.js'),/一般知識の試行教材/);
+ assert.doesNotMatch(read('ui/explorationContentView.js'),/研究Current|研究用の出典台帳|RunLoadで本人|RunLoadの本人|Runloadの効果/);
+ assert.doesNotMatch(markup('record-origin-missing'),/Reference-100|補助教材（試行版）|研究系列の条件付き参考情報/);
+ assert.doesNotMatch(markup('running-motion-basics'),/一般知識の試行教材/);
  assert.doesNotMatch(read('ui/referenceEvidenceInfo.js'),/研究台帳参照|研究上の指標|モデル内の原著ID|識別子：/);
  assert.doesNotMatch(read('ui/resultExperience.js'),/参考原著・識別子|研究上の測定量/);
  assert.match(read('ui/resultExperience.js'),/ROF_TIME_BASIS_DISPLAY/);
@@ -20,7 +21,7 @@ test('Visible file names are neutral; backup format and storage contracts are un
  assert.doesNotMatch(read('app.js'),/従来形式のバックアップ|新形式のGPS記録/);
  assert.doesNotMatch(read('app.js'),/a\.download='runload-gps-v2-backup-|anchor\.download='runload-gps-backup-/);
  assert.match(read('ui/gpsReplayIndexedDbStore.js'),/runload-gps-v2-backup/);
- assert.doesNotMatch(read('ui/learningOriginLesson.js'),/GPS旧形式|新形式（v2）|旧記録に存在しない項目/);
+ assert.doesNotMatch(markup('record-origin-missing'),/GPS旧形式|新形式（v2）|旧記録に存在しない項目/);
  assert.doesNotMatch(read('ui/consultationExperience.js'),/GPS旧形式計測値|新形式のGPS記録/);
  assert.doesNotMatch(read('sw.js'),/gpsIndexedDbStore|gpsMeasurementStore/);
  assert.doesNotMatch(read('ui/gpsMeasurementValidation.js'),/gps-v1-|gpsIndexedDbStore/);
@@ -60,11 +61,11 @@ test('public copy hides old-version language and academic placeholders without c
  assert.match(app,/resultExperience\.mountResult/,'saved result remains the authorized presentation');
  const body=read('ui/explorationBodyInquiry.js');
  const compare=read('ui/explorationComparisonInquiry.js');
- const life=read('ui/explorationLifeInquiry.js');
+ const life=read('ui/explorationEvidenceView.js');
  assert.doesNotMatch(body+compare,/暫定的な問い|研究上の仮用語/);
  assert.match(body,/記録時の内容と後から追加した内容を分け/);
  assert.match(compare,/比べられる内容と比べられない内容を確かめる/);
- assert.match(life,/記録方法を確認できないため、時間を比較しません/);
+ assert.match(life,/記録方法が不明/);
  assert.doesNotMatch(life,/方法が確認できない旧記録/);
  assert.match(read('ui/explorationReadAdapter.js'),/source==='legacy-unknown'/,
   'unknown recording-method rejection must remain active');
@@ -114,12 +115,12 @@ test('retired per-run response terminology cannot reappear in current authoring 
 
 
 test('current note and condition labels do not conflict with retired copy lists',()=>{
- const home=read('ui/homeExperience.js'),guide=read('ui/explorationTopicView.js'),explore=read('ui/explorationExperience.js'),browser=read('tests/homeCopyBilingualBrowser.mjs');
+ const home=read('ui/homeExperience.js'),guide=read('ui/explorationContent.js'),explore=read('ui/inquiryIntegration.js'),browser=read('tests/homeCopyBilingualBrowser.mjs');
  assert.match(home,/コンディションの履歴を見る/);
  assert.doesNotMatch(home,/睡眠・体調の記録を見る/);
- assert.match(guide,/研究出典に基づく専門解説ではありません/);
+ assert.match(guide,/"sources"/);
  assert.doesNotMatch(guide,/専門解説は出典審査前/);
- assert.match(explore,/<span>テーマ未設定<\/span>/);
+ assert.match(explore,/テーマ未設定/);
  assert.doesNotMatch(explore,/旧メモ（テーマ未設定）/);
  const obsolete=browser.match(/const obsolete=\[(.*?)\];/)[1];
  assert.doesNotMatch(obsolete,/View Condition History|コンディションの履歴を見る/);

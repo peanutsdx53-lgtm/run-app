@@ -4,7 +4,7 @@ import {readManualRuns,saveManualRun,findManualRun,classifySavedManualRun,correc
 import {normalizeRecords} from '../ui/historyExperience.js';
 import {calculateActivityReference} from '../core/activity/activityReference.js';
 import {reviewView} from '../ui/recordReviewExperience.js';
-import {makeUi,saveNote,EXPLORATION_NOTE_KEY} from '../ui/explorationExperience.js';
+import {makeUi,saveNote,EXPLORATION_NOTE_KEY} from '../ui/inquiryNotes.js';
 import {noteRunBackLink,visibleTopicNotes} from '../ui/noteRunLink.js';
 import {compareSavedRuns} from '../ui/runReflection.js';
 const store=()=>{const map=new Map();return {map,getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)}};

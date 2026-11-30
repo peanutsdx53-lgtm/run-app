@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeUi,render,saveNote,editNote,EXPLORATION_NOTE_KEY} from '../ui/explorationExperience.js';
+import {makeUi,saveNote,editNote,EXPLORATION_NOTE_KEY} from '../ui/inquiryNotes.js';
+import {integratedMarkup} from './inquiryCurrentContract.mjs';
 const id=n=>'run-v1-00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const storage=()=>{const m=new Map();return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),map:m}};
 const context={categories:[{id:'03',name:'コース',topics:['上り坂・下り坂']}],draft:{},conditions:{entries:[]}};
@@ -21,10 +22,8 @@ test('F15: explicit correction preserves old text, identity, linked run, and ser
  assert.equal(persisted.revisions.length,2);
  assert.equal(persisted.revisions[1].text,'修正した問い');
  assert.equal(persisted.text,'もう一度修正');
- u.modal='memories';let view=render(u,context);
- assert.match(view,/data-ex-edit=/);assert.match(view,/もう一度修正/);
- u.modal='edit-note';u.editingNoteId=before.id;view=render(u,context);
- assert.match(view,/ex-note-edit/);assert.match(view,/最初の問い/);
+ const view=integratedMarkup('slope-running',{raw:s.getItem(EXPLORATION_NOTE_KEY),memories:true}).dialog;
+ assert.match(view,/data-note-edit=/);assert.match(view,/もう一度修正/);assert.match(view,/最初の問い/);assert.match(view,/修正した問い/);
 });
 test('F15: invalid, concurrent and rejected writes never alter old content',()=>{
  const s=storage(),u=makeUi(s);u.selected='03';u.topic='上り坂・下り坂';
