@@ -4,7 +4,7 @@
  * Every save performs a validated read-modify-write inside one IDB transaction.
  */
 import {MANUAL_RUN_KEY,readManualRuns} from './manualRunStore.js';
-export const MANUAL_DB='runload-v2-manual-authoritative-v1',MANUAL_STORE='envelopes',MANUAL_ENTRY='current';
+export const MANUAL_DB='running-app-v2-manual-authoritative-v1',MANUAL_STORE='envelopes',MANUAL_ENTRY='current';
 const error='保存済みの手入力記録を安全に読み取れません。元の記録は変更しません';
 let opening=null,raw=null,ready=false,notice=error;
 const requested=req=>new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('IDB request'))});

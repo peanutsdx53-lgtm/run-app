@@ -12,7 +12,7 @@ const server=createServer(async(req,res)=>{try{
  const f=p===root?resolve(root,'index.html'):p;res.setHeader('Content-Type',mime[extname(f)]||'application/octet-stream');res.end(await readFile(f));
 }catch{res.statusCode=404;res.end('not found');}});
 await new Promise(ok=>server.listen(4362,'127.0.0.1',ok));
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
 const out=resolve(root,'audit-output','record-optional-density');await mkdir(out,{recursive:true});
 const host='http://127.0.0.1:4362/#/',report=[];let activeLanguage='ja';
@@ -139,8 +139,8 @@ try{
   activeLanguage=language;
   const ctx=await browser.newContext({viewport:{width:w,height:w===1440?900:844},locale:language==='en'?'en-US':'ja-JP',reducedMotion:'reduce',serviceWorkers:'block'});
   await ctx.addInitScript(lang=>{
-   localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
-   localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({language:lang,textSize:'standard',motion:'system'}));
+   localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
+   localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:lang,textSize:'standard',motion:'system'}));
   },language);
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await enter(page,'record','.rv-manual',w,'MANUAL');

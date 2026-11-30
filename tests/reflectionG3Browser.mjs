@@ -6,7 +6,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const out=resolve(root,'audit-output','g3-reflection-'+engine);
 const types={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.json':'application/json','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{
@@ -31,9 +31,9 @@ try{
    await page.goto(origin,{waitUntil:'networkidle'});
    await page.evaluate(async lang=>{
     const {LEGAL_VERSION}=await import('/ui/legalDocuments.js');
-    localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
-    localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({language:lang,textSize:'standard',motion:'system'}));
-    localStorage.setItem('runload-v2-legal-consent-v1',JSON.stringify({termsAccepted:true,privacyConfirmed:true,acceptedAt:'2026-11-17T00:00:00Z',termsVersion:LEGAL_VERSION,privacyVersion:LEGAL_VERSION}));
+    localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
+    localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:lang,textSize:'standard',motion:'system'}));
+    localStorage.setItem('running-app-v2-legal-consent-v1',JSON.stringify({termsAccepted:true,privacyConfirmed:true,acceptedAt:'2026-11-17T00:00:00Z',termsVersion:LEGAL_VERSION,privacyVersion:LEGAL_VERSION}));
    },language);
    await page.goto(origin+'#/home',{waitUntil:'networkidle'});await page.reload({waitUntil:'networkidle'});
    const [savedId,otherId]=await page.evaluate(async()=>{
@@ -52,7 +52,7 @@ try{
      {id:'g3-free',category:'03',text:'UNLINKED_OLD_NOTE',createdAt},
      {id:'g3-missing',category:'01',recordId:orphan,text:'ORPHAN_NO_PARENT',createdAt}
     ];
-    localStorage.setItem('runload-v2-exploration-notes-v1',JSON.stringify(notes));
+    localStorage.setItem('running-app-v2-exploration-notes-v1',JSON.stringify(notes));
     return [a,b];
    });
    stage='open result';
@@ -90,7 +90,7 @@ try{
    await page.locator('#inquiry-edit').fill('A_REVISED_BY_THE_USER');
    await page.locator('dialog [data-confirm]').click();
    await page.waitForFunction(id=>{
-    try{const n=JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]').find(n=>n.id==='g3-note-a');return n?.recordId===id&&n?.text==='A_REVISED_BY_THE_USER'&&n.revisions?.[0]?.text==='NOTE_FOR_EXACT_A'}catch{return false}
+    try{const n=JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]').find(n=>n.id==='g3-note-a');return n?.recordId===id&&n?.text==='A_REVISED_BY_THE_USER'&&n.revisions?.[0]?.text==='NOTE_FOR_EXACT_A'}catch{return false}
    },savedId);
    await modal.locator('article').filter({hasText:'A_REVISED_BY_THE_USER'}).waitFor();
    await page.locator('dialog [data-close]').click();

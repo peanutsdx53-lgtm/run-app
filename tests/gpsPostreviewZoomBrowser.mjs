@@ -20,7 +20,7 @@ const server=createServer(async(req,res)=>{try{
  res.end(await readFile(p===root?resolve(root,'index.html'):p));
 }catch{res.statusCode=404;res.end('missing');}});
 await new Promise(ok=>server.listen(4393,'127.0.0.1',ok));
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
 const dest=resolve(root,'audit-output','gps-postreview-zoom');
 await mkdir(dest,{recursive:true});
@@ -33,8 +33,8 @@ try{
    userAgent:phoneUA,isMobile:true,hasTouch:true,reducedMotion:'reduce'
   });
   await context.addInitScript(lang=>{
-   localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
-   localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({language:lang,textSize:'standard',motion:'system'}));
+   localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
+   localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:lang,textSize:'standard',motion:'system'}));
    const observers=new Map();
    Object.defineProperty(navigator,'geolocation',{configurable:true,value:{
     watchPosition:(ok,err)=>{const id=observers.size+1;observers.set(id,{ok,err});return id;},

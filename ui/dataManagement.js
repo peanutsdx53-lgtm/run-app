@@ -7,12 +7,10 @@ import {CONDITION_INSIGHTS_KEY,loadConditionInsights} from "./conditionInsights.
 import {ACTION_INTENT_KEY,loadIntent} from "./actionIntentStore.js";
 import {EXPLORATION_NOTE_KEY,makeUi as makeExplorationUi} from "./inquiryNotes.js";
 import {HOME_DASHBOARD_KEY,loadHomeDashboardLayout} from "./homeDashboardLayout.js";
-const PROFILE_KEY="runload-v2-user-profile-v1",DISPLAY_KEY="runload-v2-display-preferences-v1";
+const PROFILE_KEY="running-app-v2-user-profile-v1",DISPLAY_KEY="running-app-v2-display-preferences-v1";
 import {LEGAL_CONSENT_KEY} from "./legalDocuments.js";
-// Delete the retired checklist key as part of a complete data reset.
-// No retired learning screen code is loaded for this operation.
-const LEARNING_PROGRESS_KEY="runload-v2-learning-checklist-v1";
-import * as gpsV2 from "./gpsReplayIndexedDbStore.js?v=20261126-cleanup-v5";
+import {PREVIOUS_LOCAL_RESET_KEYS} from "./previousNamespaceCleanup.js";
+import * as gpsV2 from "./gpsReplayIndexedDbStore.js?v=20261130-inquiry-namespace-v1";
 
 export const PORTABLE_FORMAT="running-data-portable-backup";
 export const PORTABLE_VERSION=1;
@@ -23,7 +21,7 @@ export const RECORD_KEYS=Object.freeze([MANUAL_RUN_KEY,REST_DAY_KEY,CONDITION_KE
 export const OPTION_KEYS=Object.freeze([ACTION_INTENT_KEY,HOME_DASHBOARD_KEY,PROFILE_KEY,DISPLAY_KEY]);
 export const DATA_KEYS=Object.freeze([...RECORD_KEYS,...OPTION_KEYS]);
 // Wire names are independent of the existing on-device storage namespaces.
-// Older backups remain readable; never migrate or rename browser storage here.
+// Current portable wire names do not depend on the active browser storage names.
 export const PORTABLE_LOCAL_FIELDS=Object.freeze({
  [MANUAL_RUN_KEY]:"manualRuns",[REST_DAY_KEY]:"restDays",[CONDITION_KEY]:"dailyConditions",
  [COURSE_PRESET_KEY]:"savedCourses",[CONDITION_INSIGHTS_KEY]:"conditionReflections",
@@ -45,7 +43,7 @@ function decodeLocalFields(local){
   DATA_KEYS.some((key,i)=>key!==REST_DAY_KEY&&!Object.hasOwn(local,names[i])))return null;
  return Object.fromEntries(DATA_KEYS.map((key,i)=>[key,Object.hasOwn(local,names[i])?local[names[i]]:null]));
 }
-export const RESET_KEYS=Object.freeze([...DATA_KEYS,LEGAL_CONSENT_KEY,LEARNING_PROGRESS_KEY,"runload-v2-introduction-preview-v1"]);
+export const RESET_KEYS=Object.freeze([...DATA_KEYS,LEGAL_CONSENT_KEY,"running-app-v2-introduction-preview-v1",...PREVIOUS_LOCAL_RESET_KEYS]);
 const countKey=Object.freeze({
  [MANUAL_RUN_KEY]:"records",[REST_DAY_KEY]:"records",[CONDITION_KEY]:null,[COURSE_PRESET_KEY]:"records",
  [CONDITION_INSIGHTS_KEY]:"entries",[EXPLORATION_NOTE_KEY]:null
@@ -89,8 +87,9 @@ function checkLocal(key,raw){
    return {ok:false,reason:"プロフィールの形式が正しくありません"};
  }
  else if(key===DISPLAY_KEY){
-  if(!strictObject(data)||Object.keys(data).some(k=>!["textSize","motion"].includes(k))||
-   !["standard","large"].includes(data.textSize)||!["system","reduce"].includes(data.motion))
+  if(!strictObject(data)||Object.keys(data).some(k=>!["textSize","motion","language"].includes(k))||
+   !["standard","large"].includes(data.textSize)||!["system","reduce"].includes(data.motion)||
+   (Object.hasOwn(data,"language")&&!["ja","en"].includes(data.language)))
    return {ok:false,reason:"表示設定の形式が正しくありません"};
  }else return {ok:false,reason:"対象外の保存情報です"};
  const field=countKey[key];

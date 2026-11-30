@@ -8,7 +8,7 @@ test('stage7: responsive 200% navigation text remains full-length and PWA uses o
  assert.match(shell,/white-space:nowrap!important/);
  const learning=read('ui/learningContentView.css');assert.match(learning,/grid-template-columns:44px minmax\(0,1fr\) 44px/);
  assert.match(html,/styles\.css\?v=20261126-cleanup-v5/);
- assert.match(sw,/runload-ui-next-shell-20261130-inquiry-cleanup-v1/);
+ assert.match(sw,/running-app-ui-shell-20261130-inquiry-namespace-v1/);
  assert.match(sw,/\.\/styles\.css\?v=20261126-cleanup-v5/);
  assert.doesNotMatch(sw,/styles\.css\?v=20261115-retire-whatif-v1/);
  const record=read('ui/recordExperience.css');

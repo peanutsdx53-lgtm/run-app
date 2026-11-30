@@ -96,7 +96,7 @@ test('M1: parent absent, deleted, unreadable, malformed and duplicate are separa
 test('M1: existing manual store integration actually reads a valid persisted parent',async t=>{
  let source;
  try{source=await import('../ui/manualRunStore.js');}catch(e){
-  if(process.env.RUNLOAD_CI_REQUIRE_INTEGRATION==='1')throw e;
+  if(process.env.RUNNING_APP_CI_REQUIRE_INTEGRATION==='1')throw e;
   // Standalone precommit unit run lacks the complete repo; CI must not skip.
   t.skip('requires repository manualRunStore.js for integration');return;
  }

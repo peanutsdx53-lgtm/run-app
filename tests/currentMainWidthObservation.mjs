@@ -29,10 +29,10 @@ let entries=[],errors=[];
 for(const [engine,browserType] of [['chromium',chromium],['webkit',webkit]]){
  let browser=null;
  try{
- browser=await browserType.launch({headless:true,...(engine==='chromium'&&process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+ browser=await browserType.launch({headless:true,...(engine==='chromium'&&process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
  const context=await browser.newContext({viewport:{width:390,height:844}});
  const page=await context.newPage();
- page.addInitScript(()=>{localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'}));});
+ page.addInitScript(()=>{localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'}));});
  let js=[];
  page.on('pageerror',e=>js.push(String(e)));
  const base='http://127.0.0.1:4398/#/';

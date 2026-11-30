@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.json':'application/json','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{
  try{
@@ -27,7 +27,7 @@ const output=resolve(root,'audit-output','p6-integrated-zoom');
 const results=[];
 try{
  await mkdir(output,{recursive:true});
- browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+ browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
  const screens=[
   {id:'S01',route:'home',selector:'.fu-shell',firstVisit:true},
   {id:'S02',route:'home',selector:'.home-v3',firstVisit:false},
@@ -43,7 +43,7 @@ try{
  for(const screen of screens){
   for(const mode of modes){
    const context=await browser.newContext({viewport:{width:mode.width,height:mode.width===801?900:844},reducedMotion:'reduce'});
-   if(!screen.firstVisit)await context.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+   if(!screen.firstVisit)await context.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
    const page=await context.newPage();
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:4319/#/'+screen.route,{waitUntil:'networkidle'});

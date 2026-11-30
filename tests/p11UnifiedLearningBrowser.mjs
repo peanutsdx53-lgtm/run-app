@@ -7,7 +7,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png'};
 const server=createServer(async(req,res)=>{
  try{
@@ -28,7 +28,7 @@ const reports=[];
 try{
  for(const width of [320,390,768,1440]){
   const ctx=await browser.newContext({viewport:{width,height:width>800?920:844},serviceWorkers:'block',reducedMotion:'reduce'});
-  await ctx.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await ctx.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   async function audit(route,selector,tag){
    await page.goto(host+route,{waitUntil:'networkidle'});

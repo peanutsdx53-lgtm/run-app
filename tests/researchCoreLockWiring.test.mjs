@@ -16,7 +16,8 @@ test('manual run, correction, export, restore and deletion all use one exclusion
  for(const snippet of [
   'withManualRunWriteLock(async()=>{',
   'return saved.ok?dataManagement.restorePortableAnnotations(dataUi.pendingText,saved):saved',
-  'withManualRunWriteLock(async()=>{const cleared=await canonical.portableMutation(nativeStorage,s=>dataManagement.removeAllPortableBase',
+  'withManualRunWriteLock(()=>eraseAllAcrossNamespaces(async()=>{',
+  'const cleared=await canonical.portableMutation(nativeStorage,s=>dataManagement.removeAllPortableBase',
   'return cleared.ok?dataManagement.removeAllPortableAnnotations(cleared):cleared'
  ])assert.ok(app.includes(snippet),'missing M3 serialized operation: '+snippet);
  assert.match(app,/onAssignGait:async gait=>/);

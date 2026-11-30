@@ -7,7 +7,7 @@ import {resolve,extname,dirname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {chromium,webkit} from 'playwright';
-const engineName=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engineName=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml'};
 const server=createServer(async(req,res)=>{
@@ -22,11 +22,11 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(done=>server.listen(4175,'127.0.0.1',done));
 const browserType=engineName==='webkit'?webkit:chromium;
-const browser=await browserType.launch({headless:true,...(engineName==='chromium'&&process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+const browser=await browserType.launch({headless:true,...(engineName==='chromium'&&process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
 console.log('P0 continuity E2E engine:',engineName);
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true});
- await page.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+ await page.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
  const host='http://127.0.0.1:4175/';
  const readRuns=()=>page.evaluate(async()=>JSON.parse((await (await import('/ui/manualRunCanonical.js')).readCanonical()).raw||'null'));
  async function saveRun(date,distance,minutes,memo,gait='RUNNING'){
@@ -63,7 +63,7 @@ try{
  await page.locator('#inquiry-save').fill(note);
  await page.locator('dialog [data-confirm]').click();
  await page.waitForFunction(()=>{
-  const notes=JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]');
+  const notes=JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]');
   return notes.length===1&&notes[0].recordId;
  });
  await page.reload({waitUntil:'networkidle'});
@@ -144,7 +144,7 @@ try{
   'second run must not expose the first run\'s private question in its scoped list');
  assert.match(otherRunNotes,/この走行に結びつくメモ/,
   'the modal explicitly identifies the selected-run scope');
- const noteData=await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')));
+ const noteData=await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')));
  assert.equal(noteData.length,1);
  assert.equal(noteData[0].text,note);
  // The note is linked to the specific saved run selected at the time of writing.
@@ -172,10 +172,10 @@ try{
  await page.locator('#inquiry-save').fill('記録IDなしの任意メモ');
  await page.locator('dialog [data-confirm]').click();
  await page.waitForFunction(()=>{
-  const notes=JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]');
+  const notes=JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]');
   return notes.length===2;
  });
- const notesBefore=await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')));
+ const notesBefore=await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')));
  assert.equal(notesBefore.length,2);
  assert.equal(notesBefore.filter(n=>n.recordId===firstId).length,1);
  assert.equal(notesBefore.filter(n=>!Object.hasOwn(n,'recordId')).length,1);
@@ -205,10 +205,10 @@ try{
  assert.match(await page.locator('dialog[data-inquiry-dialog]').innerText(),/次回は距離と平均ペース/);
  assert.match(await page.locator('dialog[data-inquiry-dialog]').innerText(),/元の走行記録が見つからないためリンクを表示しません/);
  assert.equal(await page.locator('dialog[data-inquiry-dialog] a[href="#/result?record='+firstId+'"]').count(),0);
- assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1'))),notesBefore,'notes preserved');
+ assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1'))),notesBefore,'notes preserved');
  await page.locator('dialog [data-close]').click();
  assert.equal(await page.locator('[data-xc-action="note"]').isDisabled(),true,'missing record cannot be linked to a new note');
- assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')))).length,2);
+ assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')))).length,2);
  // Two new records deliberately share a date, distance, duration and an empty note.
  // The comparison must identify each saved run by ID, never by date alone.
  const sameDayA=await saveRun('2026-10-25',4,28,'');
@@ -235,7 +235,7 @@ try{
  assert.equal(await restoredSummary.locator(':scope > div').count(),2,'reloading preserves comparison roles');
  await page.goto(host+'#/exploration-tree?record='+encodeURIComponent(sameDayB)+'&category=01&topic='+encodeURIComponent('距離・時間・ペース'),{waitUntil:'networkidle'});
  assert.equal(await page.locator('.xc-note-preview').count(),0,'no-note run never inherits older free/linked notes');
- assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')))).length,2,
+ assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')))).length,2,
   'comparing and revisiting do not require creating an exploration note');
  // Real UI cross-gait counterexample: WALK vs RUNNING is never presented
  // as a quantitative comparison, including the literature region.
@@ -252,7 +252,7 @@ try{
  state=await readRuns();
  assert.equal(state.records.filter(r=>r.date==='2026-10-25').length,3);
  assert.equal(new Set(state.records.map(r=>r.id)).size,state.records.length);
- assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')))).length,2);
+ assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')))).length,2);
  // Stage 8: a genuine saved-result UI correction appends history without changing the ID.
  await page.goto(host+'#/result?record='+encodeURIComponent(sameDayB),{waitUntil:'networkidle'});
  await page.locator('[data-tab="fatigue"]').click();
@@ -300,7 +300,7 @@ try{
  assert.equal(revised.rofCorrections[1].to,null);
  assert.equal(revised.draft.rofBefore,null);
  assert.equal(revised.id,sameDayB);
- assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')))).length,2);
+ assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')))).length,2);
  console.log('PASS stage 8: saved UI correction, 0 and null, immutable provenance and reload');
  // Stage 8: real dedicated input, recorded input time and optional declared exercise window.
  await page.goto(host+'#/record',{waitUntil:'networkidle'});
@@ -351,8 +351,8 @@ try{
  const sourceQuestion='同じ日の2回目に、ペースをどう感じたか確かめる';
  await page.locator('#inquiry-save').fill(sourceQuestion);
  await page.locator('dialog [data-confirm]').click();
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]').length===3);
- const prior=await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1'))[0]);
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]').length===3);
+ const prior=await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1'))[0]);
  assert.equal(prior.recordId,sameDayA);
  await page.goto(host+'#/result?record='+encodeURIComponent(sameDayB)+'&compare='+encodeURIComponent(sameDayA)+'&view=compare',{waitUntil:'networkidle'});
  await page.locator('.rv4-question-continuation>summary').click();
@@ -360,12 +360,12 @@ try{
  assert.match(await page.locator('.rv4-question-continuation').innerText(),/本人が選んで保存/);
  const emptySelection=await page.locator('[data-run-question-source]').inputValue();
  assert.equal(emptySelection,'','previous question cannot be preselected');
- assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')))).length,3);
+ assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')))).length,3);
  await page.locator('[data-run-question-source]').selectOption(prior.id);
  await page.locator('[data-run-question-text]').fill('今回の走行ではペースの違いを感じた。原因は未確認。');
  await page.locator('[data-run-question-save]').click();
- await page.waitForFunction(id=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]').some(n=>n.recordId===id&&n.continuedFromNoteId),sameDayB);
- const continued=await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1'))[0]);
+ await page.waitForFunction(id=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]').some(n=>n.recordId===id&&n.continuedFromNoteId),sameDayB);
+ const continued=await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1'))[0]);
  assert.equal(continued.recordId,sameDayB,'continuation belongs only to selected target');
  assert.equal(continued.continuedFromNoteId,prior.id,'origin note ID explicitly preserved');
  assert.equal(continued.topicId,prior.topicId,'topic meaning remains traceable');
@@ -380,7 +380,7 @@ try{
  const targetRunMemories=await page.locator('dialog[data-inquiry-dialog]').innerText();
  assert.match(targetRunMemories,/今回の走行ではペースの違いを感じた/,'selected B shows its own written continuation');
  assert.ok(!targetRunMemories.includes(sourceQuestion),'B scoped notes must not disclose the original A question');
- assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')))).find(n=>n.id===prior.id)?.text,sourceQuestion,
+ assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')))).find(n=>n.id===prior.id)?.text,sourceQuestion,
   'the prior question persists under original A after continuation');
  await page.locator('dialog [data-close]').click();
  // The original question remains available by explicitly revisiting its source run.

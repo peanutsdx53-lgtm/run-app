@@ -4,9 +4,9 @@ import {mkdir} from 'node:fs/promises';
 
 // Run the same browser assertions on candidate builds and the deployed HTTPS site.
 export async function runPagesBrowserSmoke(root,tag,out){
-const browser=await chromium.launch({headless:true,...(process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+const browser=await chromium.launch({headless:true,...(process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
 // First-use is independently tested; this scenario represents a returning user.
-const asReturningUser=page=>page.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+const asReturningUser=page=>page.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
 
 try{
  await mkdir(out,{recursive:true});

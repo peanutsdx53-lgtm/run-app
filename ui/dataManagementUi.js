@@ -70,6 +70,7 @@ export function renderDataDelete(ui,language='ja'){
  return '<div class="dm-stack" data-dm-delete>'
   +'<p class="dm-lead">この端末の記録と設定を削除します。</p>'
   +'<p class="dm-warning dm-critical"><strong>削除後は元に戻せません。</strong> 必要な記録は先にバックアップしてください。</p>'
+  +'<p class="dm-lead">'+(en?'Close all other tabs and older versions before deleting.':'削除前にほかのタブや旧版のアプリを閉じてください。')+'</p>'
   +'<details class="dm-details"><summary>削除する情報・削除されない情報</summary><div class="dm-details-body">'
   +'<p>削除対象：補助回答・後日追記、プロフィール、学習済みチェック、利用開始時の確認記録など、本アプリが端末に保存したデータ。</p>'
   +'<p>削除されないもの：ダウンロード済みのJSONファイルやPDF、ブラウザのキャッシュ、他のWebサイトの情報。</p>'

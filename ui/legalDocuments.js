@@ -1,6 +1,6 @@
 // Public-facing policy wording. The software's development codename is intentionally not displayed.
 export const LEGAL_VERSION = "2026-11-10";
-export const LEGAL_CONSENT_KEY = "runload-v2-legal-consent-v1";
+export const LEGAL_CONSENT_KEY = "running-app-v2-legal-consent-v1";
 export const TERMS = Object.freeze({
   title:"利用規約",
   sections:[

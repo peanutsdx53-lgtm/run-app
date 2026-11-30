@@ -10,7 +10,7 @@ import {chromium,webkit} from 'playwright';
 import {LESSON_CONTENT} from '../ui/learningContent.js';
 import {CONTENT} from '../ui/explorationContent.js';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const name=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const name=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png'};
 const server=createServer(async(req,res)=>{
  try{
@@ -31,7 +31,7 @@ const results=[];
 try{
  for(const width of [390,1440]){
   const ctx=await browser.newContext({viewport:{width,height:width===390?844:900},reducedMotion:'reduce',serviceWorkers:'block',acceptDownloads:true});
-  await ctx.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await ctx.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await ctx.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(origin+'settings',{waitUntil:'networkidle'});
@@ -52,7 +52,7 @@ try{
   assert.equal(await page.locator('.mobile-nav a[href="#/home"]').innerText(),'Home');
   assert.equal(await page.locator('.mobile-nav a[href="#/settings"]').innerText(),'Settings');
   assert.equal(await page.locator('.rl-english-preview-note').count(),0,'English does not display a preview banner');
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-display-preferences-v1')).language),'en');
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-display-preferences-v1')).language),'en');
 
   await page.waitForFunction(()=>document.querySelector('#s3-nickname')?.getAttribute('placeholder')==='Example: Runner / Leave Blank');
   assert.match(await page.locator('.s3-profile-intro p').textContent(),/not sent automatically/);
@@ -216,7 +216,7 @@ try{
  // A pre-existing English display preference must never turn the official Japanese
  // first-use agreement or confirmation buttons into a misleading English consent.
  const preConsent=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
- await preConsent.addInitScript(()=>localStorage.setItem('runload-v2-display-preferences-v1',
+ await preConsent.addInitScript(()=>localStorage.setItem('running-app-v2-display-preferences-v1',
   JSON.stringify({textSize:'standard',motion:'system',language:'en'})));
  const consentPage=await preConsent.newPage();
  await consentPage.goto(origin+'home',{waitUntil:'networkidle'});

@@ -3,7 +3,7 @@ import {normalizeRecordRef,resolveRecord} from './recordRef.js';
 import {ANNOTATION_MAX_EVENTS,ANNOTATION_MAX_BYTES,ANNOTATION_MAX_EVENT_BYTES,
  annotationUtf8Bytes,recordKeyOf,streamKeyOf,validateAppendRequest,validateAnnotationEvent,
  digestAnnotationInput,checkAnnotationCapacity} from './annotationSchema.js';
-export const ANNOTATION_DB='runload-v2-annotations-v1';
+export const ANNOTATION_DB='running-app-v2-annotations-v1';
 export const ANNOTATION_DB_VERSION=1;
 const fail=(code,reason)=>({ok:false,code,reason});
 const ok=value=>({ok:true,value});

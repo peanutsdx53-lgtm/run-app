@@ -1,7 +1,8 @@
+import {eraseAllAcrossNamespaces} from "./ui/previousNamespaceCleanup.js";
 import {createInquiryIntegration,inquiryTopicId} from './ui/inquiryIntegration.js';
 import * as restDayStore from './ui/restDayStore.js';
 import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261116-gps-stage5-v1';
-import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261130-inquiry-cleanup-v1';
+import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261130-inquiry-namespace-v1';
 import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-v1';
 (async function appMain(){
   "use strict";
@@ -48,41 +49,41 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-
   ]=await Promise.all([
     import("./ui/homeDashboardLayout.js"),
     import("./ui/homeDashboardDrag.js"),
-    import("./ui/homeExperience.js?v=20261121-home-core-i18n-v2-readable-daily-stage3-copy-notes-copy-design1-design2"),
+    import("./ui/homeExperience.js?v=20261130-inquiry-namespace-v1"),
     import("./ui/rofExperience.js?v=20261126-cleanup-v5-terms"),
     import("./ui/recordDraftReview.js"),
     import("./ui/recordReviewExperience.js?v=20261126-cleanup-v5-daily-only-design2"),
-    import("./ui/manualRunStore.js?v=20261126-cleanup-v5"),
+    import("./ui/manualRunStore.js?v=20261130-inquiry-namespace-v1"),
     import("./ui/manualRunLock.js"),
     import("./ui/manualRunCanonical.js"),
     import("./ui/recordExperience.js?v=20261126-cleanup-v5-design2"),
-    import("./ui/coursePresetStore.js?v=20261126-cleanup-v5"),
+    import("./ui/coursePresetStore.js?v=20261130-inquiry-namespace-v1"),
     import("./ui/gaitExperience.js?v=20261126-cleanup-v5"),
     import("./ui/environmentExperience.js?v=20261123-ux09-environment-states-v1"),
     import("./ui/bodyContextExperience.js?v=20261126-cleanup-v5-daily-only"),
     import("./ui/gpsPlatform.js?v=20261101-gps-mobile-v1"),
-    import("./ui/measurementExperience.js?v=20261130-inquiry-cleanup-v1"),
-    import("./ui/gpsMeasurementCore.js?v=20261130-inquiry-cleanup-v1"),
-    import("./ui/gpsReplayIndexedDbStore.js?v=20261126-cleanup-v5"),
+    import("./ui/measurementExperience.js?v=20261130-inquiry-namespace-v1"),
+    import("./ui/gpsMeasurementCore.js?v=20261130-inquiry-namespace-v1"),
+    import("./ui/gpsReplayIndexedDbStore.js?v=20261130-inquiry-namespace-v1"),
     import("./ui/gpsDynamicResult.js?v=20261126-cleanup-v5"),
     import("./ui/gpsStorageHealth.js?v=20261027-gps-storage-v40"),
     import("./ui/resultExperience.js?v=20261126-cleanup-v5-readable-history-compact-daily-only"),
     import("./ui/runQuestionContinuation.js"),
     import("./ui/historyExperience.js?v=20261126-cleanup-v5"),
-    import("./ui/settingsExperience.js?v=20261125-ux16-19-batch-v1"),
+    import("./ui/settingsExperience.js?v=20261130-inquiry-namespace-v1"),
     import("./ui/portableDataV2.js?v=20261126-cleanup-v5"),
     import("./ui/recordRef.js"),
     import("./ui/explorationLinkPolicy.js?v=20261108-professor-m6-v1-daily-only-usability1-ux109"),
     import("./ui/annotationEditor.js?v=20261126-cleanup-v5-daily-only-terms"),
-    import("./ui/dataManagementUi.js?v=20261125-ux16-19-batch-v1"),
+    import("./ui/dataManagementUi.js?v=20261130-inquiry-namespace-v1"),
     import("./ui/firstUseExperience.js?v=20261126-cleanup-v5"),
-    import("./ui/legalDocuments.js?v=20261028-first-use-v1"),
+    import("./ui/legalDocuments.js?v=20261130-inquiry-namespace-v1"),
     import("./ui/consultationExperience.js?v=20261126-cleanup-v5-daily-only-usability1-terms-share-choice"),
     import("./ui/inquiryNotes.js"),
     import("./ui/interpretationRules.js?v=20261126-cleanup-v5"),
-    import("./ui/actionIntentStore.js?v=20261026-interpret-v14"),
+    import("./ui/actionIntentStore.js?v=20261130-inquiry-namespace-v1"),
     import("./ui/conditionJourney.js?v=20261125-ux15-condition-v1-daily-compact-stage3-copy-notes-copy"),
-    import("./ui/conditionInsights.js?v=20261026-condition-v15")
+    import("./ui/conditionInsights.js?v=20261130-inquiry-namespace-v1")
   ]);
   // Independent IndexedDB stores can initialize together. Wait for canonical data
   // before the first actual screen to avoid treating unread records as absent.
@@ -142,7 +143,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-
   let gpsSaveNotice='';
   // Only an opaque request ID and calendar date survive reload; raw locations
   // and the unsaved measurement are never written to sessionStorage.
-  const pendingGpsOperationKey='runload-v2-pending-gps-operation-v1';
+  const pendingGpsOperationKey='running-app-v2-pending-gps-operation-v1';
   let gpsSaveOperation=null;
   try{
     const entry=JSON.parse(sessionStorage.getItem(pendingGpsOperationKey)||'null');
@@ -227,7 +228,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-
   let manualSaveNotice="";
   // When the success acknowledgment is lost, a repeated click must reuse one
   // request ID, including after a same-tab reload. No implicit new parent ID.
-  const pendingManualKey='runload-v2-pending-manual-commit-id';
+  const pendingManualKey='running-app-v2-pending-manual-commit-id';
   let manualSaveRequestId=null;
   try{const id=sessionStorage.getItem(pendingManualKey);
    if(/^run-v1-[0-9a-f-]{36}$/.test(id||''))manualSaveRequestId=id;}catch{}
@@ -287,7 +288,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-
     const stamp=phase==='before'?'beforeCapturedAt':'afterCapturedAt';
     gpsSelfReport[stamp]=Number.isInteger(gpsSelfReport[key])?new Date().toISOString():null;
   };
-  const onboardingKey="runload-v2-introduction-preview-v1";
+  const onboardingKey="running-app-v2-introduction-preview-v1";
   const nativeStorage=(()=>{try{return window.localStorage}catch{return null}})();
   const onboardStorage=canonical.viewStorage(nativeStorage);
   const loadIntro=()=>{try{return JSON.parse(onboardStorage?.getItem(onboardingKey)||"null")}catch{return null}};
@@ -485,7 +486,7 @@ function recordExtras(){
         const local=[];
         for(let i=0;i<nativeStorage.length;i++){
           const key=nativeStorage.key(i);
-          if(key?.startsWith('runload-'))local.push([key,nativeStorage.getItem(key)]);
+          if(key?.startsWith('running-app-v2-'))local.push([key,nativeStorage.getItem(key)]);
         }
         local.sort((a,b)=>a[0].localeCompare(b[0]));
         return JSON.stringify([new Date().toDateString(),manualRunStore.readManualRuns(onboardStorage),gpsV2Cache,local]);
@@ -1201,7 +1202,10 @@ function recordExtras(){
           if(restored.partial){dataUi.preview=null;dataUi.pendingText="";}
         }else if(dataAction.hasAttribute('data-dm-delete-confirm')){
           if(!dataUi.deleteAgreed||!confirmedDeleteWord())return;
-          const removed=await manualRunLock.withManualRunWriteLock(async()=>{const cleared=await canonical.portableMutation(nativeStorage,s=>dataManagement.removeAllPortableBase(s));return cleared.ok?dataManagement.removeAllPortableAnnotations(cleared):cleared;});
+          const removed=await manualRunLock.withManualRunWriteLock(()=>eraseAllAcrossNamespaces(async()=>{
+            const cleared=await canonical.portableMutation(nativeStorage,s=>dataManagement.removeAllPortableBase(s));
+            return cleared.ok?dataManagement.removeAllPortableAnnotations(cleared):cleared;
+          },{confirmed:true}));
           if(removed.ok){location.reload();return;}
           dataUi.notice=removed.reason;
         }

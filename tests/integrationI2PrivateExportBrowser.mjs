@@ -10,7 +10,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engineName=process.env.RUNLOAD_BROWSER==='webkit'?'webkit':'chromium';
+const engineName=process.env.RUNNING_APP_BROWSER==='webkit'?'webkit':'chromium';
 const engine=engineName==='webkit'?webkit:chromium;
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{try{
@@ -25,7 +25,7 @@ const browser=await engine.launch({headless:true});
 try{
  for(const width of [390,1440]){
   const context=await browser.newContext({viewport:{width,height:width===390?844:900},serviceWorkers:'block',acceptDownloads:true,reducedMotion:'reduce'});
-  await context.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await context.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await context.newPage(),errors=[];page.on('pageerror',x=>errors.push(x.message));
   const goto=hash=>page.goto(base+hash,{waitUntil:'networkidle'});
   await goto('#/history');
@@ -93,7 +93,7 @@ try{
     const x=await a.readAnnotationThread(o.value.db,ref,'rofAfter');
     const y=await a.readAnnotationThread(o.value.db,ref,'mentalExperience');
     return {manual:m.raw,gps:JSON.stringify(r.records),posthoc:x.value,mental:y.value,
-     notes:localStorage.getItem('runload-v2-exploration-notes-v1')};
+     notes:localStorage.getItem('running-app-v2-exploration-notes-v1')};
    }finally{o.value.db.close();}
   });
   const baseline=await snapshot();assert.equal(baseline.manual,ids.manualRaw);assert.equal(baseline.gps,ids.gpsRaw);

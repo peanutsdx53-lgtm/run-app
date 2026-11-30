@@ -36,12 +36,12 @@ test('different input methods are separated, not silently placed on a common tre
  assert.equal(other.method,'time-in-bed');
 });
 test('reflections are voluntary, bound to saved source, and independent of other stores',()=>{
- const s=store();s.setItem('runload-v2-action-intents-v1','unmodified');
+ const s=store();s.setItem('running-app-v2-action-intents-v1','unmodified');
  assert.equal(addConditionInsight(s,conditions,b,'').ok,false);
  assert.equal(loadConditionInsights(s).entries.length,0);
  const saved=addConditionInsight(s,conditions,b,'前の日より元気に感じた','2026-10-26T00:00:00Z');
  assert.equal(saved.ok,true);assert.equal(loadConditionInsights(s).entries.length,1);
- assert.equal(s.getItem('runload-v2-action-intents-v1'),'unmodified');
+ assert.equal(s.getItem('running-app-v2-action-intents-v1'),'unmodified');
  const item=loadConditionInsights(s).entries[0];
  assert.equal(insightRecordStatus(item,conditions),'current');
  assert.equal(insightRecordStatus(item,{canSave:true,entries:[...conditions.entries.filter(e=>e.date!==b),record(b,451)]}),'changed');

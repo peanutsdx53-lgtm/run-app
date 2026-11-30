@@ -17,7 +17,7 @@ jobs:
       matrix:
         engine: [chromium, webkit]
     env:
-      RUNLOAD_BROWSER_ENGINE: ${{ matrix.engine }}
+      RUNNING_APP_BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

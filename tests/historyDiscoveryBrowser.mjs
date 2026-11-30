@@ -16,10 +16,10 @@ const server=createServer(async(req,res)=>{try{
  res.setHeader('Content-Type',mime[extname(f)]||'application/octet-stream');res.end(await readFile(f));
 }catch{res.statusCode=404;res.end('not found');}});
 await new Promise(ok=>server.listen(4316,'127.0.0.1',ok));
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const out=resolve(root,'audit-output','history-discovery-'+engine);
 await mkdir(out,{recursive:true});
-const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
 const host='http://127.0.0.1:4316/#/',results=[];
 async function capture(page,width,label){
  const metrics=await page.evaluate(()=>{
@@ -43,7 +43,7 @@ async function capture(page,width,label){
 try{
  for(const width of [320,390,1440]){
   const ctx=await browser.newContext({viewport:{width,height:width===1440?900:844},locale:'ja-JP',reducedMotion:'reduce'});
-  await ctx.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await ctx.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await ctx.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   const old=new Date();old.setDate(15);old.setMonth(old.getMonth()-2);
@@ -144,7 +144,7 @@ try{
   await ctx.close();
   // An independent profile with only a rest day must not synthesize a run or result.
   const restCtx=await browser.newContext({viewport:{width,height:width===1440?900:844},locale:'ja-JP',reducedMotion:'reduce'});
-  await restCtx.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await restCtx.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const restPage=await restCtx.newPage(),restErrors=[];
   restPage.on('pageerror',e=>restErrors.push(e.message));
   await restPage.goto(host+'record',{waitUntil:'networkidle'});

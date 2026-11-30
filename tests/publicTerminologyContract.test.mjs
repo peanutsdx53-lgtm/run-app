@@ -15,25 +15,27 @@ test('Public screens do not expose project codenames or provisional labels',()=>
  assert.doesNotMatch(read('ui/resultExperience.js'),/clean\(e\?\.timeBasis\|\|'UNKNOWN'\)/);
  assert.doesNotMatch(read('ui/explorationReadAdapter.js'),/正式な生活記録|走行との連結は未実装|承認済みの12部位ID/);
 });
-test('Visible file names are neutral; backup format and storage contracts are unchanged',()=>{
+test('Visible file names, current backup format and active storage namespace are neutral',()=>{
  assert.match(read('app.js'),/gps-detailed-track-backup-/);
  assert.doesNotMatch(read('app.js'),/gps-activity-backup-|data-gps-backup-export|gpsIndexedDbStore/);
  assert.doesNotMatch(read('app.js'),/従来形式のバックアップ|新形式のGPS記録/);
  assert.doesNotMatch(read('app.js'),/a\.download='runload-gps-v2-backup-|anchor\.download='runload-gps-backup-/);
- assert.match(read('ui/gpsReplayIndexedDbStore.js'),/runload-gps-v2-backup/);
+ assert.match(read('ui/gpsReplayIndexedDbStore.js'),/gps-records-backup-v2/);
+ assert.doesNotMatch(read('ui/gpsReplayIndexedDbStore.js'),/runload-gps-v2-backup/);
  assert.doesNotMatch(markup('record-origin-missing'),/GPS旧形式|新形式（v2）|旧記録に存在しない項目/);
  assert.doesNotMatch(read('ui/consultationExperience.js'),/GPS旧形式計測値|新形式のGPS記録/);
  assert.doesNotMatch(read('sw.js'),/gpsIndexedDbStore|gpsMeasurementStore/);
  assert.doesNotMatch(read('ui/gpsMeasurementValidation.js'),/gps-v1-|gpsIndexedDbStore/);
- assert.match(read('ui/manualRunStore.js'),/runload-v2-manual-runs-v2/);
- assert.match(read('ui/annotationBackup.js'),/runload-v2-annotation-backup/);
+ assert.match(read('ui/manualRunStore.js'),/running-app-v2-manual-runs-v2/);
+ assert.match(read('ui/annotationBackup.js'),/running-annotation-backup-v1/);
+ assert.doesNotMatch(read('ui/annotationBackup.js'),/runload-v2-annotation-backup/);
 });
 test('PWA cache and description are up to date without an unverified efficacy claim',()=>{
  const index=read('index.html'),sw=read('sw.js');
  const current=index.match(/src="(\.\/app\.js\?v=[a-z0-9-]+)"/)?.[1];
  assert.ok(current,'a versioned active app entry must exist');
  assert.ok(JSON.parse(sw.match(/const ASSETS=(\[[^\n]*\]);/)[1]).includes(current),'the active app must be available offline');
- assert.match(sw,/const CACHE="runload-ui-next-shell-[a-z0-9-]+"/);
+ assert.match(sw,/const CACHE="running-app-ui-shell-[a-z0-9-]+"/);
  const manifest=JSON.parse(read('manifest.webmanifest'));
  assert.equal(manifest.name,'走行記録と振り返り');
  assert.doesNotMatch(manifest.description,/理解が育つ|向上する/);

@@ -1,5 +1,5 @@
 /** Opt-in only. Distinct from legacy exploration notes and record/condition stores. */
-export const ACTION_INTENT_KEY='runload-v2-action-intents-v1';
+export const ACTION_INTENT_KEY='running-app-v2-action-intents-v1';
 const validDate=s=>{
  if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;
  const date=new Date(s+'T12:00:00Z');

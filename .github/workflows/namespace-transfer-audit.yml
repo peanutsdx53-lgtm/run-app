@@ -1,0 +1,48 @@
+name: Namespace transfer audit
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  portable-transfer:
+    name: ${{ matrix.engine }} fixed public to candidate portable transfer
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --ipc=host
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      RUNNING_APP_BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: c6fde77195d180dc1774a9eafdb226487d34b80c
+          path: prior-public
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify fixed public commit and tree
+        working-directory: prior-public
+        run: |
+          test "$(git rev-parse HEAD)" = c6fde77195d180dc1774a9eafdb226487d34b80c
+          test "$(git rev-parse HEAD^{tree})" = b4a77c23238acdccee0a0e318f3b285a9ea1d461
+      - name: Test actual previous and candidate stores on same origin
+        working-directory: candidate
+        run: |
+          npm install --no-save playwright@1.56.1
+          P08J_PUBLIC_SOURCE="$GITHUB_WORKSPACE/prior-public" node tests/namespaceTransferBrowser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: namespace-transfer-${{ matrix.engine }}
+          path: candidate/audit-output/namespace-transfer-${{ matrix.engine }}/
+          if-no-files-found: warn
+          retention-days: 7

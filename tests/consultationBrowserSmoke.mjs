@@ -17,13 +17,13 @@ const server=createServer(async(req,res)=>{
  }catch{res.statusCode=404;res.end('Not found');}
 });
 await new Promise(done=>server.listen(4181,'127.0.0.1',done));
-const useWebKit=process.env.RUNLOAD_BROWSER==='webkit';
-const browser=await (useWebKit?webkit:chromium).launch({headless:true,...(!useWebKit&&process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+const useWebKit=process.env.RUNNING_APP_BROWSER==='webkit';
+const browser=await (useWebKit?webkit:chromium).launch({headless:true,...(!useWebKit&&process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
 try{
  for(const [name,width,height] of [['desktop',1440,900],['mobile',390,844]]){
   const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
   const errs=[];page.on('pageerror',e=>errs.push(String(e)));
-  await page.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await page.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   await page.goto('http://127.0.0.1:4181/#/consultation',{waitUntil:'networkidle'});
   assert.equal(await page.locator('#consultation-root').count(),1,`${name}: route`);
   // WCAG 2.2 keyboard focus visibility (2.4.7) and browser text legibility.

@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 import assert from 'node:assert/strict';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engineName=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engineName=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const browserType=engineName==='webkit'?webkit:chromium;
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json','.json':'application/json'};
 const server=createServer(async(req,res)=>{
@@ -24,7 +24,7 @@ const server=createServer(async(req,res)=>{
 await new Promise(ok=>server.listen(4196,'127.0.0.1',ok));
 let browser;const reports=[];
 try{
- browser=await browserType.launch({headless:true,...(engineName==='chromium'&&process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+ browser=await browserType.launch({headless:true,...(engineName==='chromium'&&process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
  await mkdir(resolve(root,'screenshots'),{recursive:true});
  const screenRoutes=[
   ['S08','record-review','.rr-page'],
@@ -35,7 +35,7 @@ try{
  for(const [screen,route,selector] of screenRoutes){
   const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await page.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   if(screen==='S08'){
    // Populate the real review form; the old C09 failure occurred in a populated state.
    await page.goto('http://127.0.0.1:4196/#/record',{waitUntil:'networkidle'});

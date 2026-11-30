@@ -8,7 +8,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.json':'application/json','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{
  try{const uri=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname),path=resolve(root,'.'+uri);
@@ -18,7 +18,7 @@ const server=createServer(async(req,res)=>{
  }catch{res.statusCode=404;res.end('Not found')}
 });
 await new Promise(ok=>server.listen(4260,'127.0.0.1',ok));
-const browser=await(engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+const browser=await(engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
 const out=resolve(root,'audit-output','uiux04-'+engine);await mkdir(out,{recursive:true});
 const results=[],base='http://127.0.0.1:4260/#/';
 async function capture(page,width,state,{full=false}={}){
@@ -28,16 +28,16 @@ async function capture(page,width,state,{full=false}={}){
  await page.screenshot({path:resolve(out,name),fullPage:full,animations:'disabled'});
  results.push({state,width,file:name,...info});
 }
-const data=()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]');
+const data=()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]');
 try{
  for(const width of [320,390,1440]){
   const mobile=width<800;
   const context=await browser.newContext({viewport:{width,height:width===1440?900:844},reducedMotion:'reduce',
    userAgent:mobile?(engine==='webkit'?'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1':'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 Chrome/124.0.0.0 Mobile Safari/537.36'):undefined});
   await context.addInitScript(()=>{
-   localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'}));
+   localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'}));
    const dateOffset=n=>{const d=new Date();d.setDate(d.getDate()+n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-   localStorage.setItem('runload-v2-life-condition-v1',JSON.stringify([
+   localStorage.setItem('running-app-v2-life-condition-v1',JSON.stringify([
     {date:dateOffset(-2),sleepMinutes:360,sleepSource:'duration',feeling:'ふつう',memo:'昨日より前の本人メモ'},
     {date:dateOffset(-1),sleepMinutes:480,sleepSource:'duration',feeling:'良い',memo:'本人が良いと記録'}
    ]));
@@ -63,12 +63,12 @@ try{
   await ex.locator('[data-ex-action="note"]').click();
   await ex.locator('#ex-note').fill('次は走る前に何を確かめたいか書く');
   await ex.locator('[data-ex-action="save-note"]').click();
-  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]').length===1);
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]').length===1);
   assert.equal((await page.evaluate(data)).length,1);
   await ex.locator('[data-ex-action="note"]').click();
   await ex.locator('#ex-note').fill('消してもよい確認用の二件目');
   await ex.locator('[data-ex-action="save-note"]').click();
-  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]').length===2);
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]').length===2);
   assert.equal((await page.evaluate(data)).length,2);
   await ex.locator('[data-ex-action="memories"]').click();
   await capture(page,width,'S13-two-saved-notes');
@@ -84,7 +84,7 @@ try{
   assert.equal(await page.evaluate(data).then(a=>a.length),2,'Escape preserves both notes');
   await ex.locator('[data-ex-delete]').first().click();
   await ex.locator('[data-ex-action="confirm-delete-note"]').click();
-  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]').length===1);
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]').length===1);
   const notes=await page.evaluate(data);
   assert.equal(notes.length,1,'confirmation removes exactly one note');
   assert.equal(notes[0].text,'次は走る前に何を確かめたいか書く','surviving note is unchanged');
@@ -94,7 +94,7 @@ try{
   await ex.locator('[data-ex-edit]').first().click();
   await ex.locator('#ex-note-edit').fill('次は走る前後の疲労感を別々に確かめたい');
   await ex.locator('[data-ex-action="save-edited-note"]').click();
-  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]')[0]?.text==='次は走る前後の疲労感を別々に確かめたい');
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]')[0]?.text==='次は走る前後の疲労感を別々に確かめたい');
   const edited=await page.evaluate(data);
   assert.equal(edited.length,1);assert.equal(edited[0].id,preservedId);
   assert.equal(edited[0].revisions.at(-1).text,'次は走る前に何を確かめたいか書く');

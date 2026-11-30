@@ -8,7 +8,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const server=createServer(async(req,res)=>{
  try{
   const name=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
@@ -65,8 +65,8 @@ try{
    throw Error('new portable backup contains outdated nested format identifiers');
   const historical={...b,gps:{...b.gps,format:'runload-gps-v2-backup'},
    annotations:{...b.annotations,format:'runload-v2-annotation-backup'}};
-  if(!portable.inspectPortableBackup(JSON.stringify(historical)).ok)
-   throw Error('historical signed backup is no longer accepted');
+  if(portable.inspectPortableBackup(JSON.stringify(historical)).ok)
+   throw Error('retired backup header unexpectedly accepted');
   const parsed=portable.inspectPortableBackup(full.text);
   if(!parsed.ok||parsed.annotationCount!==2)throw Error('valid v2 backup rejected');
 
@@ -316,7 +316,7 @@ try{
  assert.ok(locationFixture.points>=3,'GPS v2 route coordinates must be real saved points');
  // M7 T-045 and T-091: actual app settings, actual opt-in download,
  // GPS V2 positions in an unencrypted JSON, and the opt-out route.
- await page.evaluate(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+ await page.evaluate(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
  await page.goto('http://127.0.0.1:4286/#/settings',{waitUntil:'networkidle'});
  await page.locator('[data-dm-ui]').waitFor({state:'attached',timeout:20000});
  const backupPanel=page.locator('.s2-item').filter({has:page.locator('[data-dm-include-gps]')});

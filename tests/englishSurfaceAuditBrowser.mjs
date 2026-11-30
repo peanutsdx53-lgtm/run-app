@@ -13,8 +13,8 @@ import {dictionaryKeys,installDictionaryObservation,summarizeDictionaryObservati
 import {CONTENT} from '../ui/explorationContent.js';
 import {LESSON_CONTENT} from '../ui/learningContent.js';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
-const auditWidth=Number(process.env.RUNLOAD_ENGLISH_AUDIT_WIDTH||390);
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const auditWidth=Number(process.env.RUNNING_APP_ENGLISH_AUDIT_WIDTH||390);
 if(![320,375,390,414,768,1024,1440].includes(auditWidth))throw Error('English audit: unexpected width');
 const font200=process.env.RUNLOAD_ENGLISH_FONT200==='1';
 const captureAll=process.env.RUNLOAD_STAGE7_CAPTURE_ALL==='1';
@@ -194,8 +194,8 @@ try{
  const ctx=await browser.newContext({viewport:{width:auditWidth,height:auditWidth===1440?900:844},reducedMotion:'reduce',serviceWorkers:'block'});
  await ctx.addInitScript(installDictionaryObservation,dictionaryKeys);
  await ctx.addInitScript(()=>{
-  localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'en'}));
-  localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({textSize:'standard',motion:'system',language:'en'}));
+  localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'en'}));
+  localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({textSize:'standard',motion:'system',language:'en'}));
  });
  const page=await ctx.newPage();page.on('pageerror',e=>scriptErrors.push(e.message));
  await page.goto(host+'home',{waitUntil:'networkidle'});

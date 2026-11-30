@@ -1,7 +1,7 @@
 /** Separate, explicitly user-reported rest days. Never fabricate running metrics.
  * This is not the manual-running IndexedDB canonical collection or GPS data.
  */
-export const REST_DAY_KEY='runload-v2-rest-days-v1';
+export const REST_DAY_KEY='running-app-v2-rest-days-v1';
 const LIMIT=500;
 const isoDate=x=>{
  if(typeof x!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x))return false;

@@ -50,7 +50,7 @@ try{
  for(const width of [320,375,390,430,768]){
   const page=await browser.newPage({viewport:{width,height:width===768?960:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja',formalTermsAccepted:false})));
+  await page.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja',formalTermsAccepted:false})));
   await page.goto(base+'#/exploration-tree',{waitUntil:'networkidle'});
   await page.locator('[data-ex-category="01"]').click();
   assert.match(await page.locator('.ex-tool-result').innerText(),/保存済みの走行はまだありません/);

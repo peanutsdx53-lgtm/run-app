@@ -1,6 +1,6 @@
 /** G4-B1: real IndexedDB V1 -> V2 upgrade and atomic GPS parent/child erasure.
  * No new user-facing note writer; test inserts deliberately private fixture rows.
- * Run with RUNLOAD_BROWSER_ENGINE=chromium|webkit.
+ * Run with RUNNING_APP_BROWSER_ENGINE=chromium|webkit.
  */
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const mime={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.json':'application/json'};
 const server=createServer(async(req,res)=>{
  try{

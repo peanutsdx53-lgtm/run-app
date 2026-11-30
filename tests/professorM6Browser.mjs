@@ -6,7 +6,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engineName=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engineName=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const engine=engineName==='webkit'?webkit:chromium;
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'};
 const server=createServer(async(req,res)=>{try{const path=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname),f=resolve(root,'.'+path);if(!(f===root||f.startsWith(root+sep)))throw Error('forbidden');const actual=f===root?resolve(root,'index.html'):f;res.setHeader('content-type',mime[extname(actual)]||'application/octet-stream');res.end(await readFile(actual));}catch{res.writeHead(404);res.end('not found')}});
@@ -14,7 +14,7 @@ await new Promise(done=>server.listen(4392,'127.0.0.1',done));
 const browser=await engine.launch({headless:true}),base='http://127.0.0.1:4392/';
 try{
  const ctx=await browser.newContext({viewport:{width:320,height:840},acceptDownloads:true,reducedMotion:'reduce'});
- await ctx.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+ await ctx.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
  const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base+'#/record',{waitUntil:'networkidle'});
  await page.locator('[data-draft="distance"]').first().fill('6');await page.locator('[data-draft="minutes"]').first().fill('33');await page.locator('[data-manual-gait="RUNNING"]').click();

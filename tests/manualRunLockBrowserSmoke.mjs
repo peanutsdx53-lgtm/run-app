@@ -7,7 +7,7 @@ import {resolve,extname,dirname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {chromium,webkit} from 'playwright';
-const engineName=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engineName=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml'};
 const server=createServer(async(req,res)=>{
@@ -22,7 +22,7 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(done=>server.listen(4176,'127.0.0.1',done));
 const browserType=engineName==='webkit'?webkit:chromium;
-const browser=await browserType.launch({headless:true,...(engineName==='chromium'&&process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+const browser=await browserType.launch({headless:true,...(engineName==='chromium'&&process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
 try{
  const context=await browser.newContext();
  const a=await context.newPage(),b=await context.newPage();
@@ -44,7 +44,7 @@ try{
  assert.deepEqual(new Set(state.records.map(x=>x.date)),new Set(['2026-10-20','2026-10-21']));
  const recordIds=new Set(state.records.map(x=>x.id));
  const untouched=JSON.stringify(state);
- await b.evaluate(()=>localStorage.setItem('runload-v2-manual-runs-v2',JSON.stringify({version:2,revision:0,records:[]})));
+ await b.evaluate(()=>localStorage.setItem('running-app-v2-manual-runs-v2',JSON.stringify({version:2,revision:0,records:[]})));
  assert.deepEqual(await read(a),state,'old localStorage writer cannot overwrite canonical IDB');
  await a.reload({waitUntil:'networkidle'});
  assert.deepEqual(await read(a),state,'forged legacy key is never imported');
@@ -74,13 +74,13 @@ try{
  assert.deepEqual(await read(a),state,'quota failure must preserve all existing acknowledged run IDs');
  const aborted=await a.evaluate(async()=>{
   const c=await import('/ui/manualRunCanonical.js');
-  return c.mutate(s=>{s.setItem('runload-v2-manual-runs-v2','{"version":0}');return {ok:false,reason:'injected abort'}});
+  return c.mutate(s=>{s.setItem('running-app-v2-manual-runs-v2','{"version":0}');return {ok:false,reason:'injected abort'}});
  });
  assert.equal(aborted.ok,false);
  assert.deepEqual(await read(a),state,'aborted IDB write must not publish invalid bytes');
  const invalid=await a.evaluate(async()=>{
   const c=await import('/ui/manualRunCanonical.js');
-  return c.mutate(s=>{s.setItem('runload-v2-manual-runs-v2','{"version":0}');return {ok:true}});
+  return c.mutate(s=>{s.setItem('running-app-v2-manual-runs-v2','{"version":0}');return {ok:true}});
  });
  assert.equal(invalid.ok,false,'invalid envelope cannot commit even if writer claims success');
  assert.deepEqual(await read(a),state);
@@ -99,7 +99,7 @@ try{
  assert.equal(damaged.ok,false);
  const refused=await a.evaluate(async()=>(await import('/ui/manualRunCanonical.js')).mutate(()=>({ok:true})));
  assert.equal(refused.ok,false,'corrupt records cannot be overwritten by a new save');
- assert.equal(await a.evaluate(()=>localStorage.getItem('runload-v2-manual-runs-v2'))!==null,true,
+ assert.equal(await a.evaluate(()=>localStorage.getItem('running-app-v2-manual-runs-v2'))!==null,true,
    'untrusted older localStorage key remains untouched and never used for recovery');
  await a.evaluate(async previous=>{
   const c=await import('/ui/manualRunCanonical.js'),request=indexedDB.open(c.MANUAL_DB);
@@ -118,7 +118,7 @@ try{
  const off=await blocked.evaluate(async()=>{
   const c=await import('/ui/manualRunCanonical.js');
   const fresh=await c.refresh(),save=await c.mutate(()=>({ok:true}));
-  return {fresh:fresh.ok,save:save.ok,old:localStorage.getItem('runload-v2-manual-runs-v2')};
+  return {fresh:fresh.ok,save:save.ok,old:localStorage.getItem('running-app-v2-manual-runs-v2')};
  });
  assert.deepEqual(off,{fresh:false,save:false,old:null},'missing IndexedDB is a fail-closed condition');
  await blockedCtx.close();

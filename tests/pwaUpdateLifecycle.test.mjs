@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 const source=readFileSync(new URL('../pwa.js',import.meta.url),'utf8');
-const release='20261130-inquiry-cleanup-v1';
+const release='20261130-inquiry-namespace-v1';
 
 class Emitter{
  constructor(){this.listeners=new Map()}
@@ -46,7 +46,7 @@ function mockApp({installed,controllerVersion=release}={}){
  const worker=version=>Object.assign(new Emitter(),{
   state:'activated',
   postMessage(request,ports){
-   if(request.type==='RUNLOAD_GET_RELEASE')ports[0].reply({type:'RUNLOAD_RELEASE',release:version});
+   if(request.type==='RUNNING_APP_GET_RELEASE')ports[0].reply({type:'RUNNING_APP_RELEASE',release:version});
   }
  });
  const serviceWorker=new Emitter();

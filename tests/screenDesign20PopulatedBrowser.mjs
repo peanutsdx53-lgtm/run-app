@@ -22,8 +22,8 @@ const server=createServer(async(req,res)=>{
  }catch{res.statusCode=404;res.end('Not found');}
 });
 await new Promise(ok=>server.listen(4218,'127.0.0.1',ok));
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
-const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
 const host='http://127.0.0.1:4218/#/';
 const reports=[];
 const fontReports=[];
@@ -91,9 +91,9 @@ if(extended&&(!widths.length||widths.length>3||
   await first.close();
   const ctx=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',acceptDownloads:true,...(userAgent?{userAgent}:{})});
   await ctx.addInitScript(()=>{
-   localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'}));
+   localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'}));
    const day=offset=>{const d=new Date();d.setDate(d.getDate()+offset);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-   localStorage.setItem('runload-v2-life-condition-v1',JSON.stringify([
+   localStorage.setItem('running-app-v2-life-condition-v1',JSON.stringify([
     {date:day(-2),sleepMinutes:420,sleepSource:'duration',feeling:'良い',memo:'前日の生活記録'},
     {date:day(-1),sleepMinutes:400,sleepSource:'duration',feeling:'ふつう',memo:'本人による記録'}
    ]));

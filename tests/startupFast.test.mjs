@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const source=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const version='20261130-inquiry-cleanup-v1';
-const pwaVersion='20261130-inquiry-cleanup-v1';
-const cacheVersion='20261130-inquiry-cleanup-v1';
+const version='20261130-inquiry-namespace-v1';
+const pwaVersion='20261130-inquiry-namespace-v1';
+const cacheVersion='20261130-inquiry-namespace-v1';
 test('all 37 current startup modules load as one concurrent import batch',()=>{
  const app=source('app.js');
  const block=app.slice(app.indexOf('const ['),app.indexOf('const [initialGpsV2Cache,canonicalStartup]'));
@@ -45,7 +45,7 @@ test('PWA precache registration runs after the real first view and keeps full of
  assert.match(sw,/activeCache\.match\(req\)/);
  assert.match(sw,/if\(cachedVersion\)return cachedVersion/);
  assert.match(pwa,/window\.appBoot\.isReady/);
- assert.match(sw,new RegExp('runload-ui-next-shell-'+cacheVersion));
+ assert.match(sw,new RegExp('running-app-ui-shell-'+cacheVersion));
  assert.ok(sw.includes('app.js?v='+version));
  assert.ok(sw.includes('pwa.js?v='+pwaVersion));
  assert.ok(html.includes('app.js?v='+version));
@@ -62,13 +62,13 @@ test('PWA update notification checks release identity on foreground without forc
  assert.match(pwa,/controllerchange/);
  assert.match(pwa,/app:boot-ready/);
  assert.match(pwa,/navigator\.serviceWorker\.getRegistration/);
- assert.match(pwa,/RUNLOAD_GET_RELEASE/);
- assert.match(sw,/RUNLOAD_RELEASE/);
+ assert.match(pwa,/RUNNING_APP_GET_RELEASE/);
+ assert.match(sw,/RUNNING_APP_RELEASE/);
  assert.match(pwa,/showAppUpdateNotice/);
  assert.match(pwa,/updateNoticeDismissed/);
  assert.match(pwa,/location\.reload\(\)/);
  assert.doesNotMatch(pwa,/\blocation\.reload\(\)\s*;(?![^]*addEventListener)/,'automated reload must not be added');
  assert.ok(html.includes('pwa.js?v='+pwaVersion));
  assert.ok(sw.includes('pwa.js?v='+pwaVersion));
- assert.ok(sw.includes('runload-ui-next-shell-'+pwaVersion));
+ assert.ok(sw.includes('running-app-ui-shell-'+pwaVersion));
 });

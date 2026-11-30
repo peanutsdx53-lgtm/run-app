@@ -49,7 +49,7 @@ try{
  for(const width of [320,390,430,768,1024,1440,1920]){
   const height=width>=1440?900:width>=768?1024:844;
   const ctx=await browser.newContext({viewport:{width,height},serviceWorkers:'block',reducedMotion:'reduce'});
-  await ctx.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await ctx.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   const go=hash=>page.goto(base+hash,{waitUntil:'networkidle'});
   await go('#/record-start');await page.locator('.rv-method').waitFor();

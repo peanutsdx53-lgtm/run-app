@@ -22,8 +22,8 @@ const server=createServer(async(req,res)=>{
  }catch{res.statusCode=404;res.end('Not found');}
 });
 await new Promise(done=>server.listen(4197,'127.0.0.1',done));
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?webkit:chromium;
-const browser=await engine.launch({headless:true,...(engine===chromium&&process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?webkit:chromium;
+const browser=await engine.launch({headless:true,...(engine===chromium&&process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
 const host='http://127.0.0.1:4197/';
 async function mount(page,{speed=3,activity='RUNNING',mixed=false}={}){
  // This is a complete, internally consistent TEST record, supplied to the same
@@ -61,7 +61,7 @@ try{
  await mkdir(resolve(root,'screenshots'),{recursive:true});
  for(const width of [320,390,1440]){
   const context=await browser.newContext({viewport:{width,height:width===1440?920:850},reducedMotion:'reduce',deviceScaleFactor:1});
-  await context.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await context.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await context.newPage(),errors=[];
   page.on('pageerror',err=>errors.push(err.message));
   const prefix='region-source-'+(engine===webkit?'webkit':'chromium')+'-'+width;

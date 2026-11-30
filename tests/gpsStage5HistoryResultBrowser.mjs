@@ -17,7 +17,7 @@ const server=createServer(async(req,res)=>{try{
  res.end(await readFile(f));
 }catch{res.statusCode=404;res.end('not found')}});
 await new Promise(ok=>server.listen(4389,'127.0.0.1',ok));
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
 const base='http://127.0.0.1:4389/#/';
 const out=resolve(root,'audit-output','stage5-history-result');
@@ -84,8 +84,8 @@ try{
    const context=await browser.newContext({viewport:{width,height:width===1440?900:900},
     reducedMotion:'reduce',locale:language==='en'?'en-US':'ja-JP',serviceWorkers:'block'});
    await context.addInitScript(lang=>{
-    localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
-    localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({language:lang,textSize:'standard',motion:'system'}));
+    localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
+    localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:lang,textSize:'standard',motion:'system'}));
    },language);
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto(base+'home',{waitUntil:'networkidle'});

@@ -78,13 +78,13 @@ const server=createServer(async(req,res)=>{
  }catch(e){res.statusCode=404;res.end("Not found")}
 });
 await new Promise(resolve=>server.listen(4173,"127.0.0.1",resolve));
-const browser=await chromium.launch({headless:true,...(process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}: {})});
+const browser=await chromium.launch({headless:true,...(process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}: {})});
 try{
  await mkdir(resolve(root,"screenshots"),{recursive:true});
  const host="http://127.0.0.1:4173/";
  // Dedicated intermediate width QA without doubling the comprehensive suite.
  const tablet=await browser.newPage({viewport:{width:1024,height:768},reducedMotion:'reduce'});
- await tablet.addInitScript(()=>{localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja',formalTermsAccepted:false}))});
+ await tablet.addInitScript(()=>{localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja',formalTermsAccepted:false}))});
  for(const route of ['home','record','history','settings']){
    await tablet.goto(host+'#/'+route,{waitUntil:'networkidle'});
    const overflow=await tablet.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
@@ -123,15 +123,15 @@ try{
     await intro.locator("[data-onboard-height]").fill("171.2");
     await intro.locator("[data-onboard-weight]").fill("67.4");
     await intro.locator("[data-onboard-next]").click();
-    const pref=await intro.evaluate(()=>JSON.parse(localStorage.getItem("runload-v2-introduction-preview-v1")));
+    const pref=await intro.evaluate(()=>JSON.parse(localStorage.getItem("running-app-v2-introduction-preview-v1")));
     assert.equal(pref.completed,true);
-    const consent=await intro.evaluate(()=>JSON.parse(localStorage.getItem("runload-v2-legal-consent-v1")));
+    const consent=await intro.evaluate(()=>JSON.parse(localStorage.getItem("running-app-v2-legal-consent-v1")));
     const legalVersion=await intro.evaluate(async()=>(await import('/ui/legalDocuments.js')).LEGAL_VERSION);
     assert.equal(consent.termsVersion,legalVersion);
     assert.equal(consent.privacyVersion,legalVersion);
     assert.equal(consent.privacyConfirmed,true);
     assert.equal(await intro.locator(".onboard-dialog").count(),0);
-    const profile=await intro.evaluate(()=>JSON.parse(localStorage.getItem("runload-v2-user-profile-v1")));
+    const profile=await intro.evaluate(()=>JSON.parse(localStorage.getItem("running-app-v2-user-profile-v1")));
     assert.equal(profile.heightCm,171.2);assert.equal(profile.weightKg,67.4);
     await intro.reload({waitUntil:"networkidle"});
     assert.equal(await intro.locator(".onboard-dialog").count(),0);
@@ -142,7 +142,7 @@ try{
     assert.equal(await profilePanel.locator('input[name="heightCm"]').inputValue(),"171.2");
     await profilePanel.locator('input[name="weightKg"]').fill("66.8");
     await profilePanel.locator('[data-settings-profile-form] button[type="submit"]').click();
-    assert.equal(await intro.evaluate(()=>JSON.parse(localStorage.getItem("runload-v2-user-profile-v1")).weightKg),66.8);
+    assert.equal(await intro.evaluate(()=>JSON.parse(localStorage.getItem("running-app-v2-user-profile-v1")).weightKg),66.8);
     const textPanel=intro.locator(".s2-item").filter({hasText:"文字サイズ"}).first();
     await textPanel.locator("summary").click();await textPanel.locator('[data-settings-text="large"]').click();
     assert.equal(await intro.evaluate(()=>document.documentElement.classList.contains("rl-text-large")),true);
@@ -154,7 +154,7 @@ try{
   }
   const mobileUserAgent='Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
   const page=await browser.newPage({viewport:{width:mode.width,height:mode.height},deviceScaleFactor:1,reducedMotion:"reduce",...(mode.name!=='desktop'?{userAgent:mobileUserAgent}:{})});
-  await page.addInitScript(()=>{localStorage.setItem("runload-v2-introduction-preview-v1",JSON.stringify({completed:true,language:"ja",formalTermsAccepted:false}))});
+  await page.addInitScript(()=>{localStorage.setItem("running-app-v2-introduction-preview-v1",JSON.stringify({completed:true,language:"ja",formalTermsAccepted:false}))});
   // Test-only GPS provider. No actual physical location or permission request.
   await page.addInitScript(()=>{
     let nextWatch=0,ids=new Map();
@@ -286,12 +286,12 @@ try{
   await page.locator("[data-condition-form] button[type=submit]").click();
   assert.match(await page.locator("[data-sleep-error]").innerText(),/起床時の調子を選択/);
   assert.equal(await page.locator('select[name="feeling"]').inputValue(),"");
-  assert.equal(await page.evaluate(()=>localStorage.getItem("runload-v2-life-condition-v1")),null,"no synthetic feeling or sleep record is persisted");
+  assert.equal(await page.evaluate(()=>localStorage.getItem("running-app-v2-life-condition-v1")),null,"no synthetic feeling or sleep record is persisted");
   await page.locator('select[name="feeling"]').selectOption("ふつう");
   await page.locator("[data-condition-form] button[type=submit]").click();
   assert.match(await page.locator(".hx-condition").innerText(),/6時間40分/);
   assert.match(await page.locator(".hx-condition").innerText(),/起床 06:00/);
-  const savedCondition=await page.evaluate(()=>JSON.parse(localStorage.getItem("runload-v2-life-condition-v1")));
+  const savedCondition=await page.evaluate(()=>JSON.parse(localStorage.getItem("running-app-v2-life-condition-v1")));
   assert.equal(savedCondition.length,1);
   assert.deepEqual({minutes:savedCondition[0].sleepMinutes,source:savedCondition[0].sleepSource,offset:savedCondition[0].bedDayOffset},
     {minutes:400,source:"clock",offset:1});
@@ -310,7 +310,7 @@ try{
   assert.equal(await page.locator('[data-duration-minute="30"]').getAttribute("aria-pressed"),"true");
   await page.screenshot({path:resolve(root,"screenshots",mode.name+"-home-sleep-duration-v2.png"),fullPage:false});
   await page.locator("[data-condition-form] button[type=submit]").click();
-  const savedDuration=await page.evaluate(()=>JSON.parse(localStorage.getItem("runload-v2-life-condition-v1")));
+  const savedDuration=await page.evaluate(()=>JSON.parse(localStorage.getItem("running-app-v2-life-condition-v1")));
   assert.equal(savedDuration.length,1);
   assert.equal(savedDuration[0].sleepSource,"duration");
   assert.equal(savedDuration[0].sleepMinutes,450);
@@ -334,7 +334,7 @@ try{
   assert.ok(await page.locator("[data-home-dashboard-id=topics]").isVisible(),"hidden widgets remain editable");
   await page.locator("[data-home-save]").click();
   const saved=await page.evaluate(()=>({
-    pref:JSON.parse(localStorage.getItem("runload-v2-home-dashboard-layout-v1")),
+    pref:JSON.parse(localStorage.getItem("running-app-v2-home-dashboard-layout-v1")),
     legacy:localStorage.getItem("running-record-mobile-home-layout-v1")
   }));
   assert.equal(saved.pref.order[0],"condition");
@@ -447,7 +447,7 @@ try{
   assert.match(await ex.locator('[data-ex-category="05"]').getAttribute('aria-label'),/生活コンディション記録に関連/);
   // The home test has saved one real lifestyle entry. Clearing only that
   // test-created entry isolates the genuine record-free first-run state.
-  await page.evaluate(()=>localStorage.removeItem('runload-v2-life-condition-v1'));
+  await page.evaluate(()=>localStorage.removeItem('running-app-v2-life-condition-v1'));
   await page.reload({waitUntil:'networkidle'});
   await ex.waitFor();
   assert.equal(await ex.locator('.ex-node.is-related').count(),0,'no fabricated saved activity highlights');
@@ -525,18 +525,18 @@ try{
   await ex.locator('.ex-memory-count').waitFor();
   assert.equal(await ex.locator('.ex-memory-count').count(),1,'saved note creates a visible memory marker');
    assert.match(await ex.locator('.ex-header-memo').innerText(),/ふり返り/);
-  assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')))).length,1);
+  assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')))).length,1);
   await ex.locator('[data-ex-action="memories"]').first().click();
   assert.match(await ex.locator('.ex-dialog').innerText(),/次は上りと下りで感じ方を確かめたい/);
   await ex.locator('[data-ex-delete]').click();
   assert.match(await ex.locator('.ex-delete-confirm').innerText(),/削除後は元に戻せません/);
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')).length),1,'first deletion click preserves stored note');
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')).length),1,'first deletion click preserves stored note');
   await ex.locator('[data-ex-action="cancel-delete-note"]').click();
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')).length),1,'cancel preserves note');
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')).length),1,'cancel preserves note');
   await ex.locator('[data-ex-delete]').click();
   await ex.locator('[data-ex-action="confirm-delete-note"]').click();
-  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]').length===0);
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')).length),0);
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]').length===0);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')).length),0);
   await ex.locator('[data-ex-action="close"]').click();
   await ex.locator('[data-ex-tab="catalog"]').click();
   assert.equal(await ex.locator('.ex-catalog-items button').count(),28,'all initial topics visible');
@@ -721,7 +721,7 @@ try{
   await page.locator('[data-course-delete]').click();
   await page.locator('[data-course-confirm-delete]').click();
   assert.equal(await page.locator('[data-course-row]').count(),0);
-  const savedData=await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-course-presets-v1')));
+  const savedData=await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-course-presets-v1')));
   assert.equal(savedData.records.length,0,'course delete leaves empty collection');
   console.log('PASS',mode.name,'shared course editor: save / reload / reuse / delete');
   await page.goto(host+"#/record",{waitUntil:"networkidle"});
@@ -1102,7 +1102,7 @@ try{
    {date:dateA,sleepMinutes:360,sleepSource:'duration',feeling:'ふつう',memo:'いつもどおり'},
    {date:dateB,sleepMinutes:450,sleepSource:'duration',feeling:'良い',memo:'朝は調子が良い'}
   ];
-  await page.evaluate(entries=>localStorage.setItem('runload-v2-life-condition-v1',JSON.stringify(entries)),lifeSeed);
+  await page.evaluate(entries=>localStorage.setItem('running-app-v2-life-condition-v1',JSON.stringify(entries)),lifeSeed);
   assert.equal(await page.locator('[data-condition-journey]').count(),0,'running history must not contain condition tracking');
   await page.goto(host+'#/home',{waitUntil:'networkidle'});
   // The async route hydrates after networkidle on some CI Chromium runs.
@@ -1186,7 +1186,7 @@ try{
   await page.reload({waitUntil:'networkidle'});
   assert.match(await followup.innerText(),/次の記録を待っています/);
   await page.evaluate(date=>{
-   const key='runload-v2-life-condition-v1',rows=JSON.parse(localStorage.getItem(key));
+   const key='running-app-v2-life-condition-v1',rows=JSON.parse(localStorage.getItem(key));
    rows.push({date,sleepMinutes:420,sleepSource:'duration',feeling:'疲れ気味',memo:'少し眠い'});
    localStorage.setItem(key,JSON.stringify(rows));
   },dateC);
@@ -1197,9 +1197,9 @@ try{
   await followup.locator('[data-cj-note]').fill('時間だけでは分からない');
   await followup.locator('[data-cj-save-insight]').click();
   assert.match(await page.locator('.cj-home-panel .cj-saved').innerText(),/時間だけでは分からない/);
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-condition-insights-v1')).entries.length),2);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-condition-insights-v1')).entries.length),2);
   await page.locator('[data-interpret-delete]').click();
-  assert.equal(await page.evaluate(()=>localStorage.getItem('runload-v2-action-intents-v1')),null);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('running-app-v2-action-intents-v1')),null);
   await page.goto(host+'#/history',{waitUntil:'networkidle'});
   assert.equal(await page.locator('[data-condition-journey]').count(),0);
   assert.equal(await page.locator('[data-interpret-toggle]').count(),0);
@@ -1207,7 +1207,7 @@ try{
   await page.goto(host+'#/condition',{waitUntil:'networkidle'});
   await page.locator('[data-condition-journey]').waitFor({state:'visible'});
   assert.equal(await page.locator('[data-condition-journey]').count(),1);
-  assert.equal(await page.evaluate(()=>localStorage.getItem('runload-v2-exploration-notes-v1')!==null),true,'old exploration notes kept');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('running-app-v2-exploration-notes-v1')!==null),true,'old exploration notes kept');
   await page.screenshot({path:resolve(root,'screenshots',mode.name+'-v15-condition-journey.png'),fullPage:false});
   await page.goto(host+"#/result",{waitUntil:"networkidle"});
   const historicalReport=page.locator("#activity-result");
@@ -1390,7 +1390,7 @@ try{
   await v2History.waitFor();
   assert.match(await v2History.innerText(),/動的結果データあり/);
   const savedV2=await page.evaluate(async()=>new Promise((resolve,reject)=>{
-    const op=indexedDB.open('runload-v2-gps-dynamic-v2');
+    const op=indexedDB.open('running-app-v2-gps-dynamic-v2');
     op.onerror=()=>reject(op.error);
     op.onsuccess=()=>{
       const db=op.result,tx=db.transaction(['summaries','details'],'readonly');
@@ -1471,7 +1471,7 @@ try{
     assert.ok(downloaded.suggestedFilename().endsWith('.json'));
     const json=await readFile(await downloaded.path(),'utf8');
     const backup=JSON.parse(json);
-    assert.equal(backup.format,'runload-gps-v2-backup');
+    assert.equal(backup.format,'gps-records-backup-v2');
     assert.equal(backup.summaries.length,1);
     assert.equal(backup.details.length,1);
     assert.ok(backup.details[0].route.length>=2);

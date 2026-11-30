@@ -32,7 +32,7 @@ test('exploration note save persists a validated explicit run reference only',()
  const notes=JSON.parse(memory.getItem(EXPLORATION_NOTE_KEY));
  assert.equal(notes[0].recordId,before.id);
  assert.equal(notes[0].text,'次回は同じ条件で確認する');
- assert.equal(memory.getItem('runload-v2-manual-runs-v2'),null);
+ assert.equal(memory.getItem('running-app-v2-manual-runs-v2'),null);
  const loaded=makeUi(memory);assert.equal(loaded.canSave,true);
  assert.equal(loaded.notes[0].recordId,before.id);
 });

@@ -14,7 +14,7 @@ const day='2026-11-07',instant='2026-11-07T00:00:00.000Z';
 const daily={date:day,sleepMinutes:null,feeling:'',memo:'良い',dailyState:{choices:['focus','motivation'],recordedAt:instant}};
 const conditions={canSave:true,entries:[daily]};
 const input={ref,record,conditions,selection:{kind:'life',date:day}};
-const storage={getItem:k=>k==='runload-v2-life-condition-v1'?JSON.stringify(conditions.entries):null,setItem:()=>{throw Error('unexpected write')}};
+const storage={getItem:k=>k==='running-app-v2-life-condition-v1'?JSON.stringify(conditions.entries):null,setItem:()=>{throw Error('unexpected write')}};
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('a day with only daily choices and no sleep is a legitimate explicitly selected record',()=>{
  const ctx={ref:manualRef(1),reads:manualReads,conditions,day,dayKind:'life'},before=JSON.stringify(ctx),m=projectEvidence('life-daily',ctx),html=markup('life-daily',ctx);

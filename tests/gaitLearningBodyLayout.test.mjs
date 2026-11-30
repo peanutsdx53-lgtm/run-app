@@ -52,19 +52,19 @@ test('Body button family uses the shared typeface and intentional weight hierarc
 test('current bilingual mobile assets are versioned and cached consistently',()=>{
  const index=read('index.html'),app=read('app.js'),sw=read('sw.js'),
   english=read('ui/englishUi.js');
- const v='20261122-record-return-v1',previous='20261122-gait-learning-type-v1',shell='20261130-inquiry-cleanup-v1',cacheGeneration='20261130-inquiry-cleanup-v1',resultVersion='20261123-ux11-result-source-v1';
+ const v='20261122-record-return-v1',previous='20261122-gait-learning-type-v1',shell='20261130-inquiry-namespace-v1',cacheGeneration='20261130-inquiry-namespace-v1',resultVersion='20261123-ux11-result-source-v1';
  for(const [content,asset] of [
-  [index,'buttonContrastSystem.css?v=20261130-inquiry-cleanup-v1'],
-  [index,'app.js?v=20261130-inquiry-cleanup-v1'],
+  [index,'buttonContrastSystem.css?v=20261130-inquiry-namespace-v1'],
+  [index,'app.js?v=20261130-inquiry-namespace-v1'],
   [index,'ui/recordReturnActions.css?v=20261123-ux09-environment-states-v1'],
   [app,'gaitExperience.js?v=20261126-cleanup-v5'],
   [app,'inquiryIntegration.mountLearn('],
-  [app,'englishUi.js?v=20261130-inquiry-cleanup-v1'],
+  [app,'englishUi.js?v=20261130-inquiry-namespace-v1'],
   [english,'englishSurfaceRemainders.js?v=20261125-ux16-19-batch-v1-readable-history-daily-only'],
-  [sw,'runload-ui-next-shell-'+cacheGeneration],
+  [sw,'running-app-ui-shell-'+cacheGeneration],
   [sw,'ui/learningContentView.js'],
   [sw,'ui/gaitExperience.js?v=20261126-cleanup-v5'],
-  [sw,'ui/buttonContrastSystem.css?v=20261130-inquiry-cleanup-v1']
+  [sw,'ui/buttonContrastSystem.css?v=20261130-inquiry-namespace-v1']
  ])assert.ok(content.includes(asset),'missing current version '+asset);
  assert.doesNotMatch(app,/localStorage\.clear\(\)/);
 });

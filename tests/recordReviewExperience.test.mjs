@@ -33,10 +33,10 @@ test('manual-run persistence rejects GPS, rest, invalid day, and duration',()=>{
 });
 test('manual-run persistence fails closed on corrupt storage and leaves other records intact',()=>{
  const s=localStore();s.setItem(MANUAL_RUN_KEY,'{broken');
- s.setItem('runload-v2-life-condition-v1','keep');
+ s.setItem('running-app-v2-life-condition-v1','keep');
  assert.equal(saveManualRun(s,base).ok,false);
  assert.equal(s.getItem(MANUAL_RUN_KEY),'{broken');
- assert.equal(s.getItem('runload-v2-life-condition-v1'),'keep');
+ assert.equal(s.getItem('running-app-v2-life-condition-v1'),'keep');
 });
 
 test('record review highlights unknown activity and offers direct choices before saving',()=>{

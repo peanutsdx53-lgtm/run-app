@@ -36,10 +36,10 @@ test('saved notes are escaped, private, optional and never copied into consultat
  const s=storage(),ui=makeUi(s);Object.assign(ui,{selected:'03',topic:'上り坂・下り坂'});
  const note='PRIVATE-本人のメモ <example>';
  assert.equal(saveNote(ui,note).ok,true);
- const before=s.getItem('runload-v2-exploration-notes-v1');
+ const before=s.getItem('running-app-v2-exploration-notes-v1');
  assert.match(integratedMarkup('slope-running',{raw:before,memories:true}).dialog,/PRIVATE-本人のメモ &lt;example&gt;/);
  assert.doesNotMatch(renderConsultation({fromExplore:true}),/PRIVATE-|data-ex-draft-text/);
- assert.equal(s.getItem('runload-v2-exploration-notes-v1'),before);
+ assert.equal(s.getItem('running-app-v2-exploration-notes-v1'),before);
  assert.match(integratedMarkup('slope-running',{raw:before,memories:true,language:'en'}).dialog,/PRIVATE-本人のメモ &lt;example&gt;/);
 });
 

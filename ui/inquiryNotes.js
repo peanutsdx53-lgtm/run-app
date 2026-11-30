@@ -1,7 +1,7 @@
 // Persistent notes: read, save, revise, delete; independent of presentation.
 import {isRunId,resolveOptionalNoteRunLink} from "./noteRunLink.js";
 import {EXPLORE_LEGACY} from "./inquiryTopics.js";
-export const EXPLORATION_NOTE_KEY="runload-v2-exploration-notes-v1";
+export const EXPLORATION_NOTE_KEY="running-app-v2-exploration-notes-v1";
 const LIMIT=50;
 export function makeUi(storage){
  const ui={selected:"03",topic:"上り坂・下り坂",search:"",notes:[],emptyNotesRaw:null,storage,canSave:true,notice:"",modal:"",toolChoice:"up",bodyChoice:"hip",followup:"",editingNoteId:null,deletingNoteId:null};

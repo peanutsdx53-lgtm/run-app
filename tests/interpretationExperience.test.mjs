@@ -30,11 +30,11 @@ test('last eligible baseline is real saved life data and never an unsaved draft'
  assert.equal(latestEligibleLifeBaseline({entries:[],canSave:true}),null);
 });
 test('intent opt-in stores independent of exploration notes, recovers across reload',()=>{
- const s=storage();s.setItem('runload-v2-exploration-notes-v1','[]');
+ const s=storage();s.setItem('running-app-v2-exploration-notes-v1','[]');
  assert.equal(loadIntent(s).intent,null);
  const r=createLifeIntent(s,latestEligibleLifeBaseline(good),'2026-10-22T10:00:00.000Z');
  assert.equal(r.ok,true);assert.equal(loadIntent(s).intent.baseline.minutes,450);
- assert.ok(s.map.has(ACTION_INTENT_KEY));assert.equal(s.getItem('runload-v2-exploration-notes-v1'),'[]');
+ assert.ok(s.map.has(ACTION_INTENT_KEY));assert.equal(s.getItem('running-app-v2-exploration-notes-v1'),'[]');
  assert.equal(evaluateLifeIntent(loadIntent(s).intent,good).status,'waiting');
  const after={canSave:true,entries:[...good.entries,entry('2026-10-23',430)]};
  const status=evaluateLifeIntent(loadIntent(s).intent,after);

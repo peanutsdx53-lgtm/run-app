@@ -6,7 +6,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const out=resolve(root,'audit-output','g2-reflection-'+engine);
 const types={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.json':'application/json','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{
@@ -30,9 +30,9 @@ try{
    await page.goto(origin,{waitUntil:'networkidle'});
    await page.evaluate(async lang=>{
     const {LEGAL_VERSION}=await import('/ui/legalDocuments.js');
-    localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
-    localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({language:lang,textSize:'standard',motion:'system'}));
-    localStorage.setItem('runload-v2-legal-consent-v1',JSON.stringify({termsAccepted:true,privacyConfirmed:true,acceptedAt:'2026-11-17T00:00:00Z',termsVersion:LEGAL_VERSION,privacyVersion:LEGAL_VERSION}));
+    localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
+    localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:lang,textSize:'standard',motion:'system'}));
+    localStorage.setItem('running-app-v2-legal-consent-v1',JSON.stringify({termsAccepted:true,privacyConfirmed:true,acceptedAt:'2026-11-17T00:00:00Z',termsVersion:LEGAL_VERSION,privacyVersion:LEGAL_VERSION}));
    },language);
    await page.goto(origin+'#/home',{waitUntil:'networkidle'});await page.reload({waitUntil:'networkidle'});
    const savedId=await page.evaluate(async()=>{
@@ -80,7 +80,7 @@ try{
    await page.locator('#inquiry-save').fill('MY_OWN_NOTE_FROM_RESULTS');
    await page.locator('dialog [data-confirm]').click();
    await page.waitForFunction(id=>{
-    try{return JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]').some(n=>n.text==='MY_OWN_NOTE_FROM_RESULTS'&&n.recordId===id&&n.topicId==='voluntary-reflection');}catch{return false}
+    try{return JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]').some(n=>n.text==='MY_OWN_NOTE_FROM_RESULTS'&&n.recordId===id&&n.topicId==='voluntary-reflection');}catch{return false}
    },savedId);
    await page.locator('.xc-record-context a[href^="#/result?record="]').click();
    await page.waitForURL(u=>u.hash.startsWith('#/result?record='));

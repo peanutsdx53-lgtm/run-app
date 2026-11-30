@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 import {LESSON_CONTENT} from '../ui/learningContent.js';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engineName=(process.env.RUNLOAD_BROWSER_ENGINE||process.env.RUNLOAD_BROWSER)==='webkit'?'webkit':'chromium';
+const engineName=(process.env.RUNNING_APP_BROWSER_ENGINE||process.env.RUNNING_APP_BROWSER)==='webkit'?'webkit':'chromium';
 const engine=engineName==='webkit'?webkit:chromium;
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{try{
@@ -25,7 +25,7 @@ assert.equal(cases.length,17);
 try{
  for(const width of [390,1440]){
   const context=await browser.newContext({viewport:{width,height:850},serviceWorkers:'allow',reducedMotion:'reduce'});
-  await context.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await context.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'#/learning',{waitUntil:'networkidle'});
@@ -82,7 +82,7 @@ try{
   assert.match(await page.locator('.xc-record-context').innerText(),/2026-11-04/);
   assert.match(await page.locator('.xc-evidence').innerText(),/4\.00/);
   assert.doesNotMatch(await page.locator('.xc-evidence').innerText(),/2026-11-08/);
-  const notes=await page.evaluate(()=>localStorage.getItem('runload-v2-exploration-notes-v1'));
+  const notes=await page.evaluate(()=>localStorage.getItem('running-app-v2-exploration-notes-v1'));
   assert.equal(notes,null,'route changes cannot create personal notes');
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({gate:'L6-CROSS-COURSE',browser:engineName,width,status:'PASS',savedRuns:2,topicLinks:17,explicitRefPreserved:true}));

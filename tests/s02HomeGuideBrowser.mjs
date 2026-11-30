@@ -17,7 +17,7 @@ const server=createServer(async(req,res)=>{
  }catch{res.statusCode=404;res.end('Not found');}
 });
 await new Promise(ok=>server.listen(4328,'127.0.0.1',ok));
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
 const output=resolve(root,'audit-output','s02-home-guide');
 await mkdir(output,{recursive:true});
@@ -27,7 +27,7 @@ try{
  for(const width of [320,390,768,1440]){
   const height=width===1440?900:844;
   const ctx=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',locale:'ja-JP'});
-  await ctx.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await ctx.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await ctx.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(host+'home',{waitUntil:'networkidle'});
@@ -75,7 +75,7 @@ try{
    assert.ok(rgb.length===3&&Math.max(...rgb)<160,
     'iOS-like retained hover must keep an opaque dark action button '+JSON.stringify({engine,width,action,color}));
   }
-  const key='runload-v2-home-dashboard-layout-v1';
+  const key='running-app-v2-home-dashboard-layout-v1';
   const stored=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
   await page.locator('[data-widget-id="trend"][data-widget-action="toggle"]').click();
   assert.ok((await stored()).visible.includes('trend'),'add is saved immediately');
@@ -112,7 +112,7 @@ try{
    assert.ok(m.top>=-2&&m.bottom<=m.viewport+2,'dialog within viewport '+JSON.stringify(m));
    await page.locator(dialog+' .hx-dialog-close').click();
   }
-  const before=await page.evaluate(()=>localStorage.getItem('runload-v2-home-dashboard-layout-v1'));
+  const before=await page.evaluate(()=>localStorage.getItem('running-app-v2-home-dashboard-layout-v1'));
   await page.screenshot({path:resolve(output,engine+'-'+width+'-closed.png'),fullPage:true,animations:'disabled'});
   await toggle.click();
   assert.equal(await toggle.getAttribute('aria-expanded'),'true');
@@ -134,7 +134,7 @@ try{
   await page.locator('[data-home-guide-close]').click();
   assert.equal(await guide.isHidden(),true);
   assert.equal(await toggle.evaluate(e=>document.activeElement===e),true,'focus restore');
-  assert.equal(await page.evaluate(()=>localStorage.getItem('runload-v2-home-dashboard-layout-v1')),before,'user widget layout unchanged');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('running-app-v2-home-dashboard-layout-v1')),before,'user widget layout unchanged');
   await toggle.press('Enter');
   assert.equal(await guide.isVisible(),true);
   await page.evaluate(()=>{location.hash='#/record-start'});

@@ -13,7 +13,7 @@ const server=createServer(async(req,res)=>{
  }catch{res.statusCode=404;res.end('not found');}
 });
 await new Promise(ok=>server.listen(4331,'127.0.0.1',ok));
-const name=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const name=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const browser=await (name==='webkit'?webkit:chromium).launch({headless:true});
 const out=resolve(root,'audit-output','s02-condition-achievements');await mkdir(out,{recursive:true});
 const findings=[];
@@ -41,7 +41,7 @@ async function inspect(page,width,state){
 try{
  for(const width of [320,390,768,1440]){
   const ctx=await browser.newContext({viewport:{width,height:width===1440?900:844},reducedMotion:'reduce',locale:'ja-JP'});
-  await ctx.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await ctx.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(path,{waitUntil:'networkidle'});await page.locator('[data-home-dashboard-id="topics"]').waitFor();
   await inspect(page,width,'empty');

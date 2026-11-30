@@ -2,7 +2,7 @@
  * All participating v2 tabs must use this lock. No claim about older tabs,
  * external storage editors, quota failures or power-loss durability.
  */
-export const MANUAL_RUN_WRITE_LOCK='runload-v2-manual-run-write-v1';
+export const MANUAL_RUN_WRITE_LOCK='running-app-v2-manual-run-write-v1';
 export async function withManualRunWriteLock(operation,{locks=globalThis.navigator?.locks}={}){
  if(typeof operation!=='function')return {ok:false,reason:'保存処理を確認できません'};
  if(!locks||typeof locks.request!=='function')
