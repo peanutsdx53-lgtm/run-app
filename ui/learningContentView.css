@@ -19,3 +19,23 @@
 .app-shell:has(#learning-root) .main-frame{min-height:100vh;background:radial-gradient(ellipse at 81% 0%,#15556b33,transparent 42%),#061725}
 .app-shell:has(#learning-root) .main-content{max-width:none;width:100%;min-width:0;background:transparent;padding:22px clamp(14px,3vw,46px) 82px;grid-template-columns:minmax(0,1fr)}
 #learning-root{min-width:0}
+
+/* P09: reflow the chart by its actual available reading width, not by
+ * viewport width alone. At large text sizes preserve the label, value
+ * and proportional track; do not clip them or reduce the text size. */
+.lc-root{container-name:lc-page}
+.lc-interaction{container-type:inline-size;container-name:lc-activity}
+.lc-bar-row>span,.lc-bar-row>strong{min-width:0;max-width:100%}
+.lc-output>strong,.lc-output>p,.lc-tiles>div{min-width:0;overflow-wrap:anywhere}
+@container lc-page (max-width:12rem){
+ .lc-panel{padding:.45rem}
+ .lc-output,.lc-tiles>div{padding:.4rem}
+ .lc-options button{overflow-wrap:anywhere;min-width:0;padding:.55rem .4rem}
+}
+@container lc-activity (max-width:12rem){
+ .lc-bars{padding:.5rem .4rem}
+ .lc-bar-row{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:.2rem}
+ .lc-bar-row>span:first-child{grid-column:1;grid-row:1;overflow-wrap:anywhere}
+ .lc-bar-row>strong{grid-column:1;grid-row:2;text-align:left}
+ .lc-bar-row>.lc-track{grid-column:1;grid-row:3;width:100%;min-width:0}
+}
