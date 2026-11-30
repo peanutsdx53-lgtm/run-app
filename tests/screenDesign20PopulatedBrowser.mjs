@@ -222,18 +222,18 @@ if(extended&&(!widths.length||widths.length>3||
   assert.equal(await page.locator('.gps-history-tools').evaluate(el=>el.open),true,'backup stays voluntarily expandable');
   await page.screenshot({path:resolve(root,'audit-output',engine+'-S10-'+width+'-gps-tools-open.png'),animations:'disabled',fullPage:true});
   await page.locator('.gps-history-tools>summary').click();
-  await verify('S11','exploration-tree','[data-experience-v3]',async t=>{
+  await verify('S11','exploration-tree','.xc-root',async t=>{
    assert.match(await t.innerText(),/探究/);
-   assert.equal(await t.locator('.ex-area-choice').count(),4,'four exploration areas retained');
+   assert.equal(await t.locator('.xc-group').count(),4,'four exploration areas retained');
   });
   const guide='exploration-tree?category=06&topic='+encodeURIComponent('ウォームアップ');
-  await verify('S12',guide,'.ex-observation-guide',async t=>{
-   assert.match(await t.innerText(),/観察の視点/);
+  await verify('S12',guide,'.xc-article',async t=>{
+   assert.match(await t.innerText(),/次に考えたいこと/);
   });
-  await page.locator('.ex-learning [data-ex-action="note"]').click();
-  await verify('S13',null,'.ex-dialog',async t=>{
+  await page.locator('[data-xc-action="note"]').click();
+  await verify('S13',null,'dialog[data-inquiry-dialog]',async t=>{
    assert.equal(await t.getAttribute('aria-modal'),'true');
-   assert.equal(await t.locator('#ex-note').count(),1);
+   assert.equal(await t.locator('#inquiry-save').count(),1);
   });
   await page.keyboard.press('Escape');
   await verify('S14','condition','#condition-journey',async t=>{

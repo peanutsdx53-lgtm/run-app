@@ -149,8 +149,8 @@ async function record(page,screen,route,selector){
     overflowX:c.overflowX,fontSize:c.fontSize,gridColumns:c.gridTemplateColumns};
   };
   const suspectSelectors=['html','body','#app','.app-shell','.main-frame','.main-content',
-   '.record-v3','.rv-head','.rv-screen-help','.rv4-page','.lr-root','.lr-lesson','.lr-page-heading',
-   '.lr-screen-help','.lr-chapter'];
+   '.record-v3','.rv-head','.rv-screen-help','.rv4-page','.lc-root','.lc-article','.lc-top',
+   '.lc-top .rl-screen-help','.lc-panel'];
   const layoutDiagnostics=Object.fromEntries(suspectSelectors.map(key=>[key,frame(document.querySelector(key))]));
   const internalScroll=[...document.body.querySelectorAll('*')].filter(el=>{
     return el.clientWidth>0&&el.scrollWidth>el.clientWidth+4&&
@@ -226,10 +226,10 @@ try{
  await record(page,'S08','', '[data-record-review]');
  await record(page,'S09','result?record='+encodeURIComponent(id),'#activity-result');
  await record(page,'S10','history','#activity-history');
- await record(page,'S11','exploration-tree','[data-experience-v3]');
- await record(page,'S12','exploration-tree?category=06&topic='+encodeURIComponent('ウォームアップ'),'.ex-observation-guide');
- await page.locator('.ex-learning [data-ex-action="note"]').click();
- await record(page,'S13','', '.ex-dialog');
+ await record(page,'S11','exploration-tree','.xc-root');
+ await record(page,'S12','exploration-tree?category=06&topic='+encodeURIComponent('ウォームアップ'),'.xc-article');
+ await page.locator('[data-xc-action="note"]').click();
+ await record(page,'S13','', 'dialog[data-inquiry-dialog]');
  await record(page,'S14','condition','#condition-journey');
  await record(page,'S15','consultation','#consultation-root');
  await record(page,'S16','settings','[data-settings-v2]');
@@ -243,8 +243,8 @@ try{
  await page.evaluate(()=>{document.documentElement.style.fontSize='';});
  // The previous screen audit omitted the learning CATALOGUE, where
  // generated checklist counts and course-number subtitles were left in Japanese.
- await record(page,'LEARNING-CATALOG','learning','#learning-root .lr-catalog');
- await record(page,'LEARNING-LESSON','learning?lesson=pace-basics','.lr-lesson');
+ await record(page,'LEARNING-CATALOG','learning','#learning-root .lc-catalog');
+ await record(page,'LEARNING-LESSON','learning?lesson=pace-basics','.lc-article');
  await ctx.close();
  const mainReports=reports.filter(x=>/^S\d\d$/.test(x.screen));
  assert.equal(mainReports.length,19,'all 19 active screen states must be observed');

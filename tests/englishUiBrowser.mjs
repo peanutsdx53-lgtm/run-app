@@ -7,6 +7,8 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
+import {LESSON_CONTENT} from '../ui/learningContent.js';
+import {CONTENT} from '../ui/explorationContent.js';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const name=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png'};
@@ -124,63 +126,24 @@ try{
   assert.equal(await page.locator('[data-onboard-overlay]').count(),0);
 
   await page.goto(origin+'exploration-tree',{waitUntil:'networkidle'});
-  await page.locator('.ex-area-choice[data-ex-group="A"]').click();
-  await page.locator('.ex-topic[data-ex-topic="距離・時間・ペース"]').click();
-  await page.waitForFunction(()=>document.querySelector('.ex-inquiry-start h3')?.textContent==='On runs with a similar average pace, did the way you ran or felt differ?');
-  await page.locator('.ex-knowledge-reference summary').click();
-  assert.match(await page.locator('.ex-knowledge-stage').innerText(),/total elapsed time divided by distance/);
-  assert.match(await page.locator('.ex-knowledge-reference').innerText(),/arithmetic value calculated from recorded distance and elapsed time/);
-  await page.locator('.ex-area-choice[data-ex-group="B"]').click();
-  await page.locator('.ex-topic[data-ex-topic="足・膝・股関節"]').click();
-  await page.waitForFunction(()=>document.querySelector('.ex-inquiry-start h3')?.textContent==='How did your leg or upper-body movement feel at different speeds or in different situations?');
-  await page.locator('.ex-knowledge-reference summary').click();
-  assert.match(await page.locator('.ex-knowledge-reference').innerText(),/28 regular runners/);
-  assert.match(await page.locator('.ex-knowledge-stage').innerText(),/hip and knee flexion or extension/);
+  const distance=page.locator('[data-xc-topic="distance-time-pace"]');await distance.locator('xpath=ancestor::details').locator('summary').click();await distance.click();
+  await page.locator('[data-xc-article="distance-time-pace"]').waitFor();
+  assert.equal(await page.locator('.xc-question').innerText(),CONTENT['distance-time-pace'].question[1]);
+  await page.locator('.xc-sources summary').click();assert.match(await page.locator('.xc-sources').innerText(),/Arithmetic definitions/);
+  assert.match(await page.locator('.xc-article').innerText(),/total time by distance/);
+  await page.locator('[data-xc-action="catalog"]').click();const body=page.locator('[data-xc-topic="body-movement"]');await body.locator('xpath=ancestor::details').locator('summary').click();await body.click();
+  await page.locator('[data-xc-article="body-movement"]').waitFor();assert.equal(await page.locator('.xc-question').innerText(),CONTENT['body-movement'].question[1]);await page.locator('[data-xc-region="R01"]').click();assert.match(await page.locator('.xc-article').innerText(),/Hip joint/);assert.match(await page.locator('.xc-article').innerText(),/not load intensity/);await page.locator('.xc-sources summary').click();assert.match(await page.locator('.xc-sources').innerText(),/OpenStax/);
   await page.screenshot({path:resolve(out,width+'-english-learning-topic.png'),fullPage:true});
-
-  // Fully authored isolated learning quizzes: selected answers and reasons
-  // must be English, while never becoming personal records or diagnoses.
-  for(const [lesson,heading,id,answer] of [
-   ['pace-basics','Average Pace and Split Pace','q1','1'],
-   ['record-origin-missing','Record Sources, Missing Data, and Later Reports','o1','1'],
-   ['running-motion-basics','How the Legs Move When Running','m1','0'],
-   ['effort-fatigue-recovery','Exertion, Fatigue, and Rest in Running','f1','1']
-  ]){
-   await page.goto(origin+'learning?lesson='+lesson,{waitUntil:'networkidle'});
-   await page.waitForFunction(expected=>document.querySelector('.lr-lesson-title')?.textContent===expected,heading);
-   const untranslated=await page.locator('.lr-lesson').evaluate(root=>{
-    const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),parts=new Set();
-    while(walk.nextNode()){
-     const node=walk.currentNode,parent=node.parentElement,txt=node.data.trim();
-     if(parent?.closest('script,style,code,pre')||!/[ぁ-ゟァ-ヿ]/.test(txt))continue;
-     parts.add(txt);
-    }
-    return [...parts];
-   });
-   console.log('ENGLISH-CURRICULUM-REMAINDER '+lesson+' '+JSON.stringify(untranslated.slice(0,160)));
-   assert.equal(await page.locator('.lr-lesson .lr-question').count(),4);
-   const first=page.locator('.lr-lesson .lr-question').first();
-   await page.waitForFunction(()=>document.querySelector('.lr-lesson .lr-question legend')?.textContent==='Question 1');
-   assert.doesNotMatch(await first.locator('legend').innerText(),/[ぁ-ゟァ-ヿ]/);
-   assert.doesNotMatch((await first.locator('label').allInnerTexts()).join(' '),/[ぁ-ゟァ-ヿ]/);
-   await first.evaluate(el=>{const chapter=el.closest('details.lr-chapter');if(chapter)chapter.open=true;});
-   if(lesson==='pace-basics'){
-    const submit=page.locator('.lr-lesson .lr-review [type=submit]');
-    await submit.click();
-    await page.waitForFunction(()=>[...document.querySelectorAll('[data-lr-feedback]')].every(el=>!el.hidden&&el.dataset.correct==='false'&&el.textContent.startsWith('No answer selected.')));
-    for(const [qid,value] of [['q1','0'],['q2','0'],['q3','1'],['q4','0']])await page.locator('.lr-lesson input[name="'+qid+'"][value="'+value+'"]').check();
-    await submit.click();
-    await page.waitForFunction(()=>[...document.querySelectorAll('[data-lr-feedback]')].every(el=>!el.hidden&&el.dataset.correct==='false'&&el.textContent.startsWith('Try Reviewing This. ')&&!/[ぁ-ゟァ-ヿ一-龯]/.test(el.textContent)));
-    await page.screenshot({path:resolve(out,width+'-english-pace-incorrect.png'),fullPage:true});
-   }
-   await first.locator('input[name="'+id+'"][value="'+answer+'"]').check();
-   if(lesson==='pace-basics')for(const [qid,value] of [['q2','1'],['q3','0'],['q4','1']])await page.locator('.lr-lesson input[name="'+qid+'"][value="'+value+'"]').check();
-   await page.locator('.lr-lesson .lr-review [type=submit]').click();
-   await page.waitForFunction(id=>document.querySelector('.lr-lesson [data-lr-feedback="'+id+'"],.lr-lesson [data-lo-feedback="'+id+'"],.lr-lesson [data-lm-feedback="'+id+'"],.lr-lesson [data-lf-feedback="'+id+'"]')?.textContent?.startsWith('Correct.'),id);
-   if(lesson==='pace-basics'){
-    await page.waitForFunction(()=>[...document.querySelectorAll('[data-lr-feedback]')].every(el=>!el.hidden&&el.dataset.correct==='true'&&el.textContent.startsWith('Correct. ')&&!/Correct\. Correct\.|[ぁ-ゟァ-ヿ一-龯]/.test(el.textContent)));
-   }
-   await page.screenshot({path:resolve(out,width+'-english-'+lesson+'.png'),fullPage:true});
+  // All 17 lessons, every answer and its specific reason, no implied score or saved personal data.
+  for(const lesson of LESSON_CONTENT){
+   await page.goto(origin+'learning?lesson='+lesson.id,{waitUntil:'networkidle'});await page.locator('.lc-article').waitFor();assert.equal(await page.locator('.lc-top h1').innerText(),lesson.title[1]);
+   await page.locator('.lc-article details').last().locator('summary').click();assert.doesNotMatch(await page.locator('.lc-article').innerText(),/[ぁ-ゟァ-ヿ一-龯]/);
+   assert.equal(await page.locator('[data-quiz]').count(),2);
+   for(const key of ['practice','review']){const q=lesson[key];assert.equal(await page.locator('[data-feedback="'+key+'"]').isVisible(),false,'unanswered has no feedback');for(let i=0;i<q.choices.length;i++){
+    await page.locator('[data-lc-answer="'+key+'"][data-value="'+i+'"]').click();const feedback=await page.locator('[data-feedback="'+key+'"]').innerText();assert.equal(feedback,(i===q.correct?'Correct. ':'Review the reason. ')+q.reasons[i][1]);assert.doesNotMatch(feedback,/[ぁ-ゟァ-ヿ一-龯]/);
+    if(lesson.id==='pace-basics'&&key==='review'&&i!==q.correct)await page.screenshot({path:resolve(out,width+'-english-pace-incorrect.png'),fullPage:true});
+   }}
+   await page.screenshot({path:resolve(out,width+'-english-'+lesson.id+'.png'),fullPage:true});
   }
   await page.goto(origin+'consultation',{waitUntil:'networkidle'});
   await page.locator('#cp-report .cp-paper').first().waitFor({state:'attached'});

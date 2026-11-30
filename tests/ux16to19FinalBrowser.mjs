@@ -11,7 +11,7 @@ await new Promise(done=>server.listen(0,'127.0.0.1',done));const host='http://12
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
 const phoneUA='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 const rows=[],failures=[];
-const geometry=page=>page.evaluate(()=>{const box=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,font:s.fontSize,scroll:e.scrollWidth,client:e.clientWidth,text:(e.innerText||'').slice(0,300)}};return {width:innerWidth,doc:document.documentElement.scrollWidth,root:getComputedStyle(document.documentElement).fontSize,controls:[...document.querySelectorAll('.cp-edit button,.cp-check,.cp-label,.cp-description,.cp-preview-top button,.lr-course,.lr-formula,.s2-item>summary,.s2-item-copy small,[data-gps-action],.gps-live-info')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(box)}});
+const geometry=page=>page.evaluate(()=>{const box=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,font:s.fontSize,scroll:e.scrollWidth,client:e.clientWidth,text:(e.innerText||'').slice(0,300)}};return {width:innerWidth,doc:document.documentElement.scrollWidth,root:getComputedStyle(document.documentElement).fontSize,controls:[...document.querySelectorAll('.cp-edit button,.cp-check,.cp-label,.cp-description,.cp-preview-top button,.lc-lesson,.lc-interaction,.s2-item>summary,.s2-item-copy small,[data-gps-action],.gps-live-info')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(box)}});
 const shareOnly=process.env.RUNLOAD_SHARE_ONLY==='1';
 try{for(const lang of ['ja','en'])for(const width of (shareOnly?[390]:[320,390,768,1440]))for(const font of (shareOnly?[200]:[100,200])){
  const key=lang+'-'+width+'-'+font,ctx=await browser.newContext({viewport:{width,height:844},locale:lang==='en'?'en-US':'ja-JP',reducedMotion:'reduce',serviceWorkers:'block'}),page=await ctx.newPage();
@@ -44,9 +44,9 @@ try{for(const lang of ['ja','en'])for(const width of (shareOnly?[390]:[320,390,7
  });
  if(shareOnly){if(errors.length)failures.push({key,round:'pageerrors',errors});await ctx.close();continue;}
  await check('ux17',async()=>{
-  await go('learning','.lr-catalog');assert.equal(await page.locator('.lr-course').count(),3);const before=await page.locator('.lr-catalog').innerText();await capture(page,'ux17','catalog','B');assert.equal(await page.locator('.lr-catalog').innerText(),before);
+  await go('learning','.lc-catalog');assert.equal(await page.locator('.lc-category').count(),5);const before=await page.locator('.lc-catalog').innerText();await capture(page,'ux17','catalog','B');assert.equal(await page.locator('.lc-catalog').innerText(),before);
   for(const id of ['pace-basics','running-motion-basics','effort-fatigue-recovery','record-origin-missing']){
-   await go('learning?lesson='+id,'.lr-lesson-title');await page.locator('.lr-chapter').evaluateAll(xs=>xs.forEach(x=>x.open=true));const original=await page.locator('.lr-root').innerText();await capture(page,'ux17',id,'B');assert.equal(await page.locator('.lr-root').innerText(),original);
+   await go('learning?lesson='+id,'.lc-top h1');await page.locator('.lc-article details').evaluateAll(xs=>xs.forEach(x=>x.open=true));const original=await page.locator('.lc-root').innerText();await capture(page,'ux17',id,'B');assert.equal(await page.locator('.lc-root').innerText(),original);
   }
  });
  await check('ux18',async()=>{
