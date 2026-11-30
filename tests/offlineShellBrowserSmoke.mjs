@@ -74,21 +74,23 @@ try{
  assert.ok(initialManifest.total>=150,'the initial cache includes all versioned and unversioned critical assets');
  assert.deepEqual(initialManifest.missing,[],'all declared precache keys exist before going offline');
  const appSource=await readFile(resolve(root,'app.js'),'utf8');
- const explorationImport=appSource.match(/\.\/ui\/explorationExperience\.js\?v=[A-Za-z0-9_-]+/);
+ const inquiryImport=appSource.match(/from\s+['"](\.\/ui\/inquiryIntegration\.js(?:\?v=[A-Za-z0-9_-]+)?)['"]/);
  const consultationImport=appSource.match(/\.\/ui\/consultationExperience\.js\?v=[A-Za-z0-9_-]+/);
  assert.ok(consultationImport,'app.js must import a versioned consultation module');
- assert.ok(explorationImport,'app.js must import a versioned exploration module');
- const cached=await page.evaluate(async({explorationUrl,consultationUrl})=>{
+ assert.ok(inquiryImport,'app.js must import the active inquiry integration');
+ const html=await readFile(resolve(root,'index.html'),'utf8');
+ const appEntry=html.match(/src="(\.\/app\.js\?v=[A-Za-z0-9_-]+)"/);
+ assert.ok(appEntry,'versioned current app entry required');
+ const required=['./index.html',appEntry[1], './app.js','./ui/manualRunStore.js?v=20261126-cleanup-v5',consultationImport[0],inquiryImport[1], './ui/inquiryNotes.js','./ui/inquiryTopics.js','./ui/explorationContent.js','./ui/explorationContentView.js','./ui/explorationEvidenceView.js','./ui/explorationContentView.css','./ui/learningContent.js','./ui/learningContentView.js','./ui/learningContentView.css','./ui/referenceEvidenceInfo.js'];
+ assert.ok(required.every(x=>assets.includes(x)),'all active inquiry/learning assets must be declared in production precache');
+ const missingActive=await page.evaluate(async required=>{
   const keys=await caches.keys(),key=keys.find(k=>k.startsWith('runload-ui-next-shell-'));
-  if(!key)return false;
-  const cache=await caches.open(key),base=location.origin+'/';
-  return !!(await cache.match(base+'index.html'))&&!!(await cache.match(base+'app.js'))&&
-   !!(await cache.match(base+'ui/manualRunStore.js?v=20261126-cleanup-v5'))&&
-   !!(await cache.match(base+consultationUrl.replace(/^\.\//,'')))&&
-   !!(await cache.match(base+explorationUrl.replace(/^\.\//,'')))&&
-   !!(await cache.match(base+'ui/referenceEvidenceInfo.js'));
- },{explorationUrl:explorationImport[0],consultationUrl:consultationImport[0]});
- assert.equal(cached,true,'shell and saved-run V2 scripts are cached');
+  if(!key)return required;
+  const cache=await caches.open(key),missing=[];
+  for(const relative of required)if(!await cache.match(new URL(relative,location.href)))missing.push(relative);
+  return missing;
+ },required);
+ assert.deepEqual(missingActive,[],'actual shell and active inquiry/learning/save dependencies are cached');
  await context.setOffline(true);
  await page.goto(host+'#/record',{waitUntil:'load',timeout:17000});
  await page.locator('[data-draft="date"]').fill('2026-10-30');
