@@ -154,7 +154,23 @@ const readOld=async()=>{
  * not count as proof of user-facing file download, restore, or update. */
 async function updateUi(){
  const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow',acceptDownloads:true});
- const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(25000);
+ const page=await context.newPage(),errors=[],workerConsole=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(/Offline cache|Service Worker|service worker/i.test(m.text()))workerConsole.push({type:m.type(),text:m.text()});});page.setDefaultTimeout(25000);
+ // Observe the native registration made by the application. Do not register a
+ // test worker, replace the registration promise, or retry an update assertion.
+ await page.addInitScript(()=>{
+  if(!navigator.serviceWorker)return;
+  const container=navigator.serviceWorker,original=container.register;
+  const events=[];let actual=null;
+  const describe=w=>w?{scriptURL:w.scriptURL,state:w.state}:null;
+  const snapshot=r=>r?{scope:r.scope,active:describe(r.active),waiting:describe(r.waiting),installing:describe(r.installing)}:null;
+  Object.defineProperty(window,'__p09RegistrationObservation',{value:{get actual(){return actual;},events,snapshot}});
+  container.register=function(...args){
+   const promise=Reflect.apply(original,this,args);
+   promise.then(r=>{actual=r;events.push({event:'native-register-resolved',registration:snapshot(r)});r.addEventListener('updatefound',()=>events.push({event:'updatefound',registration:snapshot(r)}));},error=>events.push({event:'register-rejected',error:String(error)}));
+   return promise;
+  };
+  container.addEventListener('controllerchange',()=>events.push({event:'controllerchange',controller:describe(container.controller)}));
+ });
  const host=origin+'/app/',oldRelease='20261129-gps-controls-v1',newRelease='20261130-inquiry-namespace-v1';
  const oldCache='runload-ui-next-shell-'+oldRelease,newCache='running-app-ui-shell-'+newRelease,otherCache='runload-ui-next-shell-other-scope';
  const canonical=x=>{const a=JSON.parse(x);delete a.exportedAt;return a;};
@@ -174,21 +190,21 @@ async function updateUi(){
   // currently deployed UI can export every real user's saved preferences.
   await page.evaluate(async({otherCache})=>{const c=await caches.open(otherCache);await c.put(location.origin+'/other/index.html',new Response('other scope'));window.__p08kDocument='old-page';},{otherCache});
   const before=await page.evaluate(async()=>({local:Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith('runload-v2-')).sort().map(k=>[k,localStorage.getItem(k)])),db:(await indexedDB.databases()).map(x=>x.name).filter(k=>k.startsWith('runload-v2-')).sort()}));
-  // Ensure the actual prior registration is active at the exact app scope before
-  // switching the delivery bytes. A controller response alone may occur before
-  // the registration's active reference is observable on a fresh page.
-  await page.waitForFunction(async expectedScope=>{
-   const r=await navigator.serviceWorker.getRegistration(expectedScope);
-   const active=r?.active,controller=navigator.serviceWorker.controller;
-   return !!(r?.scope===expectedScope&&active?.state==='activated'&&controller?.scriptURL===active.scriptURL&&active.scriptURL===new URL('sw.js',expectedScope).href);
+  await page.waitForFunction(expectedScope=>{
+   const r=window.__p09RegistrationObservation?.actual,controller=navigator.serviceWorker.controller;
+   return !!(r?.scope===expectedScope&&r.active?.state==='activated'&&r.active.scriptURL===new URL('sw.js',expectedScope).href&&controller?.scriptURL===r.active.scriptURL);
   },host,{timeout:90000});
-  const priorRegistration=await page.evaluateHandle(async expectedScope=>await navigator.serviceWorker.getRegistration(expectedScope),host);
-  try{
-   deployed='new';
-   // Use the same registration from production boot. No test-worker registration,
-   // bypass, or retry of the substantive update/restore assertions.
-   await priorRegistration.evaluate(async(r,expectedScope)=>{if(r?.scope!==expectedScope||!r.active)throw Error('prior registration changed before explicit update');await r.update();},host);
-  }finally{await priorRegistration.dispose();}
+  const beforeWorker=await page.evaluate(async expectedScope=>{
+   const o=window.__p09RegistrationObservation;
+   return {native:o.snapshot(o.actual),lookup:o.snapshot(await navigator.serviceWorker.getRegistration(expectedScope)),all:(await navigator.serviceWorker.getRegistrations()).map(o.snapshot),controller:navigator.serviceWorker.controller?.scriptURL,events:o.events};
+  },host);console.log('P09 prior worker snapshot '+JSON.stringify(beforeWorker));
+  deployed='new';
+  await page.evaluate(async expectedScope=>{
+   const o=window.__p09RegistrationObservation,r=o?.actual;
+   if(r?.scope!==expectedScope||r.active?.state!=='activated'||navigator.serviceWorker.controller?.scriptURL!==r.active.scriptURL)throw Error('native prior registration changed: '+JSON.stringify({actual:o?.snapshot(r),events:o?.events}));
+   // This is the original native registration returned to the production page.
+   await r.update();
+  },host);
   await page.locator('#app-update-notice').waitFor({state:'visible',timeout:90000});
   await release(true,newRelease);assert.equal(await page.evaluate(()=>window.__p08kDocument),'old-page','no automatic reload before confirmation');
   await page.waitForFunction(async({oldCache,newCache,otherCache})=>{const keys=await caches.keys();return !keys.includes(oldCache)&&keys.includes(newCache)&&keys.includes(otherCache)},{oldCache,newCache,otherCache},{timeout:30000});
@@ -215,6 +231,9 @@ async function updateUi(){
   await page.goto(host+'#/learning',{waitUntil:'load',timeout:40000});await page.locator('.lc-panel').first().waitFor();
   const result={engine,status:'PASS',oldRelease,newRelease,actualSettingsDownload:true,explicitUpdate:true,noAutoReload:true,oldCacheRemoved:true,unrelatedCachePreserved:true,actualFilePickerAndRestore:true,roundTripV3:true,languageExport:true,oldDataUnchanged:true,offline:engine==='chromium'?'browser-offline':'origin-disconnected-real-cache',actualPhysicalInstall:false,oldDisplayFailureStillRequiresPrePublicationPath:true};
   assert.deepEqual(errors,[]);console.log(JSON.stringify(result,null,2));const out=resolve(root,'audit-output','namespace-update-ui-'+engine);await mkdir(out,{recursive:true});await writeFile(resolve(out,'result.json'),JSON.stringify(result,null,2));
+ }catch(error){
+  try{const observed=await page.evaluate(async()=>{const o=window.__p09RegistrationObservation;return {href:location.href,native:o?.snapshot(o.actual),controller:navigator.serviceWorker.controller?.scriptURL,registrations: o?(await navigator.serviceWorker.getRegistrations()).map(o.snapshot):[],events:o?.events};});console.error('P09 worker failure diagnostics '+JSON.stringify({observed,workerConsole,errors}));}catch(diagnosticError){console.error('P09 diagnostics unavailable '+String(diagnosticError));}
+  throw error;
  }finally{deliveryBlocked=false;await context.close();}
 }
 try{
