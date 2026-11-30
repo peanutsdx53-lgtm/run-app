@@ -5,6 +5,13 @@ on:
     paths:
       - 'tests/p09InquiryLearningMatrixBrowser.mjs'
       - '.github/workflows/p09-inquiry-learning-matrix.yml'
+      - 'ui/learningContent*'
+      - 'ui/explorationContent*'
+      - 'ui/inquiryIntegration.js'
+      - 'index.html'
+      - 'styles.css'
+      - 'ui/unifiedLearningShell.css'
+      - 'sw.js'
   workflow_dispatch:
 permissions:
   contents: read

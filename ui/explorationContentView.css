@@ -29,3 +29,6 @@
 .app-shell:has(.inquiry-page) .mobile-link.is-active{color:#59e4df;background:#174353}
 .app-shell:has(.inquiry-page) .main-content{min-width:0}
 .app-shell:has(.inquiry-page) .main-content{grid-template-columns:minmax(0,1fr)}
+
+/* P09: the selected question precedes its record context in topic view. */
+.xc-article>.xc-record-context{margin-bottom:0}

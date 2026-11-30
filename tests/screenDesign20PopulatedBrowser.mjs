@@ -61,7 +61,7 @@ async function captureFont200(page,screen,width){
 try{
 const extended=process.env.RUNLOAD_P8_WIDTHS||'';
 const widths=extended?extended.split(',').map(Number):[320,390,1440];
-const p8Allowed=new Set([320,375,390,430,768,801,1024,1920]);
+const p8Allowed=new Set([320,360,375,390,414,430,768,801,1024,1920]);
 if(extended&&(!widths.length||widths.length>3||
  widths.some(w=>!Number.isInteger(w)||!p8Allowed.has(w))||
  new Set(widths).size!==widths.length))

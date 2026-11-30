@@ -174,9 +174,21 @@ async function updateUi(){
   // currently deployed UI can export every real user's saved preferences.
   await page.evaluate(async({otherCache})=>{const c=await caches.open(otherCache);await c.put(location.origin+'/other/index.html',new Response('other scope'));window.__p08kDocument='old-page';},{otherCache});
   const before=await page.evaluate(async()=>({local:Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith('runload-v2-')).sort().map(k=>[k,localStorage.getItem(k)])),db:(await indexedDB.databases()).map(x=>x.name).filter(k=>k.startsWith('runload-v2-')).sort()}));
-  deployed='new';
-  // Ask the registration created by the production UI to check; never register a test SW.
-  await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration('./');if(!r?.active)throw Error('no prior worker');await r.update();});
+  // Ensure the actual prior registration is active at the exact app scope before
+  // switching the delivery bytes. A controller response alone may occur before
+  // the registration's active reference is observable on a fresh page.
+  await page.waitForFunction(async expectedScope=>{
+   const r=await navigator.serviceWorker.getRegistration(expectedScope);
+   const active=r?.active,controller=navigator.serviceWorker.controller;
+   return !!(r?.scope===expectedScope&&active?.state==='activated'&&controller?.scriptURL===active.scriptURL&&active.scriptURL===new URL('sw.js',expectedScope).href);
+  },host,{timeout:90000});
+  const priorRegistration=await page.evaluateHandle(async expectedScope=>await navigator.serviceWorker.getRegistration(expectedScope),host);
+  try{
+   deployed='new';
+   // Use the same registration from production boot. No test-worker registration,
+   // bypass, or retry of the substantive update/restore assertions.
+   await priorRegistration.evaluate(async(r,expectedScope)=>{if(r?.scope!==expectedScope||!r.active)throw Error('prior registration changed before explicit update');await r.update();},host);
+  }finally{await priorRegistration.dispose();}
   await page.locator('#app-update-notice').waitFor({state:'visible',timeout:90000});
   await release(true,newRelease);assert.equal(await page.evaluate(()=>window.__p08kDocument),'old-page','no automatic reload before confirmation');
   await page.waitForFunction(async({oldCache,newCache,otherCache})=>{const keys=await caches.keys();return !keys.includes(oldCache)&&keys.includes(newCache)&&keys.includes(otherCache)},{oldCache,newCache,otherCache},{timeout:30000});

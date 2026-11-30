@@ -26,8 +26,10 @@ const dest=resolve(root,'audit-output','gps-postreview-zoom');
 await mkdir(dest,{recursive:true});
 const phoneUA='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 const rows=[];
+const gapWidth=Number(process.env.P09_GAP_WIDTH||0);
+assert.ok(!gapWidth||[360,375,430].includes(gapWidth),'invalid GPS gap width');
 try{
- for(const language of ['ja','en'])for(const width of [320,390,414,768]){
+ for(const language of ['ja','en'])for(const width of gapWidth?[gapWidth]:[320,390,414,768]){
   const context=await browser.newContext({
    viewport:{width,height:900},locale:language==='en'?'en-US':'ja-JP',
    userAgent:phoneUA,isMobile:true,hasTouch:true,reducedMotion:'reduce'
@@ -118,7 +120,7 @@ try{
   assert.deepEqual(errors,[],'GPS postreview page errors '+language+' '+width);
   await context.close();
  }
- assert.equal(rows.length,32,'2 languages x 4 widths x 2 route choices x 2 text scales');
+ assert.equal(rows.length,gapWidth?8:32,'2 languages x 4 widths x 2 route choices x 2 text scales');
  await writeFile(resolve(dest,engine+'-report.json'),JSON.stringify(rows,null,2));
  console.log('PASS GPS postreview responsive diagnostic '+engine+' '+rows.length+' captures');
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

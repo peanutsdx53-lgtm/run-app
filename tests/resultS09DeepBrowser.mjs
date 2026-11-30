@@ -250,7 +250,7 @@ async function auditC1SavedStates(page,result,language){
 }
 
 try{
- for(const language of ['ja','en'])for(const width of [320,375,390,414,768,1024,1440])for(const zoom of [100,200]){
+ for(const language of ['ja','en'])for(const width of [320,360,375,390,414,430,768,1024,1440])for(const zoom of [100,200]){
   const context=await browser.newContext({viewport:{width,height:width>=1024?900:850},locale:language==='en'?'en-US':'ja-JP',reducedMotion:'reduce',serviceWorkers:'block'});
   try{
    await context.addInitScript(lang=>{

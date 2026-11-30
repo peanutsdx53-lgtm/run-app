@@ -12,3 +12,10 @@
 
 .lc-root{container-type:inline-size}.lc-root .lc-top{grid-template-columns:44px minmax(0,1fr) 44px;align-items:start}.lc-root .lc-back{box-sizing:border-box;width:44px;height:44px;border:1px solid #579eab;border-radius:11px;display:grid;place-items:center;color:#cff8f5;background:#12485b;text-decoration:none;font:850 28px/1 system-ui,sans-serif}.lc-root .lc-top>div{grid-column:2;grid-row:1}.lc-root .lc-top>.rl-screen-help{grid-column:3;grid-row:1}.lc-root .lc-top>.lc-back{grid-column:1;grid-row:1}
 @container (max-width: 12rem){.lc-root .lc-top>div{grid-column:1/-1;grid-row:2}.lc-root .lc-top>.rl-screen-help{grid-column:3;grid-row:1}}
+
+/* P09: keep the learning page in the same dark shell as inquiry. The lesson
+ * content remains a bounded reading column; no global light-screen override. */
+.app-shell:has(#learning-root){background:#061725;color:#ecf8fb}
+.app-shell:has(#learning-root) .main-frame{min-height:100vh;background:radial-gradient(ellipse at 81% 0%,#15556b33,transparent 42%),#061725}
+.app-shell:has(#learning-root) .main-content{max-width:none;width:100%;min-width:0;background:transparent;padding:22px clamp(14px,3vw,46px) 82px;grid-template-columns:minmax(0,1fr)}
+#learning-root{min-width:0}

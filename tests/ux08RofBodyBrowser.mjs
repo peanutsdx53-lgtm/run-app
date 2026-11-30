@@ -42,8 +42,10 @@ function withinViewport(info,width,label){
  for(const x of info.items)if(x.width>0&&x.height>0)
   assert.ok(x.left>=-4&&x.right<=width+4,'clipped element '+label+' '+JSON.stringify(x));
 }
+const gapWidth=Number(process.env.P09_GAP_WIDTH||0);
+assert.ok(!gapWidth||[360,375,414,430].includes(gapWidth),'invalid P09 gap width');
 try{
- for(const lang of ['ja','en'])for(const width of [320,390,768,1440])for(const zoom of [100,200]){
+ for(const lang of ['ja','en'])for(const width of gapWidth?[gapWidth]:[320,390,768,1440])for(const zoom of gapWidth?[100]:[100,200]){
   const context=await browser.newContext({viewport:{width,height:width===1440?900:844},
    locale:lang==='en'?'en-US':'ja-JP',serviceWorkers:'block',reducedMotion:'reduce'});
   await context.addInitScript(language=>{
@@ -126,7 +128,7 @@ try{
   const introFont=await rof.locator('.rv4-meta-intro').evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
   assert.ok(stateFont>=(zoom===200?18:12)&&introFont>=(zoom===200?18:12),
    'new ROF state/optional copy must visibly scale '+JSON.stringify({engine,lang,width,zoom,stateFont,introFont}));
-  if(zoom===200&&(width===320||width===390||width===1440)){
+  if(gapWidth||(zoom===200&&(width===320||width===390||width===1440))){
    await page.screenshot({path:resolve(out,engine+'-'+lang+'-'+width+'-rof-meta.png'),
     fullPage:true,animations:'disabled'});
   }
@@ -160,7 +162,7 @@ try{
   const bodyLabelFont=await body.locator('.cx-notes-current').evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
   assert.ok(bodyLabelFont>=(zoom===200?18:12),
    'body selection status must visibly scale '+JSON.stringify({engine,lang,width,zoom,bodyLabelFont}));
-  if(zoom===200&&(width===320||width===390||width===1440))
+  if(gapWidth||(zoom===200&&(width===320||width===390||width===1440)))
    await page.screenshot({path:resolve(out,engine+'-'+lang+'-'+width+'-body-selection.png'),
     fullPage:true,animations:'disabled'});
   assert.deepEqual(errors,[],'uncaught browser errors '+JSON.stringify({engine,lang,width,zoom,errors}));
@@ -169,7 +171,7 @@ try{
    bodySelectionNotSaved:true,errors});
   await context.close();
  }
- assert.equal(results.length,16);
+ assert.equal(results.length,gapWidth?2:16);
  await writeFile(resolve(out,'rof-body-matrix.json'),JSON.stringify({engine,conditions:results.length,results},null,2));
  console.log('UX08 ROF/BODY PASS '+JSON.stringify({engine,conditions:results.length}));
 }finally{

@@ -71,8 +71,10 @@ async function assertTwoRunsSame(page,expected){
  });
  assert.equal(actual,expected,'course operations must not change either saved run');
 }
+const gapWidth=Number(process.env.P09_GAP_WIDTH||0);
+assert.ok(!gapWidth||[360,375,414,430].includes(gapWidth),'invalid P09 gap width');
 try{
- for(const lang of ['ja','en'])for(const width of [320,390,768,1440])for(const font of [100,200]){
+ for(const lang of ['ja','en'])for(const width of gapWidth?[gapWidth]:[320,390,768,1440])for(const font of gapWidth?[100]:[100,200]){
   const context=await browser.newContext({viewport:{width,height:width===1440?900:844},
    locale:lang==='en'?'en-US':'ja-JP',serviceWorkers:'block',reducedMotion:'reduce'});
   await context.addInitScript(language=>{
@@ -130,7 +132,7 @@ try{
    'sum of five filled shares is 100%');
   const filled=await dimensions(page);
   checkNoOverflow(filled,width,engine+' '+lang+' '+width+' '+font+' five');
-  if(font===200&&(width===320||width===390||width===1440)){
+  if(gapWidth||(font===200&&(width===320||width===390||width===1440))){
    await page.screenshot({path:resolve(output,engine+'-'+lang+'-'+width+'-five-segments.png'),
     fullPage:true,animations:'disabled'});
   }
@@ -197,7 +199,7 @@ try{
    segmentCount:5,share100:true,noOverflow:true,errors});
   await context.close();
  }
- assert.equal(outcomes.length,16,'16 screen states per engine');
+ assert.equal(outcomes.length,gapWidth?2:16,'16 screen states per engine');
  await writeFile(resolve(output,'course-matrix.json'),JSON.stringify({engine,conditions:outcomes.length,outcomes},null,2));
  console.log('UX07 COURSE PASS '+JSON.stringify({engine,conditions:outcomes.length}));
 }finally{

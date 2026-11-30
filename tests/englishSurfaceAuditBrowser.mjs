@@ -15,7 +15,7 @@ import {LESSON_CONTENT} from '../ui/learningContent.js';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const auditWidth=Number(process.env.RUNNING_APP_ENGLISH_AUDIT_WIDTH||390);
-if(![320,375,390,414,768,1024,1440].includes(auditWidth))throw Error('English audit: unexpected width');
+if(![320,360,375,390,414,430,768,1024,1440].includes(auditWidth))throw Error('English audit: unexpected width');
 const font200=process.env.RUNLOAD_ENGLISH_FONT200==='1';
 const captureAll=process.env.RUNLOAD_STAGE7_CAPTURE_ALL==='1';
 const out=resolve(root,'audit-output','english-surface-'+engine+'-'+auditWidth+(font200?'-font200':''));
