@@ -27,7 +27,7 @@ const findings=[];
 const rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
 async function capture(page,name,lang,width){
  const info=await page.evaluate(()=>{
-  const selectors=['.hx-dialog','.hx-dialog-head','.hx-dialog-head h2','.hx-dialog-close','.hx-ach-help','.rv-head','.rv-back','.rv-course-step','.lr-root','.lr-course'];
+  const selectors=['.hx-dialog','.hx-dialog-head','.hx-dialog-head h2','.hx-dialog-close','.hx-ach-help','.rv-head','.rv-back','.rv-course-step','.lc-root','.lc-category'];
   const elements=selectors.flatMap(selector=>[...document.querySelectorAll(selector)].slice(0,8).map(e=>{
    const r=e.getBoundingClientRect();return {selector,text:(e.innerText||'').slice(0,60),left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};
   }));
@@ -150,12 +150,12 @@ try{
     await capture(page,'course-help',lang,width);
    }
    await page.goto(origin+'/#/learning',{waitUntil:'networkidle'});
-   const learning=page.locator('#learning-root .lr-catalog');await learning.waitFor();
-   assert.equal(await learning.locator('.lr-course').count(),3,'three approved core lessons remain');
+   const learning=page.locator('#learning-root .lc-catalog');await learning.waitFor();
+   assert.equal(await learning.locator('.lc-category').count(),5,'five adopted lesson families');assert.equal(await learning.locator('[data-lc-open]').count(),17,'all adopted lessons remain');for(const id of ['pace-basics','running-motion-basics','effort-fatigue-recovery','record-origin-missing'])assert.equal(await learning.locator('[data-lc-open="'+id+'"]').count(),1,'existing core lesson retained');
    await capture(page,'learning',lang,width);
    if(width===390){
     await page.goto(origin+'/#/learning?lesson=pace-basics',{waitUntil:'networkidle'});
-    await page.locator('#learning-root .lr-lesson').waitFor();
+    await page.locator('#learning-root .lc-article').waitFor();
     await capture(page,'learning-lesson',lang,width);
    }
    await page.goto(origin+'/#/simulation',{waitUntil:'networkidle'});

@@ -64,7 +64,7 @@ try{
   assert.equal(current.find(x=>x.current==='page')?.key,'nav.home');
   const target=page.locator(selector+'[data-ui-copy-key="nav.exploration-tree"]');
   await target.click({timeout:15000});
-  await page.locator('[data-experience-v3]').first().waitFor({state:'visible',timeout:18000});
+  await page.locator('.xc-root').first().waitFor({state:'visible',timeout:18000});
   await page.waitForFunction(selector=>{
    const a=document.querySelector(selector+'[data-ui-copy-key="nav.exploration-tree"]');
    return a&&a.getAttribute('aria-current')==='page';

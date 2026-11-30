@@ -12,3 +12,6 @@
 
 /* At 200% text the application shell and panel consume additional space. */
 @media(max-width:400px){.xc-top>.rl-screen-help>p{width:min(320px,calc(100vw - 96px))!important;max-width:calc(100vw - 96px)!important}}
+
+/* Scoped specificity wins over the common help width, including text zoom. */
+.xc-root .xc-top>.rl-screen-help:not(.hx-ach-help)>p{width:min(320px,calc(100vw - 96px))!important;max-width:calc(100vw - 96px)!important}

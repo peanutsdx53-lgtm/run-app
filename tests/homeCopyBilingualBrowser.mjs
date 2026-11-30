@@ -129,31 +129,29 @@ try{
    await page.locator('[data-home-edit]').click();
    // Unified Explore: four areas and always available search, no legacy mode switch.
    await page.goto(url.replace('#/home','#/exploration-tree'),{waitUntil:'networkidle'});
-   await page.locator('.ex-area-grid').waitFor();
+   await page.locator('.xc-groups').waitFor();
    assert.equal(await page.locator('[data-ex-tab],[data-ex-topic-step],[data-ex-action="toggle-map"],[data-ex-action="change-area"]').count(),0);
-   assert.equal(await page.locator('[data-ex-search]').isVisible(),true);
-   const area=await page.locator('.ex-area-choice').evaluateAll(els=>els.map(el=>{
-    const r=el.getBoundingClientRect(),label=el.querySelector('strong'),range=document.createRange();range.selectNodeContents(label);
+   assert.equal(await page.locator('[data-xc-search]').isVisible(),true);
+   assert.equal(await page.locator('.xc-group').count(),4,'four real areas');
+   const topics=page.locator('.xc-group details');assert.equal(await topics.count(),12,'all primary themes remain accessible');
+   const area=await topics.locator('summary').evaluateAll(els=>els.map(el=>{
+    const r=el.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(el);
     return {w:r.width,h:r.height,contained:[...range.getClientRects()].every(x=>x.left>=r.left-1&&x.right<=r.right+1&&x.top>=r.top-1&&x.bottom<=r.bottom+1)};
    }));
-   assert.equal(area.length,4,'four real area buttons');
-   assert.ok(area.every(a=>a.w>=44&&a.h>=44&&a.contained),'area labels and targets must fit');
+   assert.equal(area.length,12);assert.ok(area.every(a=>a.w>=44&&a.h>=44&&a.contained),'theme labels and targets must fit');
    await page.screenshot({path:resolve(output,'explore-field-'+language+'-'+width+'.png'),fullPage:true,animations:'disabled'});
-   const topics=new Set();
-   for(const id of ['A','B','C','D']){
-    await page.locator('.ex-area-choice[data-ex-group="'+id+'"]').click();
-    for(const title of await page.locator('.ex-main-topic-set strong').allTextContents())topics.add(title);
-   }
-   assert.equal(topics.size,12,'all primary themes remain accessible');
+   await topics.evaluateAll(nodes=>nodes.forEach(el=>el.open=true));
+   assert.equal(await page.locator('.xc-group [data-xc-topic]').count(),27,'all individual topics remain accessible');
    assert.equal(await page.locator('.ex-count,.ex-catalog-group-head small').count(),0);
-   await page.locator('[data-ex-search]').fill(language==='en'?'Sleep':'睡眠');
-   const sleepResult=page.locator('[data-ex-pick-topic="睡眠"]');
-   assert.equal(await sleepResult.count(),1,'legacy sleep perspective remains searchable');
+   await page.locator('[data-xc-search]').fill(language==='en'?'Sleep':'睡眠');
+   await page.locator('[data-xc-action="search"]').click();
+   const sleepResult=page.locator('[data-xc-topic="sleep-recovery"]');
+   assert.equal(await sleepResult.count(),1,'sleep perspective remains searchable');
    await sleepResult.click();
-   assert.equal(await page.locator('[data-ex-legacy-view="sleep-recovery"]').count(),1,'search opens the requested perspective, not the default');
-   assert.equal(await page.locator('[data-ex-view="sleep-recovery"][aria-pressed="true"]').count(),1);
-   assert.equal(await page.locator('.ex-focus h2').evaluate(el=>document.activeElement===el),true,'search result focuses the matching content heading');
-   await page.locator('[data-ex-search]').fill('');
+   assert.equal(await page.locator('[data-xc-article="sleep-recovery"]').count(),1,'search opens the requested perspective');
+   assert.equal(await page.locator('[data-xc-topic="sleep-recovery"][aria-current="true"]').count(),1);
+   assert.equal(await page.locator('[data-xc-heading]').evaluate(el=>document.activeElement===el),true,'search result focuses the matching content heading');
+   await page.locator('[data-xc-action="catalog"]').click();
    await page.screenshot({path:resolve(output,'explore-catalog-'+language+'-'+width+'.png'),fullPage:true,animations:'disabled'});
    assert.deepEqual(errors,[],'browser errors '+language+' '+width);
    measurements.push({engine,width,language,pass:true,home:boxed,guide:boxes});

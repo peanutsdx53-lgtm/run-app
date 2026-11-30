@@ -41,7 +41,7 @@ try{
   assert.equal(await quick.locator('a[href="#/simulation"]').count(),0,'retired entry removed');
   await shot(page,width,'S18-learning-entry');
   await quick.locator('a[href="#/learning"]').click();
-  await page.locator('#learning-root .lr-catalog').waitFor();
+  await page.locator('#learning-root .lc-catalog').waitFor();
   await shot(page,width,'S18-learning-catalog');
   await page.goto(base+'simulation',{waitUntil:'networkidle'});
   await page.locator('.home-v3').waitFor();

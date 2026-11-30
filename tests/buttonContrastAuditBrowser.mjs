@@ -35,10 +35,10 @@ const paths=[
  ['more','record-more','.rv-aux'],
  ['settings','settings','[data-settings-v2]'],
  ['history','history','#activity-history .stage'],
- ['explore','exploration-tree','[data-experience-v3]'],
+ ['explore','exploration-tree','.xc-root'],
  ['condition','condition','#condition-journey'],
  ['consultation','consultation','#consultation-root'],
- ['learning','learning','.lr-root'],
+ ['learning','learning','.lc-root'],
  ['measurement','measurement','[data-measurement-v2]']
 ];
 const findings=[],failures=[];
@@ -258,13 +258,13 @@ try{
       'Body controls must inherit the screen typeface: '+JSON.stringify(fonts));
      await snap(page,name,language,width,'selected');
     }else if(name==='learning'){
-     const back=page.locator('.lr-page-heading .lr-page-back').first();
+     const back=page.locator('.lc-top .lc-back').first();
      await back.waitFor({state:'visible'});
      assert.equal(await back.getAttribute('href'),'#/home','Learning catalogue returns Home');
-     const geometry=await page.locator('.lr-page-heading').evaluate(root=>{
-      const back=root.querySelector('.lr-page-back').getBoundingClientRect(),
+     const geometry=await page.locator('.lc-top').evaluate(root=>{
+      const back=root.querySelector('.lc-back').getBoundingClientRect(),
        title=root.querySelector('h1').getBoundingClientRect(),
-       help=root.querySelector('.lr-screen-help').getBoundingClientRect();
+       help=root.querySelector('.rl-screen-help').getBoundingClientRect();
       return {back:{x:back.x,w:back.width,y:back.y},title:{x:title.x,w:title.width,y:title.y},
        help:{x:help.x,w:help.width,y:help.y}};
      });
@@ -277,10 +277,10 @@ try{
      if(width===320){
       const zoom=await page.addStyleTag({content:'html{font-size:200%!important}'});
       try{
-       const enlarged=await page.locator('.lr-page-heading').evaluate(root=>{
-        const b=root.querySelector('.lr-page-back').getBoundingClientRect(),
+       const enlarged=await page.locator('.lc-top').evaluate(root=>{
+        const b=root.querySelector('.lc-back').getBoundingClientRect(),
          t=root.querySelector('h1').getBoundingClientRect(),
-         h=root.querySelector('.lr-screen-help').getBoundingClientRect();
+         h=root.querySelector('.rl-screen-help').getBoundingClientRect();
         return {back:{left:b.left,right:b.right,bottom:b.bottom},title:{left:t.left,right:t.right,top:t.top},help:{left:h.left,right:h.right,bottom:h.bottom},doc:document.documentElement.scrollWidth,width:innerWidth};
        });
        assert.ok(enlarged.title.top>=Math.max(enlarged.back.bottom,enlarged.help.bottom)-1&&
@@ -291,10 +291,10 @@ try{
       }finally{await zoom.evaluate(e=>e.remove());}
      }
      await page.goto(base+'#/learning?lesson=pace-basics',{waitUntil:'networkidle'});
-     await page.locator('.lr-lesson .lr-page-heading .lr-page-back').waitFor({state:'visible'});
-     assert.equal(await page.locator('.lr-page-heading .lr-page-back').getAttribute('href'),'#/learning',
+     await page.locator('.lc-article .lc-top .lc-back').waitFor({state:'visible'});
+     assert.equal(await page.locator('.lc-top .lc-back').getAttribute('href'),'#/learning',
       'Learning lesson returns to catalogue instead of Home');
-     assert.equal(await page.locator('.lr-lesson > .lr-back').count(),0,
+     assert.equal(await page.locator('.lc-article > .lr-back').count(),0,
       'old duplicated lesson back action should be removed');
      await snap(page,name,language,width,'lesson-back');
     }else if(name==='course'){
