@@ -47,28 +47,32 @@ try{
   await page.locator('[data-xc-lesson="pace-basics"]').click();await page.locator('.lc-root').waitFor();await page.locator('[data-lc-explore]').click();await page.locator('.xc-root').waitFor();assert.equal(await state(),'none');
   await go(await href('felt-fatigue','run-v1-33333333-3333-4333-8333-333333333333'),topic('felt-fatigue'));assert.equal(await state(),'missing');assert.equal(await page.locator('[data-xc-action="note"]').isDisabled(),true);
   // P07 acceptance: explicit comparison, persisted GPS source isolation, stale confirmation.
-  await go(await href('saved-comparison',first),topic('saved-comparison'));
+  await go(await href('saved-comparison',second),topic('saved-comparison'));
   const compare=page.locator('.xc-evidence');
   const compareLink=()=>compare.locator('a[href*="view=compare"]');
   assert.equal(await compareLink().count(),0,'no implicit comparison');
   await compare.locator('[data-xc-action="compare"]').click();
   assert.equal(await page.locator('dialog [data-run-index]').count(),1,'self excluded');
-  await page.locator('dialog [data-run-index]').filter({hasText:'2026-10-21'}).click();
+  await page.locator('dialog [data-run-index]').filter({hasText:'2026-10-18'}).click();
   await compareLink().waitFor();
-  assert.match(await compare.innerText(),/4\.00 km → 5\.00 km/);
+  assert.match(await compare.innerText(),/5\.00 km → 4\.00 km/);
   const comparisonQuery=new URLSearchParams((await compareLink().getAttribute('href')).split('?')[1]);
-  assert.equal(comparisonQuery.get('record'),first);assert.equal(comparisonQuery.get('compare'),second);
+  assert.equal(comparisonQuery.get('record'),second);assert.equal(comparisonQuery.get('compare'),first);
   await page.screenshot({path:resolve(dir,lang+'-'+width+'-explicit-comparison.png'),fullPage:true});
   await page.reload({waitUntil:'networkidle'});await page.locator(topic('saved-comparison')).waitFor();
-  assert.match(await compare.innerText(),/4\.00 km → 5\.00 km/);
+  assert.match(await compare.innerText(),/5\.00 km → 4\.00 km/);
   await compare.locator('[data-xc-action="compare"]').click();await page.locator('dialog [data-unlink]').click();
   assert.equal(await compareLink().count(),0,'comparison cleared');
-  const compareRoute=await href('saved-comparison',first);
-  for(const bad of [first,'run-v1-33333333-3333-4333-8333-333333333333']){
+  const compareRoute=await href('saved-comparison',second);
+  for(const bad of [second,'run-v1-33333333-3333-4333-8333-333333333333']){
    await page.goto(base+compareRoute+'&compare='+encodeURIComponent(bad),{waitUntil:'networkidle'});await page.locator(topic('saved-comparison')).waitFor();
    assert.equal(await compareLink().count(),0,'invalid pair must not substitute a record');
-   assert.doesNotMatch(await compare.innerText(),/4\.00 km → 5\.00 km/);
+   assert.doesNotMatch(await compare.innerText(),/5\.00 km → 4\.00 km/);
   }
+  const earlierRoute=await href('saved-comparison',first);
+  await page.goto(base+earlierRoute+'&compare='+encodeURIComponent(second),{waitUntil:'networkidle'});await page.locator(topic('saved-comparison')).waitFor();
+  assert.equal(await compareLink().count(),0,'newer date must not be called a previous run');
+  assert.doesNotMatch(await compare.innerText(),/4\.00 km → 5\.00 km/);
   assert.equal((await canonical()).raw,raw);
   console.log('P07 explicit comparison PASS',name,lang,width);
 
