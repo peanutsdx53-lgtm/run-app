@@ -1,3 +1,4 @@
+import {createInquiryIntegration,inquiryTopicId} from './ui/inquiryIntegration.js';
 import * as restDayStore from './ui/restDayStore.js';
 import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261116-gps-stage5-v1';
 import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261129-gps-controls-v1';
@@ -574,7 +575,14 @@ function recordExtras(){
         return JSON.stringify([new Date().toDateString(),manualRunStore.readManualRuns(onboardStorage),gpsV2Cache,local]);
       }catch{return null;}
     }
+    const inquiryIntegration=createInquiryIntegration({
+      storage:onboardStorage,language:()=>settingsUi.display.language,
+      reads:()=>({MANUAL:manualRunStore.readManualRuns(onboardStorage),GPS_V2:gpsV2Cache}),
+      conditions:()=>homeExperience.readConditions(onboardStorage),rests:()=>restDayStore.readRestDays(onboardStorage),
+      notes:explorationExperience,lock:manualRunLock.withManualRunWriteLock,refreshManual:canonical.refresh,gpsDetail:gpsV2.readGpsV2Detail
+    });
     function render(){
+      inquiryIntegration.dispose();
       measurementExperience.releaseGpsControlSpace(app.querySelector('[data-gps-live-page]'));
       if(dynamicPlayback){dynamicPlayback.dispose?.();dynamicPlayback=null;}
       if(stopHomeDrag){stopHomeDrag();stopHomeDrag=null;}
@@ -588,7 +596,7 @@ function recordExtras(){
   // Never retain an opened GPS private text panel after leaving that exact run.
   if(page!=='result'||!location.hash.includes('?gps=')||new URLSearchParams(location.hash.split('?')[1]||'').get('gps')!==gpsNotesUi.recordId)
    Object.assign(gpsNotesUi,{recordId:null,loaded:null,selectedId:null,draft:null,busy:false,notice:''});
- const content={home,condition,record,"record-review":recordReview,result:()=>'<section id="activity-result" aria-label="走行結果"></section>',"dynamic-result":()=>`<section data-gps-dynamic aria-label="GPS動的結果"><p class="gd-empty" role="status">${settingsUi.display.language==='en'?'Loading dynamic results…':'動的結果を読み込んでいます…'}</p></section>`,annotation:()=>'<section id="annotation-editor-root" aria-label="保存済み走行の後日補完"></section>',history,"exploration-tree":explore,learning:()=>'<section id="learning-root" class="lr-root" aria-label="学習"></section>',settings,"record-start":recordStart,"record-course":recordCourse,course:()=>recordCourse(true),"record-rof":recordRof,"record-more":recordMore,"record-compare":recordCompare,"record-reflection":recordReflection,"record-environment":recordEnvironment}[page]?.()||secondary(page);
+ const content={home,condition,record,"record-review":recordReview,result:()=>'<section id="activity-result" aria-label="走行結果"></section>',"dynamic-result":()=>`<section data-gps-dynamic aria-label="GPS動的結果"><p class="gd-empty" role="status">${settingsUi.display.language==='en'?'Loading dynamic results…':'動的結果を読み込んでいます…'}</p></section>`,annotation:()=>'<section id="annotation-editor-root" aria-label="保存済み走行の後日補完"></section>',history,"exploration-tree":()=>'<section id="inquiry-root" class="ex-page" aria-label="探究"></section>',learning:()=>'<section id="learning-root" aria-label="学習"></section>',settings,"record-start":recordStart,"record-course":recordCourse,course:()=>recordCourse(true),"record-rof":recordRof,"record-more":recordMore,"record-compare":recordCompare,"record-reflection":recordReflection,"record-environment":recordEnvironment}[page]?.()||secondary(page);
  const navPage=page==="condition"?"home":page==="result"||page==="dynamic-result"?"result":["measurement","gps-review"].includes(page)?"record":["record-review","record-course","record-rof","record-more","record-compare","record-reflection","record-environment","gps-rof"].includes(page)?"record":page;
  // Return links to the common confirmation when a detail was opened from that screen.
  const detailPages=["record-course","record-rof","record-more","record-compare","record-environment","record-reflection"];
@@ -598,10 +606,8 @@ function recordExtras(){
    ?`<div class="gps-consent-backdrop" data-gps-consent-overlay><section class="gps-consent-dialog" role="dialog" aria-modal="true" aria-labelledby="gps-consent-title" aria-describedby="gps-consent-description gps-consent-interruption"><div class="gps-consent-symbol" aria-hidden="true">⌖</div><h2 id="gps-consent-title">${gpsConsentAction==="resume"?"位置情報の取得を再開しますか？":"位置情報を使用しますか？"}</h2><p id="gps-consent-description">現在地・経路・取得可能な標高を計測に使います。地図の表示範囲はOpenStreetMapへ伝わります。経路の保存は終了後に選択します。</p><div class="gps-consent-interruption" id="gps-consent-interruption" role="note"><strong>画面ロック・アプリ切り替え時の動作</strong><p>ロック・アプリ切り替えで<b>タイマーとGPSは自動で一時停止</b>します。戻っても自動再開せず、再開時に再確認が必要です。停止中の時間・距離は加算しません。</p></div><div class="gps-consent-actions"><button type="button" data-gps-consent-cancel class="gps-v2-button gps-v2-secondary">使用しない</button><button type="button" data-gps-consent-confirm class="gps-v2-button gps-v2-primary">${gpsConsentAction==="resume"?"許可して再開":"許可して開始"}</button></div></section></div>` : "";
  const languageNotice='';
  app.innerHTML=`<div class="app-shell ${page==="consultation"?"cp-app":""}" data-mobile-view="edit" data-mode-preview="single"><aside class="sidebar"><nav class="side-nav" aria-label="メニュー">${navHtml(desktopNav,navPage,false)}</nav></aside><div class="main-frame"><header class="topbar" hidden aria-hidden="true"></header><main class="main-content">${languageNotice}${state.toast?`<div class="toast-notice">${esc(state.toast)}</div>`:""}${detailContent}</main></div><nav class="mobile-nav" aria-label="スマートフォンのメニュー">${navHtml(mobileNav,page==="condition"?"home":["record","record-start","record-review","record-course","record-rof","record-more","record-compare","record-reflection","record-environment","measurement","gps-review","gps-rof"].includes(page)?"record-start":page,true)}</nav></div>${onboardingState.open?onboardingView():""}${gpsConsentMarkup}`;
- if(page==="learning"){
-  learningExperience.mountLearning(app.querySelector("#learning-root"),new URLSearchParams(location.hash.split("?")[1]||""));
-  if(exploreLearningReturn){const back=document.createElement("a");back.className="ex-learning-return";back.setAttribute("data-ex-learning-return","");back.href=exploreLearningReturn.route;back.textContent=settingsUi.display.language==='en'?"Return to Explore":"探究に戻る";app.querySelector("#learning-root")?.before(back); }
- }
+ if(page==="learning")inquiryIntegration.mountLearn(app.querySelector('#learning-root'),location.hash);
+ if(page==="exploration-tree")inquiryIntegration.mountExplore(app.querySelector('#inquiry-root'),location.hash);
  if(page==="consultation"){
   consultationExperience.mountConsultation(app.querySelector('#consultation-root'),consultationExperience.consultationSources({
    manual:manualRunStore.readManualRuns(onboardStorage),gpsV2:gpsV2Cache,conditions:homeExperience.readConditions(onboardStorage)
@@ -649,7 +655,7 @@ function recordExtras(){
        explorationUi.notes=explorationExperience.makeUi(onboardStorage).notes;
        const selectedCategory=CATEGORIES.find(c=>c.id===saved.note.category);
        const matchingTopic=selectedCategory?.topics.find(topic=>
-         explorationExperience.LEARNING_TOPICS[saved.note.category+'|'+topic]===saved.note.topicId);
+         explorationExperience.LEARNING_TOPICS[saved.note.category+'|'+topic]===saved.note.topicId||inquiryTopicId(saved.note.category,topic)===saved.note.topicId);
        // Never relabel a follow-up from a different topic as "distance and pace".
        const topic=matchingTopic||selectedCategory?.topics[0]||'距離・時間・ペース';
        location.hash='#/exploration-tree?record='+encodeURIComponent(record.id)+
@@ -2250,6 +2256,7 @@ function recordExtras(){
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)void refreshForeground();});
   window.addEventListener("hashchange",async()=>{
     const destination=location.hash;
+    inquiryIntegration.onRoute(destination);
     const returningFromConsultation=!!exploreConsultation&&destination===exploreConsultation.route;
     const returningFromLearning=!!exploreLearningReturn&&destination===exploreLearningReturn.route;
     if(currentPage()!=="learning"&&!returningFromLearning)exploreLearningReturn=null;
@@ -2289,6 +2296,7 @@ function recordExtras(){
       panel.dataset.eState='ROUTE_CHANGING';
     });
     await canonical.refresh();
+    if(currentPage()==='exploration-tree')gpsV2Cache=await gpsV2.readGpsV2Summaries();
     if(location.hash!==destination)return;
     if(currentPage()!=="home")homeUi.guideOpen=false;
     gpsConsentAction="";
