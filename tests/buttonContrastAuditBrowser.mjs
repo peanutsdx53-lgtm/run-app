@@ -291,7 +291,8 @@ try{
       }finally{await zoom.evaluate(e=>e.remove());}
      }
      await page.goto(base+'#/learning?lesson=pace-basics',{waitUntil:'networkidle'});
-     await page.locator('.lc-article .lc-top .lc-back').waitFor({state:'visible'});
+     await page.locator('.lc-article').waitFor({state:'visible'});
+     await page.locator('.lc-top .lc-back[data-lc-home]').waitFor({state:'visible'});
      assert.equal(await page.locator('.lc-top .lc-back').getAttribute('href'),'#/learning',
       'Learning lesson returns to catalogue instead of Home');
      assert.equal(await page.locator('.lc-article > .lr-back').count(),0,

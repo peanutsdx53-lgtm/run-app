@@ -210,7 +210,7 @@ try{
   const finalRaw=await page.evaluate(async()=>{const c=await import('/ui/manualRunCanonical.js');return (await c.readCanonical()).raw});
   assert.equal(finalRaw,starting.raw);
   assert.deepEqual(errors,[],'no page script errors');
-  results.push({engine:name,width,status:'PASS',savedIdStable:true,extendedRecordingAndHistory:true,englishPlaceholder:true,guideReplay:true,learningSources:true,threeCurriculumQuizzes:true,englishConsultationPrint:true,legalEnglishReference:true,japaneseReturn:true});
+  results.push({engine:name,width,status:'PASS',savedIdStable:true,extendedRecordingAndHistory:true,englishPlaceholder:true,guideReplay:true,learningSources:true,lessonQuizCount:LESSON_CONTENT.length,englishConsultationPrint:true,legalEnglishReference:true,japaneseReturn:true});
   await ctx.close();
  }
  // A pre-existing English display preference must never turn the official Japanese
