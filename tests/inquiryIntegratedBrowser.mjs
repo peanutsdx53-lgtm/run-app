@@ -15,13 +15,24 @@ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const base='http://127.0.0.1:'+server.address().port+'/';
 const browser=await (name==='webkit'?webkit:chromium).launch({headless:true});
 const dir=resolve(root,'audit-output','inquiry-integrated-'+name);await mkdir(dir,{recursive:true});
+// Use the actual release's full precache, not an abbreviated list of modules.
+const workerSource=await readFile(resolve(root,'sw.js'),'utf8');
+const cacheName=workerSource.match(/const CACHE="([^"]+)";/)?.[1];
+const assetList=JSON.parse(workerSource.match(/const ASSETS=(\[.*?\]);/)?.[1]||'[]');
+assert.ok(cacheName&&assetList.length>0,'production worker cache contract not found');
 const markers={draft:'PRIVATE-DRAFT-P07',edited:'PRIVATE-EDIT-P07'};const failures=[];
 const extraWidth=process.env.P09_EXTRA_WIDTH?Number(process.env.P09_EXTRA_WIDTH):null,extraZoom=Number(process.env.P09_EXTRA_ZOOM||100),extraRows=[];
 if(extraWidth!==null){assert.ok([320,360,375,390,414,430,768,1440].includes(extraWidth));assert.ok([100,200].includes(extraZoom));}
 try{
  for(const lang of ['ja','en'])for(const width of extraWidth===null?[390,768]:[extraWidth]){
   const context=await browser.newContext({viewport:{width,height:844},serviceWorkers:'allow',reducedMotion:'reduce'});
-  const page=await context.newPage();page.setDefaultTimeout(18000);const errors=[];page.on('pageerror',e=>errors.push(e.message));try{
+  const page=await context.newPage();page.setDefaultTimeout(18000);const errors=[],diagnostics=[];
+  const trace=(kind,detail)=>{diagnostics.push({kind,detail});if(diagnostics.length>100)diagnostics.shift();};
+  page.on('pageerror',e=>{errors.push(e.message);trace('pageerror',e.message);});
+  page.on('console',m=>{if(['error','warning'].includes(m.type()))trace('console-'+m.type(),m.text());});
+  page.on('requestfailed',r=>trace('requestfailed',{url:r.url(),reason:r.failure()?.errorText,type:r.resourceType()}));
+  page.on('response',r=>{if(r.status()>=400)trace('http-error',{url:r.url(),status:r.status()});});
+  try{
   await page.addInitScript(l=>{if(!localStorage.getItem('running-app-v2-introduction-preview-v1'))localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:l}));},lang);
   if(extraWidth!==null&&extraZoom===200)await page.addInitScript(()=>{const apply=()=>{if(document.documentElement)document.documentElement.style.fontSize='200%';};apply();document.addEventListener('DOMContentLoaded',apply,{once:true});});
   const extra=async(id,focusSelector)=>{
@@ -47,8 +58,12 @@ try{
   assert.equal(await page.locator('[data-lc-open]').count(),17);assert.equal((await canonical()).count,0);
   await page.locator('[data-lc-open="pace-basics"]').click();await page.locator('[data-lc-answer="practice"]').first().click();assert.equal((await canonical()).count,0);assert.deepEqual(await notes(),[]);
   const first=await save('2026-10-18',5,0),second=await save('2026-10-21',4,null),raw=(await canonical()).raw;
-  await go('#/result?record='+encodeURIComponent(first)+'&view=compare','.rv4-mobile-tabs [data-tab]');
-  assert.equal(await page.locator('.rv4-mobile-tabs [data-tab]').count(),3);
+  await go('#/result?record='+encodeURIComponent(first)+'&view=compare','.rv4-grid');
+  const resultTabs=page.locator('.rv4-mobile-tabs [data-tab]');
+  assert.deepEqual(await resultTabs.evaluateAll(xs=>xs.map(x=>x.dataset.tab)),['body','fatigue','radar'],'retain all three result views');
+  assert.equal(await page.locator('.rv4-mobile-tabs').isVisible(),width<=800,'mobile switcher versus desktop panes');
+  if(width>800){for(const pane of ['body','fatigue','radar'])assert.ok(await page.locator(`[data-pane="${pane}"]`).isVisible(),`desktop ${pane} pane must be visible`);}
+  else{for(const tab of ['body','fatigue','radar'])assert.ok(await page.locator(`.rv4-mobile-tabs [data-tab="${tab}"]`).isVisible(),`mobile ${tab} tab must be visible`);assert.ok(await page.locator('[data-pane="radar"]').isVisible(),'selected comparison pane must be visible');}
   const resultLink=page.locator('[data-result-to-reflection]');assert.match(await resultLink.getAttribute('href'),/record=/);await resultLink.click();await page.locator('.xc-record-context').waitFor();assert.match(await page.locator('.xc-record-context').innerText(),/2026-10-18/);
   await go(await href('reference-reading',first),topic('reference-reading'));
   if(extraWidth!==null){const regions=new Set();for(const view of ['front','back','sole']){await page.locator(`[data-xc-view="${view}"]`).click();assert.equal(await page.locator(`[data-xc-view="${view}"]`).getAttribute('aria-pressed'),'true');const ids=await page.locator('[data-xc-region]').evaluateAll(xs=>xs.map(x=>x.dataset.xcRegion));for(const id of ids){regions.add(id);const sel=`[data-xc-region="${id}"]`;await page.locator(sel).click();assert.equal(await page.locator(sel).getAttribute('aria-pressed'),'true');await extra('region-'+view+'-'+id,sel);}}assert.equal(regions.size,12);await page.locator('[data-xc-view="front"]').click();}
@@ -213,15 +228,21 @@ try{
    console.log('P07 stale confirmation PASS',name,lang,width);
   }finally{await otherPage.close();}
   await go(await href('reference-reading',first),topic('reference-reading'));await page.locator('[data-xc-region="R05"]').click();await page.screenshot({path:resolve(dir,`${lang}-${width}-explore.png`),fullPage:true});
-  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:40000});// WebKit's context offline emulation raises an internal navigation error before the app runs.
-  // Independently test real origin loss without a mocked response or a different worker.
-  // Chromium retains full browser offline emulation; WebKit's origin is made unreachable.
-  const cached=await page.evaluate(async()=>{const keys=await caches.keys();const cache=await caches.open(keys.find(k=>k.startsWith('running-app-ui-shell-')));return Promise.all(['index.html','app.js','ui/inquiryIntegration.js','ui/explorationContentView.js','ui/learningContentView.js'].map(async p=>!!await cache.match(new URL(p,location.origin+'/'))));});assert.ok(cached.every(Boolean),'required app modules must be in the real production cache');
+  // A controller can exist while activation is still running. Prove the exact
+  // scope and active worker have finished before removing the origin.
+  await page.waitForFunction(async()=>{const sw=navigator.serviceWorker;const r=await sw.getRegistration(location.origin+'/');return !!(r&&r.scope===location.origin+'/'&&r.active?.state==='activated'&&sw.controller?.state==='activated'&&r.active.scriptURL===sw.controller.scriptURL&&!r.installing&&!r.waiting);},null,{timeout:40000});
+  await page.waitForLoadState('networkidle');
+  const cacheProof=await page.evaluate(async({cacheName,assetList})=>{const keys=await caches.keys();const c=keys.includes(cacheName)?await caches.open(cacheName):null;const missing=[];for(const asset of assetList){const url=new URL(asset,location.origin+'/').href;const response=c?await c.match(url):null;if(!response?.ok)missing.push(url);}const sw=navigator.serviceWorker;const registration=await sw.getRegistration(location.origin+'/');return {cacheName,keys,expected:assetList.length,missing,scope:registration?.scope,active:registration?.active?.state,controller:sw.controller?.state};},{cacheName,assetList});
+  trace('offline-preflight',cacheProof);console.log('P09 offline preflight',name,lang,width,JSON.stringify(cacheProof));
+  assert.deepEqual(cacheProof.missing,[],'every production precache resource must be present and OK before real origin loss');
+  assert.equal(cacheProof.active,'activated');assert.equal(cacheProof.controller,'activated');
+  // WebKit's context offline emulation raises an internal navigation error before
+  // the app runs. Preserve the real-origin disconnection test without mocks.
   if(name==='webkit'){originUnavailable=true;const before=blockedRequests;await assert.rejects(fetch(base+'index.html?origin-probe='+Date.now(),{cache:'no-store'}),'the origin must actually be unreachable');assert.ok(blockedRequests>before);}
   else await context.setOffline(true);
   await page.reload({waitUntil:'domcontentloaded'});await page.locator(topic('reference-reading')).waitFor();assert.equal(await state(),'ready');await page.locator('[data-xc-region="R05"]').click();await page.locator('[data-xc-lesson="tissue-stress"]').click();await page.locator('.lc-root').waitFor();await page.screenshot({path:resolve(dir,`${lang}-${width}-offline-learn.png`),fullPage:true});await page.locator('.inquiry-return').click();await page.locator(topic('reference-reading')).waitFor();await page.locator('[data-xc-action="memories"]').click();await page.locator('[data-note-delete="0"]').click();await extra('note-delete-dialog','dialog [data-confirm]');await page.locator('dialog [data-confirm]').click();await page.waitForFunction(()=>!JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]').length);assert.equal((await canonical()).raw,raw);
   assert.deepEqual(errors,[]);console.log(name,lang,width,'PASS',name==='webkit'?'origin unavailable (not navigator offline emulation)':'browser offline');
-  }catch(e){failures.push({lang,width,error:String(e),url:page.url(),pageErrors:errors});console.error(name,lang,width,e);await page.screenshot({path:resolve(dir,`${lang}-${width}-failure.png`),fullPage:true}).catch(()=>{});}finally{originUnavailable=false;await context.close();}
+  }catch(e){const boot=await page.evaluate(()=>({bootState:document.querySelector('#boot-screen')?.dataset.state??null,bootReady:window.appBoot?.isReady??null,controller:navigator.serviceWorker?.controller?.state??null,documentLanguage:document.documentElement.lang})).catch(error=>({unavailable:String(error)}));const detail={lang,width,error:String(e),url:page.url(),pageErrors:errors,boot,diagnostics};failures.push(detail);console.error(name,lang,width,e);console.error('P09 supplemental failure diagnostics',JSON.stringify(detail));await writeFile(resolve(dir,`${lang}-${width}-${extraZoom}-failure-diagnostics.json`),JSON.stringify(detail,null,2));await page.screenshot({path:resolve(dir,`${lang}-${width}-failure.png`),fullPage:true}).catch(()=>{});}finally{originUnavailable=false;await context.close();}
  }
 }finally{await browser.close();await new Promise(ok=>server.close(ok));}
 if(extraWidth!==null){await writeFile(resolve(dir,`extra-${extraWidth}-${extraZoom}-report.json`),JSON.stringify({engine:name,width:extraWidth,zoom:extraZoom,rows:extraRows,failures},null,2));console.log(JSON.stringify({extra:true,engine:name,width:extraWidth,zoom:extraZoom,observed:extraRows.length,failures}));assert.equal(extraRows.length,58,'supplemental states missing');assert.equal(new Set(extraRows.map(r=>r.lang+'/'+r.id)).size,58,'duplicate supplemental state');}
