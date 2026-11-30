@@ -1,0 +1,60 @@
+name: P09 Supplemental Inquiry States
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/inquiryIntegratedBrowser.mjs'
+      - '.github/workflows/p09-extra-states.yml'
+      - 'ui/inquiryIntegration.js'
+      - 'ui/explorationContent*'
+      - 'ui/learningContent*'
+      - 'assets/bodyRegionVisuals.js'
+      - 'styles.css'
+      - 'index.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extra-state-matrix:
+    name: ${{ matrix.engine }} ${{ matrix.screen.width }}px ${{ matrix.screen.zoom }}% supplemental JA EN
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --ipc=host
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        engine: [chromium, webkit]
+        screen:
+          - {width: 320, zoom: 100}
+          - {width: 360, zoom: 100}
+          - {width: 375, zoom: 100}
+          - {width: 390, zoom: 100}
+          - {width: 414, zoom: 100}
+          - {width: 430, zoom: 100}
+          - {width: 768, zoom: 100}
+          - {width: 320, zoom: 200}
+          - {width: 390, zoom: 200}
+          - {width: 768, zoom: 200}
+          - {width: 1440, zoom: 100}
+          - {width: 1440, zoom: 200}
+    env:
+      RUNNING_APP_BROWSER_ENGINE: ${{ matrix.engine }}
+      P09_EXTRA_WIDTH: ${{ matrix.screen.width }}
+      P09_EXTRA_ZOOM: ${{ matrix.screen.zoom }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.56.1
+      - run: node tests/inquiryIntegratedBrowser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p09-extra-${{ matrix.engine }}-${{ matrix.screen.width }}-${{ matrix.screen.zoom }}
+          path: audit-output/inquiry-integrated-${{ matrix.engine }}/
+          if-no-files-found: warn
+          retention-days: 14

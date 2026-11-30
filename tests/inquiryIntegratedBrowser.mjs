@@ -1,7 +1,8 @@
 /** Real app integration: fresh browser storage, production router and service worker. */
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile,mkdir} from 'node:fs/promises';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
@@ -15,11 +16,24 @@ const base='http://127.0.0.1:'+server.address().port+'/';
 const browser=await (name==='webkit'?webkit:chromium).launch({headless:true});
 const dir=resolve(root,'audit-output','inquiry-integrated-'+name);await mkdir(dir,{recursive:true});
 const markers={draft:'PRIVATE-DRAFT-P07',edited:'PRIVATE-EDIT-P07'};const failures=[];
+const extraWidth=process.env.P09_EXTRA_WIDTH?Number(process.env.P09_EXTRA_WIDTH):null,extraZoom=Number(process.env.P09_EXTRA_ZOOM||100),extraRows=[];
+if(extraWidth!==null){assert.ok([320,360,375,390,414,430,768,1440].includes(extraWidth));assert.ok([100,200].includes(extraZoom));}
 try{
- for(const lang of ['ja','en'])for(const width of [390,768]){
+ for(const lang of ['ja','en'])for(const width of extraWidth===null?[390,768]:[extraWidth]){
   const context=await browser.newContext({viewport:{width,height:844},serviceWorkers:'allow',reducedMotion:'reduce'});
   const page=await context.newPage();page.setDefaultTimeout(18000);const errors=[];page.on('pageerror',e=>errors.push(e.message));try{
   await page.addInitScript(l=>{if(!localStorage.getItem('running-app-v2-introduction-preview-v1'))localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:l}));},lang);
+  if(extraWidth!==null&&extraZoom===200)await page.addInitScript(()=>{const apply=()=>{if(document.documentElement)document.documentElement.style.fontSize='200%';};apply();document.addEventListener('DOMContentLoaded',apply,{once:true});});
+  const extra=async(id,focusSelector)=>{
+   if(extraWidth===null)return;
+   await page.evaluate(zoom=>{if(zoom===200)document.documentElement.style.fontSize='200%';},extraZoom);
+   const target=page.locator(focusSelector).first();await target.waitFor({state:'visible'});
+   await target.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));
+   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   const audit=await target.evaluate(el=>{const r=el.getBoundingClientRect(),v=document.documentElement;const x=r.left+r.width/2,y=r.top+r.height/2;const top=document.elementFromPoint(x,y);const dialog=document.querySelector('dialog[open]');const dr=dialog?.getBoundingClientRect();return {width:innerWidth,scrollWidth:v.scrollWidth,font:parseFloat(getComputedStyle(v).fontSize),focusRect:{x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height},focusReached:top===el||el.contains(top),dialog:dr?{left:dr.left,right:dr.right,top:dr.top,bottom:dr.bottom}:null,dialogOpen:!!dialog,label:(el.innerText||el.getAttribute('aria-label')||el.tagName).trim().slice(0,160)};});
+   const basename=`extra-${lang}-${width}-${extraZoom}-${id}`;const b=await page.screenshot({type:'png',animations:'disabled'});await writeFile(resolve(dir,basename+'.png'),b);extraRows.push({lang,width,zoom:extraZoom,id,image:basename+'.png',sha256:createHash('sha256').update(b).digest('hex'),audit});
+   assert.ok(audit.scrollWidth<=width+2,`${id} document overflow`);assert.ok(audit.focusRect.x>=-2&&audit.focusRect.right<=width+2,`${id} control outside width`);assert.ok(audit.focusReached,`${id} focused control obscured`);if(extraZoom===200)assert.ok(audit.font>=30,`${id} zoom not applied`);if(audit.dialog)assert.ok(audit.dialog.left>=-2&&audit.dialog.right<=width+2,`${id} dialog outside width`);
+  };
   const go=async(hash,sel)=>{await page.evaluate(h=>{location.hash=h},hash);await page.locator(sel).first().waitFor();};
   const topic=(id)=>`[data-xc-article="${id}"]`;
   const state=()=>page.locator('.xc-evidence').getAttribute('data-xc-state');
@@ -36,16 +50,18 @@ try{
   await go('#/result?record='+encodeURIComponent(first)+'&view=compare','.rv4-mobile-tabs [data-tab]');
   assert.equal(await page.locator('.rv4-mobile-tabs [data-tab]').count(),3);
   const resultLink=page.locator('[data-result-to-reflection]');assert.match(await resultLink.getAttribute('href'),/record=/);await resultLink.click();await page.locator('.xc-record-context').waitFor();assert.match(await page.locator('.xc-record-context').innerText(),/2026-10-18/);
-  await go(await href('reference-reading',first),topic('reference-reading'));await page.locator('[data-xc-region="R05"]').click();await page.locator('[data-xc-note]').fill(markers.draft);await page.locator('[data-xc-choice="1"]').click();
+  await go(await href('reference-reading',first),topic('reference-reading'));
+  if(extraWidth!==null){const regions=new Set();for(const view of ['front','back','sole']){await page.locator(`[data-xc-view="${view}"]`).click();assert.equal(await page.locator(`[data-xc-view="${view}"]`).getAttribute('aria-pressed'),'true');const ids=await page.locator('[data-xc-region]').evaluateAll(xs=>xs.map(x=>x.dataset.xcRegion));for(const id of ids){regions.add(id);const sel=`[data-xc-region="${id}"]`;await page.locator(sel).click();assert.equal(await page.locator(sel).getAttribute('aria-pressed'),'true');await extra('region-'+view+'-'+id,sel);}}assert.equal(regions.size,12);await page.locator('[data-xc-view="front"]').click();}
+  await page.locator('[data-xc-region="R05"]').click();await page.locator('[data-xc-note]').fill(markers.draft);await page.locator('[data-xc-choice="1"]').click();
   await page.locator('[data-xc-lesson="tissue-stress"]').click();await page.locator('.lc-root').waitFor();assert.doesNotMatch(page.url(),/record=|source=|gps=/);assert.ok(!(await page.locator('#app').innerText()).includes(markers.draft));assert.ok(!(await page.locator('#app').innerHTML()).includes(first));
   await page.locator('.inquiry-return').click();await page.locator(topic('reference-reading')).waitFor();assert.equal(await page.locator('[data-xc-note]').inputValue(),markers.draft);assert.equal(await page.locator('[data-xc-region="R05"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('[data-xc-choice="1"]').getAttribute('aria-pressed'),'true');
-  await page.locator('[data-xc-action="note"]').click();await page.locator('#inquiry-save').waitFor();await page.locator('dialog [data-confirm]').click();await page.locator('dialog').waitFor({state:'detached'});let ns=await notes();assert.equal(ns.length,1);assert.equal(ns[0].recordId,first);assert.equal(ns[0].topicId,'reference-reading');assert.equal(ns[0].text,markers.draft);assert.equal((await canonical()).raw,raw);
-  await page.reload({waitUntil:'networkidle'});await page.locator(topic('reference-reading')).waitFor();await page.locator('[data-xc-action="memories"]').click();await page.locator('[data-note-edit="0"]').click();await page.locator('#inquiry-edit').fill(markers.edited);await page.locator('dialog [data-confirm]').click();await page.waitForFunction(marker=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]')[0]?.text===marker,markers.edited);await page.locator('[data-note-edit="0"]').waitFor();ns=await notes();assert.equal(ns[0].text,markers.edited);assert.equal(ns[0].revisions[0].text,markers.draft);assert.equal(ns[0].recordId,first);await page.locator('dialog [data-close]').click();
+  await page.locator('[data-xc-action="note"]').click();await page.locator('#inquiry-save').waitFor();await extra('note-save-dialog','dialog [data-confirm]');await page.locator('dialog [data-confirm]').click();await page.locator('dialog').waitFor({state:'detached'});let ns=await notes();assert.equal(ns.length,1);assert.equal(ns[0].recordId,first);assert.equal(ns[0].topicId,'reference-reading');assert.equal(ns[0].text,markers.draft);assert.equal((await canonical()).raw,raw);
+  await page.reload({waitUntil:'networkidle'});await page.locator(topic('reference-reading')).waitFor();await page.locator('[data-xc-action="memories"]').click();await extra('notes-list','dialog [data-note-edit="0"]');await page.locator('[data-note-edit="0"]').click();await page.locator('#inquiry-edit').fill(markers.edited);await extra('note-edit-dialog','dialog [data-confirm]');await page.locator('dialog [data-confirm]').click();await page.waitForFunction(marker=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]')[0]?.text===marker,markers.edited);await page.locator('[data-note-edit="0"]').waitFor();ns=await notes();assert.equal(ns[0].text,markers.edited);assert.equal(ns[0].revisions[0].text,markers.draft);assert.equal(ns[0].recordId,first);if(extraWidth!==null){await page.locator('dialog details summary').first().click();await extra('note-history','dialog details summary');}await page.locator('dialog [data-close]').click();
   await go(await href('felt-fatigue',first),topic('felt-fatigue'));assert.equal(await state(),'ready');assert.match(await page.locator('.xc-evidence').innerText(),/\b0\b/);
   await go(await href('distance-time-pace',second),topic('distance-time-pace'));assert.equal(await state(),'ready');assert.match(await page.locator('.xc-evidence').innerText(),/4\.00/);assert.ok(!(await page.locator('body').innerText()).includes(markers.edited));
   await page.locator('[data-xc-action="record"]').click();await page.locator('[data-unlink]').click();await page.waitForFunction(()=>document.querySelector('.xc-evidence')?.dataset.xcState==='none');assert.doesNotMatch(page.url(),/record=/);
   await page.locator('[data-xc-lesson="pace-basics"]').click();await page.locator('.lc-root').waitFor();await page.locator('[data-lc-explore]').click();await page.locator('.xc-root').waitFor();assert.equal(await state(),'none');
-  await go(await href('felt-fatigue','run-v1-33333333-3333-4333-8333-333333333333'),topic('felt-fatigue'));assert.equal(await state(),'missing');assert.equal(await page.locator('[data-xc-action="note"]').isDisabled(),true);
+  await go(await href('felt-fatigue','run-v1-33333333-3333-4333-8333-333333333333'),topic('felt-fatigue'));assert.equal(await state(),'missing');assert.equal(await page.locator('[data-xc-action="note"]').isDisabled(),true);await extra('missing-record','[data-xc-action="record"]');
   // P08: use the real annotation writer, then explicitly reveal only that exact run.
   const laterBody='P08-LATER-BODILY-OBSERVATION';
   const writeBody=async(action)=>page.evaluate(async({id,action,laterBody})=>{
@@ -61,7 +77,7 @@ try{
   await go(await href('body-movement',first),topic('body-movement'));
   assert.doesNotMatch(await page.locator('#inquiry-root').innerText(),/P08-LATER-BODILY-OBSERVATION/);
   await page.locator('[data-xc-action="reveal"]').click();
-  await page.locator('.xc-evidence [data-user-authored]').filter({hasText:laterBody}).waitFor();
+  await page.locator('.xc-evidence [data-user-authored]').filter({hasText:laterBody}).waitFor();await extra('later-body-observation','[data-xc-action="reveal"]');
   assert.match(await page.locator('.xc-evidence').innerText(),lang==='en'?/Separately saved later observation/:/別に保存した後日追記/);
   assert.match(await page.locator('.xc-evidence').innerText(),lang==='en'?/Retrospective report/:/過去を思い出した申告/);
   await page.screenshot({path:resolve(dir,lang+'-'+width+'-later-body-observation.png'),fullPage:true});
@@ -74,7 +90,7 @@ try{
   await go(await href('recovery-discomfort',first),topic('recovery-discomfort'));
   await page.locator('[data-xc-action="reveal"]').click();
   await page.waitForFunction(lang=>document.querySelector('.xc-evidence')?.innerText.includes(lang==='en'?'Withdrawn':'撤回済み'),lang);
-  assert.doesNotMatch(await page.locator('#inquiry-root').innerText(),/P08-LATER-BODILY-OBSERVATION/);
+  assert.doesNotMatch(await page.locator('#inquiry-root').innerText(),/P08-LATER-BODILY-OBSERVATION/);await extra('withdrawn-body-observation','[data-xc-action="reveal"]');
   assert.equal((await canonical()).raw,raw);
   console.log('P08 bodily observation provenance PASS',name,lang,width);
   // P08: a rest declaration is separate from a run, including when dates match.
@@ -85,8 +101,8 @@ try{
    // The same topic can be reached through a different run reference. Wait for its exact context.
    await page.waitForFunction(selected=>document.querySelector('.xc-evidence')?.dataset.xcState===(selected?'ready':'none'),!!record);
    assert.doesNotMatch(await page.locator('.xc-evidence').innerText(),/P08-REST-/);
-   await page.locator('[data-xc-action="day"]').click();await page.locator('#inquiry-day').fill(restDate);await page.locator('#inquiry-kind').selectOption('rest');await page.locator('[data-day]').click();
-   const values=await page.locator('.xc-evidence [data-user-authored]').allTextContents();assert.deepEqual(values,restMarkers);
+   await page.locator('[data-xc-action="day"]').click();await page.locator('#inquiry-day').fill(restDate);await page.locator('#inquiry-kind').selectOption('rest');await extra('rest-date-dialog-'+(record?'run':'none'),'dialog [data-day]');await page.locator('[data-day]').click();
+   const values=await page.locator('.xc-evidence [data-user-authored]').allTextContents();assert.deepEqual(values,restMarkers);await extra('rest-selected-'+(record?'run':'none'),'[data-xc-action="day"]');
    assert.match(await page.locator('.xc-evidence').innerText(),lang==='en'?/Personal declaration, not a measurement/:/本人による申告。走らなかったことの計測ではありません/);
    await page.locator('[data-xc-action="day"]').click();await page.locator('#inquiry-day').fill('2026-10-19');await page.locator('[data-day]').click();assert.doesNotMatch(await page.locator('.xc-evidence').innerText(),/P08-REST-/);
    await page.locator('[data-xc-action="day"]').click();await page.locator('[data-clear-day]').click();assert.doesNotMatch(await page.locator('.xc-evidence').innerText(),/P08-REST-/);
@@ -99,12 +115,12 @@ try{
   const compareLink=()=>compare.locator('a[href*="view=compare"]');
   assert.equal(await compareLink().count(),0,'no implicit comparison');
   await compare.locator('[data-xc-action="compare"]').click();
-  assert.equal(await page.locator('dialog [data-run-index]').count(),1,'self excluded');
+  assert.equal(await page.locator('dialog [data-run-index]').count(),1,'self excluded');await extra('comparison-picker','dialog [data-run-index]');
   await page.locator('dialog [data-run-index]').filter({hasText:'2026-10-18'}).click();
   await compareLink().waitFor();
   assert.match(await compare.innerText(),/5\.00 km → 4\.00 km/);
   const comparisonQuery=new URLSearchParams((await compareLink().getAttribute('href')).split('?')[1]);
-  assert.equal(comparisonQuery.get('record'),second);assert.equal(comparisonQuery.get('compare'),first);
+  assert.equal(comparisonQuery.get('record'),second);assert.equal(comparisonQuery.get('compare'),first);await extra('explicit-comparison','a[href*="view=compare"]');
   await page.screenshot({path:resolve(dir,lang+'-'+width+'-explicit-comparison.png'),fullPage:true});
   await page.reload({waitUntil:'networkidle'});await page.locator(topic('saved-comparison')).waitFor();
   assert.match(await compare.innerText(),/5\.00 km → 4\.00 km/);
@@ -139,7 +155,7 @@ try{
   await page.locator('dialog [data-close]').click();
   await go(await href('practice-during',first),topic('practice-during'));
   await page.locator('.xc-evidence [data-xc-action="record"]').click();
-  await page.locator('dialog [data-run-index]').filter({hasText:'2026-10-25'}).click();
+  await extra('record-picker','dialog [data-run-index]');await page.locator('dialog [data-run-index]').filter({hasText:'2026-10-25'}).click();
   await page.waitForFunction(id=>new URLSearchParams(location.hash.split('?')[1]).get('record')===id,gps.id);
   await page.waitForFunction(()=>document.querySelector('.xc-record-context')?.textContent.includes('2026-10-25'));
   assert.equal(await state(),'ready');
@@ -148,7 +164,7 @@ try{
   assert.equal(await page.locator('[data-xc-action="note"]').isDisabled(),true);
   assert.doesNotMatch(await page.locator('#app').innerText(),/PRIVATE-GPS-MARKER-P07/);
   await page.locator('[data-xc-action="reveal"]').click();
-  await page.locator('.xc-evidence [data-user-authored]').filter({hasText:'PRIVATE-GPS-MARKER-P07'}).waitFor();
+  await page.locator('.xc-evidence [data-user-authored]').filter({hasText:'PRIVATE-GPS-MARKER-P07'}).waitFor();await extra('gps-revealed','[data-xc-action="reveal"]');
   assert.equal(await page.locator('[data-xc-action="note"]').isDisabled(),true);
   await page.screenshot({path:resolve(dir,lang+'-'+width+'-gps-readonly.png'),fullPage:true});
   await go(await href('practice-during',first),topic('practice-during'));
@@ -182,7 +198,7 @@ try{
    await page.locator('dialog [data-confirm]').click();
    await page.waitForFunction(()=>document.querySelector('[data-inquiry-status]')?.textContent.trim().length>0);
    assert.equal(await page.locator('#inquiry-save').inputValue(),'STALE-P07-DRAFT');
-   assert.match(await page.locator('[data-inquiry-status]').innerText(),lang==='en'?/Unable to verify the save/:/他の画面で変更されています/);
+   assert.match(await page.locator('[data-inquiry-status]').innerText(),lang==='en'?/Unable to verify the save/:/他の画面で変更されています/);await extra('stale-save-dialog','dialog [data-confirm]');
    assert.equal(await page.evaluate(()=>localStorage.getItem('running-app-v2-exploration-notes-v1')),winner);
    assert.equal((await canonical()).raw,raw);
    await page.screenshot({path:resolve(dir,lang+'-'+width+'-stale-confirmation.png'),fullPage:true});
@@ -203,9 +219,10 @@ try{
   const cached=await page.evaluate(async()=>{const keys=await caches.keys();const cache=await caches.open(keys.find(k=>k.startsWith('running-app-ui-shell-')));return Promise.all(['index.html','app.js','ui/inquiryIntegration.js','ui/explorationContentView.js','ui/learningContentView.js'].map(async p=>!!await cache.match(new URL(p,location.origin+'/'))));});assert.ok(cached.every(Boolean),'required app modules must be in the real production cache');
   if(name==='webkit'){originUnavailable=true;const before=blockedRequests;await assert.rejects(fetch(base+'index.html?origin-probe='+Date.now(),{cache:'no-store'}),'the origin must actually be unreachable');assert.ok(blockedRequests>before);}
   else await context.setOffline(true);
-  await page.reload({waitUntil:'domcontentloaded'});await page.locator(topic('reference-reading')).waitFor();assert.equal(await state(),'ready');await page.locator('[data-xc-region="R05"]').click();await page.locator('[data-xc-lesson="tissue-stress"]').click();await page.locator('.lc-root').waitFor();await page.screenshot({path:resolve(dir,`${lang}-${width}-offline-learn.png`),fullPage:true});await page.locator('.inquiry-return').click();await page.locator(topic('reference-reading')).waitFor();await page.locator('[data-xc-action="memories"]').click();await page.locator('[data-note-delete="0"]').click();await page.locator('dialog [data-confirm]').click();await page.waitForFunction(()=>!JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]').length);assert.equal((await canonical()).raw,raw);
+  await page.reload({waitUntil:'domcontentloaded'});await page.locator(topic('reference-reading')).waitFor();assert.equal(await state(),'ready');await page.locator('[data-xc-region="R05"]').click();await page.locator('[data-xc-lesson="tissue-stress"]').click();await page.locator('.lc-root').waitFor();await page.screenshot({path:resolve(dir,`${lang}-${width}-offline-learn.png`),fullPage:true});await page.locator('.inquiry-return').click();await page.locator(topic('reference-reading')).waitFor();await page.locator('[data-xc-action="memories"]').click();await page.locator('[data-note-delete="0"]').click();await extra('note-delete-dialog','dialog [data-confirm]');await page.locator('dialog [data-confirm]').click();await page.waitForFunction(()=>!JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]').length);assert.equal((await canonical()).raw,raw);
   assert.deepEqual(errors,[]);console.log(name,lang,width,'PASS',name==='webkit'?'origin unavailable (not navigator offline emulation)':'browser offline');
   }catch(e){failures.push({lang,width,error:String(e),url:page.url(),pageErrors:errors});console.error(name,lang,width,e);await page.screenshot({path:resolve(dir,`${lang}-${width}-failure.png`),fullPage:true}).catch(()=>{});}finally{originUnavailable=false;await context.close();}
  }
 }finally{await browser.close();await new Promise(ok=>server.close(ok));}
+if(extraWidth!==null){await writeFile(resolve(dir,`extra-${extraWidth}-${extraZoom}-report.json`),JSON.stringify({engine:name,width:extraWidth,zoom:extraZoom,rows:extraRows,failures},null,2));console.log(JSON.stringify({extra:true,engine:name,width:extraWidth,zoom:extraZoom,observed:extraRows.length,failures}));assert.equal(extraRows.length,58,'supplemental states missing');assert.equal(new Set(extraRows.map(r=>r.lang+'/'+r.id)).size,58,'duplicate supplemental state');}
 assert.deepEqual(failures,[],'Actual application integration failures');

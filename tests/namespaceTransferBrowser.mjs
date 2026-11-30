@@ -186,18 +186,25 @@ async function updateUi(){
   let area=await openBackup();assert.equal(await area.locator('[data-dm-include-gps]').isChecked(),false);assert.equal(await area.locator('[data-dm-include-private]').isDisabled(),true);
   await area.locator('[data-dm-include-gps]').check();await area.locator('[data-dm-include-private]').check();
   const oldText=await download(area);assert.deepEqual(canonical(oldText),canonical(seed.v3),'old UI V3 must include every seeded field');
+  // The prior release deletes every other old-prefixed cache during activation.
+  // clients.claim() runs concurrently; a release reply is not proof that deletion finished.
+  // Create the other-scope sentinel only after native active/controller are activated.
+  await page.waitForFunction(expectedScope=>{
+   const r=window.__p09RegistrationObservation?.actual,controller=navigator.serviceWorker.controller;
+   return !!(r?.scope===expectedScope&&r.active?.state==='activated'&&controller?.state==='activated'&&!r.installing&&!r.waiting&&r.active.scriptURL===new URL('sw.js',expectedScope).href&&controller?.scriptURL===r.active.scriptURL);
+  },host,{timeout:90000});
   // Positive fixture uses accepted historical display shape, not a claim that the
   // currently deployed UI can export every real user's saved preferences.
   await page.evaluate(async({otherCache})=>{const c=await caches.open(otherCache);await c.put(location.origin+'/other/index.html',new Response('other scope'));window.__p08kDocument='old-page';},{otherCache});
   const before=await page.evaluate(async()=>({local:Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith('runload-v2-')).sort().map(k=>[k,localStorage.getItem(k)])),db:(await indexedDB.databases()).map(x=>x.name).filter(k=>k.startsWith('runload-v2-')).sort()}));
-  await page.waitForFunction(expectedScope=>{
-   const r=window.__p09RegistrationObservation?.actual,controller=navigator.serviceWorker.controller;
-   return !!(r?.scope===expectedScope&&r.active?.state==='activated'&&r.active.scriptURL===new URL('sw.js',expectedScope).href&&controller?.scriptURL===r.active.scriptURL);
-  },host,{timeout:90000});
+  const readOther=async()=>page.evaluate(async k=>{if(!(await caches.keys()).includes(k))return {exists:false,entries:[]};const c=await caches.open(k);const entries=(await c.keys()).map(x=>x.url).sort();const value=await c.match(location.origin+'/other/index.html');return {exists:true,entries,value:value?await value.text():null};},otherCache);
+  const expectedOther={exists:true,entries:[origin+'/other/index.html'],value:'other scope'};
+  assert.deepEqual(await readOther(),expectedOther,'other-scope fixture must exist before delivery switches');
   const beforeWorker=await page.evaluate(async expectedScope=>{
    const o=window.__p09RegistrationObservation;
    return {native:o.snapshot(o.actual),lookup:o.snapshot(await navigator.serviceWorker.getRegistration(expectedScope)),all:(await navigator.serviceWorker.getRegistrations()).map(o.snapshot),controller:navigator.serviceWorker.controller?.scriptURL,events:o.events};
   },host);console.log('P09 prior worker snapshot '+JSON.stringify(beforeWorker));
+  assert.equal(beforeWorker.native.active.state,'activated');assert.equal(beforeWorker.native.waiting,null);assert.equal(beforeWorker.native.installing,null);
   deployed='new';
   await page.evaluate(async expectedScope=>{
    const o=window.__p09RegistrationObservation,r=o?.actual;
@@ -208,7 +215,8 @@ async function updateUi(){
   await page.locator('#app-update-notice').waitFor({state:'visible',timeout:90000});
   await release(true,newRelease);assert.equal(await page.evaluate(()=>window.__p08kDocument),'old-page','no automatic reload before confirmation');
   await page.waitForFunction(async({oldCache,newCache,otherCache})=>{const keys=await caches.keys();return !keys.includes(oldCache)&&keys.includes(newCache)&&keys.includes(otherCache)},{oldCache,newCache,otherCache},{timeout:30000});
-  assert.equal(await page.evaluate(async k=>await (await (await caches.open(k)).match(location.origin+'/other/index.html')).text(),otherCache),'other scope');
+  await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',null,{timeout:90000});
+  const afterOther=await readOther();console.log('P09 other-scope cache after activation '+JSON.stringify(afterOther));assert.deepEqual(afterOther,expectedOther,'unrelated cache contents must be unchanged after candidate activation');
   await page.locator('#app-update-notice button').first().click();
   await page.waitForFunction(()=>document.querySelector('script[src*="pwa.js?v=20261130-inquiry-namespace-v1"]')!==null,{},{timeout:40000});await release(false,newRelease);
   // The new namespace does not silently copy the previous consent. Explicitly
