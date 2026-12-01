@@ -220,11 +220,38 @@ try{
    await page.locator('dialog [data-close]').click();
    // Remove only the synthetic second-tab note via the real note API, so the
    // unchanged offline deletion test still sees the original single note.
-   await otherPage.evaluate(async()=>{
-    const [n,l]=await Promise.all([import('/ui/inquiryNotes.js'),import('/ui/manualRunLock.js')]);
-    const result=await l.withManualRunWriteLock(()=>{const u=n.makeUi(localStorage),x=u.notes.find(x=>x.text==='WINNER-P07-NOTE');return !!x&&n.deleteNote(u,x.id);});if(result!==true)throw Error('fixture cleanup failed');
+   // Observe both storage contexts. Writer read-back does not guarantee
+   // immediate visibility in another renderer. Never retry the deletion.
+   const expectedCleanup=JSON.stringify(beforeGpsNotes);
+   await page.evaluate(()=>{
+    window.__p09CleanupEvents=[];
+    window.__p09CleanupListener=e=>{if(e.key==='running-app-v2-exploration-notes-v1')window.__p09CleanupEvents.push({oldValue:e.oldValue,newValue:e.newValue});};
+    addEventListener('storage',window.__p09CleanupListener);
    });
+   const cleanup=await otherPage.evaluate(async()=>{
+    const [n,l]=await Promise.all([import('/ui/inquiryNotes.js'),import('/ui/manualRunLock.js')]);
+    return l.withManualRunWriteLock(()=>{
+     const u=n.makeUi(localStorage),matches=u.notes.filter(x=>x.text==='WINNER-P07-NOTE');
+     const before=localStorage.getItem(n.EXPLORATION_NOTE_KEY);
+     if(matches.length!==1||!n.deleteNote(u,matches[0].id))throw Error('fixture cleanup failed');
+     return {ok:true,removedId:matches[0].id,before,after:localStorage.getItem(n.EXPLORATION_NOTE_KEY)};
+    });
+   });
+   assert.equal(cleanup.ok,true);
+   assert.equal(cleanup.before,winner,'writer must delete from the exact accepted winner snapshot');
+   assert.equal(cleanup.after,expectedCleanup,'writer must retain every original note exactly');
+   const immediate=await page.evaluate(()=>localStorage.getItem('running-app-v2-exploration-notes-v1'));
+   trace('P09 cleanup immediate',{matchesExpected:immediate===expectedCleanup,stillWinner:immediate===winner});
+   assert.ok(immediate===expectedCleanup||immediate===winner,'unexpected observer snapshot immediately after deletion');
+   await page.waitForFunction(expected=>localStorage.getItem('running-app-v2-exploration-notes-v1')===expected,expectedCleanup);
+   const observed=await page.evaluate(()=>({raw:localStorage.getItem('running-app-v2-exploration-notes-v1'),events:window.__p09CleanupEvents}));
+   trace('P09 cleanup observed',{matchesExpected:observed.raw===expectedCleanup,events:observed.events.map(e=>({oldMatches:e.oldValue===winner,newMatches:e.newValue===expectedCleanup}))});
+   assert.equal(observed.raw,expectedCleanup,'observer must receive the exact writer result');
    assert.deepEqual(await notes(),beforeGpsNotes);
+   assert.equal((await canonical()).raw,raw,'note cleanup must not modify canonical run records');
+   assert.equal(await otherPage.evaluate(()=>localStorage.getItem('running-app-v2-exploration-notes-v1')),expectedCleanup,'writer snapshot must remain unchanged');
+   await page.evaluate(()=>{removeEventListener('storage',window.__p09CleanupListener);delete window.__p09CleanupListener;delete window.__p09CleanupEvents;});
+   console.log('P09 cleanup read-back PASS',name,lang,width,JSON.stringify({immediate:immediate===expectedCleanup,exactWriter:true,exactObserver:true,events:observed.events.length}));
    console.log('P07 stale confirmation PASS',name,lang,width);
   }finally{await otherPage.close();}
   await go(await href('reference-reading',first),topic('reference-reading'));await page.locator('[data-xc-region="R05"]').click();await page.screenshot({path:resolve(dir,`${lang}-${width}-explore.png`),fullPage:true});
