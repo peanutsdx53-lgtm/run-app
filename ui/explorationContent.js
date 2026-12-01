@@ -163,8 +163,8 @@ export const CONTENT=freeze({
       "How do you now think about an earlier question?"
     ],
     "insight": [
-      "以前のメモを開くと、当時何を気にしていたかを確かめられます。今の気づきは別の言葉で残せます。",
-      "An earlier note can show what concerned you at the time. You can record today's thoughts separately."
+      "以前のメモを開くと、当時何を気にしていたかを確かめられます。今の気づきは別の言葉で残せます。記録を中断しても、以前のメモから再開できます。",
+      "An earlier note can show what concerned you at the time. You can record today's thoughts separately. You can pause recording and resume from an earlier note."
     ],
     "limit": [
       "以前のメモは書き換えません。次の走行との関連は本人が選ぶもので、疑問の解決や継続を義務にしません。",
