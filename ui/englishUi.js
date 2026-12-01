@@ -314,6 +314,21 @@ export function translateUiText(text,context={}){
  if(trimmed==='手入力'&&context.element?.matches?.('.hx-source-controls button[data-record-source="MANUAL"]'))return raw.replace(trimmed,'Manual');
  // Only on Course editor: preserve long wording elsewhere and full surface aria-labels.
  const e=context.element;
+ // History's month scope refers to the displayed calendar month, not today.
+ // Restrict these labels and counts to system-owned history elements.
+ if(!context.attribute&&e?.matches?.('.hx-scope button[data-history-scope="month"]')&&trimmed==='この月')return raw.replace(trimmed,'Displayed Month');
+ if(!context.attribute&&e?.matches?.('.hx-active-conditions > span')&&trimmed==='この月を表示')return raw.replace(trimmed,'Displayed Month');
+ if(!context.attribute&&e?.matches?.('.hx-scope-hint')&&trimmed==='この月の記録を検索中')return raw.replace(trimmed,'Searching the Displayed Month');
+ if(!context.attribute&&e?.matches?.('.results-counter > span > strong')&&trimmed==='この月の記録')return raw.replace(trimmed,'Records in Displayed Month');
+ if(!context.attribute&&e?.matches?.('.timeline .empty > strong')&&trimmed==='この月の記録はありません')return raw.replace(trimmed,'No Records in Displayed Month');
+ if(!context.attribute&&e?.matches?.('.results-counter > span:last-child')){
+  const count=trimmed.match(/^(\d+)件$/);
+  if(count)return raw.replace(trimmed,count[1]+(count[1]==='1'?' Record':' Records'));
+ }
+ if(context.attribute==='aria-label'&&e?.matches?.('.calendar-panel [data-day]')){
+  const count=trimmed.match(/^(\d{1,2})日、(\d+)件$/);
+  if(count&&e.getAttribute('data-day')===count[1])return raw.replace(trimmed,'Day '+count[1]+', '+count[2]+(count[2]==='1'?' record':' records'));
+ }
  // Calendar selection is a system-owned state, not user-entered text.
  // Bind dynamic labels to the actual pressed day; leave mismatches unchanged.
  if(!context.attribute&&e?.matches?.('.calendar-footer > span,.results-counter > span > strong')){

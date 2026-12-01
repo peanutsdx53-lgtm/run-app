@@ -105,7 +105,7 @@ try{
   await page.goto(host+'history',{waitUntil:'networkidle'});
   await rootSel.waitFor();
   await rootSel.locator('.empty[data-history-unconnected="false"]').waitFor({state:'visible',timeout:12000});
-  await rootSel.locator('.empty').filter({hasText:lang==='en'?/No Records This Month/:/この月の記録はありません/}).waitFor();
+  await rootSel.locator('.empty').filter({hasText:lang==='en'?/No Records in Displayed Month/:/この月の記録はありません/}).waitFor();
   await rootSel.locator('.empty').filter({hasText:lang==='en'?/Some saved records are in other months/:/別の月に保存済み/}).waitFor();
   const emptyAll=rootSel.locator('.empty [data-history-scope="all"]');
   const allText=lang==='en'?'View Records Across All Dates':'全期間の記録を見る';
@@ -184,15 +184,23 @@ try{
   assert.equal(await rootSel.locator('[data-select-id="'+runId+'"]').count(),1,'selected ISO day retains exact record');
   assert.match(await rootSel.locator('.month-nav').innerText(),new RegExp(String(old.getFullYear())+(lang==='en'?'':'年')));
   assert.equal(await rootSel.locator('[data-history-scope="month"]').getAttribute('aria-pressed'),'true');
+  if(lang==='en'){
+   assert.equal(await rootSel.locator('[data-history-scope="month"]').innerText(),'Displayed Month');
+   assert.equal(await rootSel.locator('.hx-active-conditions > span').first().innerText(),'Displayed Month');
+   assert.equal(await rootSel.locator('.results-counter > span:last-child').innerText(),'1 Record');
+   assert.equal(await rootSel.locator('.calendar-panel [data-day="15"]').getAttribute('aria-label'),'Day 15, 1 record');
+  }
   await capture(page,width,'08-jump-to-record-month',lang);
   await selectDay(16);
   assert.equal(await rootSel.locator('[data-select-id]').count(),0,'day without records must not show other dates');
+  if(lang==='en')assert.equal(await rootSel.locator('.results-counter > span:last-child').innerText(),'0 Records');
   await capture(page,width,'08b-selected-empty-day',lang);
   await clearDay.click();
   assert.equal(await rootSel.locator('.calendar-panel [data-day][aria-pressed="true"]').count(),0);
   const cleared=lang==='en'?'Choose a Date to Filter the List':'日付を選ぶと一覧を絞れます';
   await dayStatus.filter({hasText:cleared}).waitFor();assert.equal(await dayStatus.innerText(),cleared);
   assert.equal(await rootSel.locator('[data-select-id="'+runId+'"]').count(),1,'clear date restores the month without changing the saved record');
+  if(lang==='en')assert.equal(await dayHeading.innerText(),'Records in Displayed Month');
   assert.equal(await page.evaluate(async()=>{const {readCanonical}=await import('/ui/manualRunCanonical.js');return (await readCanonical()).raw;}),storedBeforeDate,'date selection and clear must not change canonical storage');
   await capture(page,width,'08c-clear-selected-day',lang);
   await page.reload({waitUntil:'networkidle'});

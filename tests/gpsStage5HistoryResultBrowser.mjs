@@ -179,7 +179,7 @@ try{
    const findHelp=history.locator('.hx-find-help');
    await findHelp.locator('summary').click();
    assert.equal(await findHelp.evaluate(el=>el.open),true,'local help opens on demand');
-   assert.match(await findHelp.locator('.hx-scope-hint').innerText(),language==='en'?/Searching This Month/:/この月の記録を検索中/);
+   assert.match(await findHelp.locator('.hx-scope-hint').innerText(),language==='en'?/Searching the Displayed Month/:/この月の記録を検索中/);
    const helpLayout=await history.evaluate(host=>{
     const root=host.shadowRoot,help=root.querySelector('.hx-find-help-body').getBoundingClientRect(),search=root.querySelector('.search').getBoundingClientRect(),period=root.querySelector('.hx-scope').getBoundingClientRect();
     return {helpBottom:help.bottom,searchTop:search.top,searchBottom:search.bottom,periodTop:period.top};

@@ -431,3 +431,20 @@ test('pace quiz preserves unanswered state and supplies an English reason for ev
   assert.ok(html.includes(`data-feedback="${key}" role="status" hidden`));
  }
 });
+
+
+test('history month scope is the displayed month and singular counts are precise without translating authored text',()=>{
+ const ctx=(selector,authored=false,day='15',attribute=null)=>({attribute,element:{matches:s=>s===selector,closest:s=>s==='[data-user-authored]'&&authored?{}:null,getAttribute:k=>k==='data-day'?day:null}});
+ const cases=[
+  ['この月','.hx-scope button[data-history-scope="month"]','Displayed Month'],
+  ['この月を表示','.hx-active-conditions > span','Displayed Month'],
+  ['この月の記録を検索中','.hx-scope-hint','Searching the Displayed Month'],
+  ['この月の記録','.results-counter > span > strong','Records in Displayed Month'],
+  ['この月の記録はありません','.timeline .empty > strong','No Records in Displayed Month'],
+  ['0件','.results-counter > span:last-child','0 Records'],['1件','.results-counter > span:last-child','1 Record'],['2件','.results-counter > span:last-child','2 Records']
+ ];
+ for(const [ja,selector,en] of cases){assert.equal(translateUiText(ja,ctx(selector)),en);assert.equal(translateUiText(ja,ctx(selector,true)),ja);}
+ assert.equal(translateUiText('15日、1件',ctx('.calendar-panel [data-day]',false,'15','aria-label')),'Day 15, 1 record');
+ assert.equal(translateUiText('15日、2件',ctx('.calendar-panel [data-day]',false,'15','aria-label')),'Day 15, 2 records');
+ assert.equal(translateUiText('15日、1件',ctx('.calendar-panel [data-day]',true,'15','aria-label')),'15日、1件');
+});
