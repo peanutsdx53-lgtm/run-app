@@ -70,7 +70,21 @@ try{
   await page.waitForFunction(()=>document.querySelector('.rv-manual .rv-screen-help p')?.textContent?.includes('Enter a date, distance'));
   await page.goto(origin+'history',{waitUntil:'networkidle'});
   await page.waitForFunction(()=>document.querySelector('#activity-history')?.shadowRoot?.querySelector('.calendar-panel')?.getAttribute('aria-label')==='Record Calendar');
-  assert.ok((await page.locator('#activity-history').evaluate(host=>[...host.shadowRoot.querySelectorAll('.entry-title')].map(el=>el.textContent))).includes('記録'),'user-entered course title matching a UI label must stay unchanged');
+  // The saved fixture deliberately has a historical date. Inspect the real
+  // all-dates list rather than assuming the runner's calendar month matches it.
+  const history=page.locator('#activity-history');
+  const allDates=history.locator('.hx-scope [data-history-scope="all"]');
+  await allDates.waitFor({state:'visible'});
+  if(await allDates.getAttribute('aria-pressed')!=='true')await allDates.click();
+  assert.equal(await allDates.getAttribute('aria-pressed'),'true');
+  const savedRow=history.locator('[data-select-id="'+starting.id+'"]');
+  await savedRow.waitFor({state:'visible'});
+  assert.equal(await savedRow.count(),1,'the exact saved record must be present once');
+  assert.equal(await savedRow.locator('time.datebox').getAttribute('datetime'),'2026-11-11','saved activity date must not be changed');
+  const savedTitle=savedRow.locator('.entry-title');
+  assert.equal(await savedTitle.getAttribute('data-user-authored'),'','the course title must retain its user-authored boundary');
+  assert.equal(await savedTitle.textContent(),'記録','user-entered course title matching a UI label must stay unchanged');
+  assert.equal(await page.evaluate(async()=>{const c=await import('/ui/manualRunCanonical.js');return (await c.readCanonical()).raw}),starting.raw,'history selection must not change canonical storage');
   await page.screenshot({path:resolve(out,width+'-english-history.png'),fullPage:true});
   await page.goto(origin+'result?record='+encodeURIComponent(starting.id),{waitUntil:'networkidle'});
   const result=page.locator('#activity-result');
