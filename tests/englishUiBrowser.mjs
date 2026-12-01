@@ -140,12 +140,12 @@ try{
   assert.equal(await page.locator('[data-onboard-overlay]').count(),0);
 
   await page.goto(origin+'exploration-tree',{waitUntil:'networkidle'});
-  const distance=page.locator('[data-xc-topic="distance-time-pace"]');await distance.locator('xpath=ancestor::details').locator('summary').click();await distance.click();
+  const distance=page.locator('[data-xc-topic="distance-time-pace"]');assert.equal(await distance.count(),1,'unique catalogue topic');assert.ok(await distance.isVisible(),'topic must be directly accessible');await distance.click();
   await page.locator('[data-xc-article="distance-time-pace"]').waitFor();
   assert.equal(await page.locator('.xc-question').innerText(),CONTENT['distance-time-pace'].question[1]);
   await page.locator('.xc-sources summary').click();assert.match(await page.locator('.xc-sources').innerText(),/Arithmetic definitions/);
   assert.match(await page.locator('.xc-article').innerText(),/total time by distance/);
-  await page.locator('[data-xc-action="catalog"]').click();const body=page.locator('[data-xc-topic="body-movement"]');await body.locator('xpath=ancestor::details').locator('summary').click();await body.click();
+  await page.locator('[data-xc-action="catalog"]').click();const body=page.locator('[data-xc-topic="body-movement"]');assert.equal(await body.count(),1,'unique catalogue topic');assert.ok(await body.isVisible(),'topic must be directly accessible');await body.click();
   await page.locator('[data-xc-article="body-movement"]').waitFor();assert.equal(await page.locator('.xc-question').innerText(),CONTENT['body-movement'].question[1]);await page.locator('[data-xc-region="R01"]').click();assert.match(await page.locator('.xc-article').innerText(),/Hip joint/);assert.match(await page.locator('.xc-article').innerText(),/not load intensity/);await page.locator('.xc-sources summary').click();assert.match(await page.locator('.xc-sources').innerText(),/OpenStax/);
   await page.screenshot({path:resolve(out,width+'-english-learning-topic.png'),fullPage:true});
   // All 17 lessons, every answer and its specific reason, no implied score or saved personal data.
