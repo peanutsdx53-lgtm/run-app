@@ -1,4 +1,4 @@
-import {renderDataBackup,renderDataDelete,makeDataUi} from "./dataManagementUi.js?v=20261201-atlas-v1";
+import {renderDataBackup,renderDataDelete,makeDataUi} from "./dataManagementUi.js?v=20261201-atlas-v2";
 // Local-only opt-in display preferences. Legal consent is handled separately.
 export const PROFILE_KEY='running-app-v2-user-profile-v1';
 export const DISPLAY_KEY='running-app-v2-display-preferences-v1';
