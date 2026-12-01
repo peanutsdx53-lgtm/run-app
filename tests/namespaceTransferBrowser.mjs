@@ -171,7 +171,7 @@ async function updateUi(){
   };
   container.addEventListener('controllerchange',()=>events.push({event:'controllerchange',controller:describe(container.controller)}));
  });
- const host=origin+'/app/',oldRelease='20261129-gps-controls-v1',newRelease='20261130-inquiry-namespace-v1';
+ const host=origin+'/app/',oldRelease='20261129-gps-controls-v1',newRelease='20261201-atlas-v1';
  const oldCache='runload-ui-next-shell-'+oldRelease,newCache='running-app-ui-shell-'+newRelease,otherCache='runload-ui-next-shell-other-scope';
  const canonical=x=>{const a=JSON.parse(x);delete a.exportedAt;return a;};
  const openBackup=async()=>{const panel=page.locator('.s2-item').filter({has:page.locator('[data-dm-include-gps]')});await panel.waitFor({state:'attached'});if(!await panel.evaluate(el=>el.open))await panel.locator(':scope > summary').click();return page.locator('[data-dm-ui]');};
@@ -218,7 +218,7 @@ async function updateUi(){
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',null,{timeout:90000});
   const afterOther=await readOther();console.log('P09 other-scope cache after activation '+JSON.stringify(afterOther));assert.deepEqual(afterOther,expectedOther,'unrelated cache contents must be unchanged after candidate activation');
   await page.locator('#app-update-notice button').first().click();
-  await page.waitForFunction(()=>document.querySelector('script[src*="pwa.js?v=20261130-inquiry-namespace-v1"]')!==null,{},{timeout:40000});await release(false,newRelease);
+  await page.waitForFunction(()=>document.querySelector('script[src*="pwa.js?v=20261201-atlas-v1"]')!==null,{},{timeout:40000});await release(false,newRelease);
   // The new namespace does not silently copy the previous consent. Explicitly
   // complete the normal new first-use flow; do not set display/profile keys.
   const next=page.locator('[data-onboard-next]');await next.waitFor({state:'visible'});await next.click();await page.locator('[data-onboard-terms]').check();await page.locator('[data-onboard-privacy]').check();await next.click();await page.locator('[data-onboard-skip-guide]').click();await page.locator('[data-onboard-skip-profile]').click();

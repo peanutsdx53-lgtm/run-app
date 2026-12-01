@@ -72,9 +72,9 @@ try{
  assert.match(await explorationCheck.locator('.xc-triptych .is-selected').innerText(),/下り/);
  await explorationCheck.locator('[data-xc-lesson="slope-body"]').click();
  await explorationCheck.locator('.lc-article').waitFor();
- await explorationCheck.locator('[data-lc-set="angle"][data-value="0"]').click();
+ await explorationCheck.locator('.atlas-chapters [data-lc-chapter="1"]').click();await explorationCheck.locator('[data-lc-set="angle"][data-value="0"]').click();
  assert.equal(await explorationCheck.locator('.lc-bar-row[data-selected="true"]').count(),1);
- assert.match(await explorationCheck.locator('.lc-output').innerText(),/約35%|約35％/);
+ assert.match(await explorationCheck.locator('.atlas-chart-summary').innerText(),/約35%|約35％/);
  await explorationCheck.locator('.inquiry-return').click();
  await explorationCheck.locator('[data-xc-article="slope-running"]').waitFor();
  assert.equal(await explorationCheck.locator('[data-xc-choice="2"]').getAttribute('aria-pressed'),'true');

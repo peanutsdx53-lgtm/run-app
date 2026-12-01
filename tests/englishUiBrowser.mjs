@@ -151,9 +151,9 @@ try{
   // All 17 lessons, every answer and its specific reason, no implied score or saved personal data.
   for(const lesson of LESSON_CONTENT){
    await page.goto(origin+'learning?lesson='+lesson.id,{waitUntil:'networkidle'});await page.locator('.lc-article').waitFor();assert.equal(await page.locator('.lc-top h1').innerText(),lesson.title[1]);
-   await page.locator('.lc-article details').last().locator('summary').click();assert.doesNotMatch(await page.locator('.lc-article').innerText(),/[ぁ-ゟァ-ヿ一-龯]/);
+   await page.locator('[data-lc-chapter="source"]').click();assert.doesNotMatch(await page.locator('.lc-article').innerText(),/[ぁ-ゟァ-ヿ一-龯]/);
    assert.equal(await page.locator('[data-quiz]').count(),2);
-   for(const key of ['practice','review']){const q=lesson[key];assert.equal(await page.locator('[data-feedback="'+key+'"]').isVisible(),false,'unanswered has no feedback');for(let i=0;i<q.choices.length;i++){
+   for(const key of ['practice','review']){await page.locator(`.atlas-chapters [data-lc-chapter="${key==='practice'?1:2}"]`).click();const q=lesson[key];assert.equal(await page.locator('[data-feedback="'+key+'"]').isVisible(),false,'unanswered has no feedback');for(let i=0;i<q.choices.length;i++){
     await page.locator('[data-lc-answer="'+key+'"][data-value="'+i+'"]').click();const feedback=await page.locator('[data-feedback="'+key+'"]').innerText();assert.equal(feedback,(i===q.correct?'Correct. ':'Review the reason. ')+q.reasons[i][1]);assert.doesNotMatch(feedback,/[ぁ-ゟァ-ヿ一-龯]/);
     if(lesson.id==='pace-basics'&&key==='review'&&i!==q.correct)await page.screenshot({path:resolve(out,width+'-english-pace-incorrect.png'),fullPage:true});
    }}

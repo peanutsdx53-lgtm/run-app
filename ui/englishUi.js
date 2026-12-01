@@ -11,7 +11,7 @@ import {ENGLISH_FINAL_RECORDING} from './englishFinalRecording.js?v=20261123-ux1
 import {ENGLISH_FINAL_CONDITIONS} from './englishFinalConditions.js?v=20261126-cleanup-v5-daily-only-remaining-copy';
 import {ENGLISH_FINAL_HOME_DATA} from './englishFinalHomeData.js?v=20261125-ux15-condition-v1-daily-compact-stage3-copy-notes-copy-remaining-copy-condition-copy';
 import {ENGLISH_FINAL_BACKUP} from './englishFinalBackup.js?v=20261126-cleanup-v5-daily-only-remaining-copy';
-import {ENGLISH_FINAL_GPS} from './englishFinalGps.js?v=20261130-inquiry-namespace-v1';
+import {ENGLISH_FINAL_GPS} from './englishFinalGps.js?v=20261201-atlas-v1';
 import {ENGLISH_FINAL_ANNOTATION} from './englishFinalAnnotation.js?v=20261128-remaining-copy-terms';
 import {ENGLISH_FINAL_INQUIRY} from './englishFinalInquiry.js';
 import {ENGLISH_FINAL_APP_SHELL} from './englishFinalAppShell.js';

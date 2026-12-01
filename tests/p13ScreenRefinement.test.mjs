@@ -7,7 +7,7 @@ import {markup} from './learningCurrentContract.mjs';
 import {LESSON_CONTENT} from '../ui/learningContent.js';
 import {inquiryHref,parseInquiryRoute} from '../ui/inquiryIntegration.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const cacheVersion='20261130-inquiry-namespace-v1';
+const cacheVersion='20261201-atlas-v1';
 
 test('P13 history help is right-aligned and GPS content is a single compact disclosure',()=>{
  const app=read('app.js'),hist=HISTORY_STYLES;
@@ -21,7 +21,7 @@ test('P13 history help is right-aligned and GPS content is a single compact disc
 });
 
 test('P13 learning removes duplicate menus and progress while preserving sections and explicit inquiry entry',()=>{
- for(const x of LESSON_CONTENT)for(const lang of ['ja','en']){const h=markup(x.id,lang);assert.doesNotMatch(h,/data-lr-expand-all|lr-lesson-index|data-lr-progress|lr-quiz-pages/);assert.equal((h.match(/<summary>(?:研究の出典と説明の範囲|Sources and scope)<\/summary>/g)||[]).length,1);assert.equal((h.match(/data-lc-explore/g)||[]).length,1);assert.match(h,/data-lc-activity/);const route=parseInquiryRoute(inquiryHref(null,x.topic,{entry:'learning'}));assert.equal(route.ref,null);assert.equal(route.topicId,x.topic);}
+ for(const x of LESSON_CONTENT)for(const lang of ['ja','en']){const h=markup(x.id,lang);assert.doesNotMatch(h,/data-lr-expand-all|lr-lesson-index|data-lr-progress|lr-quiz-pages/);assert.equal((h.match(/data-atlas-chapter="source"/g)||[]).length,1);assert.equal((h.match(/data-lc-chapter="source"/g)||[]).length,1);assert.equal((h.match(/data-lc-chapter="back"/g)||[]).length,1);assert.doesNotMatch(h,/<summary>(?:研究の出典と説明の範囲|Sources and scope)<\/summary>/);assert.equal((h.match(/data-lc-explore/g)||[]).length,1);assert.match(h,/data-lc-activity/);const route=parseInquiryRoute(inquiryHref(null,x.topic,{entry:'learning'}));assert.equal(route.ref,null);assert.equal(route.topicId,x.topic);}
  const code=read('ui/learningContentView.js');assert.doesNotMatch(code,/setLearningChecked|buildProgressPanel|paginateReview|localStorage|sessionStorage|indexedDB/);
 });
 
@@ -43,7 +43,7 @@ test('P13 transient learning entry preserves record fields and current review',(
 });
 
 test('P13 version and mobile style are cached with the active application',()=>{
- const version='20261130-inquiry-namespace-v1',pwaVersion='20261130-inquiry-namespace-v1',presentationVersion='20261110-p14-visual-v4-daily',previous='20261110-p13-compact-v1',index=read('index.html'),sw=read('sw.js'),app=read('app.js'),css=read('ui/screenRefinementP13.css');
+ const version='20261201-atlas-v1',pwaVersion='20261201-atlas-v1',presentationVersion='20261110-p14-visual-v4-daily',previous='20261110-p13-compact-v1',index=read('index.html'),sw=read('sw.js'),app=read('app.js'),css=read('ui/screenRefinementP13.css');
  assert.ok(index.includes('app.js?v='+version));
  assert.ok(index.includes('pwa.js?v='+pwaVersion));
  assert.ok(index.includes('ui/screenCoherenceP14.css?v='+presentationVersion));

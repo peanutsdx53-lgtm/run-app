@@ -4,7 +4,7 @@ import {checkLesson,markup} from './learningCurrentContract.mjs';
 test('current record-origin lesson: missing, zero, failure and out-of-scope remain distinct',()=>{
  const x=checkLesson('record-origin-missing');const html=markup(x.id);
  for(const term of ['手入力','GPS','算術値','本人の感覚','文献参考値','後からの申告','疲労感0は有効な回答','未回答は値なし','読取失敗は状態が不明','適用外の不算出','基準100は正常・安全・本人の負荷ではありません','実際の回答時刻を保証しません'])assert.ok(html.includes(term),term);
- assert.equal((html.match(/data-lc-set="origin"/g)||[]).length,6);
+ const picker=html.match(/<select data-lc-select="origin"[^>]*>([\s\S]*?)<\/select>/);assert.ok(picker);assert.equal((picker[1].match(/<option value="[0-5]"/g)||[]).length,6);
  assert.match(html,/例はすべて架空/);assert.equal(x.practice.correct,1);assert.equal(x.review.correct,2);
  assert.equal(x.topic,'personal-record-use');
 });

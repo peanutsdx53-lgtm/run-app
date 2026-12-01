@@ -59,7 +59,7 @@ try{
    assert.equal(await page.locator('.lc-top h1').innerText(),lesson.title[0]);
    assert.equal(await page.locator('[data-quiz]').count(),2);
    for(const key of ['practice','review']){
-    const q=lesson[key];for(let i=0;i<q.choices.length;i++){
+    await page.locator(`.atlas-chapters [data-lc-chapter="${key==='practice'?1:2}"]`).click();const q=lesson[key];for(let i=0;i<q.choices.length;i++){
      await page.locator('[data-lc-answer="'+key+'"][data-value="'+i+'"]').click();
      assert.match(await page.locator('[data-feedback="'+key+'"]').innerText(),i===q.correct?/その通り/:/理由を確認/);
      assert.ok((await page.locator('[data-feedback="'+key+'"]').innerText()).includes(q.reasons[i][0]));

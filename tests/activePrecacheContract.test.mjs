@@ -56,11 +56,11 @@ test('obsolete query revisions are not retained solely for historical compatibil
 
 test('offline entry points and dynamic Shadow DOM stylesheet are preserved',()=>{
  for(const url of [
-  './app.js?v=20261130-inquiry-namespace-v1',
+  './app.js?v=20261201-atlas-v1',
   './ui/resultExperience.js?v=20261126-cleanup-v5-readable-history-compact-daily-only',
-  './ui/buttonContrastSystem.css?v=20261130-inquiry-namespace-v1',
+  './ui/buttonContrastSystem.css?v=20261201-atlas-v1',
   './ui/resultInlineStyles.js?v=20261119-s09-focus-controls-v1-readable-history-daily-only',
-  './ui/gpsReplayIndexedDbStore.js?v=20261130-inquiry-namespace-v1',
+  './ui/gpsReplayIndexedDbStore.js?v=20261201-atlas-v1',
   './ui/annotationEditor.css?v=20261126-cleanup-v5',
   './ui/historyInlineStyles.js?v=20261121-history-more-filters-v2',
   './ui/englishUi.js?v=20261201-p09-history-date-v4',

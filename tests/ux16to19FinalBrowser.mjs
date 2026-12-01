@@ -47,7 +47,7 @@ try{for(const lang of ['ja','en'])for(const width of (dedicatedWidth!==null?[ded
  await check('ux17',async()=>{
   await go('learning','.lc-catalog');assert.equal(await page.locator('.lc-category').count(),5);const before=await page.locator('.lc-catalog').innerText();await capture(page,'ux17','catalog','B');assert.equal(await page.locator('.lc-catalog').innerText(),before);
   for(const id of ['pace-basics','running-motion-basics','effort-fatigue-recovery','record-origin-missing']){
-   await go('learning?lesson='+id,'.lc-top h1');await page.locator('.lc-article details').evaluateAll(xs=>xs.forEach(x=>x.open=true));const original=await page.locator('.lc-root').innerText();await capture(page,'ux17',id,'B');assert.equal(await page.locator('.lc-root').innerText(),original);
+   await go('learning?lesson='+id,'.lc-top h1');await page.locator('[data-lc-chapter="source"]').click();const original=await page.locator('.lc-root').innerText();await capture(page,'ux17',id,'B');assert.equal(await page.locator('.lc-root').innerText(),original);
   }
  });
  await check('ux18',async()=>{

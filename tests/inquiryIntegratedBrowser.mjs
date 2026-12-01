@@ -85,7 +85,7 @@ try{
   if(lang==='en'&&await page.locator('.lc-root').getAttribute('lang')!=='en'){await go('#/settings','[data-settings-v2]');const languageButton=page.locator('[data-settings-language=en]');await languageButton.locator('xpath=ancestor::details').evaluate(el=>{el.open=true});await languageButton.click();await page.waitForFunction(()=>document.documentElement.lang==='en');await go('#/learning','.lc-root');}
   assert.equal(await page.locator('.lc-root').getAttribute('lang'),lang);
   assert.equal(await page.locator('[data-lc-open]').count(),17);assert.equal((await canonical()).count,0);
-  await page.locator('[data-lc-open="pace-basics"]').click();await page.locator('[data-lc-answer="practice"]').first().click();assert.equal((await canonical()).count,0);assert.deepEqual(await notes(),[]);
+  await page.locator('[data-lc-open="pace-basics"]').click();await page.locator('.atlas-chapters [data-lc-chapter="1"]').click();await page.locator('[data-lc-answer="practice"]').first().click();assert.equal((await canonical()).count,0);assert.deepEqual(await notes(),[]);
   const first=await save('2026-10-18',5,0),second=await save('2026-10-21',4,null),raw=(await canonical()).raw;
   await go('#/result?record='+encodeURIComponent(first)+'&view=compare','.rv4-grid');
   const resultTabs=page.locator('.rv4-mobile-tabs [data-tab]');
@@ -104,7 +104,7 @@ try{
   await go(await href('felt-fatigue',first),topic('felt-fatigue'));assert.equal(await state(),'ready');assert.match(await page.locator('.xc-evidence').innerText(),/\b0\b/);
   await go(await href('distance-time-pace',second),topic('distance-time-pace'));assert.equal(await state(),'ready');assert.match(await page.locator('.xc-evidence').innerText(),/4\.00/);assert.ok(!(await page.locator('body').innerText()).includes(markers.edited));
   await page.locator('[data-xc-action="record"]').click();await page.locator('[data-unlink]').click();await page.waitForFunction(()=>document.querySelector('.xc-evidence')?.dataset.xcState==='none');assert.doesNotMatch(page.url(),/record=/);
-  await page.locator('[data-xc-lesson="pace-basics"]').click();await page.locator('.lc-root').waitFor();await page.locator('[data-lc-explore]').click();await page.locator('.xc-root').waitFor();assert.equal(await state(),'none');
+  await page.locator('[data-xc-lesson="pace-basics"]').click();await page.locator('.lc-root').waitFor();await page.locator('.atlas-chapters [data-lc-chapter="2"]').click();await page.locator('[data-lc-explore]').click();await page.locator('.xc-root').waitFor();assert.equal(await state(),'none');
   await go(await href('felt-fatigue','run-v1-33333333-3333-4333-8333-333333333333'),topic('felt-fatigue'));assert.equal(await state(),'missing');assert.equal(await page.locator('[data-xc-action="note"]').isDisabled(),true);await extra('missing-record','[data-xc-action="record"]');
   // P08: use the real annotation writer, then explicitly reveal only that exact run.
   const laterBody='P08-LATER-BODILY-OBSERVATION';
