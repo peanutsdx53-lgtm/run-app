@@ -61,7 +61,7 @@ try{
  const openTopic=async(id)=>{
   if(await explorationCheck.locator('[data-xc-action="catalog"]').count())await explorationCheck.locator('[data-xc-action="catalog"]').click();
   const item=explorationCheck.locator('[data-xc-topic="'+id+'"]').first();
-  await item.locator('xpath=ancestor::details').evaluate(el=>{el.open=true});await item.click();
+  assert.ok(await item.isVisible(),'topic is directly accessible from the catalogue');await item.click();
   await explorationCheck.locator('[data-xc-article="'+id+'"]').waitFor();
   assert.equal(await explorationCheck.locator('.xc-evidence').getAttribute('data-xc-state'),'none','fresh visitor has no selected record');
  };
@@ -69,7 +69,7 @@ try{
  await openTopic('slope-running');
  await explorationCheck.locator('[data-xc-choice="2"]').click();
  assert.equal(await explorationCheck.locator('[data-xc-choice="2"]').getAttribute('aria-pressed'),'true');
- assert.match(await explorationCheck.locator('.xc-triptych .is-selected').innerText(),/下り/);
+ assert.equal(await explorationCheck.locator('[data-atlas-slope-grade] .atlas-share-band').getAttribute('data-atlas-share-source'),'example');assert.match(await explorationCheck.locator('[data-xc-choice="2"]').innerText(),/下り/);assert.equal(await explorationCheck.locator('.xc-slope-result').count(),3);assert.match(await explorationCheck.locator('.xc-slope-result').first().innerText(),/約15%大きい/);
  await explorationCheck.locator('[data-xc-lesson="slope-body"]').click();
  await explorationCheck.locator('.lc-article').waitFor();
  await explorationCheck.locator('.atlas-chapters [data-lc-chapter="1"]').click();await explorationCheck.locator('[data-lc-set="angle"][data-value="0"]').click();
