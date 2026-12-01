@@ -10,10 +10,12 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 import {dictionaryKeys,installDictionaryObservation,summarizeDictionaryObservations} from './dictionaryRuntimeObservation.mjs';
+import {CONTENT} from '../ui/explorationContent.js';
+import {LESSON_CONTENT} from '../ui/learningContent.js';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
-const auditWidth=Number(process.env.RUNLOAD_ENGLISH_AUDIT_WIDTH||390);
-if(![320,375,390,414,768,1024,1440].includes(auditWidth))throw Error('English audit: unexpected width');
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const auditWidth=Number(process.env.RUNNING_APP_ENGLISH_AUDIT_WIDTH||390);
+if(![320,360,375,390,414,430,768,1024,1440].includes(auditWidth))throw Error('English audit: unexpected width');
 const font200=process.env.RUNLOAD_ENGLISH_FONT200==='1';
 const captureAll=process.env.RUNLOAD_STAGE7_CAPTURE_ALL==='1';
 const out=resolve(root,'audit-output','english-surface-'+engine+'-'+auditWidth+(font200?'-font200':''));
@@ -149,8 +151,8 @@ async function record(page,screen,route,selector){
     overflowX:c.overflowX,fontSize:c.fontSize,gridColumns:c.gridTemplateColumns};
   };
   const suspectSelectors=['html','body','#app','.app-shell','.main-frame','.main-content',
-   '.record-v3','.rv-head','.rv-screen-help','.rv4-page','.lr-root','.lr-lesson','.lr-page-heading',
-   '.lr-screen-help','.lr-chapter'];
+   '.record-v3','.rv-head','.rv-screen-help','.rv4-page','.lc-root','.lc-article','.lc-top',
+   '.lc-top .rl-screen-help','.lc-panel'];
   const layoutDiagnostics=Object.fromEntries(suspectSelectors.map(key=>[key,frame(document.querySelector(key))]));
   const internalScroll=[...document.body.querySelectorAll('*')].filter(el=>{
     return el.clientWidth>0&&el.scrollWidth>el.clientWidth+4&&
@@ -192,8 +194,8 @@ try{
  const ctx=await browser.newContext({viewport:{width:auditWidth,height:auditWidth===1440?900:844},reducedMotion:'reduce',serviceWorkers:'block'});
  await ctx.addInitScript(installDictionaryObservation,dictionaryKeys);
  await ctx.addInitScript(()=>{
-  localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'en'}));
-  localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({textSize:'standard',motion:'system',language:'en'}));
+  localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'en'}));
+  localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({textSize:'standard',motion:'system',language:'en'}));
  });
  const page=await ctx.newPage();page.on('pageerror',e=>scriptErrors.push(e.message));
  await page.goto(host+'home',{waitUntil:'networkidle'});
@@ -226,10 +228,10 @@ try{
  await record(page,'S08','', '[data-record-review]');
  await record(page,'S09','result?record='+encodeURIComponent(id),'#activity-result');
  await record(page,'S10','history','#activity-history');
- await record(page,'S11','exploration-tree','[data-experience-v3]');
- await record(page,'S12','exploration-tree?category=06&topic='+encodeURIComponent('ウォームアップ'),'.ex-observation-guide');
- await page.locator('.ex-learning [data-ex-action="note"]').click();
- await record(page,'S13','', '.ex-dialog');
+ await record(page,'S11','exploration-tree','.xc-root');
+ await record(page,'S12','exploration-tree?category=06&topic='+encodeURIComponent('ウォームアップ'),'.xc-article');
+ await page.locator('[data-xc-action="note"]').click();
+ await record(page,'S13','', 'dialog[data-inquiry-dialog]');
  await record(page,'S14','condition','#condition-journey');
  await record(page,'S15','consultation','#consultation-root');
  await record(page,'S16','settings','[data-settings-v2]');
@@ -243,8 +245,8 @@ try{
  await page.evaluate(()=>{document.documentElement.style.fontSize='';});
  // The previous screen audit omitted the learning CATALOGUE, where
  // generated checklist counts and course-number subtitles were left in Japanese.
- await record(page,'LEARNING-CATALOG','learning','#learning-root .lr-catalog');
- await record(page,'LEARNING-LESSON','learning?lesson=pace-basics','.lr-lesson');
+ await record(page,'LEARNING-CATALOG','learning','#learning-root .lc-catalog');
+ await record(page,'LEARNING-LESSON','learning?lesson=pace-basics','.lc-article');
  await ctx.close();
  const mainReports=reports.filter(x=>/^S\d\d$/.test(x.screen));
  assert.equal(mainReports.length,19,'all 19 active screen states must be observed');
@@ -253,7 +255,13 @@ try{
  assert.equal(reports.some(x=>x.screen==='LEARNING-LESSON'),true,'learning detail is a mandatory English surface');
  assert.deepEqual(scriptErrors,[],'browser JavaScript exceptions');
  assert.ok(reports.some(r=>r.dictionaryObservation.common.includes('ホーム')),'dictionary monitor must observe a canonical navigation key');
- assert.ok(reports.some(r=>r.dictionaryObservation.redesign.length>0),'dictionary monitor must observe Explore redesign keys');
+ // These views render English directly, not through the retired Japanese-key
+ // translation path. Check the actual selected article and lesson in the
+ // monitor, while retaining the legacy dictionary inventory in the report.
+ const warmup=CONTENT['practice-warmup'];
+ const pace=LESSON_CONTENT.find(x=>x.id==='pace-basics');
+ for(const key of [warmup.title[1],warmup.question[1]])assert.ok(reports.find(r=>r.screen==='S12').dictionaryObservation.inquiry.includes(key),'direct inquiry monitor must observe the selected article: '+key);
+ for(const key of [pace.title[1],pace.question[1]])assert.ok(reports.find(r=>r.screen==='LEARNING-LESSON').dictionaryObservation.learning.includes(key),'direct learning monitor must observe the selected lesson: '+key);
  const leftover=reports.flatMap(entry=>entry.remaining.map(text=>entry.screen+': '+text));
  assert.deepEqual(leftover,[],'all inspected visible English UI must be translated, excluding legal originals and user text');
  const cardOverlaps=reports.flatMap(entry=>entry.cardTextOverflow.map(hit=>({screen:entry.screen,...hit})));
@@ -268,7 +276,7 @@ try{
  assert.deepEqual(brokenNav,[],'English mobile nav labels must not split into fragments or overflow their targets');
 }finally{
  const summary={engine,width:auditWidth,font200,scope:'English displayed copy inventory; Japanese legal original and user-authored data excluded',observed:reports.length,byScreen:reports,errors:scriptErrors,
-  dictionaryObservationScope:'Exact known keys seen in DOM or mutation old values; not branch coverage or proof of dead code. No arbitrary user text retained.',
+  dictionaryObservationScope:'Exact known legacy keys and scoped directly rendered English title/question strings seen in DOM or mutation old values; not branch coverage or proof of dead code. No arbitrary user text retained.',
   dictionaryObservation:summarizeDictionaryObservations(reports.map(r=>r.dictionaryObservation)),
   totalUntranslated:reports.reduce((sum,x)=>sum+x.remaining.length,0),
   totalCardOverlaps:reports.reduce((sum,x)=>sum+x.cardTextOverflow.length,0),

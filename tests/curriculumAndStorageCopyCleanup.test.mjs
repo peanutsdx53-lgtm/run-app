@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {LEARNING_COURSES} from '../ui/learningExperience.js';
+import {LESSON_CONTENT} from '../ui/learningContent.js';
+import {markup} from './learningCurrentContract.mjs';
 import {translateUiText} from '../ui/englishUi.js';
 import {openAnnotationStore} from '../ui/annotationStore.js';
 import {readCanonical} from '../ui/manualRunCanonical.js';
@@ -153,10 +154,11 @@ const pairs=[
  ]
 ];
 test('only available curriculum courses remain, with no unreleased translations',()=>{
- assert.deepEqual(LEARNING_COURSES.map(c=>c.id),['data','movement','fatigue']);
- assert.ok(LEARNING_COURSES.every(c=>c.ready));
- const dictionary=readFileSync(new URL('../ui/englishCurriculumPace.js',import.meta.url),'utf8');
- for(const phrase of ['走行条件と生活','研究と数字の読み方','変化と過去比較','走行経験を捉える視点','運動の基礎と個人差'])assert.ok(!dictionary.includes('"'+phrase+'":'));
+ assert.equal(LESSON_CONTENT.length,17);
+ assert.equal(new Set(LESSON_CONTENT.map(c=>c.group)).size,5);
+ for(const lang of ['ja','en'])assert.equal((markup(null,lang).match(/data-lc-open=/g)||[]).length,17);
+ const dictionary=readFileSync(new URL('../ui/learningContent.js',import.meta.url),'utf8');
+ for(const phrase of ['走行条件と生活','研究と数字の読み方','変化と過去比較','走行経験を捉える視点','運動の基礎と個人差'])assert.ok(!LESSON_CONTENT.some(x=>x.title[0]===phrase),phrase);
 });
 test('revised storage and source messages have exact bilingual translations',()=>{
  for(const [,ja,en] of pairs)assert.equal(translateUiText(ja),en,ja);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {EXPLORE_GROUPS} from '../ui/explorationRedesign.js';
+import {GROUPS as EXPLORE_GROUPS} from '../ui/explorationCatalog.js';
 
 const source=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const condition=source('ui/homeExperience.css');
@@ -44,7 +44,7 @@ test('retired mental styling is absent; current condition styling remains cached
  assert.doesNotMatch(html+precache,/mentalExperience\.css/);
  assert.match(html,/homeExperience\.css\?v=/);
  assert.match(precache,/\.\/ui\/homeExperience\.css/);
- assert.match(precache,/runload-ui-next-shell-20261129-gps-controls-v1/);
+ assert.match(precache,/running-app-ui-shell-20261201-atlas-v2/);
 });
 
 

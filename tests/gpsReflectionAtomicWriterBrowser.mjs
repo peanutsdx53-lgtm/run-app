@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const server=createServer(async(req,res)=>{
  try{
   const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);

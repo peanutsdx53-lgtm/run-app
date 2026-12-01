@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 import {FIRST_USE_STEPS} from '../ui/firstUseExperience.js';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const out=resolve(root,'audit-output','ux05-intro-home-'+engine);
 await mkdir(out,{recursive:true});
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
@@ -28,8 +28,10 @@ const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
 const base='http://127.0.0.1:'+server.address().port+'/#/home';
 const english=['Display Language','Terms and Privacy','Recording and Reflection','Record Activity','Review Results','History and Condition','Explore and Share Information','Profile'];
 const report=[];
+const gapWidth=Number(process.env.P09_GAP_WIDTH||0);
+assert.ok(!gapWidth||[360,375,414,430].includes(gapWidth),'invalid P09 gap width');
 try{
- for(const lang of ['ja','en'])for(const width of [320,390,768,1440])for(const zoom of [100,200]){
+ for(const lang of ['ja','en'])for(const width of gapWidth?[gapWidth]:[320,390,768,1440])for(const zoom of gapWidth?[100]:[100,200]){
   const context=await browser.newContext({viewport:{width,height:width===1440?900:844},serviceWorkers:'block',reducedMotion:'reduce'});
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -82,7 +84,7 @@ try{
    }
    if(step>=2&&step<=6)assert.equal(await page.locator('[data-onboard-skip-guide]').count(),1,'optional guide skip retained');
    steps.push({step:step+1,...sample});
-   if(zoom===200&&(step===0||step===1||step===6||step===7)&&(width===320||width===390||width===1440))
+   if(gapWidth||(zoom===200&&(step===0||step===1||step===6||step===7)&&(width===320||width===390||width===1440)))
     await page.screenshot({path:resolve(out,engine+'-'+lang+'-'+width+'-step'+(step+1)+'.png'),animations:'disabled',fullPage:false});
    if(step<7)await page.locator('[data-onboard-next]').click();
   }
@@ -153,13 +155,13 @@ try{
 
   }
   assert.match(await page.locator('.hx-condition-empty').innerText(),lang==='en'?/Missing Days Are Not Treated as Zero Hours/:/未記録日は0時間として扱いません/);
-  if(zoom===200&&(width===320||width===390||width===1440))
+  if(gapWidth||(zoom===200&&(width===320||width===390||width===1440)))
    await page.screenshot({path:resolve(out,engine+'-'+lang+'-'+width+'-home.png'),animations:'disabled',fullPage:false});
   assert.deepEqual(errors,[],'uncaught app script errors');
   report.push({engine,lang,width,zoom,steps,homeEmpty:true,editLabel:true,legalConsentChecked:true,errors});
   await context.close();
  }
- assert.equal(report.length,16);
+ assert.equal(report.length,gapWidth?2:16);
  await writeFile(resolve(out,'onboarding-home-matrix.json'),JSON.stringify({engine,conditions:report.length,onboardingStates:report.length*8,results:report},null,2));
  console.log('UX05 FIRST USE & HOME PASS '+JSON.stringify({engine,conditions:report.length,onboardingStates:report.length*8}));
 }finally{

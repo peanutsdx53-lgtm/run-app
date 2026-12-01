@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gaitPage,gaitValidation} from '../ui/gaitExperience.js';
-import {mountLearning} from '../ui/learningExperience.js';
+import {markup} from './learningCurrentContract.mjs';
+import {LESSON_IDS} from '../ui/learningContentView.js';
 import {ENGLISH_SURFACE_REMAINDERS} from '../ui/englishSurfaceRemainders.js';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -31,17 +32,12 @@ test('changing option visual order does not affect running/walking input validit
  assert.equal(gaitValidation({...plainDraft,runningFormat:'CONTINUOUS_RUN'}).valid,true);
 });
 
-test('Learning catalogue has a left back-to-Home and lesson headers back to Learning',()=>{
- const host={innerHTML:''};
- mountLearning(host,new URLSearchParams());
- assert.match(host.innerHTML,/class="lr-page-heading"><a class="lr-page-back" href="#\/home" aria-label="ホームに戻る">‹<\/a><h1>学習<\/h1>/);
- const code=read('ui/learningExperience.js');
- assert.match(code,/backHref=isLesson\?'#\/learning':'#\/home'/);
- assert.match(code,/if\(selected\)scope\.querySelector\(':scope > \.lr-back'\)\?\.remove\(\)/);
- assert.equal(ENGLISH_SURFACE_REMAINDERS['学習の一覧へ戻る'],'Back to Learning');
- const css=read('ui/buttonContrastSystem.css');
- assert.match(css,/\.lr-root \.lr-page-heading>\.lr-page-back/);
- assert.match(css,/grid-template-columns:44px minmax\(0,1fr\) 44px/);
+test('Learning catalogue has a left back-to-Home and every lesson header back to Learning',()=>{
+ for(const lang of ['ja','en']){
+  const html=markup(null,lang);assert.match(html,/class="lc-back"\s+href="#\/home" aria-label="[^"]+"/);assert.equal((html.match(/class="lc-back"/g)||[]).length,1);
+  for(const id of LESSON_IDS){const page=markup(id,lang);assert.match(page,/class="lc-back" data-lc-home href="#\/learning" aria-label="[^"]+"/);assert.equal((page.match(/class="lc-back"/g)||[]).length,1);}
+ }
+ const css=read('ui/learningContentView.css');assert.match(css,/grid-template-columns:44px minmax\(0,1fr\) 44px/);assert.match(css,/\.lc-root \.lc-back\{[^}]*width:44px;height:44px/);
 });
 
 test('Body button family uses the shared typeface and intentional weight hierarchy',()=>{
@@ -56,19 +52,19 @@ test('Body button family uses the shared typeface and intentional weight hierarc
 test('current bilingual mobile assets are versioned and cached consistently',()=>{
  const index=read('index.html'),app=read('app.js'),sw=read('sw.js'),
   english=read('ui/englishUi.js');
- const v='20261122-record-return-v1',previous='20261122-gait-learning-type-v1',shell='20261129-gps-controls-v1',cacheGeneration='20261129-gps-controls-v1',resultVersion='20261123-ux11-result-source-v1';
+ const v='20261122-record-return-v1',previous='20261122-gait-learning-type-v1',shell='20261201-atlas-v2',cacheGeneration='20261201-atlas-v2',resultVersion='20261123-ux11-result-source-v1';
  for(const [content,asset] of [
-  [index,'buttonContrastSystem.css?v=20261129-gps-controls-v1'],
-  [index,'app.js?v=20261129-gps-controls-v1'],
+  [index,'buttonContrastSystem.css?v=20261201-atlas-v2'],
+  [index,'app.js?v=20261201-atlas-v2'],
   [index,'ui/recordReturnActions.css?v=20261123-ux09-environment-states-v1'],
   [app,'gaitExperience.js?v=20261126-cleanup-v5'],
-  [app,'learningExperience.js?v=20261126-cleanup-v5'],
-  [app,'englishUi.js?v=20261129-gps-controls-v1'],
+  [app,'inquiryIntegration.mountLearn('],
+  [app,'englishUi.js?v=20261201-p09-history-date-v4'],
   [english,'englishSurfaceRemainders.js?v=20261125-ux16-19-batch-v1-readable-history-daily-only'],
-  [sw,'runload-ui-next-shell-'+cacheGeneration],
-  [sw,'ui/learningExperience.js?v=20261126-cleanup-v5'],
+  [sw,'running-app-ui-shell-'+cacheGeneration],
+  [sw,'ui/learningContentView.js'],
   [sw,'ui/gaitExperience.js?v=20261126-cleanup-v5'],
-  [sw,'ui/buttonContrastSystem.css?v=20261129-gps-controls-v1']
+  [sw,'ui/buttonContrastSystem.css?v=20261201-atlas-v2']
  ])assert.ok(content.includes(asset),'missing current version '+asset);
  assert.doesNotMatch(app,/localStorage\.clear\(\)/);
 });

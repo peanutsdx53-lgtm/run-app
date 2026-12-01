@@ -1,90 +1,77 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {makeUi,render,saveNote,LEARNING_TOPICS,EXPLORATION_NOTE_KEY,catalogCards} from '../ui/explorationExperience.js';
-import {EXPLORATION_DRAFT_GUIDES} from '../ui/explorationTopicGuides.js';
-import {EXPLORE_THEMES,EXPLORE_LEGACY,EXPLORE_GROUPS,themeFor,availableViews,ENGLISH_EXPLORE_REDESIGN} from '../ui/explorationRedesign.js';
+import {CONTENT,THEMES} from '../ui/explorationContent.js';
+import {GROUPS,THEME_LABELS,LESSON_LABELS} from '../ui/explorationCatalog.js';
+import {EXPLORE_LEGACY} from '../ui/inquiryTopics.js';
+import {mountExplorationContent,lessonLinks} from '../ui/explorationContentView.js';
+import {projectEvidence} from '../ui/explorationEvidenceView.js';
+import {recommendTopics,inquiryHref,parseInquiryRoute} from '../ui/inquiryIntegration.js';
+import {makeUi,saveNote,editNote,deleteNote,EXPLORATION_NOTE_KEY} from '../ui/inquiryNotes.js';
+import {markup,integratedMarkup,manualId,manualRef,manualRecord,manualReads,gpsFixture} from './inquiryCurrentContract.mjs';
 import {translateUiText} from '../ui/englishUi.js';
-import {runningJointDiagram,paceDiagram,runningPhaseDiagram} from '../ui/explorationDiagrams.js';
-const raw=readFileSync(new URL('../app.js',import.meta.url),'utf8');
-const categories=[...raw.matchAll(/\{id:"(0[1-7])",name:"([^"]+)",color:[^\n]+?topics:\[(.*?)\]\}/g)].map(m=>({id:m[1],name:m[2],topics:[...m[3].matchAll(/"([^"]+)"/g)].map(x=>x[1])}));
-const ctx={categories,draft:{},conditions:{entries:[]},manualRuns:{ok:true,records:[]}};
-const memory=()=>{const m=new Map();return{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}};
-test('4 groups and 12 main themes cover all 27 actual legacy views exactly, without changing persistent IDs',()=>{
- assert.equal(EXPLORE_GROUPS.length,4);assert.equal(Object.keys(EXPLORE_THEMES).length,12);assert.equal(availableViews(categories).length,27);
- const expected={...LEARNING_TOPICS,...Object.fromEntries(Object.entries(EXPLORATION_DRAFT_GUIDES).map(([k,v])=>[k,v.id]))};
- assert.deepEqual(Object.fromEntries(Object.entries(EXPLORE_LEGACY).map(([k,v])=>[k,v.id])),expected);
- for(const id of Object.keys(EXPLORE_THEMES))assert.equal(Object.values(EXPLORE_LEGACY).filter(v=>v.main===id&&v.default).length,1);
- assert.equal((catalogCards(categories).match(/data-ex-main=/g)||[]).length,12);
-});
-test('each actual view displays knowledge, limits and one optional note/consultation entry; sources have no outbound links',()=>{
- for(const cat of categories)for(const topic of cat.topics){
- const theme=themeFor(cat.id,topic),ui=makeUi(memory());Object.assign(ui,{selected:cat.id,topic});const html=render(ui,ctx);
- for(const phrase of [theme.question[0],theme.insight[0],theme.review[0],theme.consider[0],theme.limit[0]])assert.ok(html.includes(phrase),cat.id+' '+topic+' '+phrase);
- assert.equal((html.match(/class="ex-inquiry-start"/g)||[]).length,1);
- assert.equal((html.match(/data-ex-action="note"/g)||[]).length,1);
- assert.equal((html.match(/data-ex-consultation href=/g)||[]).length,1);
- assert.doesNotMatch(html,/href="https?:|data-ex-action="learn-help"/);
- assert.equal(ENGLISH_EXPLORE_REDESIGN[theme.insight[0]],theme.insight[1]);
- assert.equal(ENGLISH_EXPLORE_REDESIGN[theme.limit[0]],theme.limit[1]);
- if(theme.sources.length){const kind=theme.main==='A1'?'calculation':['A2','D2'].includes(theme.main)?'design':theme.main==='A3'?'model':'research';assert.ok(html.includes('data-ex-source-kind="'+kind+'"')); for(const source of theme.sources)assert.ok(html.includes(source[0]));}else assert.match(html,/観察の視点/);
+const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
+const memory=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k),map:m}};
+const select=(ui,id)=>{[ui.selected,ui.topic]=Object.keys(EXPLORE_LEGACY).find(k=>EXPLORE_LEGACY[k].id===id).split('|');return ui;};
+const ids=Object.keys(CONTENT),count=(s,re)=>(s.match(re)||[]).length;
+const ctx={ref:manualRef(1),reads:manualReads};
+const get=(m,k)=>m.rows.find(r=>r.label[0]===k)?.value;
+function search(query,language='ja'){
+ const handlers={},host={innerHTML:'',addEventListener:(k,f)=>handlers[k]=f,removeEventListener(){},querySelector(){return null}};
+ const v=mountExplorationContent(host,{language});const target={value:query,matches:s=>s==='[data-xc-search]'};
+ handlers.input({target});handlers.keydown({target,type:'keydown',key:'Enter',isComposing:false,preventDefault(){}});return host.innerHTML;
+}
+
+test('four groups, twelve themes, exact 27 stored IDs and no duplicate topic buttons',()=>{assert.equal(GROUPS.length,4);assert.equal(Object.keys(THEMES).length,12);assert.deepEqual(ids.slice().sort(),Object.values(EXPLORE_LEGACY).map(x=>x.id).sort());for(const [k,v] of Object.entries(EXPLORE_LEGACY)){assert.equal(CONTENT[v.id].title[0],k.split('|')[1]);assert.equal(CONTENT[v.id].theme,v.main);}for(const lang of ['ja','en']){const h=markup(null,{},lang);for(const id of ids)assert.equal(count(h,new RegExp('data-xc-topic="'+id+'"','g')),1);}});
+test('all existing note IDs survive save and reload, original text unchanged',()=>{for(const id of ids){const s=memory(),u=select(makeUi(s),id);assert.ok(saveNote(u,'本人の言葉').ok);const raw=s.getItem(EXPLORATION_NOTE_KEY);assert.equal(makeUi(s).notes[0].topicId,id);assert.match(integratedMarkup(id,{raw,memories:true,language:'en'}).dialog,/本人の言葉/);assert.equal(s.getItem(EXPLORATION_NOTE_KEY),raw);}});
+test('position and gait diagrams remain explanatory and not measured load',()=>{const body=markup('body-movement'),slope=markup('slope-running'),phase=markup('body-posture');assert.match(body,/data-xc-region=/);assert.match(slope,/data-atlas-slope-grade/);assert.match(slope,/data-atlas-share-source="example"/);for(const id of ['body-movement','slope-running','body-posture'])assert.match(markup(id,{},'en'),/not|cannot|does not/i);assert.doesNotMatch(phase,/あなたの負荷/);});
+test('body observation recommends body movement without inferring fatigue or pain',()=>{const reads={MANUAL:{ok:true,records:[{...manualRecord(1),draft:{bodyObservation:'本人の記述'}}]}};const r=recommendTopics(manualRef(1),reads).map(x=>x.id);assert.deepEqual(r,['distance-time-pace','body-movement']);});
+test('fatigue-related shared messages preserve plain copy and translation',()=>{for(const [ja,en] of [['運動前の疲労感','Fatigue Before Activity'],['運動後の疲労感','Fatigue After Activity'],['運動前後の疲労感','Before/After Fatigue'],['手入力の疲労感は結果画面から訂正してください','Correct manually entered fatigue in Results.'],['疲労感は0〜10の整数です','Fatigue must be a whole number from 0 to 10.'],['疲労感は0〜10の整数で入力してください','Enter fatigue as a whole number from 0 to 10.']])assert.equal(translateUiText(ja),en);});
+
+// Preserve the formal pre-redesign boundary: inquiry citations identify sources,
+// but navigation to external research sites belongs to the separate learning area.
+test('all 27 inquiry articles retain source details without outbound navigation in either language',()=>{
+ for(const id of ids)for(const lang of ['ja','en']){
+  const h=markup(id,{},lang);
+  const sources=h.match(/<details class="xc-sources">[\s\S]*?<\/details>/)?.[0];
+  assert.ok(sources,id+' '+lang+' source details');
+  assert.equal(count(sources,/<li>/g),CONTENT[id].sources.length+(CONTENT[id].sources.includes('R')?1:0),id+' source entries');
+  assert.doesNotMatch(h,/href=["']https?:\/\//i,id+' '+lang+' external navigation');
+  assert.doesNotMatch(sources,/<a\b/i,id+' '+lang+' external citation anchor');
+  assert.match(h,/data-xc-action="note"/);
+  assert.match(h,/data-ex-consultation href="#\/consultation/);
  }
-});
-test('existing IDs, note data and voluntary saves are retained for all views',()=>{
- for(const v of availableViews(categories)){
- const s=memory(),ui=makeUi(s);Object.assign(ui,{selected:v.category,topic:v.topic});assert.equal(saveNote(ui,'本人の言葉').ok,true);const before=s.getItem(EXPLORATION_NOTE_KEY);const reopened=makeUi(s);Object.assign(reopened,{selected:v.category,topic:v.topic});assert.match(render(reopened,ctx),/本人の言葉/);assert.equal(reopened.notes[0].topicId,v.id);assert.equal(s.getItem(EXPLORATION_NOTE_KEY),before);
- }
-});
-test('new English copy is scoped to Explore and never translates authored text',()=>{
- const e={closest:s=>s==='.ex-page',matches:()=>false};
- const text=EXPLORE_THEMES.B2.title[0];assert.equal(translateUiText(text,{element:e}),EXPLORE_THEMES.B2.title[1]);
- assert.equal(translateUiText(text,{element:{closest:s=>s==='[data-user-authored]',matches:()=>false}}),text);
- assert.equal(translateUiText('上りの動き'),'Uphill Movement');
-});
-test('diagram encodes position rather than intensity, and pace example uses unequal bar heights for unequal split durations',()=>{
- for(const mode of ['up','down','flat']){const h=runningJointDiagram(mode);assert.match(h,/負荷の強さを示すものではありません/);assert.equal((h.match(/r="5\.4"/g)||[]).length,3);}
- const h=paceDiagram();for(const n of [35,42,49])assert.ok(h.includes('--bar:'+n+'px'));
+ // Bibliographic identifiers remain readable/copyable without a hyperlink.
+ for(const [id,identifier] of [['slope-running','10.1111/sms.14570'],['course-surface','10.1080/14763141.2023.2236058'],['felt-fatigue','10.1186/s40798-026-01108-8'],['felt-fatigue','10.1007/s40279-017-0711-5'],['course-weather','www.wbgt.env.go.jp/wbgt_lp.php']])for(const lang of ['ja','en'])assert.ok(markup(id,{},lang).includes(identifier),id+' '+identifier);
 });
 
-test('additional diagrams are examples, with no personal load or generated conclusion',()=>{const diagram=runningPhaseDiagram();assert.equal((diagram.match(/class="ex-phase-svg"/g)||[]).length,2);assert.match(diagram,/接地している脚/);assert.match(diagram,/地面を離れた脚/);assert.match(diagram,/関節角度や負荷を測定した図ではありません/);});
-test('a general learning entry cannot disclose a saved run or daily record even when supplied to the renderer',()=>{const ui=makeUi(memory());Object.assign(ui,{selected:'01',topic:'距離・時間・ペース'});const html=render(ui,{...ctx,learningEntry:true,manualRuns:{ok:true,records:[{id:'private-run',source:'manual',type:'run',schema:2,date:'2026-10-05',distanceKm:99,durationSeconds:9000}]},conditions:{entries:[{date:'2026-10-06',sleepMinutes:333,sleepSource:'duration',feeling:'PRIVATE-LIFE'}]}});assert.match(html,/走行は未選択です/);assert.doesNotMatch(html,/private-run|2026-10-05|2026-10-06|PRIVATE-LIFE|99\.00 km/);});
-
-test('catalog resolves all 27 legacy perspectives in Japanese and English without duplicating primary themes',()=>{
- const element={closest:s=>s==='.ex-page',matches:()=>false};
- for(const v of availableViews(categories)){
-  for(const query of [v.topic,translateUiText(v.topic,{element})]){
-   const html=catalogCards(categories,query);
-   const tag=`data-ex-category="${v.category}" data-ex-pick-topic="${v.topic}" data-ex-main="${v.main}"`;
-   assert.ok(html.includes(tag),query+' must lead to '+v.id);
-   assert.equal((html.match(new RegExp('data-ex-main="'+v.main+'"','g'))||[]).length,1,query+' duplicate primary theme');
+test('general learning-origin inquiry does not disclose supplied runs, daily entries or notes until explicitly selected',()=>{
+ const record={...manualRecord(1),date:'2026-10-05',distanceKm:99,durationSeconds:9000,draft:{activityGait:'RUNNING',bodyObservation:'PRIVATE-BODY-P11'}};
+ const reads={MANUAL:{ok:true,records:[record]},GPS_V2:{ok:true,records:[]}};
+ const conditions={canSave:true,entries:[{date:'2026-10-06',sleepMinutes:333,sleepSource:'duration',feeling:'良い',memo:'PRIVATE-LIFE-P11'}]};
+ const notes={ok:true,records:[{id:'PRIVATE-NOTE-ID',topicId:'voluntary-reflection',recordId:record.id,text:'PRIVATE-NOTE-P11',createdAt:'2026-10-05T00:00:00Z'}]};
+ const before=JSON.stringify({reads,conditions,notes});
+ for(const id of ids){
+  const route=parseInquiryRoute(inquiryHref(null,id,{entry:'learning'}));
+  assert.equal(route.ref,null);assert.equal(route.day,null);assert.equal(route.previousRef,null);
+  for(const lang of ['ja','en']){
+   const h=markup(id,{...route,reads,conditions,notes},lang);
+   assert.match(h,/data-xc-state="none"/);
+   assert.doesNotMatch(h,/PRIVATE-(?:BODY|LIFE|NOTE)|2026-10-0[56]|99\.00 km|run-v1-00000000-0000-4000-8000-000000000001/);
   }
  }
- assert.equal((catalogCards(categories,'  sLeEp  ').match(/data-ex-pick-topic="睡眠"/g)||[]).length,1);
- assert.match(catalogCards(categories,'no-matching-theme-xyz'),/ex-catalog-empty/);
+ // Positive controls: the supplied fixtures actually are readable when selected.
+ assert.match(markup('distance-time-pace',{ref:manualRef(1),reads}),/99\.00 km/);
+ assert.match(markup('life-daily',{reads,conditions,day:'2026-10-06',dayKind:'life'}),/PRIVATE-LIFE-P11/);
+ assert.match(markup('voluntary-reflection',{ref:manualRef(1),reads,notes,noteId:'PRIVATE-NOTE-ID'}),/PRIVATE-NOTE-P11/);
+ assert.equal(JSON.stringify({reads,conditions,notes}),before);
 });
 
-test('single navigation and a collapsed interpretation limit on every legacy perspective',()=>{
- for(const v of availableViews(categories)){
-  const ui=makeUi(memory());Object.assign(ui,{selected:v.category,topic:v.topic});const html=render(ui,ctx);
-  assert.equal((html.match(/data-ex-search/g)||[]).length,1);
-  assert.doesNotMatch(html,/data-ex-tab=|data-ex-topic-step=|data-ex-action="(?:toggle-map|change-area|try|know)"/);
-  assert.match(html,/<details class="ex-inquiry-details ex-reading-limit"><summary>読み取り上の注意<\/summary>/);
-  assert.doesNotMatch(html,/<details class="ex-inquiry-details ex-reading-limit"[^>]*\bopen\b/);
-  if(v.main==='B1')assert.doesNotMatch(html,/class="ex-view-switch"/);
- }
-});
-test('body note highlights the body-motion theme, not fatigue or pain by inference',()=>{
- const ui=makeUi(memory());Object.assign(ui,{selected:'02',topic:'足・膝・股関節'});
- const html=render(ui,{...ctx,draft:{bodyObservation:'本人が入力したメモ'}});
- const row=topic=>html.match(new RegExp('<button[^>]*data-ex-topic="'+topic+'"[^>]*>[\\s\\S]*?<\\/button>'))?.[0];
- assert.match(row('足・膝・股関節'),/ex-related-marker/);
- assert.doesNotMatch(row('自分が感じた疲れ'),/ex-related-marker/);
- assert.doesNotMatch(row('筋肉痛・違和感'),/ex-related-marker/);
- const missing=render(ui,{...ctx,draft:{bodyObservation:'本人が入力したメモ'},focusRunId:'missing',focusRun:null});
- assert.doesNotMatch(missing,/class="ex-area-choice is-related|class="ex-related-marker"/);
-});
-
-test('fatigue-related copy uses plain language and preserves translations of validation messages',()=>{
- const phrases=[['運動前の疲労感','Fatigue Before Activity'],['運動後の疲労感','Fatigue After Activity'],['運動前後の疲労感','Before/After Fatigue'],['手入力の疲労感は結果画面から訂正してください','Correct manually entered fatigue in Results.'],['疲労感は0〜10の整数です','Fatigue must be a whole number from 0 to 10.'],['疲労感は0〜10の整数で入力してください','Enter fatigue as a whole number from 0 to 10.']];
- for(const [ja,en] of phrases)assert.equal(translateUiText(ja),en);
+test('reflection supports interruption and resumption without requiring a note or a resolved question',()=>{
+ const ja=markup('voluntary-reflection',{},'ja'),en=markup('voluntary-reflection',{},'en');
+ assert.match(ja,/中断しても.*再開/);assert.match(en,/pause.*resume/i);
+ assert.match(ja,/任意/);assert.match(en,/optional/i);
+ assert.doesNotMatch(ja,/入力必須|正解です|危険度スコア/);
+ assert.match(ja,/継続を義務にしません/);
+ assert.equal(count(ja,/data-xc-action="note"/g),1);
 });

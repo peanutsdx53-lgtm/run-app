@@ -18,7 +18,7 @@ const server=createServer(async(req,res)=>{
  }catch{res.statusCode=404;res.end('Not Found');}
 });
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
 const output=resolve(root,'audit-output','focus-ui-'+engine);
 await mkdir(output,{recursive:true});
@@ -27,7 +27,7 @@ const findings=[];
 const rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
 async function capture(page,name,lang,width){
  const info=await page.evaluate(()=>{
-  const selectors=['.hx-dialog','.hx-dialog-head','.hx-dialog-head h2','.hx-dialog-close','.hx-ach-help','.rv-head','.rv-back','.rv-course-step','.lr-root','.lr-course'];
+  const selectors=['.hx-dialog','.hx-dialog-head','.hx-dialog-head h2','.hx-dialog-close','.hx-ach-help','.rv-head','.rv-back','.rv-course-step','.lc-root','.lc-category'];
   const elements=selectors.flatMap(selector=>[...document.querySelectorAll(selector)].slice(0,8).map(e=>{
    const r=e.getBoundingClientRect();return {selector,text:(e.innerText||'').slice(0,60),left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};
   }));
@@ -44,8 +44,8 @@ try{
   for(const lang of ['ja','en']){
    const context=await browser.newContext({viewport:{width,height:width===1440?900:844},locale:lang==='ja'?'ja-JP':'en-US',reducedMotion:'reduce',serviceWorkers:'block'});
    await context.addInitScript(language=>{
-    localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language}));
-    localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({textSize:'standard',motion:'system',language}));
+    localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language}));
+    localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({textSize:'standard',motion:'system',language}));
    },lang);
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto(origin+'/#/home',{waitUntil:'networkidle'});
@@ -150,12 +150,12 @@ try{
     await capture(page,'course-help',lang,width);
    }
    await page.goto(origin+'/#/learning',{waitUntil:'networkidle'});
-   const learning=page.locator('#learning-root .lr-catalog');await learning.waitFor();
-   assert.equal(await learning.locator('.lr-course').count(),3,'three approved core lessons remain');
+   const learning=page.locator('#learning-root .lc-catalog');await learning.waitFor();
+   assert.equal(await learning.locator('.lc-category').count(),5,'five adopted lesson families');assert.equal(await learning.locator('[data-lc-open]').count(),17,'all adopted lessons remain');for(const id of ['pace-basics','running-motion-basics','effort-fatigue-recovery','record-origin-missing'])assert.equal(await learning.locator('[data-lc-open="'+id+'"]').count(),1,'existing core lesson retained');
    await capture(page,'learning',lang,width);
    if(width===390){
     await page.goto(origin+'/#/learning?lesson=pace-basics',{waitUntil:'networkidle'});
-    await page.locator('#learning-root .lr-lesson').waitFor();
+    await page.locator('#learning-root .lc-article').waitFor();
     await capture(page,'learning-lesson',lang,width);
    }
    await page.goto(origin+'/#/simulation',{waitUntil:'networkidle'});

@@ -1,10 +1,14 @@
 /** Test-only passive DOM sampling. A seen key is not proof of a translation branch;
  * a key not seen is not proof of dead code. No unknown text or input values retained. */
 import {ENGLISH_UI_TEXT} from '../ui/englishUi.js';
-import {ENGLISH_EXPLORE_UI} from '../ui/englishExploreDynamic.js';
-import {ENGLISH_EXPLORE_REDESIGN} from '../ui/explorationRedesign.js';
-export const dictionaries={common:ENGLISH_UI_TEXT,dynamic:ENGLISH_EXPLORE_UI,redesign:ENGLISH_EXPLORE_REDESIGN};
-export const dictionaryKeys=Object.fromEntries(Object.entries(dictionaries).map(([name,dict])=>[name,Object.keys(dict)]));
+import {CONTENT} from '../ui/explorationContent.js';
+import {LESSON_CONTENT} from '../ui/learningContent.js';
+export const dictionaries={common:ENGLISH_UI_TEXT};
+// The new inquiry and learning views render the selected language directly.
+// Observe only known English strings, not arbitrary record text. Keep legacy
+// dictionary observations separate: absence of a legacy key is not a failure.
+export const directKeys={inquiry:Object.values(CONTENT).flatMap(x=>[x.title[1],x.question[1]]),learning:LESSON_CONTENT.flatMap(x=>[x.title[1],x.question[1]])};
+export const dictionaryKeys={...Object.fromEntries(Object.entries(dictionaries).map(([name,dict])=>[name,Object.keys(dict)])),...directKeys};
 export function summarizeDictionaryObservations(samples,keys=dictionaryKeys){
  return Object.fromEntries(Object.entries(keys).map(([name,expected])=>{
   const seen=new Set(samples.flatMap(s=>s?.[name]||[]));
@@ -22,7 +26,8 @@ export function installDictionaryObservation(keys){
   if(!el||within(el,skip)&&!(attr&&el.matches('input,textarea')&&!within(el,'[data-user-authored],[data-legal-backdrop],.fu-doc-scroll,[contenteditable]')))return;
   const key=String(value??'').trim();if(!key)return;
   if(known.common.has(key))seen.common.add(key);
-  if(within(el,'.ex-page'))for(const n of ['dynamic','redesign'])if(known[n].has(key))seen[n].add(key);
+  if(within(el,'.xc-root[lang="en"]')&&known.inquiry?.has(key))seen.inquiry.add(key);
+  if(within(el,'.lc-root[lang="en"]')&&known.learning?.has(key))seen.learning.add(key);
  }
  const roots=new WeakSet();
  function scan(node){

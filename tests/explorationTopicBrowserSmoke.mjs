@@ -12,13 +12,13 @@ const server=createServer(async(req,res)=>{
  catch{res.statusCode=404;res.end('Not found');}
 });
 await new Promise(done=>server.listen(4196,'127.0.0.1',done));
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?webkit:chromium;
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?webkit:chromium;
 const browser=await engine.launch({headless:true});
 try{
  await mkdir(resolve(root,'screenshots'),{recursive:true});
  for(const width of [320,390,1440]){
   const context=await browser.newContext({viewport:{width,height:width===1440?900:850},deviceScaleFactor:1,reducedMotion:'reduce'});
-  await context.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await context.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const prefix=`exploration-theme-${engine===webkit?'webkit':'chromium'}-${width}`;
 
@@ -144,18 +144,18 @@ try{
   await page.locator('#ex-note').fill('次は走る前の気持ちを記録する');
   await page.locator('.ex-dialog [data-ex-action="save-note"]').click();
   await page.waitForFunction(()=>{
-   const raw=localStorage.getItem('runload-v2-exploration-notes-v1');
+   const raw=localStorage.getItem('running-app-v2-exploration-notes-v1');
    if(!raw)return false;
    try{return JSON.parse(raw)?.length===1}catch{return false}
   },null,{timeout:15000});
-  const record=await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')));
+  const record=await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')));
   assert.equal(record.length,1);assert.equal(record[0].topicId,'practice-warmup');
   await page.locator('[data-ex-action="memories"]').click();
   await page.locator('[data-ex-edit]').click();
   await page.locator('#ex-note-edit').fill('以前の問いを見直し、次は走り始める前の気持ちも記録する');
   await page.locator('[data-ex-action="save-edited-note"]').click();
-  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]')[0]?.revisions?.length===1);
-  const edited=await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1'))[0]);
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]')[0]?.revisions?.length===1);
+  const edited=await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1'))[0]);
   assert.equal(edited.id,record[0].id);
   assert.equal(edited.revisions[0].text,'次は走る前の気持ちを記録する');
   await page.locator('[data-ex-action="close"]').click();
@@ -185,7 +185,7 @@ try{
  // A general inquiry and the legacy standalone memo still work in that state.
  {
   const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
-  await context.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await context.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:4196/#/exploration-tree',{waitUntil:'networkidle'});
   const empty=await page.evaluate(async()=>{
@@ -214,10 +214,10 @@ try{
   await page.locator('#ex-note').fill('記録はまだないけれど、次回は自分の感じ方を確かめたい');
   await page.locator('.ex-dialog [data-ex-action="save-note"]').click();
   await page.waitForFunction(()=>{
-   try{return JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]').length===1;}catch{return false;}
+   try{return JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]').length===1;}catch{return false;}
   });
   const note=await page.evaluate(()=>{
-   const arr=JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]');
+   const arr=JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]');
    return arr[0]||null;
   });
   assert.ok(note,'T-005 must save a standalone note');
@@ -242,7 +242,7 @@ try{
  // legacy note bound only to the selected/current run, not the earlier one.
  {
   const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
-  await context.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await context.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   const base='http://127.0.0.1:4196/';
@@ -289,10 +289,10 @@ try{
   await page.locator('.ex-learning [data-ex-action="note"]').click();
   await page.locator('#ex-note').fill('E2：コースの条件を見直したい。理由はまだ分からない。');
   await page.locator('.ex-dialog [data-ex-action="save-note"]').click();
-  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]').length===1);
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]').length===1);
   const after=await page.evaluate(async()=>{
    const c=await import('/ui/manualRunCanonical.js');
-   const r=await c.readCanonical(),notes=JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]');
+   const r=await c.readCanonical(),notes=JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]');
    return {ok:r.ok,raw:r.raw,notes};
   });
   assert.equal(after.ok,true);

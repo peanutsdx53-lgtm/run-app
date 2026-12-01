@@ -24,7 +24,7 @@ try{
  for(const width of [320,390,430,768,1024,1440,1920]){
   const height=width>=1440?900:width>=768?1024:844;
   const ctx=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block'});
-  await ctx.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await ctx.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.goto(base+'#/home',{waitUntil:'networkidle'});
   const ids=await p.evaluate(async()=>{

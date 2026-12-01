@@ -1,4 +1,4 @@
-const KEY = "runload-v2-life-condition-v1";
+const KEY = "running-app-v2-life-condition-v1";
 const FEELINGS = Object.freeze(["とても良い","良い","ふつう","疲れ気味","良くない"]);
 export const CONDITION_KEY = KEY;
 // Daily experience labels; no score or classification.

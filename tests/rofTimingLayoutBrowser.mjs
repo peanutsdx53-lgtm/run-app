@@ -15,7 +15,7 @@ const server=createServer(async(req,res)=>{
  }catch{res.statusCode=404;res.end('missing');}
 });
 await new Promise(ok=>server.listen(4327,'127.0.0.1',ok));
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
 const dest=resolve(root,'audit-output','rof-date-layout');
 await mkdir(dest,{recursive:true});
@@ -23,7 +23,7 @@ const result=[];
 try{
  for(const width of [320,390,430,1440]){
   const context=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'});
-  await context.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await context.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   const host='http://127.0.0.1:4327/#/';
   await page.goto(host+'record',{waitUntil:'networkidle'});

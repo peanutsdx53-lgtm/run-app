@@ -3,9 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {renderFatigueInquiry} from '../ui/explorationInquiry.js';
-import {originMarkup} from '../ui/learningOriginLesson.js';
 import {createHistoryUi,renderHistory} from '../ui/historyExperience.js';
-import {mountLearning} from '../ui/learningExperience.js';
+import {markup} from './learningCurrentContract.mjs';
+import {grade} from '../ui/learningContentView.js';
+import {LESSON_CONTENT} from '../ui/learningContent.js';
 const src=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const targets=[
  ['S01','ui/firstUseExperience.js','同意'],
@@ -18,19 +19,19 @@ const targets=[
  ['S08','ui/recordReviewExperience.js','確認'],
  ['S09','ui/resultExperience.js','参考値'],
  ['S10','ui/historyExperience.js','履歴'],
- ['S11','ui/explorationExperience.js','探究'],
- ['S12','ui/explorationTopicGuides.js','question'],
- ['S13','ui/explorationExperience.js','メモ'],
+ ['S11','ui/explorationContentView.js','探究'],
+ ['S12','ui/explorationContent.js','question'],
+ ['S13','ui/explorationContentView.js','メモ'],
  ['S14','ui/conditionJourney.js','生活'],
  ['S15','ui/consultationExperience.js','相談・共有'],
  ['S16','ui/settingsExperience.js','データとプライバシー'],
  ['S17','ui/measurementExperience.js','未保存'],
  ['S19','ui/consultationExperience.js','共有レポート'],
  ['S20','ui/settingsExperience.js','文字サイズ'],
- ['L01','ui/learningExperience.js','補助教材'],
- ['L02','ui/learningMotionLesson.js','仮想'],
- ['L03','ui/learningExperience.js','回答を確認する'],
- ['L04','ui/explorationExperience.js','学習']
+ ['L01','ui/learningContentView.js','教材一覧'],
+ ['L02','ui/learningContent.js','仮想'],
+ ['L03','ui/learningContentView.js','自分で確かめる'],
+ ['L04','ui/explorationContentView.js','学習']
 ];
 test('P7 all 23 active design targets retain a source/wording entry, with cross-cutting states distinct from routes',()=>{
  assert.equal(targets.length,23);
@@ -38,18 +39,10 @@ test('P7 all 23 active design targets retain a source/wording entry, with cross-
  for(const [id,path,token] of targets)assert.ok(src(path).includes(token),id+' '+path+' '+token);
 });
 test('P7 knowledge quiz is readable and 0, no response, read error remain different states',()=>{
- const html=originMarkup();
- assert.match(html,/疲労感：0（有効な回答）/);
- assert.match(html,/疲労感：未回答（値なし）/);
- assert.match(html,/読取失敗/);
- assert.match(html,/回答0・未回答・読取失敗の保存上の区別/);
- assert.doesNotMatch(html,/ROF-J\s*=\s*null|ROF-J\s*=\s*0/);
- const host={innerHTML:''};
- mountLearning(host,new URLSearchParams(''));
- assert.match(host.innerHTML,/補助教材/);
- assert.match(src('ui/learningExperience.js'),/lr-eyebrow">知識の復習/);
- assert.doesNotMatch(src('ui/learningExperience.js'),/lr-eyebrow">REVIEW/);
+ const html=markup('record-origin-missing');assert.match(html,/疲労感0は有効な回答、未回答は値なし、読取失敗は状態が不明/);assert.match(html,/適用外の不算出も別/);assert.doesNotMatch(html,/ROF-J\s*=\s*null|ROF-J\s*=\s*0/);
+ const x=LESSON_CONTENT.find(x=>x.id==='record-origin-missing');assert.equal(grade(x.review,0).correct,false);assert.equal(grade(x.review,1).correct,false);assert.equal(grade(x.review,2).correct,true);assert.equal(grade(x.review,null),null);assert.match(html,/自分で確かめる/);assert.match(markup(null),/記録の出所と欠けている情報/);
 });
+
 test('P7 unavailable history must not be presented as an empty real account',()=>{
  const ui=createHistoryUi();ui.month='2026-10';
  const unknown=renderHistory(ui,[],{connected:false});

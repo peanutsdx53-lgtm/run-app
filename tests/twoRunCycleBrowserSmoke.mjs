@@ -7,7 +7,7 @@ import {resolve,extname,dirname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {chromium,webkit} from 'playwright';
-const engineName=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engineName=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml'};
 const server=createServer(async(req,res)=>{
@@ -22,11 +22,11 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(done=>server.listen(4175,'127.0.0.1',done));
 const browserType=engineName==='webkit'?webkit:chromium;
-const browser=await browserType.launch({headless:true,...(engineName==='chromium'&&process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+const browser=await browserType.launch({headless:true,...(engineName==='chromium'&&process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
 console.log('P0 continuity E2E engine:',engineName);
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true});
- await page.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+ await page.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
  const host='http://127.0.0.1:4175/';
  const readRuns=()=>page.evaluate(async()=>JSON.parse((await (await import('/ui/manualRunCanonical.js')).readCanonical()).raw||'null'));
  async function saveRun(date,distance,minutes,memo,gait='RUNNING'){
@@ -59,17 +59,17 @@ try{
  assert.match(await page.locator('.rv4-distance strong').innerText(),/4\.00|4 km/);
  const note='次回は距離と平均ペースの違いを確認する。結果から原因を断定しない。';
  await page.goto(host+'#/exploration-tree?record='+encodeURIComponent(firstId)+'&category=01&topic='+encodeURIComponent('距離・時間・ペース'),{waitUntil:'networkidle'});
- await page.locator('[data-ex-action="note"]').first().click();
- await page.locator('#ex-note').fill(note);
- await page.locator('[data-ex-action="save-note"]').click();
+ await page.locator('[data-xc-action="note"]').first().click();
+ await page.locator('#inquiry-save').fill(note);
+ await page.locator('dialog [data-confirm]').click();
  await page.waitForFunction(()=>{
-  const notes=JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]');
+  const notes=JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]');
   return notes.length===1&&notes[0].recordId;
  });
  await page.reload({waitUntil:'networkidle'});
- await page.locator('[data-ex-action="memories"]').click();
- assert.match(await page.locator('[data-ex-overlay]').innerText(),/次回は距離と平均ペース/);
- await page.locator('[data-ex-action="close"]').click();
+ await page.locator('[data-xc-action="memories"]').click();
+ assert.match(await page.locator('dialog[data-inquiry-dialog]').innerText(),/次回は距離と平均ペース/);
+ await page.locator('dialog [data-close]').click();
  const secondId=await saveRun('2026-10-21',5,32,'前回の問い：距離とペースを再確認した');
  assert.notEqual(firstId,secondId);
  const runs=await readRuns();
@@ -80,48 +80,20 @@ try{
  // UX-023: actual two-saved-run browser images, not only source-string checks.
  await mkdir('audit-output/p0-continuity',{recursive:true});
  await page.goto(host+'#/exploration-tree?category=01&topic='+encodeURIComponent('距離・時間・ペース'),{waitUntil:'networkidle'});
- const ux23Latest=page.locator('[data-ex-learning="distance-time-pace"]');
- await ux23Latest.waitFor();
- assert.match(await ux23Latest.locator('.ex-tool-result').innerText(),/最新の保存済み走行（手入力）/);
- assert.match(await ux23Latest.locator('.ex-tool-result').innerText(),/2026-10-21/);
- // Editorial-density redesign: provenance is still verifiable, but no longer permanently visible.
- const latestSource=ux23Latest.locator('details.ex-linked-source');
- await latestSource.waitFor();
- assert.equal(await latestSource.evaluate(el=>el.open),false,'latest-run provenance is collapsed by default');
- await latestSource.locator('summary').click();
- assert.equal(await latestSource.evaluate(el=>el.open),true,'latest-run provenance opens on demand');
- assert.match(await latestSource.innerText(),/2026-10-21 に保存した走行距離と時間に関連/);
- assert.doesNotMatch(await latestSource.innerText(),/2026-10-19 に保存した走行距離と時間に関連/,
-  'unselected latest-run provenance must not claim the earlier record');
- assert.doesNotMatch(await ux23Latest.innerText(),/関連する入力がなくても/);
- // Preserve the real viewport with fixed navigation before making a clean full-card audit capture.
+ // Deliberate design change: a general topic does not silently choose the most recent run.
+ const ux23Latest=page.locator('[data-xc-article="distance-time-pace"]');
+ await ux23Latest.waitFor();assert.equal(await page.locator('.xc-evidence').getAttribute('data-xc-state'),'none');assert.equal(await page.locator('.xc-record-context').count(),0);
+ assert.doesNotMatch(await ux23Latest.innerText(),/2026-10-21|2026-10-19/);
+ await page.locator('[data-xc-action="record"]').click();await page.locator('dialog [data-run-index]').filter({hasText:'2026-10-21'}).click();
+ await page.waitForFunction(()=>document.querySelector('.xc-record-context')?.textContent.includes('2026-10-21'));assert.match(await page.locator('.xc-evidence').innerText(),/5\.00 km/);assert.match(await page.locator('.xc-record-context').innerText(),/本人の手入力/);assert.match(page.url(),new RegExp(secondId));
  await page.screenshot({path:'audit-output/p0-continuity/'+engineName+'-UX023-two-saved-latest-viewport-390.png',fullPage:false});
- await page.locator('.mobile-nav').evaluate(el=>{el.style.position='static';el.style.bottom='auto';el.style.width='100%'});
  await ux23Latest.screenshot({path:'audit-output/p0-continuity/'+engineName+'-UX023-two-saved-latest-390.png'});
- await page.locator('.mobile-nav').evaluate(el=>{el.style.position='';el.style.bottom='';el.style.width=''});
  await page.goto(host+'#/exploration-tree?record='+encodeURIComponent(firstId)+'&category=01&topic='+encodeURIComponent('距離・時間・ペース'),{waitUntil:'networkidle'});
- const ux23Selected=page.locator('[data-ex-learning="distance-time-pace"]');
- await ux23Selected.waitFor();
- // Hash navigation can resolve before the SPA asynchronously paints the newly
- // requested record. Verify the content belongs to the requested ID first.
- await page.waitForFunction(()=>{const e=document.querySelector('[data-ex-learning="distance-time-pace"] .ex-tool-result');return e?.textContent.includes('選択した保存済み走行（手入力）')&&e?.textContent.includes('2026-10-19');},null,{timeout:15000});
- assert.match(await ux23Selected.locator('.ex-tool-result').innerText(),/選択した保存済み走行（手入力）/);
- // An explicit first-run ID must retain its own source after the second save.
- const selectedSource=ux23Selected.locator('details.ex-linked-source');
- await selectedSource.waitFor();
- assert.equal(await selectedSource.evaluate(el=>el.open),false,'explicit-run provenance is collapsed by default');
- await selectedSource.locator('summary').click();
- assert.equal(await selectedSource.evaluate(el=>el.open),true,'explicit-run provenance opens on demand');
- assert.match(await selectedSource.innerText(),/2026-10-19 に保存した走行距離と時間に関連/);
- assert.doesNotMatch(await selectedSource.innerText(),/2026-10-21 に保存した走行距離と時間に関連/,
-  'explicit first-run provenance must not switch to the latest saved run');
+ const ux23Selected=page.locator('[data-xc-article="distance-time-pace"]');await ux23Selected.waitFor();
+ await page.waitForFunction(()=>document.querySelector('.xc-record-context')?.textContent.includes('2026-10-19'));assert.match(await page.locator('.xc-evidence').innerText(),/4\.00 km/);assert.match(await page.locator('.xc-record-context').innerText(),/本人の手入力/);assert.doesNotMatch(await page.locator('.xc-record-context').innerText(),/2026-10-21/);assert.equal(await page.locator('.xc-record-context a').getAttribute('href'),'#/result?record='+firstId);
  await page.screenshot({path:'audit-output/p0-continuity/'+engineName+'-UX023-two-saved-selected-viewport-390.png',fullPage:false});
- await page.locator('.mobile-nav').evaluate(el=>{el.style.position='static';el.style.bottom='auto';el.style.width='100%'});
  await ux23Selected.screenshot({path:'audit-output/p0-continuity/'+engineName+'-UX023-two-saved-selected-390.png'});
- await page.locator('.mobile-nav').evaluate(el=>{el.style.position='';el.style.bottom='';el.style.width=''});
- await page.setViewportSize({width:1440,height:900});
- await ux23Selected.screenshot({path:'audit-output/p0-continuity/'+engineName+'-UX023-two-saved-selected-1440.png'});
- await page.setViewportSize({width:390,height:844});
+ await page.setViewportSize({width:1440,height:900});await ux23Selected.screenshot({path:'audit-output/p0-continuity/'+engineName+'-UX023-two-saved-selected-1440.png'});await page.setViewportSize({width:390,height:844});
  await page.goto(host+'#/result?record='+encodeURIComponent(secondId)+'&compare='+encodeURIComponent(firstId)+'&view=compare',{waitUntil:'networkidle'});
  const table=page.locator('.rv4-comparison-table');
  await page.locator('.rv4-compare-cards').waitFor();
@@ -166,50 +138,50 @@ try{
  await page.locator('.rv4-comparison-empty').filter({hasText:'指定された比較相手は保存記録にありません'}).waitFor({timeout:15000});
  assert.equal(await page.locator('.rv4-comparison-table').count(),0,'invalid compare ID never substitutes an arbitrary record');
  await page.goto(host+'#/exploration-tree?record='+encodeURIComponent(secondId)+'&category=01&topic='+encodeURIComponent('距離・時間・ペース'),{waitUntil:'networkidle'});
- await page.locator('[data-ex-action="memories"]').click();
- const otherRunNotes=await page.locator('[data-ex-overlay]').innerText();
+ await page.locator('[data-xc-action="memories"]').click();
+ const otherRunNotes=await page.locator('dialog[data-inquiry-dialog]').innerText();
  assert.doesNotMatch(otherRunNotes,/次回は距離と平均ペース/,
   'second run must not expose the first run\'s private question in its scoped list');
- assert.match(otherRunNotes,/この走行の気づきだけ/,
+ assert.match(otherRunNotes,/この走行に結びつくメモ/,
   'the modal explicitly identifies the selected-run scope');
- const noteData=await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')));
+ const noteData=await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')));
  assert.equal(noteData.length,1);
  assert.equal(noteData[0].text,note);
  // The note is linked to the specific saved run selected at the time of writing.
  assert.equal(noteData[0].recordId,firstId,'explicit selected run ID must persist');
  assert.notEqual(noteData[0].recordId,secondId,'a later run must not inherit a prior note');
- await page.locator('[data-ex-action="close"]').click();
+ await page.locator('dialog [data-close]').click();
  // The record-aware exploration view may render asynchronously after navigation.
  // Compare only after its second-run context is visible; never accept stale notes.
- await page.waitForFunction(()=>document.querySelector('.ex-record-return')?.textContent?.includes('2026-10-21'));
- assert.equal(await page.locator('.ex-note-preview').count(),0,
+ await page.waitForFunction(()=>document.querySelector('.xc-record-context')?.textContent?.includes('2026-10-21'));
+ assert.equal(await page.locator('.xc-note-preview').count(),0,
   'a different selected run must not display the prior run as its own topic note');
  await page.goto(host+'#/exploration-tree?record='+encodeURIComponent(firstId)+'&category=01&topic='+encodeURIComponent('距離・時間・ペース'),{waitUntil:'networkidle'});
- await page.locator('.ex-note-preview').waitFor();
- assert.match(await page.locator('.ex-note-preview').innerText(),/次回は距離と平均ペース/,
+ await page.locator('.xc-note-preview').waitFor();
+ assert.match(await page.locator('.xc-note-preview').innerText(),/次回は距離と平均ペース/,
   'the original run can still revisit its own note');
- await page.locator('[data-ex-action="memories"]').click();
- assert.match(await page.locator('[data-ex-overlay]').innerText(),/次回は距離と平均ペース/,
+ await page.locator('[data-xc-action="memories"]').click();
+ assert.match(await page.locator('dialog[data-inquiry-dialog]').innerText(),/次回は距離と平均ペース/,
   'prior question can be revisited from its original saved run after a second run');
- assert.ok(await page.locator('.ex-saved a[href="#/result?record='+firstId+'"]').count(),
+ assert.ok(await page.locator('dialog[data-inquiry-dialog] a[href="#/result?record='+firstId+'"]').count(),
   'the original-run note links back only to its verified original result');
- await page.locator('[data-ex-action="close"]').click();
+ await page.locator('dialog [data-close]').click();
  // Save an unlinked note and verify it does not become the second run's note.
  await page.goto(host+'#/exploration-tree?category=01&topic='+encodeURIComponent('距離・時間・ペース'),{waitUntil:'networkidle'});
- await page.locator('[data-ex-action="note"]').first().click();
- await page.locator('#ex-note').fill('記録IDなしの任意メモ');
- await page.locator('[data-ex-action="save-note"]').click();
+ await page.locator('[data-xc-action="note"]').first().click();
+ await page.locator('#inquiry-save').fill('記録IDなしの任意メモ');
+ await page.locator('dialog [data-confirm]').click();
  await page.waitForFunction(()=>{
-  const notes=JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]');
+  const notes=JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]');
   return notes.length===2;
  });
- const notesBefore=await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')));
+ const notesBefore=await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')));
  assert.equal(notesBefore.length,2);
  assert.equal(notesBefore.filter(n=>n.recordId===firstId).length,1);
  assert.equal(notesBefore.filter(n=>!Object.hasOwn(n,'recordId')).length,1);
  await page.goto(host+'#/exploration-tree?record='+encodeURIComponent(secondId)+'&category=01&topic='+encodeURIComponent('距離・時間・ペース'),{waitUntil:'networkidle'});
- await page.waitForFunction(()=>document.querySelector('.ex-record-return')?.textContent?.includes('2026-10-21'),null,{timeout:15000});
- assert.equal(await page.locator('.ex-note-preview').count(),0,'unlinked and old notes must not move to another run');
+ await page.waitForFunction(()=>document.querySelector('.xc-record-context')?.textContent?.includes('2026-10-21'),null,{timeout:15000});
+ assert.equal(await page.locator('.xc-note-preview').count(),0,'unlinked and old notes must not move to another run');
  // Simulate deletion inside the existing V1 format. Do not alter schema.
  await page.evaluate(async id=>{
    const {MANUAL_DB,MANUAL_STORE,MANUAL_ENTRY}=await import('/ui/manualRunCanonical.js');
@@ -226,22 +198,17 @@ try{
  assert.match(await missingRunNotice.innerText(),/指定された保存済み走行記録が見つかりません/);
  assert.equal(await page.locator('.rv4-distance').count(),0,'no other run substituted for deleted ID');
  await page.goto(host+'#/exploration-tree?record='+encodeURIComponent(firstId)+'&category=01&topic='+encodeURIComponent('距離・時間・ペース'),{waitUntil:'networkidle'});
- const absentExploreNotice=page.locator('.ex-notice').filter({hasText:'指定された走行記録が見つかりません'});
+ const absentExploreNotice=page.locator('.xc-root [role="status"]').filter({hasText:'選んだ走行が見つかりません'});
  await absentExploreNotice.waitFor({timeout:15000});
- assert.match(await absentExploreNotice.innerText(),/指定された走行記録が見つかりません/);
- await page.locator('[data-ex-action="memories"]').click();
- assert.match(await page.locator('[data-ex-overlay]').innerText(),/次回は距離と平均ペース/);
- assert.match(await page.locator('[data-ex-overlay]').innerText(),/元の走行記録が見つからないためリンクを表示しません/);
- assert.equal(await page.locator('.ex-saved a[href="#/result?record='+firstId+'"]').count(),0);
- assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1'))),notesBefore,'notes preserved');
- await page.locator('[data-ex-action="close"]').click();
- await page.locator('[data-ex-action="note"]').first().click();
- await page.locator('#ex-note').fill('削除済みIDには関連づけない');
- await page.locator('[data-ex-action="save-note"]').click();
- await page.waitForFunction(()=>[...document.querySelectorAll('.ex-notice')]
-  .some(el=>el.textContent.includes('指定された保存済み走行が見つからない')));
- assert.match(await page.locator('.ex-notice').filter({hasText:'指定された保存済み走行が見つからない'}).last().innerText(),/指定された保存済み走行が見つからない/);
- assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')))).length,2);
+ assert.match(await absentExploreNotice.innerText(),/選んだ走行が見つかりません/);
+ await page.locator('[data-xc-action="memories"]').click();
+ assert.match(await page.locator('dialog[data-inquiry-dialog]').innerText(),/次回は距離と平均ペース/);
+ assert.match(await page.locator('dialog[data-inquiry-dialog]').innerText(),/元の走行記録が見つからないためリンクを表示しません/);
+ assert.equal(await page.locator('dialog[data-inquiry-dialog] a[href="#/result?record='+firstId+'"]').count(),0);
+ assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1'))),notesBefore,'notes preserved');
+ await page.locator('dialog [data-close]').click();
+ assert.equal(await page.locator('[data-xc-action="note"]').isDisabled(),true,'missing record cannot be linked to a new note');
+ assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')))).length,2);
  // Two new records deliberately share a date, distance, duration and an empty note.
  // The comparison must identify each saved run by ID, never by date alone.
  const sameDayA=await saveRun('2026-10-25',4,28,'');
@@ -267,8 +234,8 @@ try{
  const restoredSummary=page.locator('.rv4-compare-summary');
  assert.equal(await restoredSummary.locator(':scope > div').count(),2,'reloading preserves comparison roles');
  await page.goto(host+'#/exploration-tree?record='+encodeURIComponent(sameDayB)+'&category=01&topic='+encodeURIComponent('距離・時間・ペース'),{waitUntil:'networkidle'});
- assert.equal(await page.locator('.ex-note-preview').count(),0,'no-note run never inherits older free/linked notes');
- assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')))).length,2,
+ assert.equal(await page.locator('.xc-note-preview').count(),0,'no-note run never inherits older free/linked notes');
+ assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')))).length,2,
   'comparing and revisiting do not require creating an exploration note');
  // Real UI cross-gait counterexample: WALK vs RUNNING is never presented
  // as a quantitative comparison, including the literature region.
@@ -285,7 +252,7 @@ try{
  state=await readRuns();
  assert.equal(state.records.filter(r=>r.date==='2026-10-25').length,3);
  assert.equal(new Set(state.records.map(r=>r.id)).size,state.records.length);
- assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')))).length,2);
+ assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')))).length,2);
  // Stage 8: a genuine saved-result UI correction appends history without changing the ID.
  await page.goto(host+'#/result?record='+encodeURIComponent(sameDayB),{waitUntil:'networkidle'});
  await page.locator('[data-tab="fatigue"]').click();
@@ -333,7 +300,7 @@ try{
  assert.equal(revised.rofCorrections[1].to,null);
  assert.equal(revised.draft.rofBefore,null);
  assert.equal(revised.id,sameDayB);
- assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')))).length,2);
+ assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')))).length,2);
  console.log('PASS stage 8: saved UI correction, 0 and null, immutable provenance and reload');
  // Stage 8: real dedicated input, recorded input time and optional declared exercise window.
  await page.goto(host+'#/record',{waitUntil:'networkidle'});
@@ -380,12 +347,12 @@ try{
  // writes a new answer and attaches only that new note to the second run.
  const runBytesBefore=await page.evaluate(async()=>(await (await import('/ui/manualRunCanonical.js')).readCanonical()).raw);
  await page.goto(host+'#/exploration-tree?record='+encodeURIComponent(sameDayA)+'&category=01&topic='+encodeURIComponent('距離・時間・ペース'),{waitUntil:'networkidle'});
- await page.locator('[data-ex-action="note"]').first().click();
+ await page.locator('[data-xc-action="note"]').first().click();
  const sourceQuestion='同じ日の2回目に、ペースをどう感じたか確かめる';
- await page.locator('#ex-note').fill(sourceQuestion);
- await page.locator('[data-ex-action="save-note"]').click();
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]').length===3);
- const prior=await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1'))[0]);
+ await page.locator('#inquiry-save').fill(sourceQuestion);
+ await page.locator('dialog [data-confirm]').click();
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]').length===3);
+ const prior=await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1'))[0]);
  assert.equal(prior.recordId,sameDayA);
  await page.goto(host+'#/result?record='+encodeURIComponent(sameDayB)+'&compare='+encodeURIComponent(sameDayA)+'&view=compare',{waitUntil:'networkidle'});
  await page.locator('.rv4-question-continuation>summary').click();
@@ -393,12 +360,12 @@ try{
  assert.match(await page.locator('.rv4-question-continuation').innerText(),/本人が選んで保存/);
  const emptySelection=await page.locator('[data-run-question-source]').inputValue();
  assert.equal(emptySelection,'','previous question cannot be preselected');
- assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')))).length,3);
+ assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')))).length,3);
  await page.locator('[data-run-question-source]').selectOption(prior.id);
  await page.locator('[data-run-question-text]').fill('今回の走行ではペースの違いを感じた。原因は未確認。');
  await page.locator('[data-run-question-save]').click();
- await page.waitForFunction(id=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]').some(n=>n.recordId===id&&n.continuedFromNoteId),sameDayB);
- const continued=await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1'))[0]);
+ await page.waitForFunction(id=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]').some(n=>n.recordId===id&&n.continuedFromNoteId),sameDayB);
+ const continued=await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1'))[0]);
  assert.equal(continued.recordId,sameDayB,'continuation belongs only to selected target');
  assert.equal(continued.continuedFromNoteId,prior.id,'origin note ID explicitly preserved');
  assert.equal(continued.topicId,prior.topicId,'topic meaning remains traceable');
@@ -406,25 +373,25 @@ try{
  assert.equal(await page.evaluate(async()=>(await (await import('/ui/manualRunCanonical.js')).readCanonical()).raw),runBytesBefore,'inquiry never modifies run facts');
  await page.waitForFunction(id=>location.hash.includes('exploration-tree')&&location.hash.includes(encodeURIComponent(id)),sameDayB);
  await page.reload({waitUntil:'networkidle'});
- await page.locator('.ex-note-preview').waitFor();
- assert.match(await page.locator('.ex-note-preview').innerText(),/今回の走行ではペースの違い/);
- await page.locator('[data-ex-action="memories"]').click();
- assert.match(await page.locator('[data-ex-overlay]').innerText(),/元の問いから本人が明示的に続けたメモ/);
- const targetRunMemories=await page.locator('[data-ex-overlay]').innerText();
+ await page.locator('.xc-note-preview').waitFor();
+ assert.match(await page.locator('.xc-note-preview').innerText(),/今回の走行ではペースの違い/);
+ await page.locator('[data-xc-action="memories"]').click();
+ assert.match(await page.locator('dialog[data-inquiry-dialog]').innerText(),/元の問いから本人が明示的に続けたメモ/);
+ const targetRunMemories=await page.locator('dialog[data-inquiry-dialog]').innerText();
  assert.match(targetRunMemories,/今回の走行ではペースの違いを感じた/,'selected B shows its own written continuation');
  assert.ok(!targetRunMemories.includes(sourceQuestion),'B scoped notes must not disclose the original A question');
- assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')))).find(n=>n.id===prior.id)?.text,sourceQuestion,
+ assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')))).find(n=>n.id===prior.id)?.text,sourceQuestion,
   'the prior question persists under original A after continuation');
- await page.locator('[data-ex-action="close"]').click();
+ await page.locator('dialog [data-close]').click();
  // The original question remains available by explicitly revisiting its source run.
  await page.goto(host+'#/exploration-tree?record='+encodeURIComponent(sameDayA)+'&category=01&topic='+encodeURIComponent('距離・時間・ペース'),{waitUntil:'networkidle'});
- await page.locator('.ex-note-preview').filter({hasText:sourceQuestion}).waitFor({timeout:15000});
- await page.locator('[data-ex-action="memories"]').click();
- await page.waitForFunction(question=>document.querySelector('[data-ex-overlay]')?.textContent?.includes(question),sourceQuestion,{timeout:15000});
- const sourceRunMemories=await page.locator('[data-ex-overlay]').innerText();
+ await page.locator('.xc-note-preview').filter({hasText:sourceQuestion}).waitFor({timeout:15000});
+ await page.locator('[data-xc-action="memories"]').click();
+ await page.waitForFunction(question=>document.querySelector('dialog[data-inquiry-dialog]')?.textContent?.includes(question),sourceQuestion,{timeout:15000});
+ const sourceRunMemories=await page.locator('dialog[data-inquiry-dialog]').innerText();
  assert.ok(sourceRunMemories.includes(sourceQuestion),'A original question remains revisitable from its own record');
  assert.ok(!sourceRunMemories.includes('今回の走行ではペースの違いを感じた'),'A scoped notes must not disclose B continuation');
- await page.locator('[data-ex-action="close"]').click();
+ await page.locator('dialog [data-close]').click();
  await page.goto(host+'#/result?record='+encodeURIComponent(sameDayB)+'&compare='+encodeURIComponent(walkId)+'&view=compare',{waitUntil:'networkidle'});
  assert.equal(await page.locator('[data-run-question-source]').count(),0,'cross-gait comparison cannot offer linked continuation');
  await page.goto(host+'#/result?record='+encodeURIComponent(sameDayB)+'&compare=invalid-id&view=compare',{waitUntil:'networkidle'});

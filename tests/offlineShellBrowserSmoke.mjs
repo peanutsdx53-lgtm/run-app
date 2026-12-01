@@ -20,7 +20,7 @@ const server=createServer(async(req,res)=>{
  }catch{res.statusCode=404;res.end('not found');}
 });
 await new Promise(done=>server.listen(4179,'127.0.0.1',done));
-const browser=await chromium.launch({headless:true,...(process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+const browser=await chromium.launch({headless:true,...(process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
 const host='http://127.0.0.1:4179/';
 try{
  const virgin=await browser.newContext({serviceWorkers:'allow'});
@@ -32,7 +32,7 @@ try{
  await virgin.close();
  const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});
  const page=await context.newPage();page.setDefaultTimeout(18000);
- await page.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+ await page.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
  await page.goto(host+'#/record',{waitUntil:'networkidle'});
  await page.locator('[data-draft="date"]').waitFor();
  const installed=await page.evaluate(async()=>{
@@ -51,19 +51,19 @@ try{
    const channel=new MessageChannel();
    const timeout=setTimeout(()=>resolve(null),2500);
    channel.port1.onmessage=event=>{
-    clearTimeout(timeout);resolve(event.data?.type==='RUNLOAD_RELEASE'?event.data.release:null);
+    clearTimeout(timeout);resolve(event.data?.type==='RUNNING_APP_RELEASE'?event.data.release:null);
     channel.port1.close();channel.port2.close();
    };
-   controller.postMessage({type:'RUNLOAD_GET_RELEASE'},[channel.port2]);
+   controller.postMessage({type:'RUNNING_APP_GET_RELEASE'},[channel.port2]);
   });
  });
  assert.ok(activeRelease,'the production worker must answer the release query');
  assert.equal(await page.locator('#app-update-notice').count(),0,'first installation must not claim an update');
  const swSource=await readFile(resolve(root,'sw.js'),'utf8');
  const assets=JSON.parse(swSource.match(/const ASSETS=(\[[^\n]*\]);/)[1]);
- assert.equal(activeRelease,swSource.match(/const CACHE="runload-ui-next-shell-([^"]+)"/)[1],'installed active worker matches current cache generation');
+ assert.equal(activeRelease,swSource.match(/const CACHE="running-app-ui-shell-([^"]+)"/)[1],'installed active worker matches current cache generation');
  const initialManifest=await page.evaluate(async cachedAssets=>{
-  const keys=await caches.keys(),key=keys.find(k=>k.startsWith('runload-ui-next-shell-'));
+  const keys=await caches.keys(),key=keys.find(k=>k.startsWith('running-app-ui-shell-'));
   if(!key)return {total:cachedAssets.length,missing:cachedAssets};
   const cache=await caches.open(key),missing=[];
   for(const relative of cachedAssets){
@@ -74,21 +74,23 @@ try{
  assert.ok(initialManifest.total>=150,'the initial cache includes all versioned and unversioned critical assets');
  assert.deepEqual(initialManifest.missing,[],'all declared precache keys exist before going offline');
  const appSource=await readFile(resolve(root,'app.js'),'utf8');
- const explorationImport=appSource.match(/\.\/ui\/explorationExperience\.js\?v=[A-Za-z0-9_-]+/);
+ const inquiryImport=appSource.match(/from\s+['"](\.\/ui\/inquiryIntegration\.js(?:\?v=[A-Za-z0-9_-]+)?)['"]/);
  const consultationImport=appSource.match(/\.\/ui\/consultationExperience\.js\?v=[A-Za-z0-9_-]+/);
  assert.ok(consultationImport,'app.js must import a versioned consultation module');
- assert.ok(explorationImport,'app.js must import a versioned exploration module');
- const cached=await page.evaluate(async({explorationUrl,consultationUrl})=>{
-  const keys=await caches.keys(),key=keys.find(k=>k.startsWith('runload-ui-next-shell-'));
-  if(!key)return false;
-  const cache=await caches.open(key),base=location.origin+'/';
-  return !!(await cache.match(base+'index.html'))&&!!(await cache.match(base+'app.js'))&&
-   !!(await cache.match(base+'ui/manualRunStore.js?v=20261126-cleanup-v5'))&&
-   !!(await cache.match(base+consultationUrl.replace(/^\.\//,'')))&&
-   !!(await cache.match(base+explorationUrl.replace(/^\.\//,'')))&&
-   !!(await cache.match(base+'ui/referenceEvidenceInfo.js'));
- },{explorationUrl:explorationImport[0],consultationUrl:consultationImport[0]});
- assert.equal(cached,true,'shell and saved-run V2 scripts are cached');
+ assert.ok(inquiryImport,'app.js must import the active inquiry integration');
+ const html=await readFile(resolve(root,'index.html'),'utf8');
+ const appEntry=html.match(/src="(\.\/app\.js\?v=[A-Za-z0-9_-]+)"/);
+ assert.ok(appEntry,'versioned current app entry required');
+ const required=['./index.html',appEntry[1], './app.js','./ui/manualRunStore.js?v=20261201-atlas-v2',consultationImport[0],inquiryImport[1], './ui/inquiryNotes.js','./ui/inquiryTopics.js','./ui/explorationContent.js','./ui/explorationContentView.js','./ui/explorationEvidenceView.js','./ui/explorationContentView.css','./ui/learningContent.js','./ui/learningContentView.js','./ui/learningContentView.css','./ui/referenceEvidenceInfo.js'];
+ assert.ok(required.every(x=>assets.includes(x)),'all active inquiry/learning assets must be declared in production precache');
+ const missingActive=await page.evaluate(async required=>{
+  const keys=await caches.keys(),key=keys.find(k=>k.startsWith('running-app-ui-shell-'));
+  if(!key)return required;
+  const cache=await caches.open(key),missing=[];
+  for(const relative of required)if(!await cache.match(new URL(relative,location.href)))missing.push(relative);
+  return missing;
+ },required);
+ assert.deepEqual(missingActive,[],'actual shell and active inquiry/learning/save dependencies are cached');
  await context.setOffline(true);
  await page.goto(host+'#/record',{waitUntil:'load',timeout:17000});
  await page.locator('[data-draft="date"]').fill('2026-10-30');
@@ -117,9 +119,9 @@ try{
  const seenId=await page.locator('#cp-target').inputValue();
  assert.equal(seenId,state.records[0].id,'offline consultation must use the same saved ID');
  await page.goto(host+'#/exploration-tree?record='+encodeURIComponent(state.records[0].id),{waitUntil:'load',timeout:18000});
- await page.locator('.ex-record-return').waitFor({state:'visible'});
- assert.match(await page.locator('.ex-record-return').innerText(),/保存した走行/);
- assert.match(await page.locator('.ex-record-return a').getAttribute('href'),/#\/result\?record=/);
+ await page.locator('.xc-record-context').waitFor({state:'visible'});
+ assert.match(await page.locator('.xc-record-context').innerText(),/選んだ走行/);
+ assert.match(await page.locator('.xc-record-context a').getAttribute('href'),/#\/result\?record=/);
  await page.goto(host+'#/result?record='+encodeURIComponent(state.records[0].id),{waitUntil:'load',timeout:18000});
  await page.locator('.rv4-distance strong').waitFor();
  assert.match(await page.locator('.rv4-distance strong').innerText(),/4\.00/);
@@ -136,7 +138,7 @@ try{
  await page.locator('[data-settings-language="en"]').locator('xpath=ancestor::details').evaluate(el=>{el.open=true;});
  await page.locator('[data-settings-language="en"]').click();
  await page.waitForFunction(()=>document.documentElement.lang==='en',null,{timeout:18000});
- assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-display-preferences-v1')).language),'en');
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-display-preferences-v1')).language),'en');
  await page.reload({waitUntil:'load',timeout:18000});
  await page.waitForFunction(()=>document.documentElement.lang==='en',null,{timeout:18000});
  await page.goto(host+'#/result?record='+encodeURIComponent(state.records[0].id),{waitUntil:'load',timeout:18000});
@@ -144,7 +146,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('#activity-result')?.shadowRoot?.querySelector('.rv4-card-heading h2')?.textContent==='Research Reference Values by Body Region',null,{timeout:18000});
  assert.equal((await page.locator('.rv4-note p').allTextContents()).includes('オフラインの走行メモ'),true,'offline English must preserve original Japanese user memo');
  await page.goto(host+'#/learning?lesson=pace-basics',{waitUntil:'load',timeout:18000});
- await page.waitForFunction(()=>document.querySelector('.lr-lesson-title')?.textContent==='Average Pace and Split Pace',null,{timeout:18000});
+ await page.waitForFunction(()=>document.querySelector('.lc-top h1')?.textContent==='Average pace and splits',null,{timeout:18000});
  await page.goto(host+'#/consultation',{waitUntil:'load',timeout:18000});
  await page.waitForFunction(()=>document.querySelector('.cp-report-head h2')?.textContent==='Activity and Consultation Report',null,{timeout:18000});
  assert.equal(await page.evaluate(()=>navigator.onLine),false,'English screens stay offline');

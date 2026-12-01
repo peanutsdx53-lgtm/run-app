@@ -13,7 +13,7 @@ const server=createServer(async(req,res)=>{try{
  res.setHeader('Content-Type',mime[extname(path)]||'application/octet-stream');res.end(await readFile(path));
 }catch{res.statusCode=404;res.end('not found');}});
 await new Promise(ok=>server.listen(4373,'127.0.0.1',ok));
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
 const out=resolve(root,'audit-output','review-density');await mkdir(out,{recursive:true});
 const base='http://127.0.0.1:4373/#/',report=[];
@@ -37,7 +37,7 @@ async function take(page,width,label){
 try{
  for(const width of [320,390,430,1440]){
   const ctx=await browser.newContext({viewport:{width,height:width===1440?900:844},locale:'ja-JP',reducedMotion:'reduce'});
-  await ctx.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await ctx.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await ctx.newPage(),exceptions=[];page.on('pageerror',e=>exceptions.push(e.message));
   await page.goto(base+'record',{waitUntil:'networkidle'});
   await page.locator('.rv-manual').waitFor({timeout:14000});

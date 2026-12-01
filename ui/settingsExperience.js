@@ -1,7 +1,7 @@
-import {renderDataBackup,renderDataDelete,makeDataUi} from "./dataManagementUi.js?v=20261125-ux16-19-batch-v1";
+import {renderDataBackup,renderDataDelete,makeDataUi} from "./dataManagementUi.js?v=20261201-atlas-v2";
 // Local-only opt-in display preferences. Legal consent is handled separately.
-export const PROFILE_KEY='runload-v2-user-profile-v1';
-export const DISPLAY_KEY='runload-v2-display-preferences-v1';
+export const PROFILE_KEY='running-app-v2-user-profile-v1';
+export const DISPLAY_KEY='running-app-v2-display-preferences-v1';
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const purposeOptions=Object.freeze([['','選択しない'],['health','健康のため'],['record','ランニングの記録'],['learn','身体への理解・探究'],['other','その他']]);
 const ageOptions=Object.freeze([['','回答しない'],['under18','18歳未満'],['18-29','18〜29歳'],['30-39','30〜39歳'],['40-49','40〜49歳'],['50-59','50〜59歳'],['60plus','60歳以上']]);

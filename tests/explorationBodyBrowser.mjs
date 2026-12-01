@@ -6,7 +6,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engineName=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engineName=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const engine=engineName==='webkit'?webkit:chromium;
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json'};
 const server=createServer(async(req,res)=>{
@@ -24,7 +24,7 @@ const topic=encodeURIComponent('筋肉痛・違和感');
 const link=(source,id)=>base+'#/exploration-tree?source='+source+'&record='+encodeURIComponent(id)+'&category=04&topic='+topic;
 try{
  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
- await context.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+ await context.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base+'#/exploration-tree?category=04&topic='+topic,{waitUntil:'networkidle'});
  const panel=page.locator('[data-e-body-inquiry="T04"]');
@@ -183,7 +183,7 @@ try{
  await page.evaluate(()=>{
   const orig=indexedDB.open.bind(indexedDB),prev=Object.getOwnPropertyDescriptor(indexedDB,'open');
   Object.defineProperty(indexedDB,'open',{configurable:true,value:function(name,...args){
-   if(name==='runload-v2-annotations-v1'){
+   if(name==='running-app-v2-annotations-v1'){
     if(prev)Object.defineProperty(indexedDB,'open',prev);else delete indexedDB.open;
     throw Error('E4 deliberately blocked annotation read');
    }
@@ -208,9 +208,9 @@ try{
  // Existing optional note persistence is async; assert AFTER the durable write,
  // rather than racing a fast Chromium click callback.
  await page.waitForFunction(()=>JSON.parse(
-  localStorage.getItem('runload-v2-exploration-notes-v1')||'[]').length===1,null,
+  localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]').length===1,null,
   {timeout:15000});
- const memo=await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]'));
+ const memo=await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]'));
  assert.equal(memo.length,1);
  assert.equal(memo[0].recordId,created.manual);
  assert.equal(memo[0].category,'04');

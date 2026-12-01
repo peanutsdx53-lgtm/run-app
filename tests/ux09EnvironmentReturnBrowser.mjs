@@ -8,7 +8,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const out=resolve(root,'audit-output','ux09-environment-'+engine);await mkdir(out,{recursive:true});
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
  '.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml',
@@ -103,13 +103,15 @@ async function checkTwo(page,prior){
  });
  assert.equal(got,prior,'environment action must not mutate saved activities');
 }
+const gapWidth=Number(process.env.P09_GAP_WIDTH||0);
+assert.ok(!gapWidth||[360,375,414,430].includes(gapWidth),'invalid P09 gap width');
 try{
- for(const lang of ['ja','en'])for(const width of [320,390,768,1440])for(const zoom of [100,200]){
+ for(const lang of ['ja','en'])for(const width of gapWidth?[gapWidth]:[320,390,768,1440])for(const zoom of gapWidth?[100]:[100,200]){
   const ctx=await browser.newContext({viewport:{width,height:width===1440?900:844},
    locale:lang==='en'?'en-US':'ja-JP',serviceWorkers:'block',reducedMotion:'reduce'});
   await ctx.addInitScript(language=>{
-   localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language}));
-   localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({language,textSize:'standard',motion:'system'}));
+   localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language}));
+   localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language,textSize:'standard',motion:'system'}));
   },lang);
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(origin+'#/record-environment',{waitUntil:'networkidle'});
@@ -144,7 +146,7 @@ try{
    }
   }
   const pending=await geometry(page,width,engine+' '+lang+' '+width+' '+zoom+' pending');
-  if(zoom===200&&(width===320||width===390||width===1440))
+  if(gapWidth||(zoom===200&&(width===320||width===390||width===1440)))
    await page.screenshot({path:resolve(out,engine+'-'+lang+'-'+width+'-pending.png'),fullPage:true,animations:'disabled'});
   await page.locator('[data-e4-commit]').click();
   await state(page,lang,'applied');
@@ -155,7 +157,7 @@ try{
    '選択した内容を環境メモに反映しました。保存前の確認画面で確かめてください';
   await page.waitForFunction(text=>document.querySelector('[data-e4-notice]')?.textContent.trim()===text,notice);
   const applied=await geometry(page,width,engine+' '+lang+' '+width+' '+zoom+' applied');
-  if(zoom===200&&(width===320||width===390||width===1440))
+  if(gapWidth||(zoom===200&&(width===320||width===390||width===1440)))
    await page.screenshot({path:resolve(out,engine+'-'+lang+'-'+width+'-applied.png'),fullPage:true,animations:'disabled'});
   const footer=await auditFooters(page,width,zoom,lang);
   // Return from an applied draft must retain note but clear transient selection.
@@ -206,7 +208,7 @@ try{
    stageNames:true,noteProtected:true,manualReturnGuard:true,errors});
   await ctx.close();
  }
- assert.equal(report.length,16);
- await writeFile(resolve(out,'environment-return-matrix.json'),JSON.stringify({engine,conditions:16,report},null,2));
- console.log('UX09 ENVIRONMENT/RETURN PASS '+JSON.stringify({engine,conditions:16}));
+ assert.equal(report.length,gapWidth?2:16);
+ await writeFile(resolve(out,'environment-return-matrix.json'),JSON.stringify({engine,conditions:report.length,report},null,2));
+ console.log('UX09 ENVIRONMENT/RETURN PASS '+JSON.stringify({engine,conditions:report.length}));
 }finally{await browser.close();await new Promise(ok=>server.close(ok));}

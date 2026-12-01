@@ -14,9 +14,11 @@ test('retired view is not loaded or precached; active life inquiry remains conne
  assert.equal(new Set(names).size,names.length);
  assert.doesNotMatch(app,/interpretationView\.js|import\("\.\/ui\/explorationLifeInquiry\.js"\)/);
  assert.doesNotMatch(sw,/interpretationView\.js/);
- assert.match(read('ui/explorationExperience.js'),/import \{renderLifeInquiry\} from "\.\/explorationLifeInquiry\.js"/);
- assert.match(read('ui/explorationLinkPolicy.js'),/import \{renderLifeInquiry\} from '\.\/explorationLifeInquiry\.js'/);
- assert.match(sw,/\.\/ui\/explorationLifeInquiry\.js/);
+ assert.doesNotMatch(app,/explorationExperience\.js|data-e-life-kind/);
+ assert.match(read('ui/inquiryIntegration.js'),/function chooseDay\(/);
+ assert.match(read('ui/explorationEvidenceView.js'),/case 'life-daily'/);
+ assert.doesNotMatch(read('ui/explorationLinkPolicy.js'),/renderLifeInquiry|gpsInquiryBridge/);
+ assert.doesNotMatch(sw,/explorationLifeInquiry\.js/);
 });
 
 test('removing an unused validation result does not remove temperature validation',()=>{

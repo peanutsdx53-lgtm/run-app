@@ -9,7 +9,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const output=resolve(root,'audit-output','ux07-course-'+engine);
 await mkdir(output,{recursive:true});
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
@@ -71,13 +71,15 @@ async function assertTwoRunsSame(page,expected){
  });
  assert.equal(actual,expected,'course operations must not change either saved run');
 }
+const gapWidth=Number(process.env.P09_GAP_WIDTH||0);
+assert.ok(!gapWidth||[360,375,414,430].includes(gapWidth),'invalid P09 gap width');
 try{
- for(const lang of ['ja','en'])for(const width of [320,390,768,1440])for(const font of [100,200]){
+ for(const lang of ['ja','en'])for(const width of gapWidth?[gapWidth]:[320,390,768,1440])for(const font of gapWidth?[100]:[100,200]){
   const context=await browser.newContext({viewport:{width,height:width===1440?900:844},
    locale:lang==='en'?'en-US':'ja-JP',serviceWorkers:'block',reducedMotion:'reduce'});
   await context.addInitScript(language=>{
-   localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language}));
-   localStorage.setItem('runload-v2-display-preferences-v1',
+   localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language}));
+   localStorage.setItem('running-app-v2-display-preferences-v1',
     JSON.stringify({language,textSize:'standard',motion:'system'}));
   },lang);
   const page=await context.newPage(),errors=[];
@@ -130,7 +132,7 @@ try{
    'sum of five filled shares is 100%');
   const filled=await dimensions(page);
   checkNoOverflow(filled,width,engine+' '+lang+' '+width+' '+font+' five');
-  if(font===200&&(width===320||width===390||width===1440)){
+  if(gapWidth||(font===200&&(width===320||width===390||width===1440))){
    await page.screenshot({path:resolve(output,engine+'-'+lang+'-'+width+'-five-segments.png'),
     fullPage:true,animations:'disabled'});
   }
@@ -197,7 +199,7 @@ try{
    segmentCount:5,share100:true,noOverflow:true,errors});
   await context.close();
  }
- assert.equal(outcomes.length,16,'16 screen states per engine');
+ assert.equal(outcomes.length,gapWidth?2:16,'16 screen states per engine');
  await writeFile(resolve(output,'course-matrix.json'),JSON.stringify({engine,conditions:outcomes.length,outcomes},null,2));
  console.log('UX07 COURSE PASS '+JSON.stringify({engine,conditions:outcomes.length}));
 }finally{

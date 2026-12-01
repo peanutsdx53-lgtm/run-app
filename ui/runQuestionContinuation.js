@@ -1,5 +1,5 @@
 /** Explicit next-run inquiry, never an automatic note transfer or a science interpretation. */
-import {EXPLORATION_NOTE_KEY,makeUi} from './explorationExperience.js';
+import {EXPLORATION_NOTE_KEY,makeUi} from './inquiryNotes.js';
 import {findLinkableRun} from './noteRunLink.js';
 import {compareSavedRuns} from './runReflection.js';
 const fail=reason=>({ok:false,reason});

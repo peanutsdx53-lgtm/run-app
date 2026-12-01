@@ -12,7 +12,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engineName=process.env.RUNLOAD_BROWSER==='webkit'?'webkit':'chromium';
+const engineName=process.env.RUNNING_APP_BROWSER==='webkit'?'webkit':'chromium';
 const engine=engineName==='webkit'?webkit:chromium;
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{try{
@@ -32,7 +32,7 @@ const noteText='次の走行では平均ペースと条件を確かめ、数字�
 try{
   for(const width of [390,1440]){
     const ctx=await browser.newContext({viewport:{width,height:width===390?844:900},serviceWorkers:'allow',reducedMotion:'reduce'});
-    await ctx.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+    await ctx.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
     const page=await ctx.newPage(),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     const goto=async(hash)=>page.goto(base+hash,{waitUntil:'networkidle'});
@@ -85,10 +85,10 @@ try{
     await page.locator('#ex-note').fill(noteText);
     await page.locator('.ex-dialog [data-ex-action="save-note"]').click();
     await page.waitForFunction(id=>{
-      const arr=JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]');
+      const arr=JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]');
       return arr.length===1&&arr[0]?.recordId===id;
     },first.id);
-    const noteBefore=await page.evaluate(()=>localStorage.getItem('runload-v2-exploration-notes-v1'));
+    const noteBefore=await page.evaluate(()=>localStorage.getItem('running-app-v2-exploration-notes-v1'));
     const parsedNote=JSON.parse(noteBefore);
     assert.equal(parsedNote[0].recordId,first.id);
     assert.equal(parsedNote[0].text,noteText);
@@ -99,7 +99,7 @@ try{
     await page.locator('#lr-explore a[href^="#/exploration-tree"]').waitFor();
     await page.locator('.lr-chapter:has([data-lr-quiz]) > summary').click();
     await page.locator('[data-lr-quiz] button[type=submit]').click();
-    assert.deepEqual(await page.evaluate(()=>({r:localStorage.getItem('runload-v2-exploration-notes-v1')})),{r:noteBefore});
+    assert.deepEqual(await page.evaluate(()=>({r:localStorage.getItem('running-app-v2-exploration-notes-v1')})),{r:noteBefore});
     assert.equal((await canonical()).raw,firstRaw);
     await page.locator('#lr-explore a[href^="#/exploration-tree"]').click();
     await page.locator('[data-ex-learning-entry]').waitFor();
@@ -107,7 +107,7 @@ try{
     assert.equal(await page.locator('[data-ex-learning="distance-time-pace"] [data-ex-no-auto-record]').count(),1);
     assert.doesNotMatch(await page.locator('[data-ex-learning="distance-time-pace"]').innerText(),/2026-10-18|4\.00 km/);
     assert.equal((await canonical()).raw,firstRaw);
-    assert.equal(await page.evaluate(()=>localStorage.getItem('runload-v2-exploration-notes-v1')),noteBefore);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('running-app-v2-exploration-notes-v1')),noteBefore);
     // The first run remains the only saved parent for the note even when a second run is added.
     const second=await save('2026-10-21',5,32,null);
     assert.equal(second.ok,true,second.reason);
@@ -149,7 +149,7 @@ try{
     assert.equal(await page.locator('[data-ex-learning-entry]').count(),0);
     const final=(await canonical()).raw;
     assert.equal(final,second.raw,'invalid links never mutate either source record');
-    assert.equal(await page.evaluate(()=>localStorage.getItem('runload-v2-exploration-notes-v1')),noteBefore,
+    assert.equal(await page.evaluate(()=>localStorage.getItem('running-app-v2-exploration-notes-v1')),noteBefore,
       'revisiting, quizzes, comparisons and invalid references never reassign the note');
     assert.deepEqual(errors,[],'no browser JS errors');
     console.log(JSON.stringify({gate:'I0-INTEGRATION',engine:engineName,width,

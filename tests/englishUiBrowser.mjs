@@ -7,8 +7,10 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
+import {LESSON_CONTENT} from '../ui/learningContent.js';
+import {CONTENT} from '../ui/explorationContent.js';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const name=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const name=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png'};
 const server=createServer(async(req,res)=>{
  try{
@@ -29,7 +31,7 @@ const results=[];
 try{
  for(const width of [390,1440]){
   const ctx=await browser.newContext({viewport:{width,height:width===390?844:900},reducedMotion:'reduce',serviceWorkers:'block',acceptDownloads:true});
-  await ctx.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await ctx.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await ctx.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(origin+'settings',{waitUntil:'networkidle'});
@@ -50,7 +52,7 @@ try{
   assert.equal(await page.locator('.mobile-nav a[href="#/home"]').innerText(),'Home');
   assert.equal(await page.locator('.mobile-nav a[href="#/settings"]').innerText(),'Settings');
   assert.equal(await page.locator('.rl-english-preview-note').count(),0,'English does not display a preview banner');
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-display-preferences-v1')).language),'en');
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-display-preferences-v1')).language),'en');
 
   await page.waitForFunction(()=>document.querySelector('#s3-nickname')?.getAttribute('placeholder')==='Example: Runner / Leave Blank');
   assert.match(await page.locator('.s3-profile-intro p').textContent(),/not sent automatically/);
@@ -68,7 +70,21 @@ try{
   await page.waitForFunction(()=>document.querySelector('.rv-manual .rv-screen-help p')?.textContent?.includes('Enter a date, distance'));
   await page.goto(origin+'history',{waitUntil:'networkidle'});
   await page.waitForFunction(()=>document.querySelector('#activity-history')?.shadowRoot?.querySelector('.calendar-panel')?.getAttribute('aria-label')==='Record Calendar');
-  assert.ok((await page.locator('#activity-history').evaluate(host=>[...host.shadowRoot.querySelectorAll('.entry-title')].map(el=>el.textContent))).includes('記録'),'user-entered course title matching a UI label must stay unchanged');
+  // The saved fixture deliberately has a historical date. Inspect the real
+  // all-dates list rather than assuming the runner's calendar month matches it.
+  const history=page.locator('#activity-history');
+  const allDates=history.locator('.hx-scope [data-history-scope="all"]');
+  await allDates.waitFor({state:'visible'});
+  if(await allDates.getAttribute('aria-pressed')!=='true')await allDates.click();
+  assert.equal(await allDates.getAttribute('aria-pressed'),'true');
+  const savedRow=history.locator('[data-select-id="'+starting.id+'"]');
+  await savedRow.waitFor({state:'visible'});
+  assert.equal(await savedRow.count(),1,'the exact saved record must be present once');
+  assert.equal(await savedRow.locator('time.datebox').getAttribute('datetime'),'2026-11-11','saved activity date must not be changed');
+  const savedTitle=savedRow.locator('.entry-title');
+  assert.equal(await savedTitle.getAttribute('data-user-authored'),'','the course title must retain its user-authored boundary');
+  assert.equal(await savedTitle.textContent(),'記録','user-entered course title matching a UI label must stay unchanged');
+  assert.equal(await page.evaluate(async()=>{const c=await import('/ui/manualRunCanonical.js');return (await c.readCanonical()).raw}),starting.raw,'history selection must not change canonical storage');
   await page.screenshot({path:resolve(out,width+'-english-history.png'),fullPage:true});
   await page.goto(origin+'result?record='+encodeURIComponent(starting.id),{waitUntil:'networkidle'});
   const result=page.locator('#activity-result');
@@ -124,63 +140,24 @@ try{
   assert.equal(await page.locator('[data-onboard-overlay]').count(),0);
 
   await page.goto(origin+'exploration-tree',{waitUntil:'networkidle'});
-  await page.locator('.ex-area-choice[data-ex-group="A"]').click();
-  await page.locator('.ex-topic[data-ex-topic="距離・時間・ペース"]').click();
-  await page.waitForFunction(()=>document.querySelector('.ex-inquiry-start h3')?.textContent==='On runs with a similar average pace, did the way you ran or felt differ?');
-  await page.locator('.ex-knowledge-reference summary').click();
-  assert.match(await page.locator('.ex-knowledge-stage').innerText(),/total elapsed time divided by distance/);
-  assert.match(await page.locator('.ex-knowledge-reference').innerText(),/arithmetic value calculated from recorded distance and elapsed time/);
-  await page.locator('.ex-area-choice[data-ex-group="B"]').click();
-  await page.locator('.ex-topic[data-ex-topic="足・膝・股関節"]').click();
-  await page.waitForFunction(()=>document.querySelector('.ex-inquiry-start h3')?.textContent==='How did your leg or upper-body movement feel at different speeds or in different situations?');
-  await page.locator('.ex-knowledge-reference summary').click();
-  assert.match(await page.locator('.ex-knowledge-reference').innerText(),/28 regular runners/);
-  assert.match(await page.locator('.ex-knowledge-stage').innerText(),/hip and knee flexion or extension/);
+  const distance=page.locator('[data-xc-topic="distance-time-pace"]');await page.locator('.xc-root.atlas-index .xc-groups').waitFor({state:'visible',timeout:20000});await distance.waitFor({state:'visible',timeout:20000});assert.equal(await distance.count(),1,'unique catalogue topic');assert.ok(await distance.isVisible(),'topic must be directly accessible');await distance.click();
+  await page.locator('[data-xc-article="distance-time-pace"]').waitFor();
+  assert.equal(await page.locator('.xc-question').innerText(),CONTENT['distance-time-pace'].question[1]);
+  await page.locator('.xc-sources summary').click();assert.match(await page.locator('.xc-sources').innerText(),/Arithmetic definitions/);
+  assert.match(await page.locator('.xc-article').innerText(),/total time by distance/);
+  await page.locator('[data-xc-action="catalog"]').click();const body=page.locator('[data-xc-topic="body-movement"]');await page.locator('.xc-root.atlas-index .xc-groups').waitFor({state:'visible',timeout:20000});await body.waitFor({state:'visible',timeout:20000});assert.equal(await body.count(),1,'unique catalogue topic');assert.ok(await body.isVisible(),'topic must be directly accessible');await body.click();
+  await page.locator('[data-xc-article="body-movement"]').waitFor();assert.equal(await page.locator('.xc-question').innerText(),CONTENT['body-movement'].question[1]);await page.locator('[data-xc-region="R01"]').click();assert.match(await page.locator('.xc-article').innerText(),/Hip joint/);assert.match(await page.locator('.xc-article').innerText(),/not load intensity/);await page.locator('.xc-sources summary').click();assert.match(await page.locator('.xc-sources').innerText(),/OpenStax/);
   await page.screenshot({path:resolve(out,width+'-english-learning-topic.png'),fullPage:true});
-
-  // Fully authored isolated learning quizzes: selected answers and reasons
-  // must be English, while never becoming personal records or diagnoses.
-  for(const [lesson,heading,id,answer] of [
-   ['pace-basics','Average Pace and Split Pace','q1','1'],
-   ['record-origin-missing','Record Sources, Missing Data, and Later Reports','o1','1'],
-   ['running-motion-basics','How the Legs Move When Running','m1','0'],
-   ['effort-fatigue-recovery','Exertion, Fatigue, and Rest in Running','f1','1']
-  ]){
-   await page.goto(origin+'learning?lesson='+lesson,{waitUntil:'networkidle'});
-   await page.waitForFunction(expected=>document.querySelector('.lr-lesson-title')?.textContent===expected,heading);
-   const untranslated=await page.locator('.lr-lesson').evaluate(root=>{
-    const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),parts=new Set();
-    while(walk.nextNode()){
-     const node=walk.currentNode,parent=node.parentElement,txt=node.data.trim();
-     if(parent?.closest('script,style,code,pre')||!/[ぁ-ゟァ-ヿ]/.test(txt))continue;
-     parts.add(txt);
-    }
-    return [...parts];
-   });
-   console.log('ENGLISH-CURRICULUM-REMAINDER '+lesson+' '+JSON.stringify(untranslated.slice(0,160)));
-   assert.equal(await page.locator('.lr-lesson .lr-question').count(),4);
-   const first=page.locator('.lr-lesson .lr-question').first();
-   await page.waitForFunction(()=>document.querySelector('.lr-lesson .lr-question legend')?.textContent==='Question 1');
-   assert.doesNotMatch(await first.locator('legend').innerText(),/[ぁ-ゟァ-ヿ]/);
-   assert.doesNotMatch((await first.locator('label').allInnerTexts()).join(' '),/[ぁ-ゟァ-ヿ]/);
-   await first.evaluate(el=>{const chapter=el.closest('details.lr-chapter');if(chapter)chapter.open=true;});
-   if(lesson==='pace-basics'){
-    const submit=page.locator('.lr-lesson .lr-review [type=submit]');
-    await submit.click();
-    await page.waitForFunction(()=>[...document.querySelectorAll('[data-lr-feedback]')].every(el=>!el.hidden&&el.dataset.correct==='false'&&el.textContent.startsWith('No answer selected.')));
-    for(const [qid,value] of [['q1','0'],['q2','0'],['q3','1'],['q4','0']])await page.locator('.lr-lesson input[name="'+qid+'"][value="'+value+'"]').check();
-    await submit.click();
-    await page.waitForFunction(()=>[...document.querySelectorAll('[data-lr-feedback]')].every(el=>!el.hidden&&el.dataset.correct==='false'&&el.textContent.startsWith('Try Reviewing This. ')&&!/[ぁ-ゟァ-ヿ一-龯]/.test(el.textContent)));
-    await page.screenshot({path:resolve(out,width+'-english-pace-incorrect.png'),fullPage:true});
-   }
-   await first.locator('input[name="'+id+'"][value="'+answer+'"]').check();
-   if(lesson==='pace-basics')for(const [qid,value] of [['q2','1'],['q3','0'],['q4','1']])await page.locator('.lr-lesson input[name="'+qid+'"][value="'+value+'"]').check();
-   await page.locator('.lr-lesson .lr-review [type=submit]').click();
-   await page.waitForFunction(id=>document.querySelector('.lr-lesson [data-lr-feedback="'+id+'"],.lr-lesson [data-lo-feedback="'+id+'"],.lr-lesson [data-lm-feedback="'+id+'"],.lr-lesson [data-lf-feedback="'+id+'"]')?.textContent?.startsWith('Correct.'),id);
-   if(lesson==='pace-basics'){
-    await page.waitForFunction(()=>[...document.querySelectorAll('[data-lr-feedback]')].every(el=>!el.hidden&&el.dataset.correct==='true'&&el.textContent.startsWith('Correct. ')&&!/Correct\. Correct\.|[ぁ-ゟァ-ヿ一-龯]/.test(el.textContent)));
-   }
-   await page.screenshot({path:resolve(out,width+'-english-'+lesson+'.png'),fullPage:true});
+  // All 17 lessons, every answer and its specific reason, no implied score or saved personal data.
+  for(const lesson of LESSON_CONTENT){
+   await page.goto(origin+'learning?lesson='+lesson.id,{waitUntil:'networkidle'});await page.locator('.lc-article').waitFor();assert.equal(await page.locator('.lc-top h1').innerText(),lesson.title[1]);
+   await page.locator('[data-lc-chapter="source"]').click();assert.doesNotMatch(await page.locator('.lc-article').innerText(),/[ぁ-ゟァ-ヿ一-龯]/);
+   assert.equal(await page.locator('[data-quiz]').count(),2);
+   for(const key of ['practice','review']){await page.locator(`.atlas-chapters [data-lc-chapter="${key==='practice'?1:2}"]`).click();const q=lesson[key];assert.equal(await page.locator('[data-feedback="'+key+'"]').isVisible(),false,'unanswered has no feedback');for(let i=0;i<q.choices.length;i++){
+    await page.locator('[data-lc-answer="'+key+'"][data-value="'+i+'"]').click();const feedback=await page.locator('[data-feedback="'+key+'"]').innerText();assert.equal(feedback,(i===q.correct?'Correct. ':'Review the reason. ')+q.reasons[i][1]);assert.doesNotMatch(feedback,/[ぁ-ゟァ-ヿ一-龯]/);
+    if(lesson.id==='pace-basics'&&key==='review'&&i!==q.correct)await page.screenshot({path:resolve(out,width+'-english-pace-incorrect.png'),fullPage:true});
+   }}
+   await page.screenshot({path:resolve(out,width+'-english-'+lesson.id+'.png'),fullPage:true});
   }
   await page.goto(origin+'consultation',{waitUntil:'networkidle'});
   await page.locator('#cp-report .cp-paper').first().waitFor({state:'attached'});
@@ -247,13 +224,13 @@ try{
   const finalRaw=await page.evaluate(async()=>{const c=await import('/ui/manualRunCanonical.js');return (await c.readCanonical()).raw});
   assert.equal(finalRaw,starting.raw);
   assert.deepEqual(errors,[],'no page script errors');
-  results.push({engine:name,width,status:'PASS',savedIdStable:true,extendedRecordingAndHistory:true,englishPlaceholder:true,guideReplay:true,learningSources:true,threeCurriculumQuizzes:true,englishConsultationPrint:true,legalEnglishReference:true,japaneseReturn:true});
+  results.push({engine:name,width,status:'PASS',savedIdStable:true,extendedRecordingAndHistory:true,englishPlaceholder:true,guideReplay:true,learningSources:true,lessonQuizCount:LESSON_CONTENT.length,englishConsultationPrint:true,legalEnglishReference:true,japaneseReturn:true});
   await ctx.close();
  }
  // A pre-existing English display preference must never turn the official Japanese
  // first-use agreement or confirmation buttons into a misleading English consent.
  const preConsent=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
- await preConsent.addInitScript(()=>localStorage.setItem('runload-v2-display-preferences-v1',
+ await preConsent.addInitScript(()=>localStorage.setItem('running-app-v2-display-preferences-v1',
   JSON.stringify({textSize:'standard',motion:'system',language:'en'})));
  const consentPage=await preConsent.newPage();
  await consentPage.goto(origin+'home',{waitUntil:'networkidle'});

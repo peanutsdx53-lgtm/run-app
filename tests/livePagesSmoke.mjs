@@ -9,7 +9,7 @@ assert.equal(parsed.protocol,'https:','deployed Pages should use HTTPS');
 const root=parsed.href.endsWith('/')?parsed.href:parsed.href+'/';
 const tag=(process.env.GITHUB_SHA||'manual-preview-check').slice(0,16);
 // Check the deployed snapshot against this exact main build. Old version tags must not remain fixed in a future release.
-const probes=['index.html','app.js','sw.js','ui/explorationExperience.js','ui/historyExperience.js','ui/resultExperience.js','ui/gpsDynamicResult.css'];
+const probes=['index.html','app.js','sw.js','ui/inquiryNotes.js','ui/inquiryIntegration.js','ui/historyExperience.js','ui/resultExperience.js','ui/gpsDynamicResult.css'];
 const expected=probes.map(file=>readFileSync(new URL('../'+file,import.meta.url),'utf8'));
 let valid=false;
 for(let i=1;i<=30;i++){

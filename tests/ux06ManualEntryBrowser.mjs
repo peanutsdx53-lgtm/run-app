@@ -8,7 +8,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const out=resolve(root,'audit-output','ux06-manual-'+engine);
 await mkdir(out,{recursive:true});
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
@@ -27,13 +27,15 @@ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
 const url='http://127.0.0.1:'+server.address().port+'/#/';
 const results=[];
+const gapWidth=Number(process.env.P09_GAP_WIDTH||0);
+assert.ok(!gapWidth||[360,375,414,430].includes(gapWidth),'invalid P09 gap width');
 try{
- for(const lang of ['ja','en'])for(const width of [320,390,768,1440])for(const zoom of [100,200]){
+ for(const lang of ['ja','en'])for(const width of gapWidth?[gapWidth]:[320,390,768,1440])for(const zoom of gapWidth?[100]:[100,200]){
   const ctx=await browser.newContext({viewport:{width,height:width===1440?900:844},
    locale:lang==='en'?'en-US':'ja-JP',serviceWorkers:'block',reducedMotion:'reduce'});
   await ctx.addInitScript(language=>{
-   localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language}));
-   localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({language,textSize:'standard',motion:'system'}));
+   localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language}));
+   localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language,textSize:'standard',motion:'system'}));
   },lang);
   const page=await ctx.newPage(),errors=[];
   page.on('pageerror',error=>errors.push(error.message));
@@ -89,7 +91,7 @@ try{
   for(const option of geometry.options)
    assert.ok(option.scrollWidth<=option.clientWidth+3&&option.right<=width+3,
     'activity label clipping '+JSON.stringify({engine,lang,width,zoom,option}));
-  if(zoom===200&&(width===320||width===390||width===1440))
+  if(gapWidth||(zoom===200&&(width===320||width===390||width===1440)))
    await page.screenshot({path:resolve(out,engine+'-'+lang+'-'+width+'-blank.png'),
     fullPage:true,animations:'disabled'});
   await page.locator('[data-open-record-review]').click();
@@ -111,7 +113,7 @@ try{
   await distance.fill('5');
   await page.locator('[data-open-record-review]').click();
   assert.equal(await save.isEnabled(),true,'valid manual run is saveable');
-  if(zoom===200&&(width===320||width===390||width===1440))
+  if(gapWidth||(zoom===200&&(width===320||width===390||width===1440)))
    await page.screenshot({path:resolve(out,engine+'-'+lang+'-'+width+'-review.png'),
     fullPage:true,animations:'disabled'});
   if(lang==='ja'&&width===390&&zoom===100){
@@ -132,7 +134,7 @@ try{
       busy:btn?.getAttribute('aria-busy')??null,
       notice:document.querySelector('[data-save-failure]')?.textContent??null,
       canonicalOk:stored.ok,recordCount:stored.read?.records?.length??null,
-      pendingRequest:!!sessionStorage.getItem('runload-v2-pending-manual-commit-id')};
+      pendingRequest:!!sessionStorage.getItem('running-app-v2-pending-manual-commit-id')};
     }).catch(e=>({diagnosticError:String(e)}));
     const evidence={engine,lang,width,zoom,errors,diagnostic};
     console.error('UX06 save failure evidence '+JSON.stringify(evidence));
@@ -157,7 +159,7 @@ try{
   results.push({engine,lang,width,zoom,geometry,missingNotZero:true,saveGate:true,errors});
   await ctx.close();
  }
- assert.equal(results.length,16);
+ assert.equal(results.length,gapWidth?2:16);
  await writeFile(resolve(out,'manual-matrix.json'),
   JSON.stringify({engine,conditions:results.length,results},null,2));
  console.log('UX06 MANUAL ENTRY PASS '+JSON.stringify({engine,conditions:results.length}));

@@ -4,9 +4,9 @@ import {mkdir} from 'node:fs/promises';
 
 // Run the same browser assertions on candidate builds and the deployed HTTPS site.
 export async function runPagesBrowserSmoke(root,tag,out){
-const browser=await chromium.launch({headless:true,...(process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+const browser=await chromium.launch({headless:true,...(process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
 // First-use is independently tested; this scenario represents a returning user.
-const asReturningUser=page=>page.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+const asReturningUser=page=>page.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
 
 try{
  await mkdir(out,{recursive:true});
@@ -58,22 +58,35 @@ try{
  await asReturningUser(explorationCheck);
  await explorationCheck.goto(root+'?check='+tag+'#/exploration-tree',{waitUntil:'networkidle',timeout:45000});
  if(await explorationCheck.locator('[data-onboard-close]').count())await explorationCheck.locator('[data-onboard-close]').click();
- await explorationCheck.locator('[data-ex-learning="slope-running"]').waitFor({timeout:15000});
- await explorationCheck.locator('[data-ex-slope="down"]').click();
- assert.equal(await explorationCheck.locator('[data-ex-learning="slope-running"] .ex-tool > .ex-tool-result strong').first().innerText(),'下りの動き');
- assert.match(await explorationCheck.locator('[data-ex-learning="slope-running"] .ex-direction-card li').innerText(),/膝関節.*機械的なエネルギーを吸収/);
- assert.equal(await explorationCheck.locator('[data-ex-slope="down"]').getAttribute('aria-pressed'),'true');
- await explorationCheck.locator('[data-ex-group="B"]').click();
- await explorationCheck.locator('.ex-topic[data-ex-topic="足・膝・股関節"]').click();
- await explorationCheck.locator('[data-ex-learning="body-movement"]').waitFor();
- await explorationCheck.locator('[data-ex-group="C"]').click();
- await explorationCheck.locator('.ex-topic[data-ex-topic="日々のコンディション"]').click();
- await explorationCheck.locator('[data-ex-view="sleep-recovery"]').click();
- await explorationCheck.locator('[data-ex-learning="sleep-recovery"]').waitFor();
- const reference=explorationCheck.locator('[data-ex-learning="sleep-recovery"] .ex-knowledge-reference');
+ const openTopic=async(id)=>{
+  if(await explorationCheck.locator('[data-xc-action="catalog"]').count())await explorationCheck.locator('[data-xc-action="catalog"]').click();
+  const item=explorationCheck.locator('[data-xc-topic="'+id+'"]').first();
+  assert.ok(await item.isVisible(),'topic is directly accessible from the catalogue');await item.click();
+  await explorationCheck.locator('[data-xc-article="'+id+'"]').waitFor();
+  assert.equal(await explorationCheck.locator('.xc-evidence').getAttribute('data-xc-state'),'none','fresh visitor has no selected record');
+ };
+ await explorationCheck.locator('.xc-root').waitFor({timeout:15000});
+ await openTopic('slope-running');
+ await explorationCheck.locator('[data-xc-choice="2"]').click();
+ assert.equal(await explorationCheck.locator('[data-xc-choice="2"]').getAttribute('aria-pressed'),'true');
+ assert.equal(await explorationCheck.locator('[data-atlas-slope-grade] .atlas-share-band').getAttribute('data-atlas-share-source'),'example');assert.match(await explorationCheck.locator('[data-xc-choice="2"]').innerText(),/下り/);assert.equal(await explorationCheck.locator('.xc-slope-result').count(),3);assert.match(await explorationCheck.locator('.xc-slope-result').first().innerText(),/約15%大きい/);
+ await explorationCheck.locator('[data-xc-lesson="slope-body"]').click();
+ await explorationCheck.locator('.lc-article').waitFor();
+ await explorationCheck.locator('.atlas-chapters [data-lc-chapter="1"]').click();await explorationCheck.locator('[data-lc-set="angle"][data-value="0"]').click();
+ assert.equal(await explorationCheck.locator('.lc-bar-row[data-selected="true"]').count(),1);
+ assert.match(await explorationCheck.locator('.atlas-chart-summary').innerText(),/約35%|約35％/);
+ await explorationCheck.locator('.inquiry-return').click();
+ await explorationCheck.locator('[data-xc-article="slope-running"]').waitFor();
+ assert.equal(await explorationCheck.locator('[data-xc-choice="2"]').getAttribute('aria-pressed'),'true');
+ await openTopic('body-movement');
+ await explorationCheck.locator('[data-xc-region="R05"]').click();
+ assert.equal(await explorationCheck.locator('[data-xc-region="R05"]').getAttribute('aria-pressed'),'true');
+ await openTopic('sleep-recovery');
+ const reference=explorationCheck.locator('.xc-sources');
  await reference.locator('summary').click();
  assert.match(await reference.innerText(),/Walshら（2021）/);
- assert.equal(await reference.locator('a[href^="http"]').count(),0,'study scope is readable offline');
+ assert.match(await explorationCheck.locator('.xc-article').innerText(),/就床.*起床/s);
+ assert.equal(await explorationCheck.locator('[data-xc-lesson="sleep-rest"]').count(),1);
  assert.equal(await explorationCheck.locator('[data-ex-action="learn-help"]').count(),0,'duplicate source modal removed');
  assert.equal(await explorationCheck.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
  await explorationCheck.screenshot({path:out+'/exploration-mobile.png',fullPage:true});

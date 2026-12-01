@@ -8,7 +8,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.json':'application/json','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{
  try{
@@ -21,7 +21,7 @@ const server=createServer(async(req,res)=>{
  }catch{res.statusCode=404;res.end('Not found')}
 });
 await new Promise(ok=>server.listen(4249,'127.0.0.1',ok));
-const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
 const base='http://127.0.0.1:4249/#/';
 const out=resolve(root,'audit-output','uiux03-'+engine);
 await mkdir(out,{recursive:true});
@@ -40,7 +40,7 @@ try{
   const mobile=width<800;
   const context=await browser.newContext({viewport:{width,height:width===1440?900:844},reducedMotion:'reduce',
     userAgent:mobile?(engine==='webkit'?'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1':'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 Chrome/124.0.0.0 Mobile Safari/537.36'):undefined});
-  await context.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await context.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'home',{waitUntil:'networkidle'});
   const firstId=await page.evaluate(async()=>{
@@ -157,7 +157,7 @@ try{
   assert.deepEqual(errors,[],'no runtime page errors');
   await context.close();
   const empty=await browser.newContext({viewport:{width,height:width===1440?900:844},reducedMotion:'reduce'});
-  await empty.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await empty.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const emptyPage=await empty.newPage();
   await emptyPage.goto(base+'exploration-tree',{waitUntil:'networkidle'});
   await emptyPage.locator('[data-experience-v3]').waitFor();

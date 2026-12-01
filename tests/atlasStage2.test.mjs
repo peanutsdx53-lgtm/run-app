@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {CONTENT} from '../ui/explorationContent.js';import {markup,integratedMarkup,manualRef,manualRecord} from './inquiryCurrentContract.mjs';
+const ids=Object.keys(CONTENT);
+for(const lang of ['ja','en'])for(const id of ids)test(`atlas stage2 ${lang} ${id}: topic-specific semantic figure, sources and two valid local connections`,()=>{
+ const h=markup(id,{},lang);assert.match(h,/class="xc-root atlas-detail"/);assert.equal((h.match(new RegExp('data-atlas-figure="'+id+'"','g'))||[]).length,1);assert.match(h,/atlas-source-credit/);
+ const edges=[...h.matchAll(/data-xc-connected="([^"]+)"/g)].map(m=>m[1]);assert.equal(edges.length,2);assert.equal(new Set(edges).size,2);assert.ok(edges.every(x=>x!==id&&ids.includes(x)));assert.match(h,/data-xc-action="reflect-jump"/);assert.match(h,/data-xc-action="note"/);assert.match(h,/data-xc-state="none"/);assert.doesNotMatch(h,/href="https?:/);
+ const record={...manualRecord(1),distanceKm:99,durationSeconds:9000,rofBefore:0,rofAfter:null,draft:{activityGait:'RUNNING',bodyObservation:'PRIVATE-ATLAS-STAGE2'}};const reads={MANUAL:{ok:true,records:[record]}};
+ const unselected=integratedMarkup(id,{reads,language:lang}).html;assert.doesNotMatch(unselected,/99\.00 km|PRIVATE-ATLAS-STAGE2|data-atlas-share-source="record"/);
+ const selected=integratedMarkup(id,{ref:manualRef(1),reads,language:lang}).html;assert.match(selected,/data-xc-state="ready"/);assert.match(selected,/99\.00 km/);assert.match(selected,/atlas-record-reason/);assert.doesNotMatch(selected,/PRIVATE-ATLAS-STAGE2/);
+});
+test('pace graph uses equal-length segments and a common scale; sleep uses a labelled hypothetical interval',()=>{const h=markup('distance-time-pace');assert.equal((h.match(/--bar:75%/g)||[]).length,2);assert.match(h,/--bar:62.5%/);assert.match(h,/--bar:87.5%/);assert.match(h,/12 分 ÷ 2 km/);assert.match(markup('sleep-recovery'),/23:00[\s\S]*07:00[\s\S]*8時間[\s\S]*実際に眠った時間：不明/);});
+test('fatigue figure uses zero and missing distinctly and never converts phases into times',()=>{const record={...manualRecord(1),rofBefore:0,rofAfter:null};const h=markup('felt-fatigue',{ref:manualRef(1),reads:{MANUAL:{ok:true,records:[record]}}});assert.match(h,/選んだ記録の回答/);assert.match(h,/運動前の回答<\/b><strong>0<\/strong>/);assert.match(h,/運動後の回答<\/b><strong>未回答<\/strong>/);assert.match(h,/測定時刻の順序・差を示す折れ線ではありません/);});

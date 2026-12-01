@@ -5,7 +5,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {chromium,webkit} from 'playwright';
-const engineName=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engineName=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png'};
 const server=createServer(async(req,res)=>{
@@ -20,7 +20,7 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(done=>server.listen(4189,'127.0.0.1',done));
 const engine=engineName==='webkit'?webkit:chromium;
-const browser=await engine.launch({headless:true,...(engineName==='chromium'&&process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+const browser=await engine.launch({headless:true,...(engineName==='chromium'&&process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
 try{
  await mkdir(resolve(root,'screenshots'),{recursive:true});
  const layoutReports=[];
@@ -44,7 +44,7 @@ try{
  for(const mode of [{name:'mobile',width:390,height:844},{name:'desktop',width:1440,height:900}]){
   const page=await browser.newPage({viewport:{width:mode.width,height:mode.height},reducedMotion:'reduce'});
   const errors=[];page.on('pageerror',err=>errors.push(String(err)));
-  await page.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja',formalTermsAccepted:false})));
+  await page.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja',formalTermsAccepted:false})));
   await page.goto('http://127.0.0.1:4189/#/history',{waitUntil:'networkidle'});
   // Real-browser date-line acceptance: the live GPS map and V2
   // dynamic marker must use nearby longitude copies without altering samples.
@@ -67,7 +67,7 @@ try{
   await page.evaluate(async()=>{
    const id='gps-v2-00000000-0000-4000-8000-000000000001',t=1700000000000;
    const db=await new Promise((resolve,reject)=>{
-    const req=indexedDB.open('runload-v2-gps-dynamic-v2',1);
+    const req=indexedDB.open('running-app-v2-gps-dynamic-v2',1);
     req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('summaries'))db.createObjectStore('summaries',{keyPath:'id'});if(!db.objectStoreNames.contains('details'))db.createObjectStore('details',{keyPath:'id'});};
     req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
    });

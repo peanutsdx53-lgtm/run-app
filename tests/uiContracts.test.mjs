@@ -58,7 +58,8 @@ test("main navigation and prototype restrictions",()=>{
  assert.ok(js.includes("mobileNav=["));
  assert.ok(!/デモ専用|UI 試作版|配置・動線の試作/.test(js),"do not display developer-only labels in product screens");
  assert.ok(js.includes("resultExperience.mountResult"),"result uses the isolated result Ver4 experience");
- assert.ok(js.includes('data-ex-category'),"exploration choices are interactive");
+ assert.ok(js.includes('inquiryIntegration.mountExplore'),"exploration uses the current mounted view");
+ assert.match(read("ui/explorationContentView.js"),/host.addEventListener\('click',handleClick\)/);
 });
 test("install UI offers manual iOS steps",()=>{
  const js=read("pwa.js");

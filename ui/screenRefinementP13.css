@@ -75,28 +75,6 @@
 
 /* No redundant chapter menu, all-open switch or section-counter.
    The user expands only the relevant chapter by its own summary. */
-.lr-root .lr-inquiry-actions{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
- align-items:stretch;margin:15px 0 0
-}
-.lr-root .lr-inquiry-actions>.lr-action{
- min-width:0;width:100%;min-height:48px;margin:0;
- white-space:normal;overflow-wrap:anywhere;
- display:flex;align-items:center;justify-content:center;
- padding:12px 14px;text-align:center;line-height:1.55;
- border-radius:12px
-}
-.lr-root .lr-inquiry-actions>.lr-action:first-child,
-.lr-root .lr-inquiry-actions>.lr-action:nth-child(2){
- grid-column:1/-1;justify-content:center;font-weight:850
-}
-.lr-root .lr-inquiry-actions>.lr-action:nth-child(n+3){
- font-size:.8rem;background:#103748;border-color:#426d7d;color:#bfe5ed
-}
-@media(max-width:410px){
- .lr-root .lr-inquiry-actions{grid-template-columns:1fr}
- .lr-root .lr-inquiry-actions>.lr-action{grid-column:1/-1}
-}
 
 /* A transient informational line rather than a persistent warning banner. */
 .ex-page .ex-learning-entry-hint{

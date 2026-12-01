@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {calculateActivityReference} from '../core/activity/activityReference.js';
 import {compareBodyReferenceRows} from '../ui/regionReferenceComparison.js';
-import {makeUi,saveNote,EXPLORATION_NOTE_KEY} from '../ui/explorationExperience.js';
+import {makeUi,saveNote,EXPLORATION_NOTE_KEY} from '../ui/inquiryNotes.js';
 import {saveManualRun,readManualRuns,MANUAL_RUN_KEY} from '../ui/manualRunStore.js';
 import {noteRunBackLink,visibleTopicNotes} from '../ui/noteRunLink.js';
 import {createLifeIntent,loadIntent,ACTION_INTENT_KEY} from '../ui/actionIntentStore.js';
@@ -32,7 +32,7 @@ test('exploration note save persists a validated explicit run reference only',()
  const notes=JSON.parse(memory.getItem(EXPLORATION_NOTE_KEY));
  assert.equal(notes[0].recordId,before.id);
  assert.equal(notes[0].text,'次回は同じ条件で確認する');
- assert.equal(memory.getItem('runload-v2-manual-runs-v2'),null);
+ assert.equal(memory.getItem('running-app-v2-manual-runs-v2'),null);
  const loaded=makeUi(memory);assert.equal(loaded.canSave,true);
  assert.equal(loaded.notes[0].recordId,before.id);
 });

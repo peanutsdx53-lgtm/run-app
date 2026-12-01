@@ -1,3 +1,4 @@
+import {auditWidths,dedicatedWidth} from './p09DedicatedWidth.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
@@ -16,7 +17,7 @@ const server=createServer(async(req,res)=>{try{
  res.end(await readFile(path));
 }catch{res.statusCode=404;res.end('missing');}});
 await new Promise(ok=>server.listen(4387,'127.0.0.1',ok));
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
 const manualActivation=process.env.RUNLOAD_STAGE4_ACTIVATION||'mouse';
 assert.ok(['mouse','touch','keyboard'].includes(manualActivation),'known manual activation');
@@ -47,7 +48,7 @@ async function manualTrace(page){
   return {hash:location.hash,canonicalOk:read.ok,records:read.read?.records?.map(record=>({
    id:record.id,distanceKm:record.distanceKm,durationSeconds:record.durationSeconds,
    activityGait:record.draft.activityGait}))??null,
-   pending:sessionStorage.getItem('runload-v2-pending-manual-commit-id'),
+   pending:sessionStorage.getItem('running-app-v2-pending-manual-commit-id'),
    notice:document.querySelector('[data-save-failure]')?.textContent??null,
    events:window.__manualSaveTrace??[]};
  });
@@ -61,8 +62,8 @@ const prepareContext=async(width,language)=>{
  if(isPhone){options.userAgent=phoneUA;options.isMobile=true;options.hasTouch=true;}
  const ctx=await browser.newContext(options);
  await ctx.addInitScript(lang=>{
-  localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
-  localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({language:lang,textSize:'standard',motion:'system'}));
+  localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
+  localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:lang,textSize:'standard',motion:'system'}));
   const watchers=new Map();
   Object.defineProperty(navigator,'geolocation',{configurable:true,value:{
    watchPosition:(ok,err)=>{const id=watchers.size+1;watchers.set(id,{ok,err});return id;},
@@ -105,7 +106,7 @@ const waitEnglish=async(page,language)=>{
 };
 try{
  for(const language of ['ja','en']){
-  for(const width of [320,390,414,768,1440]){
+  for(const width of auditWidths([320,390,414,768,1440])){
    const ctx=await prepareContext(width,language),page=await ctx.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto(base+'record',{waitUntil:'networkidle'});
@@ -123,7 +124,7 @@ try{
    assert.equal(await page.locator('.rr-save').isEnabled(),true);
    assert.equal(await page.locator('.sv4-review-help').getAttribute('open'),null,'help folded');
    await capture(page,language,width,'manual-before-save');
-   if(width===390){
+   if(width===390||dedicatedWidth!==null){
     await page.locator('.sv4-review-help summary').click();
     await capture(page,language,width,'manual-help-open');
     // Fail the first authoritative IndexedDB mutation, not the next retry.
@@ -141,7 +142,7 @@ try{
     await activateManual(page.locator('[data-manual-run-save]'));
     await page.locator('[data-save-failure]').waitFor({timeout:14000});
     await waitEnglish(page,language);
-    const identity=await page.evaluate(()=>sessionStorage.getItem('runload-v2-pending-manual-commit-id'));
+    const identity=await page.evaluate(()=>sessionStorage.getItem('running-app-v2-pending-manual-commit-id'));
     assert.match(identity||'',/^run-v1-/,'manual retry ID preserved');
     assert.equal(await page.locator('[data-manual-run-save]').isEnabled(),true,'retry remains available');
     await capture(page,language,width,'manual-save-failure');
@@ -167,7 +168,7 @@ try{
     assert.deepEqual(verified.records,[{id:identity,distanceKm:6,durationSeconds:2520,activityGait:'RUNNING'}],'exactly one canonical record with original data and ID');
     const savedId=new URLSearchParams(page.url().split('?')[1]).get('record');
     assert.equal(savedId,identity,'manual retry uses original request ID');
-    assert.equal(await page.evaluate(()=>sessionStorage.getItem('runload-v2-pending-manual-commit-id')),null);
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem('running-app-v2-pending-manual-commit-id')),null);
     await capture(page,language,width,'manual-save-confirmed');
    }
    assert.deepEqual(errors,[],'manual screen errors '+language+' '+width);
@@ -175,7 +176,7 @@ try{
   }
  }
  for(const language of ['ja','en']){
-  const width=390,ctx=await prepareContext(width,language);
+  const width=dedicatedWidth??390,ctx=await prepareContext(width,language);
   const page=await ctx.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'measurement',{waitUntil:'networkidle'});
@@ -212,7 +213,7 @@ try{
   });
   await page.locator('[data-gps-action="save"]').click();
   await page.locator('[data-save-failure]').waitFor({timeout:14000});
-  const operation=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('runload-v2-pending-gps-operation-v1')));
+  const operation=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('running-app-v2-pending-gps-operation-v1')));
   assert.match(operation?.id||'',/^gps-v2-/,'same retry ID must persist');
   await capture(page,language,width,'gps-save-failure');
   await page.locator('[data-gps-action="save"]').click();
@@ -226,7 +227,7 @@ try{
   assert.equal(stored.ok,true,stored.reason);
   assert.equal(stored.records.filter(x=>x.id===id).length,1,'retry must create just one parent');
   assert.equal(stored.records.find(x=>x.id===id)?.detailSaved,on,'route data only when explicitly opted in');
-  assert.equal(await page.evaluate(()=>sessionStorage.getItem('runload-v2-pending-gps-operation-v1')),null,'confirmed save clears pending ID');
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem('running-app-v2-pending-gps-operation-v1')),null,'confirmed save clears pending ID');
   if(language==='en'){
    await page.waitForFunction(()=>document.querySelector('.toast-notice')?.textContent.includes('GPS Activity'),
     null,{timeout:10000});
@@ -240,7 +241,7 @@ try{
   // Reconstruct only the opaque ID, not the GPS route, as if acknowledgment
   // had been lost before a reload. The original parent must be read back.
   await page.evaluate(({id,date})=>{
-   sessionStorage.setItem('runload-v2-pending-gps-operation-v1',JSON.stringify({id,date}));
+   sessionStorage.setItem('running-app-v2-pending-gps-operation-v1',JSON.stringify({id,date}));
   },{id,date:stored.records.find(x=>x.id===id).date});
   await page.goto(base+'measurement',{waitUntil:'networkidle'});
   await page.reload({waitUntil:'networkidle'});
@@ -250,7 +251,7 @@ try{
   await recovery.locator('[data-gps-action="recover"]').click();
   await page.locator('#activity-result').waitFor({timeout:15000});
   assert.equal(new URLSearchParams(page.url().split('?')[1]).get('gps'),id,'recovered original saved run');
-  assert.equal(await page.evaluate(()=>sessionStorage.getItem('runload-v2-pending-gps-operation-v1')),null);
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem('running-app-v2-pending-gps-operation-v1')),null);
   // Storage-level uncertain acknowledgment: the same ID and identical payload
   // must return the original parent. A changed route choice must be rejected.
   const idempotency=await page.evaluate(async()=>{

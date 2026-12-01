@@ -5,9 +5,9 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
-const root=resolve(process.env.RUNLOAD_UPR_ROOT||resolve(dirname(fileURLToPath(import.meta.url)),'..'));
-const baseline=process.env.RUNLOAD_UPR_BASELINE==='1', engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
-const output=resolve(process.env.RUNLOAD_UPR_OUTPUT||'audit-output/upr-'+engine);await mkdir(output,{recursive:true});
+const root=resolve(process.env.RUNNING_APP_UPR_ROOT||resolve(dirname(fileURLToPath(import.meta.url)),'..'));
+const baseline=process.env.RUNLOAD_UPR_BASELINE==='1', engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const output=resolve(process.env.RUNNING_APP_UPR_OUTPUT||'audit-output/upr-'+engine);await mkdir(output,{recursive:true});
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{try{const f=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname));if(f!==root&&!f.startsWith(root+sep))throw Error('outside root');const path=f===root?resolve(root,'index.html'):f;res.setHeader('content-type',mime[extname(path)]||'application/octet-stream');res.end(await readFile(path));}catch{res.statusCode=404;res.end('Not found');}});
 await new Promise(done=>server.listen(0,'127.0.0.1',done));const base='http://127.0.0.1:'+server.address().port+'/';
@@ -21,7 +21,7 @@ try{
   const ctx=await browser.newContext({viewport:{width,height:844},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block',...(mobile?{userAgent:engine==='webkit'?'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1':'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'}:{})});
   const row={tag,engine,baseline,explore:[],errors:[]};reports.push(row);
   try{
-   await ctx.addInitScript(language=>{localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language}));localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({textSize:'standard',motion:'system',language}));},lang);
+   await ctx.addInitScript(language=>{localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language}));localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({textSize:'standard',motion:'system',language}));},lang);
    const page=await ctx.newPage();page.on('pageerror',e=>row.errors.push(String(e)));
    await page.goto(base+'#/exploration-tree',{waitUntil:'networkidle'});await page.locator('.ex-switch').waitFor();if(zoom===200)await page.addStyleTag({content:'html{font-size:200%!important}'});await page.waitForFunction(l=>document.documentElement.lang===l,lang);
    for(const [i,mode] of ['field','catalog','field','catalog','field'].entries()){

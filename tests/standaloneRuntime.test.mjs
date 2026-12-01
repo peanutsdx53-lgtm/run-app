@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
+import {LESSON_IDS,paceSeconds,stepDistance,overnight} from '../ui/learningContentView.js';
+import {markup} from './learningCurrentContract.mjs';
+import {markup as inquiryMarkup} from './inquiryCurrentContract.mjs';
+import {CONTENT} from '../ui/explorationContent.js';
 
 const tracked=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(Boolean);
 const runtime=tracked.filter(path=>
@@ -43,10 +47,17 @@ test('offline worker only revalidates same-origin resources, not a remote genera
 test('expected non-generative interfaces retain their specific behavior',()=>{
   const install=read('pwa.js');
   assert.match(install,/beforeinstallprompt/,'browser install request must remain usable');
-  const guides=read('ui/explorationTopicGuides.js');
-  assert.match(guides,/EXPLORATION_STARTING_QUESTIONS=Object\.freeze/,'question prompts stay fixed editorial text');
+  const guides=read('ui/explorationContent.js');
+  assert.match(guides,/export const CONTENT/,'question prompts stay fixed editorial text');
   const map=read('ui/gpsLiveMap.js');
   assert.match(map,/https:\/\/tile\.openstreetmap\.org/,'the optional map-tile service is not an inference API');
-  const lesson=read('ui/learningExperience.js');
-  assert.match(lesson,/RUNNING_PACE_PROFILES/,'lesson examples remain deterministic');
+  assert.equal(paceSeconds(6,33),330);
+  assert.equal(stepDistance(80,1000),800);
+  assert.equal(overnight(23,7),8);
+  for(const id of LESSON_IDS)for(const lang of ['ja','en']){
+    assert.equal(markup(id,lang),markup(id,lang),'lesson markup is deterministic: '+id+' '+lang);
+  }
+  for(const id of Object.keys(CONTENT))for(const lang of ['ja','en'])assert.equal(inquiryMarkup(id,{},lang),inquiryMarkup(id,{},lang));
+  const lesson=read('ui/learningContentView.js');
+  assert.doesNotMatch(lesson,/Math\.random\(|Date\.now\(|localStorage|indexedDB|fetch\(/);
 });

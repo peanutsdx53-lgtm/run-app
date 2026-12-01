@@ -67,9 +67,9 @@ try{
   const ctx=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block',
    ...(isPhone?{userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'}:{})});
   await ctx.addInitScript(()=>{
-   localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'}));
+   localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'}));
    const today=new Date();const date=offset=>{const d=new Date(today);d.setDate(d.getDate()+offset);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-   localStorage.setItem('runload-v2-life-condition-v1',JSON.stringify([
+   localStorage.setItem('running-app-v2-life-condition-v1',JSON.stringify([
     {date:date(-2),sleepMinutes:420,sleepSource:'duration',feeling:'ふつう',memo:'任意の本人メモ'},
     {date:date(-1),sleepMinutes:450,sleepSource:'duration',feeling:'良い',memo:'本人による観察'}
    ]));

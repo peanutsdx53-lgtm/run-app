@@ -9,7 +9,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const output=resolve(root,'audit-output','ux10-presave-'+engine);
 await mkdir(output,{recursive:true});
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
@@ -138,13 +138,15 @@ async function auditNavClearance(page,lang,width,zoom){
  return results;
 }
 
+const gapWidth=Number(process.env.P09_GAP_WIDTH||0);
+assert.ok(!gapWidth||[360,375,414,430].includes(gapWidth),'invalid P09 gap width');
 try{
- for(const lang of ['ja','en'])for(const width of [320,390,768,1440])for(const zoom of [100,200]){
+ for(const lang of ['ja','en'])for(const width of gapWidth?[gapWidth]:[320,390,768,1440])for(const zoom of gapWidth?[100]:[100,200]){
   const context=await browser.newContext({viewport:{width,height:width===1440?900:844},
    locale:lang==='en'?'en-US':'ja-JP',serviceWorkers:'block',reducedMotion:'reduce'});
   await context.addInitScript(language=>{
-   localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language}));
-   localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({language,textSize:'standard',motion:'system'}));
+   localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language}));
+   localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language,textSize:'standard',motion:'system'}));
   },lang);
   const page=await context.newPage(),errors=[];
   page.on('pageerror',err=>errors.push(err.message));
@@ -167,7 +169,7 @@ try{
   const localCaption=lang==='en'?'Save Destination: This Device':'端末内に保存';
   await page.waitForFunction(text=>document.querySelector('.sv4-review-head span')?.textContent.trim()===text,localCaption);
   const head=await snapshot(page,width,engine+' '+lang+' '+width+' '+zoom+' initial');
-  if(zoom===200&&[320,390,1440].includes(width))
+  if(gapWidth||(zoom===200&&[320,390,1440].includes(width)))
    await page.screenshot({path:resolve(output,engine+'-'+lang+'-'+width+'-before-jump.png'),fullPage:true,animations:'disabled'});
   if(zoom===200)assert.ok(head.buttonFont>=18,'shortcut must scale with root font '+head.buttonFont);
   await jump(page,lang);
@@ -180,7 +182,7 @@ try{
   assert.ok(help.length>20,'privacy detail remains readable: '+JSON.stringify({engine,lang,width,zoom,help}));
   assert.match(help,lang==='en'?/user|medical|reported|manually/i:/本人|診断|申告/);
   const after=await snapshot(page,width,engine+' '+lang+' '+width+' '+zoom+' expanded');
-  if(zoom===200&&[320,390,1440].includes(width))
+  if(gapWidth||(zoom===200&&[320,390,1440].includes(width)))
    await page.screenshot({path:resolve(output,engine+'-'+lang+'-'+width+'-privacy-expanded.png'),fullPage:true,animations:'disabled'});
   const navClearance=await auditNavClearance(page,lang,width,zoom);
   if(width===390&&zoom===100){
@@ -208,7 +210,7 @@ try{
   conditions.push({engine,lang,width,zoom,head,after,shortcutFocus:true,routeStable:true,errors});
   await context.close();
  }
- assert.equal(conditions.length,16);
+ assert.equal(conditions.length,gapWidth?2:16);
  await writeFile(resolve(output,'review-scope-matrix.json'),JSON.stringify({engine,count:conditions.length,conditions},null,2));
  console.log('UX10 PRESAVE REVIEW PASS '+JSON.stringify({engine,conditions:conditions.length}));
 }finally{await browser.close();await new Promise(ok=>server.close(ok));}

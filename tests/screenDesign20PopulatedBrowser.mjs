@@ -22,8 +22,8 @@ const server=createServer(async(req,res)=>{
  }catch{res.statusCode=404;res.end('Not found');}
 });
 await new Promise(ok=>server.listen(4218,'127.0.0.1',ok));
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
-const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
 const host='http://127.0.0.1:4218/#/';
 const reports=[];
 const fontReports=[];
@@ -61,7 +61,7 @@ async function captureFont200(page,screen,width){
 try{
 const extended=process.env.RUNLOAD_P8_WIDTHS||'';
 const widths=extended?extended.split(',').map(Number):[320,390,1440];
-const p8Allowed=new Set([320,375,390,430,768,801,1024,1920]);
+const p8Allowed=new Set([320,360,375,390,414,430,768,801,1024,1920]);
 if(extended&&(!widths.length||widths.length>3||
  widths.some(w=>!Number.isInteger(w)||!p8Allowed.has(w))||
  new Set(widths).size!==widths.length))
@@ -91,9 +91,9 @@ if(extended&&(!widths.length||widths.length>3||
   await first.close();
   const ctx=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',acceptDownloads:true,...(userAgent?{userAgent}:{})});
   await ctx.addInitScript(()=>{
-   localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'}));
+   localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'}));
    const day=offset=>{const d=new Date();d.setDate(d.getDate()+offset);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-   localStorage.setItem('runload-v2-life-condition-v1',JSON.stringify([
+   localStorage.setItem('running-app-v2-life-condition-v1',JSON.stringify([
     {date:day(-2),sleepMinutes:420,sleepSource:'duration',feeling:'良い',memo:'前日の生活記録'},
     {date:day(-1),sleepMinutes:400,sleepSource:'duration',feeling:'ふつう',memo:'本人による記録'}
    ]));
@@ -222,18 +222,18 @@ if(extended&&(!widths.length||widths.length>3||
   assert.equal(await page.locator('.gps-history-tools').evaluate(el=>el.open),true,'backup stays voluntarily expandable');
   await page.screenshot({path:resolve(root,'audit-output',engine+'-S10-'+width+'-gps-tools-open.png'),animations:'disabled',fullPage:true});
   await page.locator('.gps-history-tools>summary').click();
-  await verify('S11','exploration-tree','[data-experience-v3]',async t=>{
+  await verify('S11','exploration-tree','.xc-root',async t=>{
    assert.match(await t.innerText(),/探究/);
-   assert.equal(await t.locator('.ex-area-choice').count(),4,'four exploration areas retained');
+   assert.equal(await t.locator('.xc-group').count(),4,'four exploration areas retained');
   });
   const guide='exploration-tree?category=06&topic='+encodeURIComponent('ウォームアップ');
-  await verify('S12',guide,'.ex-observation-guide',async t=>{
-   assert.match(await t.innerText(),/観察の視点/);
+  await verify('S12',guide,'.xc-article',async t=>{
+   assert.match(await t.innerText(),/次に考えたいこと/);
   });
-  await page.locator('.ex-learning [data-ex-action="note"]').click();
-  await verify('S13',null,'.ex-dialog',async t=>{
+  await page.locator('[data-xc-action="note"]').click();
+  await verify('S13',null,'dialog[data-inquiry-dialog]',async t=>{
    assert.equal(await t.getAttribute('aria-modal'),'true');
-   assert.equal(await t.locator('#ex-note').count(),1);
+   assert.equal(await t.locator('#inquiry-save').count(),1);
   });
   await page.keyboard.press('Escape');
   await verify('S14','condition','#condition-journey',async t=>{

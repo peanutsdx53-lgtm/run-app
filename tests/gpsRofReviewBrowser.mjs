@@ -1,3 +1,4 @@
+import {auditWidths,dedicatedWidth} from './p09DedicatedWidth.mjs';
 /** GPS user journey: only real (mock-received) GPS points are measured;
  * fatigue responses stay separate and survive saving + page reload.
  */
@@ -15,18 +16,18 @@ const server=createServer(async(req,res)=>{try{const name=decodeURIComponent(new
  res.setHeader('Content-Type',mime[extname(file)]||'application/octet-stream');res.end(await readFile(file))
  }catch{res.statusCode=404;res.end('missing')}});
 await new Promise(ok=>server.listen(4226,'127.0.0.1',ok));
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
 const out=resolve(root,'audit-output','gps-mobile');await mkdir(out,{recursive:true});
 const phoneUA='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 try{
- for(const width of [320,390,414,768,1440]){
+ for(const width of auditWidths([320,390,414,768,1440])){
   const phone=width<800;
   const opts={viewport:{width,height:900},reducedMotion:'reduce',locale:'ja-JP'};
   if(phone){opts.userAgent=phoneUA;opts.isMobile=true;opts.hasTouch=true;}
   const ctx=await browser.newContext(opts);
   await ctx.addInitScript(()=>{
-   localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'}));
+   localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'}));
    const watches=new Map();
    Object.defineProperty(navigator,'geolocation',{configurable:true,value:{
     watchPosition:ok=>{const id=watches.size+1;watches.set(id,ok);return id;},
@@ -326,12 +327,12 @@ try{
  }
  // Separate English visual/layout contract: the user selects the same three
  // modes in English without enabling the real GPS sensor or persisting a route.
- for(const width of [320,390,414,768]){
+ for(const width of auditWidths([320,390,414,768])){
   const enContext=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',
    locale:'en-US',userAgent:phoneUA,isMobile:true,hasTouch:true});
   await enContext.addInitScript(()=>{
-   localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'en'}));
-   localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({language:'en',textSize:'standard',motion:'system'}));
+   localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'en'}));
+   localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:'en',textSize:'standard',motion:'system'}));
    const locations=new Map();
    Object.defineProperty(navigator,'geolocation',{configurable:true,value:{
     watchPosition:(ok,err)=>{const id=locations.size+1;locations.set(id,{ok,err});return id;},

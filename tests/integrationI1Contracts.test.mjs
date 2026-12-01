@@ -3,7 +3,8 @@ import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import {explorationHref,resolveExplorationContext} from '../ui/explorationLinkPolicy.js';
 import {parseLegacyOrTypedLink} from '../ui/recordRef.js';
-import {FATIGUE_QUESTIONS} from '../ui/learningFatigueLesson.js';
+import {lesson,checkLesson} from './learningCurrentContract.mjs';
+import {inquiryHref,parseInquiryRoute,noteTarget} from '../ui/inquiryIntegration.js';
 import {inspectPortableBackup} from '../ui/portableDataV2.js';
 
 test('I1 GPS source identity and reading boundary remain distinct from knowledge and manual notes',()=>{
@@ -23,14 +24,20 @@ test('I1 GPS source identity and reading boundary remain distinct from knowledge
  assert.doesNotMatch(general,/record=|source=|gps=/);
  const code=readFileSync(new URL('../ui/explorationLinkPolicy.js',import.meta.url),'utf8');
  assert.match(code,/GPS_READONLY/);
- assert.match(code,/このGPS記録を既存の手入力専用探究メモへ自動的には関連づけません/);
+ assert.doesNotMatch(code,/gpsInquiryBridge|renderLifeInquiry/);
+ assert.match(readFileSync(new URL('../ui/explorationContentView.js',import.meta.url),'utf8'),/この記録に探究メモを結び付けることはできません/);
  const posthoc=readFileSync(new URL('../ui/annotationStore.js',import.meta.url),'utf8');
  assert.match(posthoc,/原本を再確認/);
  const route=readFileSync(new URL('../app.js',import.meta.url),'utf8');
- assert.match(route,/gpsInquiryBridge/);
- assert.match(route,/GPS_READONLY/);
- const lesson=readFileSync(new URL('../ui/learningFatigueLesson.js',import.meta.url),'utf8');
- assert.doesNotMatch(lesson,/readGpsV2Summaries\(|openAnnotationStore\(|readManualRuns\(/);
- assert.equal(FATIGUE_QUESTIONS.length,4);
+ assert.match(route,/inquiryIntegration.mountExplore/);
+ const active=readFileSync(new URL('../ui/explorationEvidenceView.js',import.meta.url),'utf8');
+ assert.match(active,/canWrite:run.state==='none'\|\|runReady&&isManual/);
+ assert.match(active,/validGpsV2Pair\(r,detail\)/);
+ const view=readFileSync(new URL('../ui/learningContentView.js',import.meta.url),'utf8');
+ assert.doesNotMatch(view,/readGpsV2Summaries\(|openAnnotationStore\(|readManualRuns\(|localStorage|indexedDB/);
+ const fatigue=lesson('effort-fatigue-recovery');checkLesson(fatigue.id);
+ assert.equal(parseInquiryRoute(inquiryHref(null,fatigue.topic,{entry:'learning'})).ref,null);
+ assert.deepEqual(parseInquiryRoute(inquiryHref(gpsRef,fatigue.topic)).ref,gpsRef);
+ assert.equal(noteTarget(fatigue.topic,gpsRef,{}),null);
  assert.equal(inspectPortableBackup('{invalid').ok,false);
 });

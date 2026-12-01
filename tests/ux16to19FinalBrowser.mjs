@@ -1,9 +1,10 @@
+import {dedicatedWidth} from './p09DedicatedWidth.mjs';
 import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import assert from 'node:assert/strict';
 import {chromium,webkit} from 'playwright';
-const root=resolve(process.env.RUNLOAD_BATCH_ROOT||'.'),out=resolve('audit-output/ux16-19-final'),engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const root=resolve(process.env.RUNNING_APP_BATCH_ROOT||'.'),out=resolve('audit-output/ux16-19-final'),engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 await mkdir(out,{recursive:true});
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{try{const path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname));if(path!==root&&!path.startsWith(root+sep))throw Error('outside root');const f=path===root?resolve(root,'index.html'):path;res.setHeader('content-type',mime[extname(f)]||'application/octet-stream');res.end(await readFile(f));}catch{res.statusCode=404;res.end('not found')}});
@@ -11,11 +12,11 @@ await new Promise(done=>server.listen(0,'127.0.0.1',done));const host='http://12
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
 const phoneUA='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 const rows=[],failures=[];
-const geometry=page=>page.evaluate(()=>{const box=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,font:s.fontSize,scroll:e.scrollWidth,client:e.clientWidth,text:(e.innerText||'').slice(0,300)}};return {width:innerWidth,doc:document.documentElement.scrollWidth,root:getComputedStyle(document.documentElement).fontSize,controls:[...document.querySelectorAll('.cp-edit button,.cp-check,.cp-label,.cp-description,.cp-preview-top button,.lr-course,.lr-formula,.s2-item>summary,.s2-item-copy small,[data-gps-action],.gps-live-info')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(box)}});
-const shareOnly=process.env.RUNLOAD_SHARE_ONLY==='1';
-try{for(const lang of ['ja','en'])for(const width of (shareOnly?[390]:[320,390,768,1440]))for(const font of (shareOnly?[200]:[100,200])){
+const geometry=page=>page.evaluate(()=>{const box=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,font:s.fontSize,scroll:e.scrollWidth,client:e.clientWidth,text:(e.innerText||'').slice(0,300)}};return {width:innerWidth,doc:document.documentElement.scrollWidth,root:getComputedStyle(document.documentElement).fontSize,controls:[...document.querySelectorAll('.cp-edit button,.cp-check,.cp-label,.cp-description,.cp-preview-top button,.lc-lesson,.lc-interaction,.s2-item>summary,.s2-item-copy small,[data-gps-action],.gps-live-info')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(box)}});
+const shareOnly=process.env.RUNNING_APP_SHARE_ONLY==='1';
+try{for(const lang of ['ja','en'])for(const width of (dedicatedWidth!==null?[dedicatedWidth]:shareOnly?[390]:[320,390,768,1440]))for(const font of (dedicatedWidth!==null?([320,768,1440].includes(width)?[100,200]:[100]):shareOnly?[200]:[100,200])){
  const key=lang+'-'+width+'-'+font,ctx=await browser.newContext({viewport:{width,height:844},locale:lang==='en'?'en-US':'ja-JP',reducedMotion:'reduce',serviceWorkers:'block'}),page=await ctx.newPage();
- await ctx.addInitScript(l=>{localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:l}));localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({language:l,textSize:'standard',motion:'system'}));},lang);
+ await ctx.addInitScript(l=>{localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:l}));localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:l,textSize:'standard',motion:'system'}));},lang);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const zoom=async p=>{if(font===200)await p.addStyleTag({content:'html{font-size:200%!important}'})};
  const go=async(route,sel)=>{await page.goto(host+'#/'+route,{waitUntil:'networkidle'});await page.locator(sel).first().waitFor();await zoom(page);await page.waitForFunction(l=>document.documentElement.lang===l,lang)};
@@ -44,9 +45,9 @@ try{for(const lang of ['ja','en'])for(const width of (shareOnly?[390]:[320,390,7
  });
  if(shareOnly){if(errors.length)failures.push({key,round:'pageerrors',errors});await ctx.close();continue;}
  await check('ux17',async()=>{
-  await go('learning','.lr-catalog');assert.equal(await page.locator('.lr-course').count(),3);const before=await page.locator('.lr-catalog').innerText();await capture(page,'ux17','catalog','B');assert.equal(await page.locator('.lr-catalog').innerText(),before);
+  await go('learning','.lc-catalog');assert.equal(await page.locator('.lc-category').count(),5);const before=await page.locator('.lc-catalog').innerText();await capture(page,'ux17','catalog','B');assert.equal(await page.locator('.lc-catalog').innerText(),before);
   for(const id of ['pace-basics','running-motion-basics','effort-fatigue-recovery','record-origin-missing']){
-   await go('learning?lesson='+id,'.lr-lesson-title');await page.locator('.lr-chapter').evaluateAll(xs=>xs.forEach(x=>x.open=true));const original=await page.locator('.lr-root').innerText();await capture(page,'ux17',id,'B');assert.equal(await page.locator('.lr-root').innerText(),original);
+   await go('learning?lesson='+id,'.lc-top h1');await page.locator('[data-lc-chapter="source"]').click();const original=await page.locator('.lc-root').innerText();await capture(page,'ux17',id,'B');assert.equal(await page.locator('.lc-root').innerText(),original);
   }
  });
  await check('ux18',async()=>{
@@ -58,9 +59,9 @@ try{for(const lang of ['ja','en'])for(const width of (shareOnly?[390]:[320,390,7
  if(errors.length)failures.push({key,round:'pageerrors',errors});await ctx.close();
  await check('ux19-mobile',async()=>{
   const mc=await browser.newContext({viewport:{width,height:844},locale:lang==='en'?'en-US':'ja-JP',userAgent:phoneUA,isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
-  try{await mc.addInitScript(l=>{localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:l}));localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({language:l,textSize:'standard',motion:'system'}));let i=0;const obs=new Map();Object.defineProperty(navigator,'geolocation',{configurable:true,value:{watchPosition:(ok,err)=>{obs.set(++i,{ok,err});return i},clearWatch:id=>obs.delete(id)}});window.__ux19Fix=(lat,t)=>{for(const h of obs.values())h.ok({timestamp:t,coords:{latitude:lat,longitude:139.9,accuracy:8,altitude:null,altitudeAccuracy:null}})};},lang);
+  try{await mc.addInitScript(l=>{localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:l}));localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:l,textSize:'standard',motion:'system'}));let i=0;const obs=new Map();Object.defineProperty(navigator,'geolocation',{configurable:true,value:{watchPosition:(ok,err)=>{obs.set(++i,{ok,err});return i},clearWatch:id=>obs.delete(id)}});window.__ux19Fix=(lat,t)=>{for(const h of obs.values())h.ok({timestamp:t,coords:{latitude:lat,longitude:139.9,accuracy:8,altitude:null,altitudeAccuracy:null}})};},lang);
    const p=await mc.newPage();await p.goto(host+'#/measurement',{waitUntil:'networkidle'});await p.locator('[data-phase="ready"]').waitFor();await zoom(p);const scope=await p.locator('.gps-prestart-scope').innerText();assert.ok(scope.includes(lang==='en'?'Location permission is required':'位置情報の許可が必要'));assert.ok(scope.includes(lang==='en'?'only if you choose':'本人が選択した場合だけ'));assert.ok(scope.includes(lang==='en'?'Unsaved measurements are lost':'未保存の測定は'));await capture(p,'ux19','ready','A');await p.locator('.gps-live-info summary').click();await p.locator('.gps-live-info').scrollIntoViewIfNeeded();await p.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await capture(p,'ux19','scope','A');const clear=await p.locator('.gps-live-info p').evaluate(el=>{const r=el.getBoundingClientRect();const x=Math.min(innerWidth-1,r.left+r.width/2),y=Math.min(innerHeight-1,r.bottom-3);const hit=document.elementFromPoint(x,y);return r.bottom<=innerHeight&&y>=0&&!!hit&&el.contains(hit)});assert.ok(clear,'GPS save-scope content reachable at bottom');await p.locator('[data-gps-action="start"]').click();await p.locator('[data-gps-consent-confirm]').waitFor();await capture(p,'ux19','consent','A');await p.locator('[data-gps-consent-confirm]').click();await p.locator('[data-phase="running"]').waitFor();const now=Date.now();await p.evaluate(t=>window.__ux19Fix(37.5,t),now);await p.evaluate(t=>window.__ux19Fix(37.50025,t),now+5000);await p.waitForTimeout(300);await capture(p,'ux19','running','A');await p.locator('[data-gps-action="pause"]').click();await capture(p,'ux19','paused','A');await p.locator('[data-gps-action="finish"]').click();await p.locator('[data-gps-finish-dialog]').waitFor({state:'visible'});await capture(p,'ux19','finish','A');
   }finally{await mc.close()}
  });
-}}finally{await browser.close();await new Promise(done=>server.close(done));await writeFile(resolve(out,'summary.json'),JSON.stringify({engine,base:process.env.RUNLOAD_BATCH_ROOT,rows,failures},null,2))}
+}}finally{await browser.close();await new Promise(done=>server.close(done));await writeFile(resolve(out,'summary.json'),JSON.stringify({engine,base:process.env.RUNNING_APP_BATCH_ROOT,rows,failures},null,2))}
 console.log('UX16-19 exact candidate '+engine+' captures '+rows.length+' failures '+JSON.stringify(failures));assert.deepEqual(failures,[]);

@@ -4,7 +4,7 @@ import {readManualRuns,saveManualRun,findManualRun,classifySavedManualRun,correc
 import {normalizeRecords} from '../ui/historyExperience.js';
 import {calculateActivityReference} from '../core/activity/activityReference.js';
 import {reviewView} from '../ui/recordReviewExperience.js';
-import {makeUi,saveNote,EXPLORATION_NOTE_KEY} from '../ui/explorationExperience.js';
+import {makeUi,saveNote,EXPLORATION_NOTE_KEY} from '../ui/inquiryNotes.js';
 import {noteRunBackLink,visibleTopicNotes} from '../ui/noteRunLink.js';
 import {compareSavedRuns} from '../ui/runReflection.js';
 const store=()=>{const map=new Map();return {map,getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)}};
@@ -44,17 +44,17 @@ test('a corrupted source is never erased or treated as empty',()=>{
  assert.equal(s.getItem(MANUAL_RUN_KEY),'{corrupt');
 });
 test('quota denial leaves draft and unrelated stores intact',()=>{
- const s=store();s.setItem('runload-v2-life-condition-v1','unchanged');
+ const s=store();s.setItem('running-app-v2-life-condition-v1','unchanged');
  s.setItem=()=>{throw Error('quota')};
  assert.equal(saveManualRun(s,draft()).ok,false);
  assert.equal(s.getItem(MANUAL_RUN_KEY),null);
- assert.equal(s.getItem('runload-v2-life-condition-v1'),'unchanged');
+ assert.equal(s.getItem('running-app-v2-life-condition-v1'),'unchanged');
 });
 test('new save leaves existing saved condition, insight and exploration stores byte-identical',()=>{
  const s=store();
- for(const key of ['runload-v2-life-condition-v1','runload-v2-condition-insights-v1','runload-v2-exploration-notes-v1'])s.setItem(key,'do-not-touch');
+ for(const key of ['running-app-v2-life-condition-v1','running-app-v2-condition-insights-v1','running-app-v2-exploration-notes-v1'])s.setItem(key,'do-not-touch');
  assert.equal(saveManualRun(s,draft()).ok,true);
- for(const key of ['runload-v2-life-condition-v1','runload-v2-condition-insights-v1','runload-v2-exploration-notes-v1'])assert.equal(s.getItem(key),'do-not-touch');
+ for(const key of ['running-app-v2-life-condition-v1','running-app-v2-condition-insights-v1','running-app-v2-exploration-notes-v1'])assert.equal(s.getItem(key),'do-not-touch');
 });
 test('record confirmation saves only eligible manual runs',()=>{
  const input=draft();

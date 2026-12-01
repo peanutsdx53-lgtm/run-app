@@ -12,7 +12,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engineName=process.env.RUNLOAD_BROWSER==='webkit'?'webkit':'chromium';
+const engineName=process.env.RUNNING_APP_BROWSER==='webkit'?'webkit':'chromium';
 const engine=engineName==='webkit'?webkit:chromium;
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{try{
@@ -28,7 +28,7 @@ const browser=await engine.launch({headless:true});
 try{
  for(const width of [390,1440]){
   const ctx=await browser.newContext({viewport:{width,height:width===390?844:900},serviceWorkers:'block',reducedMotion:'reduce'});
-  await ctx.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await ctx.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await ctx.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   const goto=hash=>page.goto(base+hash,{waitUntil:'networkidle'});
@@ -104,7 +104,7 @@ try{
     return {gpsRaw:JSON.stringify(gps.records),manualRaw:canonical.raw,
      rofEvents:before.value,mentalEvents:mental.value,
      effectiveStatus:effective.ok?effective.value.status:effective.code,
-     notes:localStorage.getItem('runload-v2-exploration-notes-v1')};
+     notes:localStorage.getItem('running-app-v2-exploration-notes-v1')};
    }finally{opened.value.db.close();}
   },ref);
   const baseline=await snapshot();

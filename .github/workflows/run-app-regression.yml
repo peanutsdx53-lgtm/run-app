@@ -57,7 +57,7 @@ jobs:
       matrix:
         engine: [chromium, webkit]
     env:
-      RUNLOAD_BROWSER_ENGINE: ${{ matrix.engine }}
+      RUNNING_APP_BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -117,7 +117,7 @@ jobs:
           retention-days: 7
       - name: Explore all 28 topics and saved-run English surface copy
         env:
-          RUNLOAD_EXPLORE_STRICT: '1'
+          RUNNING_APP_EXPLORE_STRICT: '1'
         run: node tests/exploreFullCopyBrowser.mjs
       - name: Preserve exhaustive Explore language and layout evidence
         if: always()
@@ -305,30 +305,30 @@ jobs:
         run: node tests/screenDesign20PopulatedBrowser.mjs
       - name: Stage 7 inspect English S01–S20 and Learning at 320px font 200-percent
         env:
-          RUNLOAD_ENGLISH_AUDIT_WIDTH: '320'
+          RUNNING_APP_ENGLISH_AUDIT_WIDTH: '320'
           RUNLOAD_ENGLISH_FONT200: '1'
           RUNLOAD_STAGE7_CAPTURE_ALL: '1'
         run: node tests/englishSurfaceAuditBrowser.mjs
       - name: Stage 7 inspect English S01–S20 and Learning at 390px font 200-percent
         env:
-          RUNLOAD_ENGLISH_AUDIT_WIDTH: '390'
+          RUNNING_APP_ENGLISH_AUDIT_WIDTH: '390'
           RUNLOAD_ENGLISH_FONT200: '1'
           RUNLOAD_STAGE7_CAPTURE_ALL: '1'
         run: node tests/englishSurfaceAuditBrowser.mjs
       - name: Stage 7 inspect English S01–S20 and Learning at 768px font 200-percent
         env:
-          RUNLOAD_ENGLISH_AUDIT_WIDTH: '768'
+          RUNNING_APP_ENGLISH_AUDIT_WIDTH: '768'
           RUNLOAD_ENGLISH_FONT200: '1'
           RUNLOAD_STAGE7_CAPTURE_ALL: '1'
         run: node tests/englishSurfaceAuditBrowser.mjs
       - name: Stage 7 inspect English desktop 1440px and preserve source separation
         env:
-          RUNLOAD_ENGLISH_AUDIT_WIDTH: '1440'
+          RUNNING_APP_ENGLISH_AUDIT_WIDTH: '1440'
           RUNLOAD_STAGE7_CAPTURE_ALL: '1'
         run: node tests/englishSurfaceAuditBrowser.mjs
       - name: Verify same-day consultation selection in both languages at 200-percent text
         env:
-          RUNLOAD_SHARE_ONLY: '1'
+          RUNNING_APP_SHARE_ONLY: '1'
         run: node tests/ux16to19FinalBrowser.mjs
       - name: Preserve cross-screen, English and 200-percent stage 7 audit evidence
         if: always()
@@ -392,7 +392,7 @@ jobs:
       matrix:
         engine: [chromium, webkit]
     env:
-      RUNLOAD_BROWSER_ENGINE: ${{ matrix.engine }}
+      RUNNING_APP_BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -427,7 +427,7 @@ jobs:
       matrix:
         engine: [chromium, webkit]
     env:
-      RUNLOAD_BROWSER_ENGINE: ${{ matrix.engine }}
+      RUNNING_APP_BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -462,7 +462,7 @@ jobs:
       matrix:
         engine: [chromium, webkit]
     env:
-      RUNLOAD_BROWSER_ENGINE: ${{ matrix.engine }}
+      RUNNING_APP_BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -497,7 +497,7 @@ jobs:
       matrix:
         engine: [chromium, webkit]
     env:
-      RUNLOAD_BROWSER_ENGINE: ${{ matrix.engine }}
+      RUNNING_APP_BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -524,7 +524,7 @@ jobs:
       matrix:
         engine: [chromium, webkit]
     env:
-      RUNLOAD_BROWSER_ENGINE: ${{ matrix.engine }}
+      RUNNING_APP_BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -551,7 +551,7 @@ jobs:
       matrix:
         engine: [chromium, webkit]
     env:
-      RUNLOAD_BROWSER_ENGINE: ${{ matrix.engine }}
+      RUNNING_APP_BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -578,7 +578,7 @@ jobs:
       matrix:
         engine: [chromium, webkit]
     env:
-      RUNLOAD_BROWSER_ENGINE: ${{ matrix.engine }}
+      RUNNING_APP_BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

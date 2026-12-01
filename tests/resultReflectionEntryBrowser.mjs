@@ -1,3 +1,4 @@
+import {missingCases,dedicatedWidth} from './p09DedicatedWidth.mjs';
 /** G2 result-to-note round trip; no participant efficacy claims. */
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -6,7 +7,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const out=resolve(root,'audit-output','g2-reflection-'+engine);
 const types={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.json':'application/json','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{
@@ -20,7 +21,7 @@ const server=createServer(async(req,res)=>{
 await mkdir(out,{recursive:true});await new Promise(done=>server.listen(0,'127.0.0.1',done));
 const origin='http://127.0.0.1:'+server.address().port+'/';
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
-const cases=[[320,'ja',200],[390,'ja',100],[390,'en',200],[1440,'en',100]];
+const cases=missingCases([[320,'ja',200],[390,'ja',100],[390,'en',200],[1440,'en',100]]);
 const successes=[],failures=[];
 try{
  for(const [width,language,zoom] of cases){
@@ -30,9 +31,9 @@ try{
    await page.goto(origin,{waitUntil:'networkidle'});
    await page.evaluate(async lang=>{
     const {LEGAL_VERSION}=await import('/ui/legalDocuments.js');
-    localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
-    localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({language:lang,textSize:'standard',motion:'system'}));
-    localStorage.setItem('runload-v2-legal-consent-v1',JSON.stringify({termsAccepted:true,privacyConfirmed:true,acceptedAt:'2026-11-17T00:00:00Z',termsVersion:LEGAL_VERSION,privacyVersion:LEGAL_VERSION}));
+    localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
+    localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:lang,textSize:'standard',motion:'system'}));
+    localStorage.setItem('running-app-v2-legal-consent-v1',JSON.stringify({termsAccepted:true,privacyConfirmed:true,acceptedAt:'2026-11-17T00:00:00Z',termsVersion:LEGAL_VERSION,privacyVersion:LEGAL_VERSION}));
    },language);
    await page.goto(origin+'#/home',{waitUntil:'networkidle'});await page.reload({waitUntil:'networkidle'});
    const savedId=await page.evaluate(async()=>{
@@ -75,14 +76,14 @@ try{
    const params=new URLSearchParams(new URL(page.url()).hash.split('?')[1]);
    assert.equal(params.get('source'),'manual');assert.equal(params.get('record'),savedId);
    assert.equal(params.get('category'),'01');assert.equal(params.get('topic'),'気付きと次の確認');
-   await page.locator('.ex-record-return').waitFor({state:'visible'});
-   await page.locator('[data-ex-action="note"]').first().click();
-   await page.locator('#ex-note').fill('MY_OWN_NOTE_FROM_RESULTS');
-   await page.locator('[data-ex-action="save-note"]').click();
+   await page.locator('.xc-record-context').waitFor({state:'visible'});
+   await page.locator('[data-xc-action="note"]').first().click();
+   await page.locator('#inquiry-save').fill('MY_OWN_NOTE_FROM_RESULTS');
+   await page.locator('dialog [data-confirm]').click();
    await page.waitForFunction(id=>{
-    try{return JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]').some(n=>n.text==='MY_OWN_NOTE_FROM_RESULTS'&&n.recordId===id&&n.topicId==='voluntary-reflection');}catch{return false}
+    try{return JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]').some(n=>n.text==='MY_OWN_NOTE_FROM_RESULTS'&&n.recordId===id&&n.topicId==='voluntary-reflection');}catch{return false}
    },savedId);
-   await page.locator('.ex-record-return a[href^="#/result?record="]').click();
+   await page.locator('.xc-record-context a[href^="#/result?record="]').click();
    await page.waitForURL(u=>u.hash.startsWith('#/result?record='));
    assert.equal(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('record'),savedId,'return retains the exact run id');
    await btn.waitFor({state:'visible'});

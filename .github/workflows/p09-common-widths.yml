@@ -1,0 +1,66 @@
+name: P09 Common Screen Width Gaps
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/p09-common-widths.yml'
+      - 'tests/screenDesign20PopulatedBrowser.mjs'
+      - 'tests/englishSurfaceAuditBrowser.mjs'
+      - 'tests/ux0*Browser.mjs'
+      - 'tests/ux10PresaveScopeBrowser.mjs'
+      - 'tests/gpsPostreviewZoomBrowser.mjs'
+      - 'ui/**'
+      - 'index.html'
+      - 'styles.css'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  width-gap:
+    name: ${{ matrix.engine }} ${{ matrix.width }}px common states
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --ipc=host
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        engine: [chromium, webkit]
+        width: [360,375,414,430,768,320,390]
+    env:
+      RUNNING_APP_BROWSER_ENGINE: ${{ matrix.engine }}
+      P09_GAP_WIDTH: ${{ matrix.width }}
+      RUNLOAD_P8_WIDTHS: ${{ matrix.width }}
+      RUNNING_APP_ENGLISH_AUDIT_WIDTH: ${{ matrix.width }}
+      RUNLOAD_STAGE7_CAPTURE_ALL: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.56.1
+      - name: Japanese representative screens at missing normal widths
+        if: matrix.width != 320 && matrix.width != 390
+        run: node tests/screenDesign20PopulatedBrowser.mjs
+      - name: English representative screens at seven normal widths
+        run: node tests/englishSurfaceAuditBrowser.mjs
+      - name: Dedicated first-use, entry, course, ROF, environment and presave states at four missing widths
+        if: matrix.width == 360 || matrix.width == 375 || matrix.width == 414 || matrix.width == 430
+        run: |
+          failed=0
+          for name in ux05OnboardingHome ux06ManualEntry ux07Course ux08RofBody ux09EnvironmentReturn ux10PresaveScope; do
+            node "tests/${name}Browser.mjs" || failed=1
+          done
+          exit "$failed"
+      - name: GPS review missing widths, both text sizes
+        if: always() && (matrix.width == 360 || matrix.width == 375 || matrix.width == 430)
+        run: node tests/gpsPostreviewZoomBrowser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p09-common-${{ matrix.engine }}-${{ matrix.width }}
+          path: audit-output/
+          if-no-files-found: warn
+          retention-days: 14

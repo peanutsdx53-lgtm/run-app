@@ -1,32 +1,20 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
-import {originMarkup} from '../ui/learningOriginLesson.js';
-import {motionMarkup} from '../ui/learningMotionLesson.js';
-import {fatigueMarkup} from '../ui/learningFatigueLesson.js';
-import {mountLearning} from '../ui/learningExperience.js';
+import {markup} from './learningCurrentContract.mjs';
+import {LESSON_IDS} from '../ui/learningContentView.js';
 import {shortcutsCard} from '../ui/homeExperience.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const cacheVersion='20261129-gps-controls-v1';
+const cacheVersion='20261201-atlas-v2';
 function visibleText(markup){
  return markup.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ')
   .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ')
   .replace(/<[^>]*>/g,' ').replace(/&(?:amp|nbsp|lt|gt);/gi,' ').replace(/\s+/g,' ');
 }
-test('P11: no banned product name appears in catalogue and three standalone lessons',()=>{
- const catalogue={innerHTML:''};mountLearning(catalogue,new URLSearchParams());
- const markup={
-  catalogue:catalogue.innerHTML,
-  provenance:originMarkup(),movement:motionMarkup(),fatigue:fatigueMarkup()
- };
- // The pace lesson requires real DOM wiring; the P11 browser gate expands
- // and inspects its rendered text on Chromium and WebKit.
- for(const [name,html] of Object.entries(markup)){
-  assert.doesNotMatch(visibleText(html),/runload/i,
-   'prohibited product name in user-facing learning copy: '+name);
-  assert.ok(visibleText(html).length>50,'content must remain substantive: '+name);
- }
+test('P11: no banned product name appears in the current catalogue and all 17 lessons in both languages',()=>{
+ for(const lang of ['ja','en'])for(const id of [null,...LESSON_IDS]){const html=markup(id,lang);assert.doesNotMatch(visibleText(html),/runload|chatgpt|\bAI\b/i,`${lang}:${id}`);assert.ok(visibleText(html).length>50);}
 });
+
 test('P11: the extra three functions remain in Home quick access, never Settings',()=>{
  const home=shortcutsCard(),settings=read('ui/settingsExperience.js');
  for(const route of ['course','learning','consultation']){
@@ -41,15 +29,15 @@ test('P11: the extra three functions remain in Home quick access, never Settings
 });
 test('P11: the last stylesheet and offline version are really new',()=>{
  const index=read('index.html'),sw=read('sw.js'),css=read('ui/unifiedLearningShell.css');
- const version='20261129-gps-controls-v1',presentationVersion='20261129-gps-controls-v1';
+ const version='20261201-atlas-v2',presentationVersion='20261201-atlas-v2';
  assert.ok(index.includes('unifiedLearningShell.css?v=20261122-ux03-reflow-v1'));
  assert.match(index,new RegExp('app\\.js\\?v='+version));
- assert.match(sw,new RegExp('runload-ui-next-shell-'+cacheVersion));
+ assert.match(sw,new RegExp('running-app-ui-shell-'+cacheVersion));
  assert.ok(sw.includes('unifiedLearningShell.css?v=20261122-ux03-reflow-v1'));
  assert.match(index,new RegExp('pwa\\.js\\?v='+presentationVersion));
  assert.match(sw,new RegExp('pwa\\.js\\?v='+presentationVersion));
  assert.match(css,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
  assert.match(css,/\.app-shell \.topbar\{display:none!important\}/);
- assert.match(css,/\.lr-root \.lr-lesson-title\{/);
+ assert.match(read('ui/learningContentView.css'),/\.lc-root h1/);
  assert.doesNotMatch(index,/s2-utility-links/,'no settings relocation');
 });

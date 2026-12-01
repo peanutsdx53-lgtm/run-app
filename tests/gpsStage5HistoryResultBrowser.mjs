@@ -1,3 +1,4 @@
+import {auditWidths,dedicatedWidth} from './p09DedicatedWidth.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
@@ -17,7 +18,7 @@ const server=createServer(async(req,res)=>{try{
  res.end(await readFile(f));
 }catch{res.statusCode=404;res.end('not found')}});
 await new Promise(ok=>server.listen(4389,'127.0.0.1',ok));
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
 const base='http://127.0.0.1:4389/#/';
 const out=resolve(root,'audit-output','stage5-history-result');
@@ -80,17 +81,20 @@ async function capture(page,width,language,stage){
 }
 try{
  for(const language of ['ja','en']){
-  for(const width of [320,390,414,768,1440]){
+  for(const width of auditWidths([320,390,414,768,1440])){
    const context=await browser.newContext({viewport:{width,height:width===1440?900:900},
     reducedMotion:'reduce',locale:language==='en'?'en-US':'ja-JP',serviceWorkers:'block'});
    await context.addInitScript(lang=>{
-    localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
-    localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({language:lang,textSize:'standard',motion:'system'}));
+    localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
+    localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:lang,textSize:'standard',motion:'system'}));
    },language);
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto(base+'home',{waitUntil:'networkidle'});
    const saved=await page.evaluate(async()=>{
-    const date=new Date().toISOString().slice(0,10);
+    // Use the 15th of the previous completed LOCAL calendar month so the
+    // rest day and both runs always belong to the same displayed month.
+    const now=new Date(),d=new Date(now.getFullYear(),now.getMonth()-1,15);
+    const date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-15';
     const c=await import('/ui/manualRunCanonical.js'),m=await import('/ui/manualRunStore.js');
     const g=await import('/ui/gpsReplayIndexedDbStore.js');
     const rest=await import('/ui/restDayStore.js');
@@ -119,6 +123,26 @@ try{
    await page.goto(base+'history',{waitUntil:'networkidle'});
    const history=page.locator('#activity-history');await history.waitFor();
    const rows=history.locator('[data-select-id]');
+   const fixtureMonth=saved.date.slice(0,7);
+   const englishMonth=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(saved.date+'T12:00:00Z'));
+   const japaneseMonth=Number(fixtureMonth.slice(0,4))+'年'+Number(fixtureMonth.slice(5))+'月';
+   const ensureFixtureMonth=async()=>{
+    const monthScope=history.locator('.hx-scope [data-history-scope="month"]');
+    await monthScope.waitFor();
+    if(await monthScope.getAttribute('aria-pressed')!=='true')await monthScope.click();
+    const target=history.locator('[data-jump-month="'+fixtureMonth+'"]');
+    await page.waitForFunction(({fixtureMonth,englishMonth,japaneseMonth})=>{
+     const root=document.querySelector('#activity-history')?.shadowRoot;
+     const label=root?.querySelector('.month-nav strong')?.textContent.trim();
+     return label===englishMonth||label===japaneseMonth||!!root?.querySelector('[data-jump-month="'+fixtureMonth+'"]');
+    },{fixtureMonth,englishMonth,japaneseMonth});
+    if(await target.count())await target.click();
+    await page.waitForFunction(({englishMonth,japaneseMonth})=>{const text=document.querySelector('#activity-history')?.shadowRoot?.querySelector('.month-nav strong')?.textContent.trim();return text===englishMonth||text===japaneseMonth;},{englishMonth,japaneseMonth});
+    assert.equal(await monthScope.getAttribute('aria-pressed'),'true','monthly totals must use the fixture month');
+   };
+   await history.locator('[data-jump-month="'+fixtureMonth+'"]').waitFor();
+   assert.equal(await rows.count(),0,'current month excludes the previous-month fixtures');
+   await ensureFixtureMonth();
    assert.equal(await rows.count(),3,'one GPS, one manual run and one rest day in one history');
    if(language==='en'){
     await page.waitForFunction(()=>{
@@ -155,7 +179,7 @@ try{
    const findHelp=history.locator('.hx-find-help');
    await findHelp.locator('summary').click();
    assert.equal(await findHelp.evaluate(el=>el.open),true,'local help opens on demand');
-   assert.match(await findHelp.locator('.hx-scope-hint').innerText(),language==='en'?/Searching This Month/:/この月の記録を検索中/);
+   assert.match(await findHelp.locator('.hx-scope-hint').innerText(),language==='en'?/Searching the Displayed Month/:/この月の記録を検索中/);
    const helpLayout=await history.evaluate(host=>{
     const root=host.shadowRoot,help=root.querySelector('.hx-find-help-body').getBoundingClientRect(),search=root.querySelector('.search').getBoundingClientRect(),period=root.querySelector('.hx-scope').getBoundingClientRect();
     return {helpBottom:help.bottom,searchTop:search.top,searchBottom:search.bottom,periodTop:period.top};
@@ -184,13 +208,14 @@ try{
    const gpsItem=history.locator('[data-select-id="'+saved.gpsId+'"]');
    await gpsItem.click();
    if(language==='en'){
-    await page.waitForFunction(()=>{
+    const expectedMonth=new Intl.DateTimeFormat('en-US',{month:'long',timeZone:'UTC'}).format(new Date(saved.date+'T12:00:00Z'));
+    await page.waitForFunction(expectedMonth=>{
      const root=document.querySelector('#activity-history')?.shadowRoot;
      const title=root?.querySelector('.focus-panel h3')?.textContent||'';
      const chosen=root?.querySelector('.selected-footer strong')?.textContent||'';
-     return title.includes('November')&&chosen.includes('November')&&
+     return title.includes(expectedMonth)&&chosen.includes(expectedMonth)&&
        !/[ぁ-んァ-ン一-龯]/.test(title+chosen);
-    },null,{timeout:12000});
+    },expectedMonth,{timeout:12000});
    }
    assert.equal(await history.locator('[data-delete-gps-record]').count(),1,'GPS selected record can be explicitly deleted');
    assert.equal(await history.locator('[data-annotate-record]').count(),1,'GPS annotation entry preserved');
@@ -208,7 +233,7 @@ try{
    assert.match(await result.locator('[data-pane="radar"]').innerText(),language==='en'?/do not automatically compare/:/自動で比較しません/);
    await capture(page,width,language,'03-result-gps-compare-unavailable');
    await result.locator('.rv4-history-back').click();
-   await history.waitFor();
+   await history.waitFor();await ensureFixtureMonth();
    await revealAdvancedFilters(history);
    await history.locator('[data-record-source="MANUAL"]').click();
    assert.equal(await rows.count(),2,'manual filter retains run and rest');
@@ -231,13 +256,14 @@ try{
    await capture(page,width,language,'06-unknown-gps-fail-closed');
    if(width===390){
     await page.goto(base+'history',{waitUntil:'networkidle'});
-    await revealAdvancedFilters(history);
+    await ensureFixtureMonth();await revealAdvancedFilters(history);
     await history.locator('[data-record-source="GPS_V2"]').click();
     await history.locator('[data-select-id="'+saved.gpsId+'"]').click();
     page.once('dialog',async d=>d.accept());
     await history.locator('[data-delete-gps-record]').click();
     await page.waitForFunction(id=>!document.querySelector('#activity-history')?.shadowRoot?.querySelector('[data-select-id="'+id+'"]'),saved.gpsId);
     await page.reload({waitUntil:'networkidle'});
+    await ensureFixtureMonth();
     assert.equal(await history.locator('[data-select-id="'+saved.gpsId+'"]').count(),0,'deletion persisted');
     await revealAdvancedFilters(history);
     await history.locator('[data-record-source="MANUAL"]').click();

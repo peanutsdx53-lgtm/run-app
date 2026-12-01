@@ -4,7 +4,7 @@ import {resolve,extname,dirname,sep} from "node:path";
 import {fileURLToPath} from "node:url";
 import assert from "node:assert/strict";
 import {chromium,webkit} from "playwright";
-const engineName=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engineName=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json",".webmanifest":"application/manifest+json",".svg":"image/svg+xml",".png":"image/png"};
@@ -19,7 +19,7 @@ const server=createServer(async(req,res)=>{
  }catch{res.statusCode=404;res.end("Not found");}
 });
 await new Promise(ok=>server.listen(4186,"127.0.0.1",ok));
-const browser=await (engineName==='webkit'?webkit:chromium).launch({headless:true,...(engineName==='chromium'&&process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+const browser=await (engineName==='webkit'?webkit:chromium).launch({headless:true,...(engineName==='chromium'&&process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
 try{
  await mkdir(resolve(root,"screenshots"),{recursive:true});
  for(const mode of [{name:"mobile",width:390,height:844},{name:"narrow",width:320,height:740},{name:"desktop",width:1440,height:900}]){
@@ -75,8 +75,8 @@ try{
   await page.locator(".home-head h1").waitFor();
   await page.screenshot({path:resolve(root,"screenshots",mode.name+"-first-use-09-home.png")});
   const consent=await page.evaluate(()=>{
-   const c=JSON.parse(localStorage.getItem("runload-v2-legal-consent-v1")||"null");
-   const i=JSON.parse(localStorage.getItem("runload-v2-introduction-preview-v1")||"null");
+   const c=JSON.parse(localStorage.getItem("running-app-v2-legal-consent-v1")||"null");
+   const i=JSON.parse(localStorage.getItem("running-app-v2-introduction-preview-v1")||"null");
    return {c,i};
   });
   const currentLegalVersion=await page.evaluate(async()=>(await import('/ui/legalDocuments.js')).LEGAL_VERSION);
@@ -99,7 +99,7 @@ try{
   assert.equal(await page.locator('[data-onboard-close]').count(),1,"reopened guide may be closed");
   await page.locator('[data-onboard-close]').click();
   assert.equal(await page.locator(".fu-shell").count(),0);
-  await page.evaluate(()=>{const key="runload-v2-legal-consent-v1",c=JSON.parse(localStorage.getItem(key));c.privacyVersion="old";localStorage.setItem(key,JSON.stringify(c));});
+  await page.evaluate(()=>{const key="running-app-v2-legal-consent-v1",c=JSON.parse(localStorage.getItem(key));c.privacyVersion="old";localStorage.setItem(key,JSON.stringify(c));});
   await page.reload({waitUntil:"domcontentloaded"});
   await page.locator(".fu-shell").waitFor();
   assert.match(await page.locator("#onboard-title").innerText(),/利用規約とプライバシー/);
@@ -107,7 +107,7 @@ try{
   await page.locator("[data-onboard-privacy]").check();
   await page.locator("[data-onboard-next]").click();
   assert.equal(await page.locator(".fu-shell").count(),0,"version change requires only reconfirmation");
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("runload-v2-legal-consent-v1")).privacyVersion),currentLegalVersion);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("running-app-v2-legal-consent-v1")).privacyVersion),currentLegalVersion);
   assert.deepEqual(errors,[],mode.name+" JavaScript exceptions");
   console.log("PASS",mode.name,"Japanese first use, two confirmations, legal documents, optional profile, settings replay");
   await page.close();
@@ -132,7 +132,7 @@ try{
    assert.match(await skip.locator("#onboard-title").innerText(),/プロフィール/);
    await skip.locator("[data-onboard-skip-profile]").click();
    assert.equal(await skip.locator(".fu-shell").count(),0);
-   assert.equal(await skip.evaluate(()=>JSON.parse(localStorage.getItem("runload-v2-introduction-preview-v1")).completed),true);
+   assert.equal(await skip.evaluate(()=>JSON.parse(localStorage.getItem("running-app-v2-introduction-preview-v1")).completed),true);
    await skip.goto("http://127.0.0.1:4186/#/settings",{waitUntil:"domcontentloaded"});
    const guide=skip.locator(".s2-item").filter({hasText:"初回ガイド"}).first();
    await guide.locator("summary").click();
@@ -163,8 +163,8 @@ try{
    await englishStart.locator('[data-onboard-skip-profile]').click();
    await englishStart.locator('.home-head h1').waitFor();
    assert.equal(await englishStart.evaluate(()=>document.documentElement.lang),'en');
-   assert.equal(await englishStart.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-display-preferences-v1')).language),'en');
-   assert.equal(await englishStart.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-legal-consent-v1')).termsAccepted),true);
+   assert.equal(await englishStart.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-display-preferences-v1')).language),'en');
+   assert.equal(await englishStart.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-legal-consent-v1')).termsAccepted),true);
    await englishStart.reload({waitUntil:'domcontentloaded'});
    // DOMContentLoaded precedes the async module startup: wait for hydration,
    // then verify the persisted English preference is applied to the real app.

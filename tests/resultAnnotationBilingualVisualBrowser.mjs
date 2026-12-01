@@ -9,7 +9,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const browserType=engine==='webkit'?webkit:chromium;
 const output=resolve(root,'audit-output','result-annotation-bilingual',engine);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'};
@@ -75,8 +75,8 @@ try{
    const key=language+'-'+width+(zoom?'-font200':'');
    const context=await browser.newContext({viewport:{width,height:width>=768?900:844},reducedMotion:'reduce',serviceWorkers:'block'});
    await context.addInitScript(lang=>{
-    localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
-    localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({textSize:'standard',motion:'system',language:lang}));
+    localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
+    localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({textSize:'standard',motion:'system',language:lang}));
    },language);
    const page=await context.newPage();page.on('pageerror',e=>errors.push(language+' '+key+' '+e.message));
    try{

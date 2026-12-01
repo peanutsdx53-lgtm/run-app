@@ -224,7 +224,7 @@ test('saved V2 course reports complete, partial and absent altitude honestly (02
  assert.equal(partly.elevationPoints,full.route.length-1);
 });
 
-test('new GPS backups use neutral format; old versions remain readable with strict payload validation',()=>{
+test('current GPS backups use neutral format; retired headers and invalid current payloads are rejected',()=>{
  assert.equal(GPS_V2_BACKUP_FORMAT,'gps-records-backup-v2');
  assert.doesNotMatch(GPS_V2_BACKUP_FORMAT,/runload/i);
  const pair=prepareGpsV2Run(session(),{saveDetails:true,date:'2026-10-27'});
@@ -232,9 +232,9 @@ test('new GPS backups use neutral format; old versions remain readable with stri
  const current={format:GPS_V2_BACKUP_FORMAT,version:2,summaries:[pair.summary],details:[pair.detail]};
  const historical={...current,format:'runload-gps-v2-backup'};
  assert.equal(inspectGpsV2Backup(JSON.stringify(current)).ok,true);
- assert.equal(inspectGpsV2Backup(JSON.stringify(historical)).ok,true);
+ assert.equal(inspectGpsV2Backup(JSON.stringify(historical)).ok,false);
  assert.equal(inspectGpsV2Backup(JSON.stringify({...current,format:'unspecified'})).ok,false);
- assert.equal(inspectGpsV2Backup(JSON.stringify({...historical,version:3})).ok,false);
- assert.equal(inspectGpsV2Backup(JSON.stringify({...historical,details:[]})).ok,false,
-  'legacy format may not bypass matching between GPS summary and detailed route');
+ assert.equal(inspectGpsV2Backup(JSON.stringify({...current,version:3})).ok,false);
+ assert.equal(inspectGpsV2Backup(JSON.stringify({...current,details:[]})).ok,false,
+  'current format must enforce matching between GPS summary and detailed route');
 });

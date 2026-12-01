@@ -9,7 +9,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const out=resolve(root,'audit-output','button-contrast-'+engine,'ux02-matrix');
 await mkdir(out,{recursive:true});
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'};
@@ -38,15 +38,15 @@ const routes=[
  {name:'settings',hash:'settings',ready:'[data-settings-v2]',target:'.s2-chevron',role:'non-text-icon',floor:'#103850',min:3},
  {name:'body',hash:'record-reflection',ready:'.cx-page',target:'.cx-field-title label',role:'text',floor:'#0d3d4e',min:4.5,expected:3},
  {name:'condition',hash:'home',ready:'[data-condition-open]',target:'.hx-daily-choices label span',role:'text',floor:'#393454',min:4.5,expected:8},
- {name:'explore',hash:'exploration-tree',ready:'[data-experience-v3]',target:'.ex-area-symbol',role:'non-text-icon',floor:'#294a58',min:3,expected:4}
+ {name:'explore',hash:'exploration-tree',ready:'.xc-root',target:'.xc-group h3',role:'text',floor:'#f7f8f4',min:4.5,expected:4}
 ];
 const results=[];
 try{
  for(const language of ['ja','en'])for(const width of [320,390,768,1440])for(const fontPercent of [100,200]){
   const ctx=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block',reducedMotion:'reduce'});
   await ctx.addInitScript(lang=>{
-   localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
-   localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({textSize:'standard',motion:'system',language:lang}));
+   localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:lang}));
+   localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({textSize:'standard',motion:'system',language:lang}));
   },language);
   const page=await ctx.newPage();
   for(const route of routes){
@@ -66,11 +66,11 @@ try{
    assert.ok(await nodes.count()>=1,route.name+' has its expected visible control');
    const styles=await nodes.evaluateAll(els=>els.map(el=>{
     const c=getComputedStyle(el),r=el.getBoundingClientRect();
-    return {color:c.color,font:c.fontSize,width:r.width,left:r.left,right:r.right,visible:c.display!=='none'&&c.visibility!=='hidden'};
+    const layers=[];for(let p=el;p;p=p.parentElement){const css=getComputedStyle(p);layers.push({color:css.backgroundColor,image:css.backgroundImage,opacity:css.opacity});if(/^rgb\(/.test(css.backgroundColor))break;}return {color:c.color,font:c.fontSize,width:r.width,left:r.left,right:r.right,visible:c.display!=='none'&&c.visibility!=='hidden',layers};
    }).filter(x=>x.visible&&x.width>0));
    assert.ok(styles.length>=1,route.name+' visible in '+language+' '+width+' '+fontPercent);
    if(route.expected)assert.equal(styles.length,route.expected,route.name+' all expected labels remain visible');
-   const ratios=styles.map(x=>ratio(colorHex(x.color),route.floor));
+   const ratios=styles.map(x=>{if(route.name!=='explore')return ratio(colorHex(x.color),route.floor);const bg=x.layers.at(-1);assert.ok(bg&&/^rgb\(/.test(bg.color),'opaque atlas background must be identifiable');assert.ok(x.layers.every(l=>l.image==='none'&&l.opacity==='1'),'atlas background must be a solid opaque surface without image or opacity');assert.equal(colorHex(bg.color),route.floor,'atlas heading must be on the expected current light background');return ratio(colorHex(x.color),colorHex(bg.color));});
    const minRatio=Math.min(...ratios);
    assert.ok(minRatio>=route.min,route.name+' '+language+' '+width+' '+fontPercent+' '+JSON.stringify({minRatio,styles}));
    for(const x of styles)assert.ok(x.left>=-4&&x.right<=width+4,
@@ -88,7 +88,7 @@ try{
  }
  assert.equal(results.length,64,'16 width/language/font settings x 4 screens per engine');
  await writeFile(resolve(out,'matrix.json'),JSON.stringify({engine,conditions:results.length,
-  note:'Browser-computed foreground against conservative dark panel stop; real pixel/background and native device checks remain separate.',
+  note:'Browser-computed foreground against documented dark panel stops; atlas heading against verified solid light background. Native device checks remain separate.',
   results},null,2));
  console.log('UX02 MATRIX PASS '+engine+' '+results.length+' route-state conditions');
 }finally{

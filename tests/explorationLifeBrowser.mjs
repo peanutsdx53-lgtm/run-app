@@ -6,7 +6,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engineName=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engineName=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const engine=engineName==='webkit'?webkit:chromium;
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json'};
 const server=createServer(async(req,res)=>{
@@ -24,7 +24,7 @@ const topic=encodeURIComponent('日々のコンディション');
 const route=(source,id)=>base+'#/exploration-tree?source='+source+'&record='+encodeURIComponent(id)+'&category=05&topic='+topic;
 try{
  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
- await context.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+ await context.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base+'#/exploration-tree?category=05&topic='+topic,{waitUntil:'networkidle'});
  const panel=page.locator('[data-e-life-inquiry="T06"]');
@@ -152,8 +152,8 @@ try{
  await expectLifeState('BAD_SELECTION');
  // At least one selected source can fail without substituting the other.
  const broken=await page.evaluate(()=>{
-  const before=localStorage.getItem('runload-v2-life-condition-v1');
-  localStorage.setItem('runload-v2-life-condition-v1','{corrupted');
+  const before=localStorage.getItem('running-app-v2-life-condition-v1');
+  localStorage.setItem('running-app-v2-life-condition-v1','{corrupted');
   return before;
  });
  assert.equal(broken,created.lifeRaw);
@@ -161,7 +161,7 @@ try{
  await expectLifeState('READ_ERROR');
  assert.doesNotMatch(await panel.innerText(),/E6-LIFE-PRIVATE|450分/);
  // Restore only the test fixture, then prove source deletion does not relink.
- await page.evaluate(x=>localStorage.setItem('runload-v2-life-condition-v1',x),created.lifeRaw);
+ await page.evaluate(x=>localStorage.setItem('running-app-v2-life-condition-v1',x),created.lifeRaw);
  await page.goto(manRoute+'&lifeKind=rest&lifeDate=2026-11-08',{waitUntil:'networkidle'});
  await expectLifeState('READY');
  await page.reload({waitUntil:'networkidle'});
@@ -171,8 +171,8 @@ try{
  });
  assert.equal(original,created.original,'no run IDB write by T06');
  const memory=await page.evaluate(()=>({
-  life:localStorage.getItem('runload-v2-life-condition-v1'),
-  rest:localStorage.getItem('runload-v2-rest-days-v1')
+  life:localStorage.getItem('running-app-v2-life-condition-v1'),
+  rest:localStorage.getItem('running-app-v2-rest-days-v1')
  }));
  assert.equal(memory.life,created.lifeRaw);
  assert.equal(memory.rest,created.restRaw);
@@ -181,8 +181,8 @@ try{
  await page.locator('.ex-observation-guide [data-ex-action="note"]').click();
  await page.locator('#ex-note').fill('E6：自分で選んだ生活記録について次の疑問を考えた');
  await page.locator('.ex-dialog [data-ex-action="save-note"]').click();
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]').length===1,null,{timeout:15000});
- const note=await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]')[0]);
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]').length===1,null,{timeout:15000});
+ const note=await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]')[0]);
  assert.equal(note.recordId,created.manual);
  assert.deepEqual(errors,[],'no unexpected SPA errors');
  console.log(JSON.stringify({gate:'E6-inquiry',caseId:'E-T06-MISSING-FAULT',

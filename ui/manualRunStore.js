@@ -4,7 +4,7 @@
  */
 import {checkRecordDraft,checkManualRequiredFields,legacyRecordDraftFields} from './recordDraftReview.js';
 import {secondsFromDraft} from './recordReviewExperience.js';
-export const MANUAL_RUN_KEY='runload-v2-manual-runs-v2';
+export const MANUAL_RUN_KEY='running-app-v2-manual-runs-v2';
 export const MANUAL_RUN_VERSION=2;
 const isoInstant=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(x)&&!Number.isNaN(Date.parse(x))&&new Date(x).toISOString()===x;
 const makeEvidence=(score,metadata)=>{

@@ -19,7 +19,7 @@ try{
  for(const width of sizes){
   const height=width>=1440?900:width>=768?1024:844;
   const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block'});
-  await context.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await context.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const open=hash=>page.goto(url+hash,{waitUntil:'networkidle'});
   await open('#/learning');await page.locator('.lr-course').first().waitFor();

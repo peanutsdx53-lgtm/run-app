@@ -14,14 +14,14 @@ const server=createServer(async(req,res)=>{
  catch{res.statusCode=404;res.end('Not found');}
 });
 await new Promise(done=>server.listen(4194,'127.0.0.1',done));
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?webkit:chromium;
-const browser=await engine.launch({headless:true,...(engine===chromium&&process.env.RUNLOAD_CHROME?{executablePath:process.env.RUNLOAD_CHROME}:{})});
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?webkit:chromium;
+const browser=await engine.launch({headless:true,...(engine===chromium&&process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
 const base='http://127.0.0.1:4194/';
 try{
  await mkdir(resolve(root,'screenshots'),{recursive:true});
  for(const mode of [{name:'320',width:320,height:740},{name:'390',width:390,height:844},{name:'1440',width:1440,height:900}]){
   const context=await browser.newContext({viewport:{width:mode.width,height:mode.height},deviceScaleFactor:1,reducedMotion:'reduce'});
-  await context.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+  await context.addInitScript(()=>localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'#/home',{waitUntil:'domcontentloaded'});
@@ -173,10 +173,10 @@ try{
   await page.locator('#ex-note').fill('次の走行でも前後の疲れを見比べたい');
   await page.locator('[data-ex-action="save-note"]').click();
   await page.waitForFunction(()=>{
-   const notes=JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]');
+   const notes=JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]');
    return notes.length===1&&notes[0].text==='次の走行でも前後の疲れを見比べたい';
   });
-  const note=await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')));
+  const note=await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')));
   assert.equal(note.length,1);assert.equal(note[0].text,'次の走行でも前後の疲れを見比べたい');
   await page.locator('.ex-record-return a').click();
   assert.ok(page.url().includes('record='+encodeURIComponent(saved.current)),'return to exact run');
@@ -236,10 +236,10 @@ try{
    await page.locator('#ex-note').fill('通信なしで次回の確認事項を追記');
    await page.locator('[data-ex-action="save-note"]').click();
    await page.waitForFunction(()=>{
-    const notes=JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')||'[]');
+    const notes=JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')||'[]');
     return notes.length===2&&notes.some(n=>n.text==='通信なしで次回の確認事項を追記');
    });
-   const offlineNotes=await page.evaluate(()=>JSON.parse(localStorage.getItem('runload-v2-exploration-notes-v1')));
+   const offlineNotes=await page.evaluate(()=>JSON.parse(localStorage.getItem('running-app-v2-exploration-notes-v1')));
    assert.equal(offlineNotes.length,2,'offline write must preserve both distinct notes');
    assert.ok(offlineNotes.some(n=>n.text==='通信なしで次回の確認事項を追記'));
    await page.reload({waitUntil:'domcontentloaded'});
@@ -322,16 +322,16 @@ try{
    await confirm.waitFor();
    assert.match(await page.locator('.hx-delete-record').innerText(),/関連する気づきや問い/);
    const independentBefore=await page.evaluate(()=>({
-     legal:localStorage.getItem('runload-v2-legal-consent-v1'),
-     notes:localStorage.getItem('runload-v2-exploration-notes-v1')
+     legal:localStorage.getItem('running-app-v2-legal-consent-v1'),
+     notes:localStorage.getItem('running-app-v2-exploration-notes-v1')
    }));
    await confirm.click();
    await page.waitForFunction(()=>{
-    try{return JSON.parse(localStorage.getItem('runload-v2-life-condition-v1')||'[]').every(x=>x.date!=='2026-10-27')}catch{return false}
+    try{return JSON.parse(localStorage.getItem('running-app-v2-life-condition-v1')||'[]').every(x=>x.date!=='2026-10-27')}catch{return false}
    },null,{timeout:12000});
    assert.deepEqual(await page.evaluate(()=>({
-     legal:localStorage.getItem('runload-v2-legal-consent-v1'),
-     notes:localStorage.getItem('runload-v2-exploration-notes-v1')
+     legal:localStorage.getItem('running-app-v2-legal-consent-v1'),
+     notes:localStorage.getItem('running-app-v2-exploration-notes-v1')
    })),independentBefore,'deleting a single life record never changes other storage, even when consent is absent');
    assert.equal(await page.locator('[data-condition-form]').count(),0,'confirmed delete returns to the app');
   }

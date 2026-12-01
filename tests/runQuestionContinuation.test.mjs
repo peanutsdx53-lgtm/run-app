@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {candidateQuestions,saveRunQuestionContinuation} from '../ui/runQuestionContinuation.js';
-import {makeUi,saveNote,EXPLORATION_NOTE_KEY} from '../ui/explorationExperience.js';
+import {makeUi,saveNote,EXPLORATION_NOTE_KEY} from '../ui/inquiryNotes.js';
 import {visibleTopicNotes,noteRunBackLink} from '../ui/noteRunLink.js';
 const id=n=>'run-v1-00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const run=(n,date,gait='RUNNING')=>({id:id(n),date,createdAt:'2026-10-2'+n+'T08:00:00.000Z',

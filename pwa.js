@@ -54,9 +54,9 @@ async function workerRelease(worker){
   const timeout=setTimeout(()=>finish(null),1400);
   channel.port1.onmessage=event=>{
    const data=event.data;
-   finish(data?.type==="RUNLOAD_RELEASE"&&typeof data.release==="string"?data.release:null);
+   finish(data?.type==="RUNNING_APP_RELEASE"&&typeof data.release==="string"?data.release:null);
   };
-  try{worker.postMessage({type:"RUNLOAD_GET_RELEASE"},[channel.port2])}
+  try{worker.postMessage({type:"RUNNING_APP_GET_RELEASE"},[channel.port2])}
   catch{finish(null)}
  });
 }

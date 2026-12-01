@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const output=resolve(root,'audit-output','s17-help-'+engine);
 const mime={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.json':'application/json','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{
@@ -37,8 +37,8 @@ const screenDefs=[
  ['record-compare','.record-v3 .rv-head','.record-v3 .rv-screen-help>summary','details'],
  ['record-reflection','.cx-page .cx-header','.cx-page .cx-screen-help>summary','details'],
  ['record-environment','.environment-v4 .rv-head','.environment-v4 .rv-screen-help>summary','details'],
- ['exploration-tree','.ex-page .ex-heading','.ex-page .ex-top-help','button'],
- ['learning','.lr-root .lr-page-heading','.lr-root .lr-page-heading .lr-screen-help>summary','details'],
+ ['exploration-tree','.xc-root .xc-top','.xc-top>.rl-screen-help>summary','details'],
+ ['learning','.lc-root .lc-top','.lc-top>.rl-screen-help>summary','details'],
  ['condition','.cj-screen .cj-page-head','.cj-screen .cj-page-head .rl-screen-help>summary','details'],
  ['consultation','.cp-app .cp-head','.cp-app .cp-head .rl-screen-help>summary','details'],
  ['settings','.s2-page .s2-heading','.s2-page .s2-heading>.rl-screen-help>summary','details'],
@@ -58,9 +58,9 @@ try{
    await page.goto(url,{waitUntil:'networkidle'});
    await page.evaluate(async selected=>{
     const {LEGAL_VERSION}=await import('/ui/legalDocuments.js');
-    localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:selected}));
-    localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({textSize:'standard',motion:'system',language:selected}));
-    localStorage.setItem('runload-v2-legal-consent-v1',JSON.stringify({termsAccepted:true,privacyConfirmed:true,acceptedAt:'2026-11-17T00:00:00Z',termsVersion:LEGAL_VERSION,privacyVersion:LEGAL_VERSION}));
+    localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:selected}));
+    localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({textSize:'standard',motion:'system',language:selected}));
+    localStorage.setItem('running-app-v2-legal-consent-v1',JSON.stringify({termsAccepted:true,privacyConfirmed:true,acceptedAt:'2026-11-17T00:00:00Z',termsVersion:LEGAL_VERSION,privacyVersion:LEGAL_VERSION}));
    },lang);
    // The app reads onboarding and legal state on boot; hash navigation alone
    // does not recreate startup state or remove the first-use overlay.

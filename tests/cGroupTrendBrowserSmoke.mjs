@@ -19,14 +19,14 @@ const server=createServer(async(req,res)=>{
  }catch{res.statusCode=404;res.end('missing')}
 });
 await new Promise(resolve=>server.listen(4199,'127.0.0.1',resolve));
-const engineName=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engineName=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const browser=await (engineName==='webkit'?webkit:chromium).launch({headless:true});
 try{
  for(const width of [390,1440]){
   const context=await browser.newContext({viewport:{width,height:width===390?844:900},reducedMotion:'reduce'});
   await context.addInitScript(()=>{
-   localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'}));
-   localStorage.setItem('runload-v2-home-dashboard-layout-v1',JSON.stringify({
+   localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'}));
+   localStorage.setItem('running-app-v2-home-dashboard-layout-v1',JSON.stringify({
     version:1,order:['latest','condition','topics','shortcuts','trend','discovery'],
     visible:['latest','trend'],sizes:{latest:'full',condition:'half',topics:'half',shortcuts:'full',trend:'half',discovery:'half'}
    }));

@@ -1,56 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {EXPLORATION_DRAFT_GUIDES,validateExplorationCatalog,EXPLORATION_DRAFT_COUNT} from '../ui/explorationTopicGuides.js';
-import {makeUi,render,saveNote,LEARNING_TOPICS} from '../ui/explorationExperience.js';
-const root=new URL('../app.js',import.meta.url);
-const app=readFileSync(root,'utf8');
-const categories=[...app.matchAll(/\{id:"(0[1-7])",name:"([^"]+)",color:[^\n]+?topics:\[(.*?)\]\}/g)]
- .map(m=>({id:m[1],name:m[2],topics:[...m[3].matchAll(/"([^"]+)"/g)].map(x=>x[1])}));
-const memory=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}};
-test('all seven categories and 27 topics have distinct editorial status, without pretending 17 observation guides are literature verified',()=>{
- assert.equal(categories.length,7);
- const audit=validateExplorationCatalog(categories,Object.keys(LEARNING_TOPICS));
- assert.deepEqual(audit,{total:27,learned:10,observation:17,missing:[],unknown:[],ok:true});
- assert.equal(EXPLORATION_DRAFT_COUNT,17);
- for(const guide of Object.values(EXPLORATION_DRAFT_GUIDES)){
-  assert.equal(guide.status,'design-prompt');
-  for(const key of ['id','question','record','limit','next'])assert.ok(guide[key].length>=8,key);
-  assert.doesNotMatch(guide.question+guide.record+guide.limit,/必ず回復|確実に予防|本人の負担を測定/);
- }
-});
-test('all 17 observation guides render self-observation, limitation and explicit source status',()=>{
- const ui=makeUi(memory());const ctx={categories,draft:{},conditions:{entries:[]}};
- for(const category of categories){for(const title of category.topics){
-  const key=category.id+'|'+title;
-  if(LEARNING_TOPICS[key])continue;
-  ui.selected=category.id;ui.topic=title;
-  const page=render(ui,ctx);
-  for(const label of ['理解の手掛かり','読み取り上の注意','気づき・疑問を残す'])assert.ok(page.includes(label),key+': '+label);
-  assert.match(page,/参考文献・研究条件|設計の参考文献|計算の根拠|文献参考値の根拠|研究出典に基づく専門解説ではありません/);
-  assert.doesNotMatch(page,/href="https?:|data-ex-action="learn-help"/);
-  assert.ok(page.includes('data-ex-action="note"'));
- }}
-});
-test('observation guide note has stable topic ID and survives reload; focused route returns same run',()=>{
- const storage=memory(),ui=makeUi(storage);
- ui.selected='06';ui.topic='ウォームアップ';
- assert.equal(saveNote(ui,'走る前の気持ちを次に確かめる').ok,true);
- assert.equal(ui.notes[0].topicId,'practice-warmup');
- const after=makeUi(storage);after.selected='06';after.topic='ウォームアップ';
- const run={id:'run-v1-test-1',date:'2026-10-20'};
- const general=render(after,{categories,draft:null,conditions:{entries:[]}});
- assert.match(general,/以前のメモ/);
- assert.match(general,/走る前の気持ちを次に確かめる/);
- const html=render(after,{categories,draft:null,conditions:{entries:[]},focusRunId:run.id,focusRun:run});
- assert.doesNotMatch(html,/走る前の気持ちを次に確かめる/,'unlinked note is not a property of the selected run');
- assert.match(html,/この走行の結果へ戻る/);
-});
-test('cached assets include new offline editorial guide and UX version for updated copies',()=>{
- const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
- assert.match(sw,/explorationTopicGuides\.js/);
- assert.match(sw,/const CACHE="runload-ui-next-shell-20\d{6}-[a-z0-9-]+"/);
- assert.match(sw,/"\.\/ui\/manualRunLock\.js"/);
- assert.match(sw,/"\.\/ui\/regionReferenceComparison\.js"/);
- assert.match(sw,/"\.\/ui\/noteRunLink\.js"/);
-});
+import {CONTENT,THEMES} from '../ui/explorationContent.js';
+import {GROUPS,THEME_LABELS,LESSON_LABELS} from '../ui/explorationCatalog.js';
+import {EXPLORE_LEGACY} from '../ui/inquiryTopics.js';
+import {mountExplorationContent,lessonLinks} from '../ui/explorationContentView.js';
+import {projectEvidence} from '../ui/explorationEvidenceView.js';
+import {recommendTopics,inquiryHref,parseInquiryRoute} from '../ui/inquiryIntegration.js';
+import {makeUi,saveNote,editNote,deleteNote,EXPLORATION_NOTE_KEY} from '../ui/inquiryNotes.js';
+import {markup,integratedMarkup,manualId,manualRef,manualRecord,manualReads,gpsFixture} from './inquiryCurrentContract.mjs';
+import {translateUiText} from '../ui/englishUi.js';
+const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
+const memory=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k),map:m}};
+const select=(ui,id)=>{[ui.selected,ui.topic]=Object.keys(EXPLORE_LEGACY).find(k=>EXPLORE_LEGACY[k].id===id).split('|');return ui;};
+const ids=Object.keys(CONTENT),count=(s,re)=>(s.match(re)||[]).length;
+const ctx={ref:manualRef(1),reads:manualReads};
+const get=(m,k)=>m.rows.find(r=>r.label[0]===k)?.value;
+function search(query,language='ja'){
+ const handlers={},host={innerHTML:'',addEventListener:(k,f)=>handlers[k]=f,removeEventListener(){},querySelector(){return null}};
+ const v=mountExplorationContent(host,{language});const target={value:query,matches:s=>s==='[data-xc-search]'};
+ handlers.input({target});handlers.keydown({target,type:'keydown',key:'Enter',isComposing:false,preventDefault(){}});return host.innerHTML;
+}
+
+test('all 27 adopted perspectives have substantive bilingual content, limits, and named evidence basis',()=>{const valid=new Set(['A','D','S','F','G','V','M','L','N','R','W','Q','H']);for(const id of ids){const c=CONTENT[id];assert.ok(c.sources.length&&c.sources.every(k=>valid.has(k)),id);for(const k of ['question','insight','limit','next'])assert.ok(c[k].every(x=>x.length>=8),id+' '+k);assert.doesNotMatch(c.limit.join(' '),/必ず回復|確実に予防|本人の負担を測定/);for(const lang of ['ja','en'])assert.match(markup(id,{},lang),/class="xc-sources"/);}});
+test('unlinked observation is not a property of a selected run',()=>{const s=memory(),u=select(makeUi(s),'practice-warmup');assert.ok(saveNote(u,'走る前に確かめる').ok);const raw=s.getItem(EXPLORATION_NOTE_KEY);assert.match(integratedMarkup('practice-warmup',{raw,memories:true}).dialog,/走る前に確かめる/);const focused=integratedMarkup('practice-warmup',{ref:manualRef(1),raw,memories:true});assert.doesNotMatch(focused.html+focused.dialog,/走る前に確かめる/);assert.ok(focused.html.includes('#/result?record='+manualId(1)));});
+test('current offline resources include all active modules and never retired editorial guides',()=>{const sw=read('sw.js');assert.doesNotMatch(sw,/explorationTopicGuides\.js/);for(const f of ['explorationContent.js','explorationContentView.js','inquiryTopics.js','inquiryNotes.js','manualRunLock.js','regionReferenceComparison.js','noteRunLink.js'])assert.ok(sw.includes('./ui/'+f),f);});

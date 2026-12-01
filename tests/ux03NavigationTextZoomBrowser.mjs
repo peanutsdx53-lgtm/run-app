@@ -1,3 +1,4 @@
+import {auditWidths,dedicatedWidth} from './p09DedicatedWidth.mjs';
 /* UX03 shared-mobile-nav / Settings text resizing regression.
  * Each browser: ja/en x widths 320/390/768/1440 x text 100/200 x six routes.
  * Read-only seeded session; no real user data, scientific computation, or saved writes.
@@ -9,7 +10,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const out=resolve(root,'audit-output','ux03-navigation-'+engine);
 await mkdir(out,{recursive:true});
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'};
@@ -31,11 +32,11 @@ const routes=[
 ];
 const results=[];
 try{
- for(const lang of ['ja','en'])for(const width of [320,390,768,1440])for(const percent of [100,200]){
+ for(const lang of ['ja','en'])for(const width of auditWidths([320,390,768,1440]))for(const percent of [100,200]){
   const ctx=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block',reducedMotion:'reduce'});
   await ctx.addInitScript(language=>{
-   localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language}));
-   localStorage.setItem('runload-v2-display-preferences-v1',JSON.stringify({textSize:'standard',motion:'system',language}));
+   localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language}));
+   localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({textSize:'standard',motion:'system',language}));
   },lang);
   const page=await ctx.newPage();
   for(const [screen,route] of routes){
@@ -46,7 +47,7 @@ try{
    // result; wait for the actual active view before measuring any controls.
    const ready={
     home:'.home-v3',record:'.record-v3',body:'.cx-page',
-    history:'#activity-history',explore:'[data-experience-v3]',
+    history:'#activity-history',explore:'.xc-root',
     settings:'[data-settings-v2]'
    };
    await page.locator(ready[screen]).first().waitFor({state:'visible',timeout:18000});
@@ -113,13 +114,13 @@ try{
      assert.ok(row.settingsOptionalFits,'optional status must fit within its summary: '+JSON.stringify({lang,width,percent}));
    }
    results.push({engine,lang,width,percent,screen,...row});
-   if(percent===200&&(width<=390||width===768&&['explore','settings'].includes(screen)||width===1440&&screen==='explore'))
+   if(dedicatedWidth!==null||(percent===200&&(width<=390||width===768&&['explore','settings'].includes(screen)||width===1440&&screen==='explore')))
     await page.screenshot({path:resolve(out,engine+'-'+lang+'-'+width+'-'+percent+'-'+screen+'.png'),
       animations:'disabled',fullPage:false});
   }
   await ctx.close();
  }
- for(const lang of ['ja','en'])for(const width of [320,390,768,1440]){
+ for(const lang of ['ja','en'])for(const width of auditWidths([320,390,768,1440])){
   const current=results.find(x=>x.lang===lang&&x.width===width&&x.percent===200&&x.screen==='settings');
   const original=results.find(x=>x.lang===lang&&x.width===width&&x.percent===100&&x.screen==='settings');
   assert.ok(current.settingsSubtitleSize>=original.settingsSubtitleSize*1.6,
@@ -129,9 +130,9 @@ try{
   assert.ok(current.settingsOptionalSize>=original.settingsOptionalSize*1.5,
    'optional status must grow at 200%: '+JSON.stringify({lang,width,at100:original.settingsOptionalSize,at200:current.settingsOptionalSize}));
  }
- assert.equal(results.length,96,'6 routes x 2 languages x 4 widths x 2 font scales');
+ assert.equal(results.length,6*2*auditWidths([320,390,768,1440]).length*2,'6 routes x 2 languages x selected widths x 2 font scales');
  await writeFile(resolve(out,'nav-resize-matrix.json'),JSON.stringify({engine,tests:results.length,results},null,2));
- console.log('UX03 NAV/SETTINGS MATRIX PASS '+JSON.stringify({engine,conditions:results.length,settingsScaleChecked:8}));
+ console.log('UX03 NAV/SETTINGS MATRIX PASS '+JSON.stringify({engine,conditions:results.length,settingsScaleChecked:2*auditWidths([320,390,768,1440]).length}));
 }finally{
  await browser.close();
  await new Promise(ok=>server.close(ok));

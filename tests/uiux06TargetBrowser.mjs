@@ -1,3 +1,4 @@
+import {auditWidths,dedicatedWidth} from './p09DedicatedWidth.mjs';
 /** UIUX06: verify retired route and accessible Learning shortcut; preserve actual PNG export evidence. */
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -6,7 +7,7 @@ import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const engine=process.env.RUNLOAD_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.RUNNING_APP_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const mimetypes={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.json':'application/json','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{
  try{
@@ -21,32 +22,33 @@ await new Promise(done=>server.listen(4278,'127.0.0.1',done));
 const browser=await(engine==='webkit'?webkit:chromium).launch({headless:true});
 const out=resolve(root,'audit-output','uiux06-'+engine);await mkdir(out,{recursive:true});
 const base='http://127.0.0.1:4278/#/',report=[];
-const shot=async(page,width,state)=>{
+const shot=async(page,width,state,lang='ja')=>{
  const sizes=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
  assert.ok(sizes.document<=sizes.viewport+3&&sizes.body<=sizes.viewport+3,state+' horizontal overflow '+JSON.stringify(sizes));
- const filename=engine+'-'+width+'-'+state+'.png';
+ const filename=engine+'-'+(dedicatedWidth!==null?lang+'-':'')+width+'-'+state+'.png';
  await page.screenshot({path:resolve(out,filename),fullPage:false,animations:'disabled'});
- report.push({width,state,filename,sha:process.env.GITHUB_SHA||'local'});
+ report.push({width,lang,state,filename,sha:process.env.GITHUB_SHA||'local'});
 };
 try{
- for(const width of [320,390,1440]){
+ for(const width of auditWidths([320,390,1440]))for(const lang of (dedicatedWidth===null?['ja']:[...([320,390,1440].includes(width)?[]:['ja']),'en'])){
   const mobile=width<800;
   const context=await browser.newContext({viewport:{width,height:width===1440?900:844},reducedMotion:'reduce',
-   acceptDownloads:true,userAgent:mobile?'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1':undefined});
-  await context.addInitScript(()=>localStorage.setItem('runload-v2-introduction-preview-v1',JSON.stringify({completed:true,language:'ja'})));
+   acceptDownloads:true,locale:lang==='en'?'en-US':'ja-JP',userAgent:mobile?'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1':undefined});
+  await context.addInitScript(language=>{localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language}));localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({textSize:'standard',motion:'system',language}));},lang);
   const page=await context.newPage(),errors=[];page.on('pageerror',err=>errors.push(err.message));
   await page.goto(base+'home',{waitUntil:'networkidle'});
+  await page.waitForFunction(l=>document.documentElement.lang===l,lang);
   const quick=page.locator('.hx-shortcuts');await quick.waitFor();
   for(const dest of ['course','learning','consultation'])assert.equal(await quick.locator('a[href="#/'+dest+'"]').count(),1,'quick access '+dest);
   assert.equal(await quick.locator('a[href="#/simulation"]').count(),0,'retired entry removed');
-  await shot(page,width,'S18-learning-entry');
+  await shot(page,width,'S18-learning-entry',lang);
   await quick.locator('a[href="#/learning"]').click();
-  await page.locator('#learning-root .lr-catalog').waitFor();
-  await shot(page,width,'S18-learning-catalog');
+  await page.locator('#learning-root .lc-catalog').waitFor();
+  await shot(page,width,'S18-learning-catalog',lang);
   await page.goto(base+'simulation',{waitUntil:'networkidle'});
   await page.locator('.home-v3').waitFor();
   assert.equal(await page.locator('[data-sim-page]').count(),0,'stale link cannot render retired feature');
-  await shot(page,width,'S18-retired-route-safe-fallback');
+  await shot(page,width,'S18-retired-route-safe-fallback',lang);
   // An actual canonical saved run, not a static HTML mock, drives PNG export and print.
   await page.goto(base+'home',{waitUntil:'networkidle'});
   const id=await page.evaluate(async()=>{
@@ -61,7 +63,7 @@ try{
   });
   await page.goto(base+'result?record='+encodeURIComponent(id),{waitUntil:'networkidle'});
   const result=page.locator('#activity-result');await result.locator('.rv4-hero').waitFor();
-  await shot(page,width,'S20-saved-result');
+  await shot(page,width,'S20-saved-result',lang);
   await page.evaluate(()=>{
    const prototype=CanvasRenderingContext2D.prototype;
    const original=prototype.fillText;
@@ -70,31 +72,36 @@ try{
   });
   await result.locator('.rv4-export-menu summary').click();
   const [download]=await Promise.all([page.waitForEvent('download'),result.locator('[data-download]').click()]);
-  assert.equal(download.suggestedFilename(),'走行結果.png');
-  const path=resolve(out,engine+'-'+width+'-S20-result.png');
+  assert.equal(download.suggestedFilename(),lang==='en'?'Running Results.png':'走行結果.png');
+  const path=resolve(out,engine+'-'+(dedicatedWidth!==null?lang+'-':'')+width+'-S20-result.png');
   await download.saveAs(path);
   const bytes=await readFile(path);
   assert.ok(bytes.length>12000&&bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])),'valid PNG signature');
   const drawn=await page.evaluate(()=>window.__uiux06DrawnText);
-  assert.ok(drawn.some(x=>x.includes('疲労感などの本人回答は非掲載（既定）')),'default image excludes subjective answers');
-  assert.ok(!drawn.some(x=>x.includes('運動前 0')||x.includes('2026-10-30')),'default image excludes personal ROF-J and date');
+  assert.ok(drawn.some(x=>x.includes(lang==='en'?'Fatigue Responses Omitted (Default)':'疲労感などの本人回答は非掲載（既定）')),'default image excludes subjective answers');
+  assert.ok(!drawn.some(x=>x.includes('運動前 0')||x.includes('Before 0')||x.includes('2026-10-30')),'default image excludes personal ROF-J and date');
   assert.ok(!drawn.some(x=>x.includes('評価時刻未記録')),'image must not claim timestamp absence');
-  assert.ok(drawn.some(x=>x.includes('本人の身体負荷の実測値ではありません')));
+  assert.ok(drawn.some(x=>x.includes(lang==='en'?'Not a Direct Measurement of Tissue Load':'本人の身体負荷の実測値ではありません')));
+  assert.ok(drawn.some(x=>x.includes(lang==='en'?'Not a Ranking Across Regions or an Injury-Risk Score':'部位間の順位・傷害リスクを示しません')));
+  assert.equal(bytes.readUInt32BE(16),1200);assert.equal(bytes.readUInt32BE(20),630);
+  if(lang==='en')assert.ok(drawn.every(x=>!/[ぁ-んァ-ヶ一-龯]/.test(x)),'English image text fully translated');
   await result.locator('[data-export-rof]').check();
   await result.locator('[data-export-date]').check();
   await page.evaluate(()=>{window.__uiux06DrawnText=[]});
   const [opted]=await Promise.all([page.waitForEvent('download'),result.locator('[data-download]').click()]);
-  assert.equal(opted.suggestedFilename(),'走行結果.png');
+  assert.equal(opted.suggestedFilename(),lang==='en'?'Running Results.png':'走行結果.png');
+  const optedPath=path.replace('.png','-opted.png');await opted.saveAs(optedPath);const optedBytes=await readFile(optedPath);assert.ok(optedBytes.length>12000&&optedBytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])));assert.equal(optedBytes.readUInt32BE(16),1200);assert.equal(optedBytes.readUInt32BE(20),630);
   const chosen=await page.evaluate(()=>window.__uiux06DrawnText);
-  assert.ok(chosen.some(x=>x.includes('疲労感（本人回答）：運動前 0 ／ 運動後 7')),'explicitly opted-in ROF has attribution');
+  assert.ok(chosen.some(x=>x.includes(lang==='en'?'Fatigue (Self-Report): Before 0 / After 7':'疲労感（本人回答）：運動前 0 ／ 運動後 7')),'explicitly opted-in ROF has attribution');
   assert.ok(chosen.some(x=>x.includes('2026-10-30')),'date appears only after explicit choice');
-  assert.ok(chosen.includes('回答の実際の時間的前後差は判定しません'),'opted-in ROF retains timing limits');
+  assert.ok(chosen.includes(lang==='en'?'Actual Before/After Response Timing Is Not Verified':'回答の実際の時間的前後差は判定しません'),'opted-in ROF retains timing limits');
   if(engine==='chromium'){
    await page.emulateMedia({media:'print'});
    assert.equal(await result.locator('.rv4-hero').count(),1,'print retains source-record facts');
    await page.emulateMedia({media:'screen'});
   }
-  await shot(page,width,'S20-export-menu');
+  if(lang==='en')assert.ok(chosen.every(x=>!/[ぁ-んァ-ヶ一-龯]/.test(x)),'English opted-in image text fully translated');
+  await shot(page,width,'S20-export-menu',lang);
   assert.deepEqual(errors,[],'no browser runtime errors');
   await context.close();
  }

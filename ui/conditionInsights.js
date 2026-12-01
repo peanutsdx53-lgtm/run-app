@@ -1,6 +1,6 @@
 /** Opt-in reflections; never writes to source condition records or the intent store. */
 import {readLifeEntries} from './explorationReadAdapter.js';
-export const CONDITION_INSIGHTS_KEY='runload-v2-condition-insights-v1';
+export const CONDITION_INSIGHTS_KEY='running-app-v2-condition-insights-v1';
 const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+'T12:00:00Z'))&&new Date(s+'T12:00:00Z').toISOString().slice(0,10)===s;
 const validRecord=r=>r&&typeof r==='object'&&typeof r.id==='string'&&/^[a-z0-9-]{8,90}$/i.test(r.id)&&validDate(r.date)&&typeof r.createdAt==='string'&&!Number.isNaN(Date.parse(r.createdAt))&&typeof r.text==='string'&&r.text.trim().length>0&&r.text.length<=160&&['self-reported','time-in-bed'].includes(r.source)&&Number.isInteger(r.minutes)&&r.minutes>=0&&r.minutes<=1440&&typeof r.feeling==='string'&&r.feeling.length<=40;
 export function loadConditionInsights(storage){

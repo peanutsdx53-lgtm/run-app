@@ -2,7 +2,7 @@
  * The source-of-truth for a recording stays the recording's own snapshot.
  */
 import {SURFACES,courseReadiness,initialCourseUi} from './recordExperience.js';
-export const COURSE_PRESET_KEY='runload-v2-course-presets-v1';
+export const COURSE_PRESET_KEY='running-app-v2-course-presets-v1';
 const MAX_PRESETS=50,MAX_BYTES=240000;
 const KEYS=['courseName','gradeMode','upPercent','downPercent','upGradePercent','downGradePercent','surfaceMode','primarySurface',
  ...SURFACES.map(([k])=>'surface'+k),
