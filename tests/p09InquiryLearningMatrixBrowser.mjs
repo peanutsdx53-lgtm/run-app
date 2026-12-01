@@ -66,7 +66,10 @@ try{
     assert.equal((await canonical()).count,0);assert.doesNotMatch(page.url(),/record=|source=|gps=/);
    });
    // A true empty store for the catalog, then synthetic records saved through the production APIs.
-   await go('#/exploration-tree','.xc-root .xc-start');await capture('inquiry-catalog','.xc-root');
+   await go('#/exploration-tree','.xc-root .xc-start');
+   const catalogInputScale=await page.locator('.xc-root input[type=search]').evaluate(el=>({font:parseFloat(getComputedStyle(el).fontSize),root:parseFloat(getComputedStyle(document.documentElement).fontSize)}));
+   assert.ok(catalogInputScale.font>=Math.max(16,catalogInputScale.root)-.5,'catalog search input does not follow text scaling');
+   await capture('inquiry-catalog','.xc-root',{catalogInputScale});
    const refs=await page.evaluate(async()=>{
     const [c,m,g]=await Promise.all([import('/ui/manualRunCanonical.js'),import('/ui/manualRunStore.js'),import('/ui/gpsReplayIndexedDbStore.js')]);
     const opened=await c.refresh();if(!opened.ok)throw Error('manual refresh failed');

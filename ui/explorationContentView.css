@@ -49,3 +49,8 @@
 .inquiry-dialog-body{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start;padding:4px;scroll-padding:4px}
 .inquiry-dialog-body>*{min-width:0;max-width:100%}
 .inquiry-dialog-body [data-inquiry-status]:empty{min-height:0;margin:0}
+
+/* Preserve the mobile input minimum without capping the user's text scale.
+   Compact horizontal padding gives long region labels the available width. */
+.xc-regions button{padding-inline:clamp(8px,1.5vw,12px)}
+.xc-root :is(input[type],textarea,select),.inquiry-dialog :is(input[type],textarea,select){font-size:max(16px,1rem)!important}
