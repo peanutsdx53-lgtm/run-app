@@ -21,7 +21,7 @@ const cacheName=workerSource.match(/const CACHE="([^"]+)";/)?.[1];
 const assetList=JSON.parse(workerSource.match(/const ASSETS=(\[.*?\]);/)?.[1]||'[]');
 assert.ok(cacheName&&assetList.length>0,'production worker cache contract not found');
 const markers={draft:'PRIVATE-DRAFT-P07',edited:'PRIVATE-EDIT-P07'};const failures=[];
-const extraWidth=process.env.P09_EXTRA_WIDTH?Number(process.env.P09_EXTRA_WIDTH):null,extraZoom=Number(process.env.P09_EXTRA_ZOOM||100),extraRows=[];
+const extraWidth=process.env.P09_EXTRA_WIDTH?Number(process.env.P09_EXTRA_WIDTH):null,extraZoom=Number(process.env.P09_EXTRA_ZOOM||100),extraRows=[],figureRows=[],statusRows=[];
 if(extraWidth!==null){assert.ok([320,360,375,390,414,430,768,1440].includes(extraWidth));assert.ok([100,200].includes(extraZoom));}
 try{
  for(const lang of ['ja','en'])for(const width of extraWidth===null?[390,768]:[extraWidth]){
@@ -39,11 +39,39 @@ try{
    if(extraWidth===null)return;
    await page.evaluate(zoom=>{if(zoom===200)document.documentElement.style.fontSize='200%';},extraZoom);
    const target=page.locator(focusSelector).first();await target.waitFor({state:'visible'});
+   // Capture the actual selected schematic as well as the clicked control.
+   // A control-centred screenshot alone may omit the SVG entirely.
+   if(id.startsWith('region-')){
+    const svg=page.locator('.xc-body-svg');await svg.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    const figure=await svg.evaluate(el=>{const r=el.getBoundingClientRect(),body=el.closest('.xc-body'),selected=body.querySelector('[data-xc-region][aria-pressed="true"]'),paths=[...el.querySelectorAll('path')],selectedPaths=paths.filter(p=>p.getAttribute('fill')==='#a0e0dc');const nav=document.querySelector('.mobile-nav'),navRect=nav?.getBoundingClientRect(),navStyle=nav&&getComputedStyle(nav),bottom=navRect&&navStyle.display!=='none'&&navRect.height>0?Math.min(innerHeight,navRect.top):innerHeight;return {region:selected?.dataset.xcRegion,selectedPaths:selectedPaths.length,paths:paths.length,visible:r.left>=-2&&r.right<=innerWidth+2&&r.top>=-2&&r.bottom<=bottom+2,w:r.width,h:r.height};});
+    const basename=`figure-${lang}-${width}-${extraZoom}-${id}.png`,bytes=await page.screenshot({type:'png',animations:'disabled'});await writeFile(resolve(dir,basename),bytes);figureRows.push({lang,id,image:basename,sha256:createHash('sha256').update(bytes).digest('hex'),figure});
+    assert.equal(figure.region,id.split('-').at(-1),id+' selected region identity');assert.equal(figure.selectedPaths,1,id+' selected schematic path');assert.ok(figure.visible&&figure.w>0&&figure.h>0,id+' schematic visible above fixed navigation');
+   }
    await target.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));
    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
    const audit=await target.evaluate(el=>{const r=el.getBoundingClientRect(),v=document.documentElement;const x=r.left+r.width/2,y=r.top+r.height/2;const top=document.elementFromPoint(x,y);const dialog=document.querySelector('dialog[open]');const dr=dialog?.getBoundingClientRect();return {width:innerWidth,scrollWidth:v.scrollWidth,font:parseFloat(getComputedStyle(v).fontSize),focusRect:{x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height},focusReached:top===el||el.contains(top),dialog:dr?{left:dr.left,right:dr.right,top:dr.top,bottom:dr.bottom}:null,dialogOpen:!!dialog,label:(el.innerText||el.getAttribute('aria-label')||el.tagName).trim().slice(0,160)};});
+   // Rectangles for individual glyphs reveal one-character columns and
+   // internal clipping that document scrollWidth cannot detect.
+   const inner=await target.evaluate(el=>{
+    const rect=x=>{const r=x.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
+    const contains=(outer,inner)=>inner.left>=outer.left-2&&inner.right<=outer.right+2&&inner.top>=outer.top-2&&inner.bottom<=outer.bottom+2;
+    const visible=r=>r.left>=-2&&r.right<=innerWidth+2&&r.top>=-2&&r.bottom<=innerHeight+2;
+    function textLayout(element){const bounds=rect(element),style=getComputedStyle(element),font=parseFloat(style.fontSize),lines=[],bad=[];const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){let offset=0;for(const glyph of node.textContent){const end=offset+glyph.length;if(glyph.trim()){const range=document.createRange();range.setStart(node,offset);range.setEnd(node,end);for(const r of range.getClientRects()){if(!contains(bounds,r))bad.push({left:r.left,right:r.right,top:r.top,bottom:r.bottom});let line=lines.find(x=>Math.abs(x.top-r.top)<2);if(!line){line={top:r.top,count:0};lines.push(line);}line.count++;}}offset=end;}}return {text:element.textContent.trim(),font,width:bounds.width,lines:lines.map(x=>x.count),outside:bad};}
+    const body=el.closest('.xc-body');const regions=body?[...body.querySelectorAll('.xc-regions button')].map(textLayout):[];
+    const d=document.querySelector('dialog.inquiry-dialog[open]');let dialog=null;if(d){const header=d.querySelector('header'),heading=header.querySelector('h2'),close=header.querySelector('[data-close]'),scroll=d.querySelector('.inquiry-dialog-body'),dr=rect(d),hr=rect(header),cr=rect(close),sr=rect(scroll),center=document.elementFromPoint((cr.left+cr.right)/2,(cr.top+cr.bottom)/2);dialog={rect:dr,header:hr,close:cr,body:sr,headerVisible:visible(hr)&&contains(dr,hr),closeVisible:visible(cr)&&contains(hr,cr)&&(center===close||close.contains(center)),heading:textLayout(heading),bodyScrollHeight:scroll.scrollHeight,bodyClientHeight:scroll.clientHeight,bodyWithin:contains(dr,sr)&&sr.top>=hr.bottom-2,bodyOverflow:getComputedStyle(scroll).overflowY,outerOverflow:getComputedStyle(d).overflowY};}
+    return {regions,dialog};
+   });
+   for(const r of inner.regions){assert.deepEqual(r.outside,[],id+' region glyphs clipped: '+r.text);assert.ok(r.lines.length&&Math.max(...r.lines)>=Math.min(2,[...r.text.replace(/\s/g,'')].length),id+' single-glyph column: '+r.text);assert.ok(r.width>=Math.min(3,[...r.text.replace(/\s/g,'')].length)*r.font,id+' region control too narrow: '+r.text);}
+   if(inner.dialog){const d=inner.dialog;assert.ok(d.headerVisible&&d.closeVisible,id+' dialog header or close action hidden');assert.ok(d.bodyWithin&&d.bodyClientHeight>0,id+' scroll body overlaps title or leaves viewport');assert.deepEqual(d.heading.outside,[],id+' dialog heading glyphs clipped');assert.equal(d.outerOverflow,'hidden');assert.ok(['auto','scroll'].includes(d.bodyOverflow));}
+   audit.inner=inner;
    const basename=`extra-${lang}-${width}-${extraZoom}-${id}`;const b=await page.screenshot({type:'png',animations:'disabled'});await writeFile(resolve(dir,basename+'.png'),b);extraRows.push({lang,width,zoom:extraZoom,id,image:basename+'.png',sha256:createHash('sha256').update(b).digest('hex'),audit});
    assert.ok(audit.scrollWidth<=width+2,`${id} document overflow`);assert.ok(audit.focusRect.x>=-2&&audit.focusRect.right<=width+2,`${id} control outside width`);assert.ok(audit.focusReached,`${id} focused control obscured`);if(extraZoom===200)assert.ok(audit.font>=30,`${id} zoom not applied`);if(audit.dialog)assert.ok(audit.dialog.left>=-2&&audit.dialog.right<=width+2,`${id} dialog outside width`);
+   if(id==='stale-save-dialog'){
+    const status=page.locator('dialog [data-inquiry-status]');await status.evaluate(el=>el.scrollIntoView({block:'nearest',inline:'nearest'}));
+    const proof=await status.evaluate(el=>{const r=el.getBoundingClientRect(),d=el.closest('dialog'),b=d.querySelector('.inquiry-dialog-body').getBoundingClientRect(),h=d.querySelector('header').getBoundingClientRect();return {text:el.textContent.trim(),top:r.top,bottom:r.bottom,bodyTop:b.top,bodyBottom:b.bottom,headerTop:h.top,headerBottom:h.bottom,visible:r.top>=b.top-2&&r.bottom<=b.bottom+2&&h.top>=0&&h.bottom<=b.top+2};});
+    const name=`status-${lang}-${width}-${extraZoom}.png`,bytes=await page.screenshot({type:'png',animations:'disabled'});await writeFile(resolve(dir,name),bytes);statusRows.push({lang,image:name,sha256:createHash('sha256').update(bytes).digest('hex'),proof});assert.ok(proof.text&&proof.visible,id+' conflict explanation must be fully reachable');
+   }
   };
   const go=async(hash,sel)=>{await page.evaluate(h=>{location.hash=h},hash);await page.locator(sel).first().waitFor();};
   const topic=(id)=>`[data-xc-article="${id}"]`;
@@ -277,5 +305,5 @@ try{
   }catch(e){const boot=await page.evaluate(()=>({bootState:document.querySelector('#boot-screen')?.dataset.state??null,bootReady:window.appBoot?.isReady??null,controller:navigator.serviceWorker?.controller?.state??null,documentLanguage:document.documentElement.lang})).catch(error=>({unavailable:String(error)}));const detail={lang,width,error:String(e),url:page.url(),pageErrors:errors,boot,diagnostics};failures.push(detail);console.error(name,lang,width,e);console.error('P09 supplemental failure diagnostics',JSON.stringify(detail));await writeFile(resolve(dir,`${lang}-${width}-${extraZoom}-failure-diagnostics.json`),JSON.stringify(detail,null,2));await page.screenshot({path:resolve(dir,`${lang}-${width}-failure.png`),fullPage:true}).catch(()=>{});}finally{originUnavailable=false;await context.close();}
  }
 }finally{await browser.close();await new Promise(ok=>server.close(ok));}
-if(extraWidth!==null){await writeFile(resolve(dir,`extra-${extraWidth}-${extraZoom}-report.json`),JSON.stringify({engine:name,width:extraWidth,zoom:extraZoom,rows:extraRows,failures},null,2));console.log(JSON.stringify({extra:true,engine:name,width:extraWidth,zoom:extraZoom,observed:extraRows.length,failures}));assert.equal(extraRows.length,58,'supplemental states missing');assert.equal(new Set(extraRows.map(r=>r.lang+'/'+r.id)).size,58,'duplicate supplemental state');}
+if(extraWidth!==null){await writeFile(resolve(dir,`extra-${extraWidth}-${extraZoom}-report.json`),JSON.stringify({engine:name,width:extraWidth,zoom:extraZoom,rows:extraRows,figureRows,statusRows,failures},null,2));console.log(JSON.stringify({extra:true,engine:name,width:extraWidth,zoom:extraZoom,observed:extraRows.length,figures:figureRows.length,statuses:statusRows.length,failures}));assert.equal(extraRows.length,58,'supplemental states missing');assert.equal(figureRows.length,24,'selected schematic evidence missing');assert.equal(statusRows.length,2,'conflict explanation evidence missing');assert.equal(new Set(extraRows.map(r=>r.lang+'/'+r.id)).size,58,'duplicate supplemental state');}
 assert.deepEqual(failures,[],'Actual application integration failures');

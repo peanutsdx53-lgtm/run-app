@@ -32,3 +32,20 @@
 
 /* P09: the selected question precedes its record context in topic view. */
 .xc-article>.xc-record-context{margin-bottom:0}
+
+/* P09: scale the two-column decision with the actual available text space.
+   Each track needs nine root-em units; below that, place the diagram above
+   the full-width region controls instead of forcing one-glyph lines. */
+.xc-body{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));align-items:start}
+.xc-regions{min-width:0}
+.xc-regions button{width:100%;min-width:0;word-break:normal;overflow-wrap:break-word}
+.xc-body-svg{justify-self:center;align-self:center}
+/* Only the content scrolls. The dialog title and close action remain
+   visible, even when a long note, list or status needs scrolling. */
+.inquiry-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr);gap:.5rem;max-height:min(85dvh,calc(100dvh - 24px));max-width:calc(100vw - 16px);padding:clamp(10px,3vw,16px);overflow:hidden}
+.inquiry-dialog header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:.4rem;min-width:0}
+.inquiry-dialog h2{min-width:0;line-height:1.25;overflow-wrap:break-word}
+.inquiry-dialog header [data-close]{width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center}
+.inquiry-dialog-body{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start;padding:4px;scroll-padding:4px}
+.inquiry-dialog-body>*{min-width:0;max-width:100%}
+.inquiry-dialog-body [data-inquiry-status]:empty{min-height:0;margin:0}
