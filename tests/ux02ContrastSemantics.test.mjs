@@ -44,7 +44,7 @@ test('retired mental styling is absent; current condition styling remains cached
  assert.doesNotMatch(html+precache,/mentalExperience\.css/);
  assert.match(html,/homeExperience\.css\?v=/);
  assert.match(precache,/\.\/ui\/homeExperience\.css/);
- assert.match(precache,/running-app-ui-shell-20261201-atlas-v1/);
+ assert.match(precache,/running-app-ui-shell-20261201-atlas-v2/);
 });
 
 
