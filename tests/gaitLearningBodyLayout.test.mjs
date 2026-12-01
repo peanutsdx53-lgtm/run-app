@@ -59,7 +59,7 @@ test('current bilingual mobile assets are versioned and cached consistently',()=
   [index,'ui/recordReturnActions.css?v=20261123-ux09-environment-states-v1'],
   [app,'gaitExperience.js?v=20261126-cleanup-v5'],
   [app,'inquiryIntegration.mountLearn('],
-  [app,'englishUi.js?v=20261201-p09-history-copy-v2'],
+  [app,'englishUi.js?v=20261201-p09-history-date-v3'],
   [english,'englishSurfaceRemainders.js?v=20261125-ux16-19-batch-v1-readable-history-daily-only'],
   [sw,'running-app-ui-shell-'+cacheGeneration],
   [sw,'ui/learningContentView.js'],

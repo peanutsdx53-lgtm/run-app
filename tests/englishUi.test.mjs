@@ -343,6 +343,30 @@ test('UX12 generated history date accessible names preserve the exact activity o
  assert.equal(translateUiText('走行日：日付未取得',{element:element(''),attribute:'aria-label'}),'走行日：日付未取得');
 });
 
+test('history calendar labels use the selected system date and preserve unrelated or authored copy',()=>{
+ const element=(selector,day='15',authored=false)=>({
+  matches:s=>s.split(',').includes(selector),
+  closest:s=>authored&&s==='[data-user-authored]'?{}:null,
+  getRootNode:()=>({querySelector:()=>day===null?null:{getAttribute:()=>day}})
+ });
+ for(const [selector,ja,en] of [
+  ['.calendar-footer > span','15日を選択中','Day 15 selected'],
+  ['.results-counter > span > strong','15日の記録','Records for Day 15']
+ ]){
+  const ctx={element:element(selector)};
+  assert.equal(translateUiText(ja,ctx),en);
+  assert.equal(translateUiText(en,ctx),en);
+  assert.equal(translateUiText(ja,{element:element(selector,'16')}),ja);
+  assert.equal(translateUiText(ja,{element:element(selector,null)}),ja);
+  assert.equal(translateUiText(ja,{element:element(selector,'15',true)}),ja);
+  assert.equal(translateUiText(ja,{element:element('.entry-title')}),ja);
+  assert.equal(translateUiText(ja,{...ctx,attribute:'title'}),ja);
+ }
+ assert.equal(translateUiText('解除',{element:element('.calendar-footer button[data-clear-day]')}),'Clear Date');
+ assert.equal(translateUiText('解除',{element:element('.calendar-footer button[data-clear-day]','15',true)}),'解除');
+ assert.equal(translateUiText('解除',{element:element('.entry-title')}),'解除');
+});
+
 test('linked-note presentation translates without exposing machine terminology',()=>{
  for(const [ja,en] of [
  ['以前の文章を保持し、本人の言葉だけを修正します。元の走行との関連は変更しません。','Previous text is kept. Editing your note does not change its link to the original activity.'],

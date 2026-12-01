@@ -314,6 +314,17 @@ export function translateUiText(text,context={}){
  if(trimmed==='手入力'&&context.element?.matches?.('.hx-source-controls button[data-record-source="MANUAL"]'))return raw.replace(trimmed,'Manual');
  // Only on Course editor: preserve long wording elsewhere and full surface aria-labels.
  const e=context.element;
+ // Calendar selection is a system-owned state, not user-entered text.
+ // Bind dynamic labels to the actual pressed day; leave mismatches unchanged.
+ if(!context.attribute&&e?.matches?.('.calendar-footer > span,.results-counter > span > strong')){
+  const footer=e.matches('.calendar-footer > span');
+  const match=trimmed.match(footer?/^(\d{1,2})日を選択中$/:/^(\d{1,2})日の記録$/);
+  const day=e.getRootNode?.()?.querySelector?.('.calendar-panel [data-day][aria-pressed="true"]')?.getAttribute('data-day');
+  if(match&&day===match[1]&&Number(day)>=1&&Number(day)<=31){
+   return raw.replace(trimmed,footer?'Day '+day+' selected':'Records for Day '+day);
+  }
+ }
+ if(!context.attribute&&e?.matches?.('.calendar-footer button[data-clear-day]')&&trimmed==='解除')return raw.replace(trimmed,'Clear Date');
  // Month-jump buttons are system UI, not free text. Match the exact
  // target month before translating the label (no change to the stored date).
  if(!context.attribute&&e?.matches?.('button[data-jump-month]')){

@@ -23,15 +23,30 @@ await mkdir(out,{recursive:true});
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.env.RUNNING_APP_CHROME?{executablePath:process.env.RUNNING_APP_CHROME}:{})});
 const host='http://127.0.0.1:4316/#/',results=[];
 async function capture(page,width,label,lang='ja'){
- const metrics=await page.evaluate(()=>{
+ const metrics=await page.evaluate(language=>{
  const root=document.querySelector('#activity-history')?.shadowRoot;
+ // Inspect visible system copy in each actual history state, including the
+ // open calendar and empty results. Explicitly exclude authored data only.
+ const untranslatedSystemCopy=[];
+ if(language==='en'&&root){
+  const jp=/[ぁ-ゟァ-ヿ一-龯]/;
+  const ignore='script,style,code,pre,noscript,[data-user-authored],.focus-fact strong,.hx-discovery-note,.entry-caption:not([data-history-system-caption])';
+  const visible=el=>!!el&&el.getClientRects().length>0&&!el.closest('[hidden],[aria-hidden="true"]')&&getComputedStyle(el).visibility==='visible';
+  const inspect=(el,kind,value)=>{const text=String(value||'').trim();if(visible(el)&&!el.closest(ignore)&&jp.test(text))untranslatedSystemCopy.push({kind,tag:el.tagName.toLowerCase(),text});};
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  while(w.nextNode()){
+   const range=document.createRange();range.selectNode(w.currentNode);
+   if([...range.getClientRects()].some(r=>r.width>0&&r.height>0))inspect(w.currentNode.parentElement,'text',w.currentNode.data);
+  }
+  for(const el of root.querySelectorAll('*'))for(const attr of ['aria-label','aria-valuetext','title','alt','placeholder'])inspect(el,attr,el.getAttribute(attr));
+ }
  const controls=[...(root?.querySelectorAll('.hx-scope button')||[])];
  const bounds=[...(root?.querySelectorAll('.hx-scope,.list-panel,.timeline,.selected-footer')||[])].map(el=>{
   const r=el.getBoundingClientRect();return {className:el.className,left:r.left,right:r.right};
  });
  return {viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,
-  scopeTouchHeights:controls.map(el=>el.getBoundingClientRect().height),bounds};
-});
+  scopeTouchHeights:controls.map(el=>el.getBoundingClientRect().height),bounds,untranslatedSystemCopy};
+},lang);
  assert.ok(metrics.document<=width+3&&metrics.body<=width+3,'no horizontal overflow '+label+': '+JSON.stringify(metrics));
  if(!label.includes('selected-result')){
   assert.ok(metrics.scopeTouchHeights.length===2&&metrics.scopeTouchHeights.every(h=>h>=43.5),'44px scope targets '+JSON.stringify(metrics.scopeTouchHeights));
@@ -40,6 +55,10 @@ async function capture(page,width,label,lang='ja'){
  const filename=engine+'-'+(dedicatedWidth!==null?lang+'-':'')+width+'-'+label+'.png';
  await page.screenshot({path:resolve(out,filename),fullPage:true,animations:'disabled'});
  results.push({width,lang,label,filename,...metrics});
+ if(lang==='en'&&metrics.untranslatedSystemCopy.length){
+  await writeFile(resolve(out,engine+'-untranslated-'+width+'-'+label+'.json'),JSON.stringify(metrics,null,2));
+  assert.deepEqual(metrics.untranslatedSystemCopy,[],'visible generated history copy must be English: '+label);
+ }
 }
 try{
  for(const width of auditWidths([320,390,1440]))for(const lang of (dedicatedWidth===null?['ja']:[...([320,390,1440].includes(width)?[]:['ja']),'en'])){
@@ -142,19 +161,40 @@ try{
   await page.goto(host+'history',{waitUntil:'networkidle'});
   await rootSel.locator('[data-history-scope="month"]').click();
   await rootSel.locator('[data-jump-month="'+month+'"]').click();
-  if(width<=870){
-   const fold=rootSel.locator('.hx-calendar-fold');
-   await fold.locator('summary').click();
-   assert.equal(await fold.evaluate(el=>el.open),true,'date-search disclosure can open');
-   await rootSel.locator('[data-day="15"]').click();
+  const fold=rootSel.locator('.hx-calendar-fold');
+  if(!(await fold.evaluate(el=>el.open)))await fold.locator('summary').click();
+  assert.equal(await fold.evaluate(el=>el.open),true,'date-search disclosure can open');
+  const storedBeforeDate=await page.evaluate(async()=>{const {readCanonical}=await import('/ui/manualRunCanonical.js');return (await readCanonical()).raw;});
+  const dayStatus=rootSel.locator('.calendar-footer > span');
+  const dayHeading=rootSel.locator('.results-counter > span > strong');
+  const clearDay=rootSel.locator('.calendar-footer button[data-clear-day]');
+  const selectDay=async day=>{
+   const button=rootSel.locator('[data-day="'+day+'"]');await button.click();
+   assert.equal(await button.getAttribute('aria-pressed'),'true');
    assert.equal(await fold.evaluate(el=>el.open),true,'calendar stays expanded after day filter');
-   assert.equal(await rootSel.locator('[data-select-id="'+runId+'"]').count(),1,'selected ISO day retains exact record');
+   const status=lang==='en'?'Day '+day+' selected':day+'日を選択中';
+   const heading=lang==='en'?'Records for Day '+day:day+'日の記録';
+   const clear=lang==='en'?'Clear Date':'解除';
+   await dayStatus.filter({hasText:status}).waitFor();assert.equal(await dayStatus.innerText(),status);
+   await dayHeading.filter({hasText:heading}).waitFor();assert.equal(await dayHeading.innerText(),heading);
+   await clearDay.filter({hasText:clear}).waitFor();assert.equal(await clearDay.innerText(),clear);
    assert.equal(await rootSel.locator('[data-open-record]').count(),0,'calendar day must not select run implicitly');
-  }
+  };
+  await selectDay(15);
+  assert.equal(await rootSel.locator('[data-select-id="'+runId+'"]').count(),1,'selected ISO day retains exact record');
   assert.match(await rootSel.locator('.month-nav').innerText(),new RegExp(String(old.getFullYear())+(lang==='en'?'':'年')));
-  assert.equal(await rootSel.locator('[data-select-id="'+runId+'"]').count(),1);
   assert.equal(await rootSel.locator('[data-history-scope="month"]').getAttribute('aria-pressed'),'true');
   await capture(page,width,'08-jump-to-record-month',lang);
+  await selectDay(16);
+  assert.equal(await rootSel.locator('[data-select-id]').count(),0,'day without records must not show other dates');
+  await capture(page,width,'08b-selected-empty-day',lang);
+  await clearDay.click();
+  assert.equal(await rootSel.locator('.calendar-panel [data-day][aria-pressed="true"]').count(),0);
+  const cleared=lang==='en'?'Choose a Date to Filter the List':'日付を選ぶと一覧を絞れます';
+  await dayStatus.filter({hasText:cleared}).waitFor();assert.equal(await dayStatus.innerText(),cleared);
+  assert.equal(await rootSel.locator('[data-select-id="'+runId+'"]').count(),1,'clear date restores the month without changing the saved record');
+  assert.equal(await page.evaluate(async()=>{const {readCanonical}=await import('/ui/manualRunCanonical.js');return (await readCanonical()).raw;}),storedBeforeDate,'date selection and clear must not change canonical storage');
+  await capture(page,width,'08c-clear-selected-day',lang);
   await page.reload({waitUntil:'networkidle'});
   await rootSel.waitFor();
   await rootSel.locator('.hx-scope [data-history-scope="all"]').click();

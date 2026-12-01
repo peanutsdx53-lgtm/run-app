@@ -2,7 +2,7 @@ import {eraseAllAcrossNamespaces} from "./ui/previousNamespaceCleanup.js";
 import {createInquiryIntegration,inquiryTopicId} from './ui/inquiryIntegration.js';
 import * as restDayStore from './ui/restDayStore.js';
 import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261116-gps-stage5-v1';
-import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261201-p09-history-copy-v2';
+import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261201-p09-history-date-v3';
 import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-v1';
 (async function appMain(){
   "use strict";

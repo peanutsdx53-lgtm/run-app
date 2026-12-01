@@ -60,7 +60,7 @@ test('UX-032: hidden fields are not erased; only chosen input modes drive curren
 });
 test('UX-07: offline boot uses new shell and dictionary imports; old immutable URLs are not pinned',()=>{
  const ver='20261126-cleanup-v5',shell='20261130-inquiry-namespace-v1',resultVersion='20261123-ux11-result-source-v1',app=read('app.js'),html=read('index.html'),sw=read('sw.js'),en=read('ui/englishUi.js');
- for(const [source,url] of [[app,'recordExperience.js?v='+ver],[app,'englishUi.js?v=20261201-p09-history-copy-v2'],
+ for(const [source,url] of [[app,'recordExperience.js?v='+ver],[app,'englishUi.js?v=20261201-p09-history-date-v3'],
   [html,'app.js?v=20261130-inquiry-namespace-v1'],[html,'recordExperience.css?v=20261126-cleanup-v5'],
   [sw,'running-app-ui-shell-'+shell],[sw,'app.js?v=20261130-inquiry-namespace-v1'],
   [sw,'recordExperience.js?v='+ver],[sw,'englishFinalRecording.js?v='+resultVersion],

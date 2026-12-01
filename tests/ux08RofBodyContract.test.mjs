@@ -84,11 +84,11 @@ test('UX08: the live ROF and body modules, styles, English dictionary and PWA sh
  const app=read('app.js'),index=read('index.html'),sw=read('sw.js'),en=read('ui/englishUi.js');
  const items=[
   [app,'rofExperience.js?v=20261126-cleanup-v5-terms'],[app,'bodyContextExperience.js?v=20261126-cleanup-v5'],
-  [app,'englishUi.js?v=20261201-p09-history-copy-v2'],[index,'rofExperience.css?v='+version],
+  [app,'englishUi.js?v=20261201-p09-history-date-v3'],[index,'rofExperience.css?v='+version],
   [index,'bodyContextExperience.css?v=20261126-cleanup-v5'],[index,'app.js?v=20261130-inquiry-namespace-v1'],
   [sw,'running-app-ui-shell-'+shell],[sw,'rofExperience.js?v=20261126-cleanup-v5-terms'],
   [sw,'bodyContextExperience.js?v=20261126-cleanup-v5'],[sw,'rofExperience.css?v='+version],
-  [sw,'bodyContextExperience.css?v=20261126-cleanup-v5'],[sw,'englishUi.js?v=20261201-p09-history-copy-v2'],
+  [sw,'bodyContextExperience.css?v=20261126-cleanup-v5'],[sw,'englishUi.js?v=20261201-p09-history-date-v3'],
   [sw,'englishFinalRecording.js?v='+resultVersion],[en,'englishFinalRecording.js?v='+resultVersion]
  ];
  for(const [source,token] of items)assert.ok(source.includes(token),'missing live/offline version '+token);
