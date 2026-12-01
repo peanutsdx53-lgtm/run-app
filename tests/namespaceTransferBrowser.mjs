@@ -171,7 +171,15 @@ async function updateUi(){
   };
   container.addEventListener('controllerchange',()=>events.push({event:'controllerchange',controller:describe(container.controller)}));
  });
- const host=origin+'/app/',oldRelease='20261129-gps-controls-v1',newRelease='20261201-atlas-v1';
+ const host=origin+'/app/',oldRelease='20261129-gps-controls-v1';
+ // Expected candidate release is taken from the checked-out source, not the
+ // running page. Require both independent release declarations to agree.
+ const candidateWorker=await readFile(resolve(root,'sw.js'),'utf8');
+ const candidatePage=await readFile(resolve(root,'index.html'),'utf8');
+ const newRelease=candidateWorker.match(/const CACHE="running-app-ui-shell-([^"]+)";/)?.[1];
+ assert.ok(newRelease&&newRelease!==oldRelease,'candidate worker must declare a distinct release');
+ const pageReleases=[...candidatePage.matchAll(/src="\.\/pwa\.js\?v=([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(pageReleases,[newRelease],'candidate HTML and worker release must agree');
  const oldCache='runload-ui-next-shell-'+oldRelease,newCache='running-app-ui-shell-'+newRelease,otherCache='runload-ui-next-shell-other-scope';
  const canonical=x=>{const a=JSON.parse(x);delete a.exportedAt;return a;};
  const openBackup=async()=>{const panel=page.locator('.s2-item').filter({has:page.locator('[data-dm-include-gps]')});await panel.waitFor({state:'attached'});if(!await panel.evaluate(el=>el.open))await panel.locator(':scope > summary').click();return page.locator('[data-dm-ui]');};
@@ -218,7 +226,7 @@ async function updateUi(){
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',null,{timeout:90000});
   const afterOther=await readOther();console.log('P09 other-scope cache after activation '+JSON.stringify(afterOther));assert.deepEqual(afterOther,expectedOther,'unrelated cache contents must be unchanged after candidate activation');
   await page.locator('#app-update-notice button').first().click();
-  await page.waitForFunction(()=>document.querySelector('script[src*="pwa.js?v=20261201-atlas-v1"]')!==null,{},{timeout:40000});await release(false,newRelease);
+  await page.waitForFunction(expected=>Array.from(document.querySelectorAll('script[src]')).some(el=>{const u=new URL(el.src);return u.origin===location.origin&&u.pathname.endsWith('/pwa.js')&&u.searchParams.get('v')===expected;}),newRelease,{timeout:40000});await release(false,newRelease);
   // The new namespace does not silently copy the previous consent. Explicitly
   // complete the normal new first-use flow; do not set display/profile keys.
   const next=page.locator('[data-onboard-next]');await next.waitFor({state:'visible'});await next.click();await page.locator('[data-onboard-terms]').check();await page.locator('[data-onboard-privacy]').check();await next.click();await page.locator('[data-onboard-skip-guide]').click();await page.locator('[data-onboard-skip-profile]').click();
