@@ -64,6 +64,8 @@ export const ENGLISH_RECORD_HISTORY_COPY=Object.freeze({
  "全期間で一致する記録はありません": "No Matching Records Across All Dates",
  "この条件の記録はありません": "No Records Match These Filters",
  "検索語・日付・種類を変更してください。": "Try Different Keywords, Dates, or Types.",
+ "条件を解除する": "Clear Filters",
+ "全期間の記録を見る": "View Records Across All Dates",
  "全期間で検索中（月間集計は表示月のみ）": "Searching All Dates (Monthly Summary Still Shows the Displayed Month)",
  "この月の記録を検索中": "Searching This Month",
  "記録を探す": "Find Records",

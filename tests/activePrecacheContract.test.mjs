@@ -63,7 +63,7 @@ test('offline entry points and dynamic Shadow DOM stylesheet are preserved',()=>
   './ui/gpsReplayIndexedDbStore.js?v=20261130-inquiry-namespace-v1',
   './ui/annotationEditor.css?v=20261126-cleanup-v5',
   './ui/historyInlineStyles.js?v=20261121-history-more-filters-v2',
-  './ui/englishUi.js?v=20261130-inquiry-namespace-v1',
+  './ui/englishUi.js?v=20261201-p09-history-copy-v2',
   './ui/actionCopyKeys.js?v=20261122-ux04-stable-actions-v1',
   './manifest.en.webmanifest'
  ])assert.ok(cached.has(url),'necessary offline resource missing: '+url);

@@ -102,6 +102,12 @@ try{
    assert.match(await summary.innerText(),/2/);
    stage='open history';
    await page.goto(origin+'#/history',{waitUntil:'networkidle'});
+   // The fixture is intentionally historical. Do not rely on the CI clock
+   // being in the fixture's month or auto-select an unrelated saved record.
+   const allDates=page.locator('.hx-scope [data-history-scope="all"]');
+   await allDates.waitFor({state:'visible'});await allDates.click();
+   assert.equal(await allDates.getAttribute('aria-pressed'),'true');
+   assert.equal(await page.locator('[data-open-record]').count(),0,'all dates does not select a record');
    const chosen=page.locator('[data-select-id="'+savedId+'"]');await chosen.waitFor({state:'visible'});await chosen.click();
    const historyNotes=page.locator('[data-history-reflection-count]');await historyNotes.waitFor({state:'visible'});
    assert.match(await historyNotes.innerText(),/2/);

@@ -94,7 +94,7 @@ test('UX038 bilingual shortcut and active offline review assets match the curren
  const ver='20261123-ux11-result-source-v1',shell='20261130-inquiry-namespace-v1';
  const app=read('app.js'),index=read('index.html'),sw=read('sw.js'),en=read('ui/englishUi.js');
  const items=[
-  [app,'recordReviewExperience.js?v=20261126-cleanup-v5'],[app,'englishUi.js?v=20261130-inquiry-namespace-v1'],
+  [app,'recordReviewExperience.js?v=20261126-cleanup-v5'],[app,'englishUi.js?v=20261201-p09-history-copy-v2'],
   [index,'recordReviewExperience.css?v=20261126-cleanup-v5'],[index,'app.js?v=20261130-inquiry-namespace-v1'],
   [sw,'running-app-ui-shell-'+shell],[sw,'recordReviewExperience.js?v=20261126-cleanup-v5'],
   [sw,'recordReviewExperience.css?v=20261126-cleanup-v5'],[sw,'englishFinalRecording.js?v='+ver],

@@ -1,5 +1,5 @@
 import {translateOptInActionText} from './actionCopyKeys.js?v=20261122-ux04-stable-actions-v1';
-import {ENGLISH_RECORD_HISTORY_COPY} from './englishRecordHistoryCopy.js?v=20261201-p09-rest-history-v1';
+import {ENGLISH_RECORD_HISTORY_COPY} from './englishRecordHistoryCopy.js?v=20261201-p09-history-copy-v2';
 import {ENGLISH_RESULT_COPY} from './englishResultCopy.js?v=20261123-ux11-result-source-v1-readable-history-compact-remaining-copy-terms';
 import {ENGLISH_GPS_EXPLORATION_COPY} from './englishGpsExplorationCopy.js?v=20261127-daily-only-notes-copy-remaining-copy-usability1-ux109-retirednav';
 import {ENGLISH_SETTINGS_COPY} from './englishSettingsCopy.js?v=20261128-guide-learning-settings-copy';
@@ -314,6 +314,27 @@ export function translateUiText(text,context={}){
  if(trimmed==='手入力'&&context.element?.matches?.('.hx-source-controls button[data-record-source="MANUAL"]'))return raw.replace(trimmed,'Manual');
  // Only on Course editor: preserve long wording elsewhere and full surface aria-labels.
  const e=context.element;
+ // Month-jump buttons are system UI, not free text. Match the exact
+ // target month before translating the label (no change to the stored date).
+ if(!context.attribute&&e?.matches?.('button[data-jump-month]')){
+  const m=trimmed.match(/^(\d{4})年(\d{1,2})月の記録を見る$/);
+  if(m&&Number(m[2])>=1&&Number(m[2])<=12&&e.getAttribute('data-jump-month')===m[1]+'-'+m[2].padStart(2,'0')){
+   const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+   return raw.replace(trimmed,'View Records in '+months[Number(m[2])-1]+' '+m[1]);
+  }
+ }
+ // Only the system-rendered history row date; verify it against its saved ISO
+ // datetime. A user's course name, note or search query is not a date label.
+ if(!context.attribute&&e?.matches?.('.hx-entry-month')){
+  const m=trimmed.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日$/);
+  const iso=m&&m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+  const date=e.closest('.entry')?.querySelector('time.datebox[datetime]')?.getAttribute('datetime');
+  if(m&&date===iso&&Number(m[2])>=1&&Number(m[2])<=12&&Number(m[3])>=1&&Number(m[3])<=31){
+   const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+   return raw.replace(trimmed,months[Number(m[2])-1]+' '+Number(m[3])+', '+m[1]);
+  }
+ }
+
  if(trimmed==='GPS測定はスマートフォン専用です'&&e?.closest?.('.gps-platform-unavailable'))return raw.replace(trimmed,'GPS: Smartphones Only');
  // History dates combine a fixed UI label with the exact stored calendar date.
  // Translate only the accessible name; never reinterpret or rewrite the date.

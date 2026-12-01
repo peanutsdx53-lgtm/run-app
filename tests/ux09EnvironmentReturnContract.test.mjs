@@ -73,7 +73,7 @@ test('UX037 status, warning and save-boundary interface have explicit offline En
 test('UX09 versioned environment modules and dictionary are precached without overriding other modules',()=>{
  const v='20261123-ux09-environment-states-v1',shell='20261130-inquiry-namespace-v1',resultVersion='20261123-ux11-result-source-v1';
  const app=read('app.js'),index=read('index.html'),sw=read('sw.js'),en=read('ui/englishUi.js');
- for(const [s,label] of [[app,'environmentExperience.js?v='+v],[app,'englishUi.js?v=20261130-inquiry-namespace-v1'],
+ for(const [s,label] of [[app,'environmentExperience.js?v='+v],[app,'englishUi.js?v=20261201-p09-history-copy-v2'],
   [index,'environmentExperience.css?v='+v],[index,'app.js?v=20261130-inquiry-namespace-v1'],
   [sw,'running-app-ui-shell-'+shell],[sw,'environmentExperience.js?v='+v],
   [sw,'environmentExperience.css?v='+v],[sw,'englishFinalRecording.js?v='+resultVersion],

@@ -25,6 +25,18 @@ test('translation never guesses the meaning of variable data, times, IDs, or nov
  }
  assert.equal(translateUiText('  記録  '),'  Record  ');
  assert.equal(translateUiText(''),'');
+ const rowDate='2026年9月15日';
+ const dateElement=(stored,owned=true,user=false)=>({matches:s=>owned&&s==='.hx-entry-month',closest:s=>s==='[data-user-authored]'?(user?{}:null):s==='.entry'?{querySelector:()=>({getAttribute:()=>stored})}:null});
+ assert.equal(translateUiText('条件を解除する'),'Clear Filters');
+ assert.equal(translateUiText('全期間の記録を見る'),'View Records Across All Dates');
+ const jumpElement=month=>({matches:s=>s==='button[data-jump-month]',closest:()=>null,getAttribute:()=>month});
+ assert.equal(translateUiText('2026年11月の記録を見る',{element:jumpElement('2026-11')}),'View Records in November 2026');
+ assert.equal(translateUiText('2026年11月の記録を見る',{element:jumpElement('2026-10')}),'2026年11月の記録を見る');
+ assert.equal(translateUiText(rowDate,{element:dateElement('2026-09-15')}),'September 15, 2026');
+ assert.equal(translateUiText(rowDate,{element:dateElement('2026-09-16')}),rowDate);
+ assert.equal(translateUiText(rowDate,{element:dateElement('2026-09-15',false)}),rowDate);
+ assert.equal(translateUiText(rowDate,{element:dateElement('2026-09-15',true,true)}),rowDate);
+ assert.equal(translateUiText('条件を解除する',{element:dateElement('2026-09-15',true,true)}),'条件を解除する');
 });
 
 
