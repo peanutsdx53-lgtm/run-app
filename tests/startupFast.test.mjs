@@ -72,3 +72,30 @@ test('PWA update notification checks release identity on foreground without forc
  assert.ok(sw.includes('pwa.js?v='+pwaVersion));
  assert.ok(sw.includes('running-app-ui-shell-'+pwaVersion));
 });
+
+// Exercise the actual worker fetch listener with isolated in-memory caches.
+// This checks routing logic, not WebKit's networking implementation.
+test('active precached unversioned startup code bypasses the unavailable origin',async()=>{
+ const {runInNewContext}=await import('node:vm');
+ const sw=source('sw.js'), handlers={}, active=new Map(), old=new Map();
+ const base='https://example.test/run-app/', calls=[], reads=[];
+ let online=false;
+ const env={URL,Request:class {constructor(req){this.url=req.url;}},Response,Set,self:{location:new URL('sw.js',base),registration:{scope:base},addEventListener:(name,fn)=>{handlers[name]=fn;}},
+  caches:{open:async name=>{reads.push(name);const m=name==='running-app-ui-shell-'+cacheVersion?active:old;return {match:async key=>m.get(typeof key==='string'?key:key.url),put:async(key,value)=>{m.set(typeof key==='string'?key:key.url,value);}};}},
+  fetch:async req=>{calls.push(req.url);if(!online)throw new Error('origin unavailable');return new Response('network',{status:200});}};
+ runInNewContext(sw,env);
+ const request=async(path,mode='cors',method='GET')=>{const url=new URL(path,base).href;let response;handlers.fetch({request:{url,mode,method},respondWith:p=>{response=p;}});return response;};
+ const code=['ui/previousNamespaceCleanup.js','ui/inquiryIntegration.js','ui/restDayStore.js','ui/saveReviewShared.js?v=20261116-gps-stage4-v1','ui/historyGpsAdapter.js?v=20261116-gps-stage5-v1','ui/englishUi.js?v=20261201-p09-history-date-v4','ui/explorationContentView.css'];
+ const assets=JSON.parse(sw.match(/const ASSETS=(\[[^\n]+\]);/)[1]);
+ for(const path of code){assert.ok(assets.includes('./'+path),path);active.set(new URL(path,base).href,new Response('active:'+path));old.set(new URL(path,base).href,new Response('old:'+path));}
+ const replies=await Promise.all(code.map(path=>request(path)));
+ assert.deepEqual(await Promise.all(replies.map(r=>r.text())),code.map(path=>'active:'+path));assert.equal(calls.length,0,'cached startup code must not try network');
+ // Exact URL: an unlisted revision is not satisfied by the old or unversioned resource.
+ const missing='ui/inquiryIntegration.js?v=unknown';old.set(new URL(missing,base).href,new Response('old-only'));assert.equal((await request(missing)).type,'error');assert.equal(calls.length,1);
+ // Preserve offline navigation fallback, including hash-routed entry documents.
+ active.set(new URL('index.html',base).href,new Response('shell'));assert.equal(await (await request('index.html','navigate')).text(),'shell');assert.equal(calls.length,2);
+ // A cache miss must still reach the origin when available; no old-cache fallback.
+ online=true;active.delete(new URL(code[0],base).href);assert.equal(await (await request(code[0])).text(),'network');assert.equal(calls.length,3);
+ assert.equal(await request('https://other.test/file.js'),undefined);assert.equal(await request('/outside/file.js'),undefined);assert.equal(await request(code[1],'cors','POST'),undefined);assert.equal(calls.length,3);
+ assert.ok(reads.every(n=>n==='running-app-ui-shell-'+cacheVersion),'read only active cache');
+});
