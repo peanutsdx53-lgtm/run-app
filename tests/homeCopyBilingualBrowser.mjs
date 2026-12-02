@@ -134,15 +134,15 @@ try{
    assert.equal(await page.locator('[data-ex-tab],[data-ex-topic-step],[data-ex-action="toggle-map"],[data-ex-action="change-area"]').count(),0);
    assert.equal(await page.locator('[data-xc-search]').isVisible(),true);
    assert.equal(await page.locator('.xc-group').count(),4,'four real areas');
-   const themes=page.locator('.xc-group .atlas-theme h4');assert.equal(await themes.count(),12,'all primary themes remain accessible');assert.ok((await themes.allTextContents()).every(x=>x.trim()),'theme headings must be readable');const topics=page.locator('.xc-group [data-xc-topic]');assert.equal(await topics.count(),27,'all individual topics remain accessible');
+   const themes=page.locator('.xc-group .atlas-theme h4');assert.equal(await themes.count(),12,'all primary themes remain accessible');assert.ok((await themes.allTextContents()).every(x=>x.trim()),'theme headings must be readable');const topics=page.locator('.xc-group [data-xc-topic]');assert.equal(await topics.count(),28,'all individual topics remain accessible');
    const area=await topics.evaluateAll(els=>els.map(el=>{
     const r=el.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(el);
     return {w:r.width,h:r.height,contained:[...range.getClientRects()].every(x=>x.left>=r.left-1&&x.right<=r.right+1&&x.top>=r.top-1&&x.bottom<=r.bottom+1)};
    }));
-   assert.equal(area.length,27);assert.ok(area.every(a=>a.w>=44&&a.h>=44&&a.contained),'topic labels and targets must fit');
+   assert.equal(area.length,28);assert.ok(area.every(a=>a.w>=44&&a.h>=44&&a.contained),'topic labels and targets must fit');
    await page.screenshot({path:resolve(output,'explore-field-'+language+'-'+width+'.png'),fullPage:true,animations:'disabled'});
    assert.ok((await topics.evaluateAll(nodes=>nodes.map(el=>el.getClientRects().length>0))).every(Boolean),'all topic controls are visible without opening a disclosure');
-   assert.equal(await page.locator('.xc-group [data-xc-topic]').count(),27,'all individual topics remain accessible');
+   assert.equal(await page.locator('.xc-group [data-xc-topic]').count(),28,'all individual topics remain accessible');
    assert.equal(await page.locator('.ex-count,.ex-catalog-group-head small').count(),0);
    await page.locator('[data-xc-search]').fill(language==='en'?'Sleep':'睡眠');
    await page.locator('[data-xc-action="search"]').click();

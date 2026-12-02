@@ -82,7 +82,7 @@ test("only registered locally produced or approved visual assets are shipped",()
 
  for(const directory of ["assets","icons"]){
    const files=readdirSync(new URL("../"+directory+"/",import.meta.url));
-   const allowed=directory==="assets"?["ASSET_REGISTER.md","bodyRegionVisuals.js","rof"]:["icon.svg","icon-192.png","icon-512.png"];
+   const allowed=directory==="assets"?["ASSET_REGISTER.md","bodyRegionVisuals.js","rof","environment"]:["icon.svg","icon-192.png","icon-512.png"];
    for(const filename of files)assert.ok(allowed.includes(filename),"unregistered artwork: "+directory+"/"+filename);
  }
 });

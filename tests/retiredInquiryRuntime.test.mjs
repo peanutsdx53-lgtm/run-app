@@ -14,8 +14,8 @@ test('detached historical renderers are not startup imports, HTML resources, or 
  for(const f of ['inquiryTopics.js','inquiryNotes.js','inquiryIntegration.js','explorationContentView.js'])assert.ok(sw.includes('./ui/'+f),f);
  assert.doesNotMatch(app,/function explore\(|data-ex-search|data-ex-category|data-ex-action|data-e-body-reveal|data-e-condition-reveal|data-e-life-kind/);
 });
-test('all 27 note topic identities are exact, isolated from presentation, and preserve storage fields',()=>{
- assert.equal(Object.keys(EXPLORE_LEGACY).length,27);
+test('all 28 note topic identities are exact, isolated from presentation, and preserve storage fields',()=>{
+ assert.equal(Object.keys(EXPLORE_LEGACY).length,28);
  assert.deepEqual(Object.values(EXPLORE_LEGACY).map(x=>x.id).sort(),Object.keys(CONTENT).sort());
  for(const [k,v] of Object.entries(EXPLORE_LEGACY)){
   const map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};

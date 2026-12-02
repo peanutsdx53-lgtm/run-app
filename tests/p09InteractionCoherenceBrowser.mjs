@@ -28,6 +28,10 @@ const SPEED=[[93,161.64,43.75,93.52,26.36],[123,171.36,52.76,108.68,26.54],[148,
 const choose=(ja,en,l)=>l?en:ja;
 const product=sets=>sets.reduce((a,[k,vals])=>a.flatMap(x=>vals.map(v=>({...x,[k]:v}))),[{}]);
 const states={
+ 'distance-patterns':[['schedule',[0,1]],['newDistance',[2,4.5,6,9]]],
+ 'perceived-intensity':[['talk',[0,1]]],
+ 'fueling-basics':[['durationCase',[0,1]]],
+ 'conditioning':[['supportType',[0,1,2]]],
  'pace-basics':[['split',[4,6,8]]], 'record-origin-missing':[['origin',[0,1,2,3,4,5]]],
  'step-pace':[['length',[60,90,120]],['rate',[120,160,200]]], 'running-motion-basics':[['motion',[0,1,2,3,4,5]]],
  'speed-motion':[['speed',[0,1,2]],['indicator',[0,1,2,3,4]]], 'joint-work':[['joint',[0,1]],['speed',[0,1,2]]],
@@ -37,11 +41,15 @@ const states={
  'weather-safety':[['weather',[0,1,2,3]]], 'effort-fatigue-recovery':[['phase',[0,1,2]]],
  'sleep-rest':[['bed',[20,22,23]],['wake',[4,7,10]]], 'exercise-safety':[['phase',[0,1,2,3]]]
 };
-const expectedPerLang=Object.values(states).reduce((n,s)=>n+product(s).length,0);assert.equal(Object.keys(states).length,17);assert.deepEqual(Object.keys(states).sort(),LESSON_CONTENT.map(x=>x.id).sort());
+const expectedPerLang=Object.values(states).reduce((n,s)=>n+product(s).length,0);assert.equal(Object.keys(states).length,21);assert.deepEqual(Object.keys(states).sort(),LESSON_CONTENT.map(x=>x.id).sort());
 function verify(id,s,a,l){
  const has=x=>assert.ok(a.text.includes(String(x)),`${id} ${JSON.stringify(s)} missing ${x}`);
  const eq=(x,y)=>assert.deepEqual(x,y,`${id} ${JSON.stringify(s)}`);
  switch(id){
+  case 'distance-patterns':{const values=s.schedule?[4,8]:[3,3,3,3],d=s.newDistance-4.5;eq(a.bars,values.map(v=>v+' km'));has('12');has(Math.max(...values)+' km');has((d>0?'+':'')+d.toFixed(1)+' km');break;}
+  case 'perceived-intensity':has('6:00/km');has(choose(['中強度の例','高強度の例'],['Example of moderate intensity','Example of vigorous intensity'],l)[s.talk]);break;
+  case 'fueling-basics':eq(a.bars,['25','100']);eq(a.selected,[s.durationCase]);has(choose(['糖質補給は不要','糖質を補うことも選択肢'],['generally unnecessary','Carbohydrate along the way is an option'],l)[s.durationCase]);break;
+  case 'conditioning':has(choose(['体幹を支える','脚を動かす関節に関わる','地面を押す・足元を支える動きに関わる'],['Support the trunk','Involve the joint that moves the leg','Involve push-off and supporting the foot'],l)[s.supportType]);break;
   case 'pace-basics':has('6:00/km');has(l?`${s.split} + ${12-s.split} = 12 minutes`:`最初${s.split}分＋次${12-s.split}分＝12分`);eq(a.bars,[String(s.split),String(12-s.split)]);break;
   case 'record-origin-missing':has(choose(['本人入力','GPSログ','算術値','本人の感覚','文献参考値','読取失敗'],['Manual input','GPS log','Calculated','Personal report','Literature','Read failure'],l)[s.origin]);has(choose(['測定の証明ではありません','取得条件の影響','5:30/km','有効な回答','本人の測定ではありません','0にも未回答にも'],['not proof of measurement','subject to measurement conditions','5:30/km','valid personal response','not a personal measurement','0 or unanswered'],l)[s.origin]);break;
   case 'step-pace':{const d=s.length*s.rate/100,t=Math.round(60000/d);has(`${d} m/min · ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}/km`);eq(a.ellipses,Math.round(720/s.length));break;}
@@ -115,9 +123,9 @@ try{for(const lang of ['ja','en']){const l=lang==='en'?1:0;const context=await b
    }
    assert.equal((await canonical()).raw,baseline.raw);
   });
-  await check('search-empty',async()=>{await go('#/exploration-tree','.xc-start');const f=page.locator('[data-xc-search]');await f.fill('P09-NO-MATCH-98765');await f.press('Enter');assert.equal(await page.locator('[data-xc-topic]').count(),0);assert.match(await page.locator('.xc-root').innerText(),l?/No matching topics/:/該当するテーマがありません/);await f.fill('');await f.press('Enter');assert.equal(await page.locator('[data-xc-topic]').count(),27);searches.push({lang,topic:'no-match-and-reset'});});
+  await check('search-empty',async()=>{await go('#/exploration-tree','.xc-start');const f=page.locator('[data-xc-search]');await f.fill('P09-NO-MATCH-98765');await f.press('Enter');assert.equal(await page.locator('[data-xc-topic]').count(),0);assert.match(await page.locator('.xc-root').innerText(),l?/No matching topics/:/該当するテーマがありません/);await f.fill('');await f.press('Enter');assert.equal(await page.locator('[data-xc-topic]').count(),28);searches.push({lang,topic:'no-match-and-reset'});});
   if(pageErrors.length)failures.push({lang,id:'page-errors',errors:pageErrors});
  }catch(e){failures.push({lang,id:'setup',error:String(e),pageErrors});}finally{await context.close();await report();}
 }}finally{await browser.close();await new Promise(ok=>server.close(ok));await report();}
 console.log(JSON.stringify({engine,width,zoom,expected:2*expectedPerLang,observed:rows.length,keyboard:keyboard.length,searches:searches.length,links:links.length,failures}));
-assert.equal(rows.length,2*expectedPerLang,'figure states incomplete');assert.equal(keyboard.length,34,'keyboard traversal incomplete');assert.equal(searches.length,56,'search states incomplete');assert.equal(links.filter(x=>x.kind==='learning-to-inquiry').length,34);assert.equal(links.filter(x=>x.kind==='inquiry-to-learning-return').length,96);assert.deepEqual(failures,[]);
+assert.equal(rows.length,2*expectedPerLang,'figure states incomplete');assert.equal(keyboard.length,42,'keyboard traversal incomplete');assert.equal(searches.length,58,'search states incomplete');assert.equal(links.filter(x=>x.kind==='learning-to-inquiry').length,42);assert.equal(links.filter(x=>x.kind==='inquiry-to-learning-return').length,108);assert.deepEqual(failures,[]);

@@ -10,7 +10,7 @@ import {HOME_DASHBOARD_KEY,loadHomeDashboardLayout} from "./homeDashboardLayout.
 const PROFILE_KEY="running-app-v2-user-profile-v1",DISPLAY_KEY="running-app-v2-display-preferences-v1";
 import {LEGAL_CONSENT_KEY} from "./legalDocuments.js";
 import {PREVIOUS_LOCAL_RESET_KEYS} from "./previousNamespaceCleanup.js";
-import * as gpsV2 from "./gpsReplayIndexedDbStore.js?v=20261202-atlas-review-v1";
+import * as gpsV2 from "./gpsReplayIndexedDbStore.js?v=20261202-environment-v2";
 
 export const PORTABLE_FORMAT="running-data-portable-backup";
 export const PORTABLE_VERSION=1;

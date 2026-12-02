@@ -1,5 +1,55 @@
 const freeze=x=>{if(x&&typeof x==='object'&&!Object.isFrozen(x)){Object.values(x).forEach(freeze);Object.freeze(x)}return x};
 export const CONTENT=freeze({
+  "running-effort": {
+    "title": [
+      "走っている間のきつさ",
+      "How hard a run felt"
+    ],
+    "sources": [
+      "INTENSITY",
+      "D"
+    ],
+    "links": [
+      "perceived-intensity",
+      "effort-fatigue-recovery"
+    ],
+    "question": [
+      "走っている間、どのくらい大変に感じた？",
+      "How demanding did running feel?"
+    ],
+    "insight": [
+      "選んだ走行のペースと、そのとき覚えている呼吸や会話の余裕を照らし合わせてみましょう。坂道や暑さ、その日の調子も手掛かりになります。",
+      "Compare the pace of the chosen run with what you recall about breathing or ease of conversation. Hills, heat and daily condition may also be clues."
+    ],
+    "limit": [
+      "運動中のきつさは運動前後の疲労感の回答とは別の情報です。会話の余裕を思い出せないときは、記録だけを確認できます。",
+      "Effort during exercise is separate from fatigue responses before and after exercise. If you do not remember how easily you could talk, you can review the record alone."
+    ],
+    "prompt": [
+      "思い出せる会話の余裕",
+      "What do you recall about ease of conversation?"
+    ],
+    "choices": [
+      [
+        "会話する余裕があった",
+        "I could talk comfortably"
+      ],
+      [
+        "数語話すだけでも息継ぎが必要だった",
+        "I needed a breath after a few words"
+      ],
+      [
+        "覚えていない・その他",
+        "I do not remember / other"
+      ]
+    ],
+    "next": [
+      "どの場面でそのように感じたか、次に確認したいことはありますか？",
+      "Is there a particular part of the run or a question you want to revisit?"
+    ],
+    "visual": "pace",
+    "theme": "A1"
+  },
   "distance-time-pace": {
     "title": [
       "距離・時間・ペース",
@@ -110,19 +160,20 @@ export const CONTENT=freeze({
       "S"
     ],
     "links": [
+      "distance-patterns",
       "record-origin-missing"
     ],
     "question": [
-      "2回の走りで何が違った？",
-      "What differed between two runs?"
+      "以前の走りと比べて、距離や感覚はどう変わった？",
+      "How did distance and sensations change compared with an earlier run?"
     ],
     "insight": [
-      "距離・時間・ペースの違いと、本人の疲労感の違いを別々に見ます。選んだ2件の意味が同じ項目だけを比べます。",
-      "Review distance, time and pace separately from fatigue responses. Compare only equivalent fields from two chosen records."
+      "一回に走った距離を以前の記録と並べ、ペースや走ったときの感覚も振り返ると、練習の変化を具体的に捉えられます。",
+      "Comparing individual run distances alongside pace and sensations helps you describe changes in your running."
     ],
     "limit": [
-      "活動種別や参考値の指標・基準が異なる場合は比較できません。数値の変化は上達や原因の証明ではありません。",
-      "Different activity types or reference constructs and bases cannot be compared. Changes do not establish improvement or a cause."
+      "距離・時間・ペースは比較可能な手入力記録で確認します。文献参考値は同じ部位・指標・計算方法・基準で比べます。変化の理由は当時の状況や感覚も手掛かりに考えましょう。",
+      "Review distance, time and pace in eligible manual records. Compare literature references within the same region, measure, calculation method and baseline. Consider context and sensations when reflecting on changes."
     ],
     "prompt": [
       "違いを見たい情報",
@@ -207,7 +258,8 @@ export const CONTENT=freeze({
     ],
     "links": [
       "running-motion-basics",
-      "speed-motion"
+      "speed-motion",
+      "conditioning"
     ],
     "question": [
       "見た動きと感じた動きは同じ？",
@@ -496,8 +548,8 @@ export const CONTENT=freeze({
       ]
     ],
     "next": [
-      "どの場面で足元が印象に残りましたか？",
-      "At which point did the footing stand out?"
+      "足元が気になった場面で、脚の感覚やペース、歩く・休むなどの行動に変化はありましたか？",
+      "When the footing stood out, did your leg sensations, pace or actions such as walking or resting change?"
     ],
     "visual": "surface",
     "theme": "C1"
@@ -520,7 +572,7 @@ export const CONTENT=freeze({
     ],
     "insight": [
       "日差し・湿度・風は暑さを考える別の情報です。気温だけから暑さ指数は求められません。",
-      "Sun, humidity and wind provide other context for heat. Air temperature alone cannot establish the heat index used for heat-stress guidance."
+      "Sun, humidity and wind provide other context for heat. Air temperature alone cannot establish wet-bulb globe temperature (WBGT)."
     ],
     "limit": [
       "本人の記録以外の当時の天候や現在の暑さ指数は推定しません。強い異変があれば運動を中止することを優先します。",
@@ -545,8 +597,8 @@ export const CONTENT=freeze({
       ]
     ],
     "next": [
-      "気温の数字と体感は同じでしたか？",
-      "How did your sensation relate to the recorded temperature?"
+      "その環境で、暑さの感じ方や息の弾み方、休憩などの行動はどう変わりましたか？",
+      "In those conditions, how did heat sensation, breathing or actions such as taking a break change?"
     ],
     "visual": "weather",
     "theme": "C2"
@@ -610,7 +662,8 @@ export const CONTENT=freeze({
       "R"
     ],
     "links": [
-      "effort-fatigue-recovery"
+      "effort-fatigue-recovery",
+      "perceived-intensity"
     ],
     "question": [
       "きつさと疲れをどう言葉にする？",
@@ -812,16 +865,17 @@ export const CONTENT=freeze({
       "H"
     ],
     "links": [
+      "fueling-basics",
       "weather-safety",
       "exercise-safety"
     ],
     "question": [
-      "何を、いつ食べたり飲んだりした？",
-      "What did you eat or drink, and when?"
+      "どの場面で食事や水分を取れた？",
+      "When could you eat or drink?"
     ],
     "insight": [
-      "走る前・途中・後の食事や水分の記憶を別々に整理できます。暑い環境では休憩や水分にも注意する一般的な指針があります。",
-      "You can separately recall food and fluids before, during and after a run. General heat guidance includes breaks and attention to hydration."
+      "走る時間や暑さ、途中の休憩などと合わせて、食事や水分を取れた場面を振り返りましょう。",
+      "Recall opportunities to eat or drink alongside duration, heat and breaks."
     ],
     "limit": [
       "この記録から栄養不足や脱水を診断せず、必要量・補給間隔も決めません。",
@@ -846,8 +900,8 @@ export const CONTENT=freeze({
       ]
     ],
     "next": [
-      "食事や水分で記録しなかったことは何ですか？",
-      "What about food or fluids was not recorded?"
+      "補給できた場所や場面と、そのときの身体の感覚について、覚えていることはありますか？",
+      "What do you remember about opportunities to eat or drink and how your body felt then?"
     ],
     "visual": "food",
     "theme": "C3"
@@ -1018,12 +1072,12 @@ export const CONTENT=freeze({
       "Why did you change what you were doing during the run?"
     ],
     "insight": [
-      "ペースを変えた、休んだ、終えたなど、途中の行動を覚えている範囲で整理できます。保存したフラッグがあれば記録時点の目印になります。",
+      "ペースを変えた、休んだ、終えたなど、途中の行動を覚えている範囲で整理できます。保存した目印があれば、その場面を振り返る手掛かりになります。",
       "Recall changes such as slowing, resting or stopping. A saved flag can mark a recorded moment."
     ],
     "limit": [
-      "フラッグから理由は分かりません。強い痛みや体調の異変があれば記録より中止を優先してください。",
-      "Flags do not establish reasons. Stop exercise rather than prioritise logging if severe pain or serious symptoms occur."
+      "目印は記録した場面を探す手掛かりです。強い痛みや体調の異変があれば記録より中止を優先してください。",
+      "A marker helps locate a recorded moment. Stop exercise rather than prioritise logging if severe pain or serious symptoms occur."
     ],
     "prompt": [
       "思い出す行動",
@@ -1187,8 +1241,8 @@ export const CONTENT=freeze({
       ]
     ],
     "next": [
-      "今の目的を自分の言葉で表すと何ですか？",
-      "How would you express your purpose in your own words?"
+      "以前の目的と今の目的は同じですか？休む・保留することも含め、今大切にしたいことを言葉にできます。",
+      "Has your purpose changed? You can describe what matters now, including resting or leaving the question open."
     ],
     "visual": "purpose",
     "theme": "D1"
@@ -1336,7 +1390,8 @@ export const CONTENT=freeze({
 });
 export const THEMES=freeze({
   "A1": [
-    "distance-time-pace"
+    "distance-time-pace",
+    "running-effort"
   ],
   "A2": [
     "saved-comparison"

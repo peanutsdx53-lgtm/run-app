@@ -136,8 +136,8 @@ test('English DELETE confirmation never weakens the destructive-action double ch
  assert.match(wrong,/data-dm-delete-confirm[^>]*disabled/);
 });
 
-test('English learning catalogue directly renders all 17 titles and leaves other shared labels unchanged',()=>{
- const html=markup(null,'en');assert.equal((html.match(/data-lc-open=/g)||[]).length,17);
+test('English learning catalogue directly renders all 21 titles and leaves other shared labels unchanged',()=>{
+ const html=markup(null,'en');assert.equal((html.match(/data-lc-open=/g)||[]).length,21);
  for(const x of LESSON_CONTENT)assert.ok(html.includes(x.title[1].replaceAll('&','&amp;')),x.id);
  assert.doesNotMatch(html,/学習済みとして記録|Marked as Studied|data-lr-progress/);
  assert.equal(translateUiText('起床時の調子'),'Waking Condition');

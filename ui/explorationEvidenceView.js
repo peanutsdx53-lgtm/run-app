@@ -53,9 +53,19 @@ function noteRows(ctx,topicId,run){
  if((note.recordId||null)!==(run.source==='MANUAL'?run.ref.recordId:null)||!['none','ready'].includes(run.state)||run.source==='GPS_V2')return {state:'invalid',rows:[]};
  return {state:'ready',rows:[row(pair('メモの日付','Note date'),good(note.createdAt)?note.createdAt.slice(0,10):null),row(pair('選んだ以前のメモ','Selected earlier note'),note.text,true)]};
 }
+const PURPOSE_TOPICS=new Set(['goal-meaning','goal-choices','goal-enjoyment']);
+export function selectedPurposeNote(id,snapshot,current,reads={}){
+ if(!good(id)||snapshot?.canSave!==true||!Array.isArray(snapshot.notes)||!(current?.state==='none'||current?.state==='ready'&&current.source==='MANUAL'))return null;
+ const found=snapshot.notes.filter(n=>n?.id===id);if(found.length!==1)return null;
+ const n=found[0];if(!PURPOSE_TOPICS.has(n.topicId)||n.category!=='07'||!good(n.text)||n.text.length>500||!good(n.createdAt)||!dateOK(n.createdAt.slice(0,10))||!Number.isFinite(Date.parse(n.createdAt)))return null;
+ const origin=n.recordId===undefined?null:explicitRun({sourceType:'MANUAL',recordId:n.recordId},reads);
+ if(origin&&origin.state!=='ready')return null;
+ return {id:n.id,date:n.createdAt.slice(0,10),text:n.text,topicId:n.topicId,runDate:origin?.record.date??null,updatedAt:n.updatedAt&&Number.isFinite(Date.parse(n.updatedAt))?n.updatedAt.slice(0,10):null};
+}
 export function projectEvidence(topicId,ctx={},regionId=null){
  const run=explicitRun(ctx.ref,ctx.reads); const r=run.record;const isManual=run.source==='MANUAL';const d=isManual?r?.draft||{}:{};
  const day=selectDay(ctx),rows=[];const actions=[];const put=(ja,en,v,userAuthored=false)=>rows.push(row(pair(ja,en),v,userAuthored));
+ let distancePair=null;
  const runReady=run.state==='ready';const runLabel=runReady?run.sourceLabel:stateLabel[run.state];
  const runHref=runReady?(run.source==='GPS_V2'?'#/result?gps='+encodeURIComponent(run.ref.recordId):'#/result?'+encodeTypedRecordQuery(run.ref)):null;
  const facts=()=>{if(!runReady)return; const sec=isManual?r.durationSeconds:r.activeSeconds;put('距離','Distance',r.distanceKm.toFixed(2)+' km');put(isManual?'経過時間':'測定中の時間',isManual?'Elapsed time':'Active time',duration(sec));put('平均ペース','Average pace',pace(sec,r.distanceKm));};
@@ -80,11 +90,13 @@ export function projectEvidence(topicId,ctx={},regionId=null){
  const conditions=field=>{if(!runReady)return;if(ctx.conditionReads){const m=conditionInquiryModel({ref:run.ref,record:r,reads:ctx.conditionReads});if(m.status!=='READY'){put('後日申告','Later report',pair('読み取れません','Could not verify'));return;}const x=m.rows.find(x=>x.field===field);if(x&&x.status==='ACTIVE'){// Existing app adapter owns localized phase and value rendering; use the explicit detail action.
  put('後日申告','Later report',pair('確認できる申告があります。詳細画面で出所と時点を確認','A report is available; open its details to check origin and timing'));}else if(x?.status==='RETRACTED')put('後日申告','Later report',pair('撤回済み','Withdrawn'));else put('後日申告','Later report',pair('未回答','Unanswered'));}else put('後日申告','Later report',pair('未確認','Not yet checked'));actions.push({label:pair('条件の申告と出所を確認','Review condition reports and origins'),href:'#/annotation?'+encodeTypedRecordQuery(run.ref)});};
  switch(topicId){
+ case 'running-effort':facts();break;
+ case 'life-food':facts();if(runReady&&isManual&&numeric(d.temperatureC)!==null)put('本人が入力した気温','Manually entered temperature',numeric(d.temperatureC)+' °C');break;
  case 'distance-time-pace':facts();if(runReady)put('途中のペース','Segment pace',pair('この画面では未確認。実在する区間は結果で確認','Not checked here; review existing segments in results'));break;
  case 'felt-fatigue':fatigue();break;
  case 'saved-comparison':{
  const other=explicitRun(ctx.previousRef,ctx.reads);const m=comparisonInquiryModel({currentRef:run.ref||null,current:r||null,previousRef:other.ref||null,previous:other.record||null,explicit:!!ctx.previousRef,readable:other.state==='ready'});
- if(m.status==='READY'){const name={distance:pair('距離','Distance'),duration:pair('経過時間','Elapsed time'),pace:pair('平均ペース','Average pace'),rofBefore:pair('運動前の回答','Before response'),rofAfter:pair('運動後の回答','After response')};const fmt=v=>v==='未回答'?'Unanswered':v.replace('分/km','min/km').replace('分','min');for(const x of m.comparison.rows){rows.push(row(name[x.key],[x.first+' → '+x.second,fmt(x.first)+' → '+fmt(x.second)]));}actions.push({label:pair('選んだ2件の比較・参考値の条件','Review the chosen pair and reference eligibility'),href:runHref+'&view=compare&compare='+encodeURIComponent(other.ref.recordId)});}else put('比較','Comparison',pair('適格な2件を結果で選んでください','Choose two eligible records in results'));break;}
+ if(m.status==='READY'){distancePair=[m.previous,m.current].map(x=>({date:x.date,km:x.distanceKm}));const name={distance:pair('距離','Distance'),duration:pair('経過時間','Elapsed time'),pace:pair('平均ペース','Average pace'),rofBefore:pair('運動前の回答','Before response'),rofAfter:pair('運動後の回答','After response')};const fmt=v=>v==='未回答'?'Unanswered':v.replace('分/km','min/km').replace('分','min');for(const x of m.comparison.rows){rows.push(row(name[x.key],[x.first+' → '+x.second,fmt(x.first)+' → '+fmt(x.second)]));}actions.push({label:pair('選んだ2件の比較・参考値の条件','Review the chosen pair and reference eligibility'),href:runHref+'&view=compare&compare='+encodeURIComponent(other.ref.recordId)});}else put('比較','Comparison',pair('適格な2件を結果で選んでください','Choose two eligible records in results'));break;}
  case 'reference-reading':{
  if(runReady&&RUNNING_REGION_BY_ID[regionId]){const s=RUNNING_REGION_BY_ID[regionId];const snap=ctx.reference;const item=snap?.rows?.find(x=>x.regionId===regionId);const e=item?.evidence;const input=snap?.calculationInput;const matches=isManual&&r.draft?.activityGait==='RUNNING'&&r.draft?.runningFormat!=='RUN_WALK'&&snap?.activity==='RUNNING'&&snap.state==='REFERENCE_ONLY'&&input?.source==='saved-manual-run'&&input.recordId===r.id&&input.distanceKm===r.distanceKm&&input.durationSeconds===r.durationSeconds&&input.activityGait==='RUNNING'&&input.speedMps===r.distanceKm*1000/r.durationSeconds&&e?.speedMps===input.speedMps&&e.reference100===item.value&&item.value>=0&&typeof snap?.modelVersion==='string'&&!!snap.modelVersion&&typeof snap?.semanticVersion==='string'&&!!snap.semanticVersion&&snap?.recordRef?.recordId===run.ref.recordId&&snap.recordRef.sourceType===run.source&&e?.referenceSignature===s.referenceSignature&&e.metricId===s.metricId&&e.seriesId===s.seriesId&&e.sourceSha256===s.sourceSha256&&e.unit===s.unit&&e.activity==='RUNNING_PRIMARY'&&e.regionId===regionId&&e.modelVersion===snap.modelVersion&&e.semanticVersion===snap.semanticVersion&&item.calculationState==='CALCULATED'&&typeof item.value==='number'&&Number.isFinite(item.value);put('この走行の文献参考値','Literature reference for this run',matches?item.value.toFixed(1):pair('この画面では算出・照合できません。結果で確認','Not calculated or verified here; review results'));}break;}
  case 'slope-running':if(runReady){if(isManual){const c=readCourseDraft(d);if(c.status==='complete'){put('上りの割合','Uphill share',c.shares.up+'%');put('平坦の割合','Level share',c.shares.flat+'%');put('下りの割合','Downhill share',c.shares.down+'%');}else put('コース割合','Route shares',null);put('上りの勾配（%）','Uphill grade (%)',numeric(d.upGradePercent)===null?null:numeric(d.upGradePercent)+'%');put('下りの勾配（%）','Downhill grade (%)',numeric(d.downGradePercent)===null?null:numeric(d.downGradePercent)+'%');}else put('元の坂道申告','Original slope report',pair('GPS記録には申告欄なし','No such field in GPS summary'));conditions('gradeBundle');}break;
@@ -93,16 +105,18 @@ export function projectEvidence(topicId,ctx={},regionId=null){
  case 'course-location':if(runReady){put('記録方法','Recording method',run.sourceLabel);put('場所','Location',pair('場所の分類は未確認','Location category not verified'));}break;
  case 'body-posture':case 'body-movement':case 'body-upper':case 'recovery-discomfort':bodyNote();break;
  case 'fatigue-reading':fatigue();break;
+ case 'sleep-recovery':fatigue();if(ctx.dayKind==='life'||ctx.dayKind==null)life();else put('選んだ生活の日付','Selected daily date',pair('日付は未選択','No date selected'));break;
  case 'recovery-context':fatigue();if(ctx.dayKind!=='rest'){life();break;} // fall through to rest record
- 
- case 'life-daily':case 'sleep-recovery':if(ctx.dayKind!=='rest'){life();break;}
+ case 'life-daily':if(ctx.dayKind!=='rest'){life();break;}
  case 'recovery-rest':{
  if(!ctx.day)put('休養の日付','Rest date',null);else if(!dateOK(ctx.day)||ctx.rests?.ok!==true||!Array.isArray(ctx.rests.records))put('休養記録','Rest record',pair('読み取れません','Could not verify'));else{const a=ctx.rests.records.filter(x=>x.date===ctx.day);put('本人が選んだ日付','Chosen date',ctx.day);if(a.length===1&&validRestDay(a[0])){put('休養申告','Rest declaration',pair('本人による申告。走らなかったことの計測ではありません','Personal declaration, not a measurement of whether running occurred'));put('休養メモ','Rest note',a[0].memo||null,true);put('休養日の身体記述','Rest-day body note',a[0].bodyObservation||null,true);put('休養日の環境メモ','Rest-day environment note',a[0].environmentNote||null,true);}else put('休養申告','Rest declaration',a.length?pair('読み取れません','Could not verify'):pair('休養記録なし。休んだかは不明','No rest record; whether you rested is unknown'));}break;}
  case 'practice-during':if(runReady&&run.source==='GPS_V2'){const detail=ctx.gpsDetail;if(ctx.revealPersonal===true&&detail&&validGpsV2Pair(r,detail)){put('保存された目印','Saved markers',String(detail.flags.length));for(const f of detail.flags.slice().sort((a,b)=>a.t-b.t)){put('目印の距離','Marker distance',f.km.toFixed(2)+' km');if(good(f.note))put('目印のメモ','Marker note',f.note,true);}}else put('フラッグ','Flags',pair('詳細未確認。保存された詳細は結果で確認','Details not verified; review saved details in results'));}break;
+ case 'goal-meaning':{
+  facts();if(ctx.goalNoteId){const prior=selectedPurposeNote(ctx.goalNoteId,ctx.goalNotes,run,ctx.reads);if(prior){put('選んだ目的のメモの日付','Selected purpose note date',prior.date);if(prior.updatedAt)put('メモの修正日','Note edited on',prior.updatedAt);put('メモに関連する走行','Run linked to note',prior.runDate||pair('単独メモ','Standalone note'));put('選んだ目的のメモ','Selected purpose note',prior.text,true);}else put('選んだ目的のメモ','Selected purpose note',pair('確認できません。選び直してください。','Could not verify; choose again.'));}break;}
  case 'goal-choices':facts();if(runReady)put('目標','Target',pair('保存された目標はこの画面では未確認','A saved target is not verified here'));break;
  case 'personal-record-use':facts();fatigue();break;
  }
  if(ctx.noteId){const n=noteRows(ctx,topicId,run);rows.push(...n.rows);if(ctx.noteId&&n.state!=='ready')put('選んだメモ','Selected note',stateLabel[n.state]);}
  if(runHref)actions.push({label:pair('選んだ走行の結果を確認','Review selected run'),href:runHref});
- return {state:run.state,sourceLabel:runLabel,rows,actions,canWrite:run.state==='none'||runReady&&isManual,recordRef:run.ref||null};
+ return {state:run.state,sourceLabel:runLabel,rows,actions,...(distancePair?{distancePair}:{}),canWrite:run.state==='none'||runReady&&isManual,recordRef:run.ref||null};
 }

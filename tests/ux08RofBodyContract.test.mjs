@@ -80,12 +80,12 @@ test('UX08: five new display phrases have explicit English counterparts, not imp
 });
 test('UX08: the live ROF and body modules, styles, English dictionary and PWA shell share their active versions',()=>{
  const version='20261123-ux08-rof-body-clarity-v1';
- const shell='20261202-atlas-review-v1',resultVersion='20261123-ux11-result-source-v1';
+ const shell='20261202-environment-v2',resultVersion='20261123-ux11-result-source-v1';
  const app=read('app.js'),index=read('index.html'),sw=read('sw.js'),en=read('ui/englishUi.js');
  const items=[
   [app,'rofExperience.js?v=20261126-cleanup-v5-terms'],[app,'bodyContextExperience.js?v=20261126-cleanup-v5'],
   [app,'englishUi.js?v=20261201-p09-history-date-v4'],[index,'rofExperience.css?v='+version],
-  [index,'bodyContextExperience.css?v=20261126-cleanup-v5'],[index,'app.js?v=20261202-atlas-review-v1'],
+  [index,'bodyContextExperience.css?v=20261126-cleanup-v5'],[index,'app.js?v=20261202-environment-v2'],
   [sw,'running-app-ui-shell-'+shell],[sw,'rofExperience.js?v=20261126-cleanup-v5-terms'],
   [sw,'bodyContextExperience.js?v=20261126-cleanup-v5'],[sw,'rofExperience.css?v='+version],
   [sw,'bodyContextExperience.css?v=20261126-cleanup-v5'],[sw,'englishUi.js?v=20261201-p09-history-date-v4'],

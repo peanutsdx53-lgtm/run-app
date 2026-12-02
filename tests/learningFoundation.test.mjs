@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {LESSON_IDS,paceSeconds} from '../ui/learningContentView.js';
 import {checkLesson,markup} from './learningCurrentContract.mjs';
-assert.equal(LESSON_IDS.length,17);
+assert.equal(LESSON_IDS.length,21);
 for(const lang of ['ja','en']){
  const html=markup(null,lang);
- assert.equal((html.match(/data-lc-open=/g)||[]).length,17);
+ assert.equal((html.match(/data-lc-open=/g)||[]).length,21);
  assert.equal((html.match(/class="lc-panel lc-category"/g)||[]).length,5);
  for(const id of LESSON_IDS)assert.ok(html.includes(`data-lc-open="${id}"`));
  assert.equal(markup('invalid',lang),html,'invalid ID falls back to catalogue in view');

@@ -1823,3 +1823,14 @@ html:has(#activity-result),body:has(#activity-result),body:has(#activity-result)
   padding-bottom:calc(95px + env(safe-area-inset-bottom))
  }
 }
+
+/* Optional environment photographs, shared by inquiry and lessons. */
+.environment-photo-examples{margin-block:1rem;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.environment-photo-examples summary{min-height:44px;padding:.65rem .2rem;cursor:pointer;font-weight:700}
+.environment-photo-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;min-width:0}
+.environment-photo-list figure{margin:0;min-width:0}
+.environment-photo-list img{display:block;width:100%;max-width:100%;height:auto;border-radius:.5rem;background:transparent}
+.environment-photo-list figcaption{padding:.35rem 0;text-align:start}
+.environment-photo-list figcaption p{margin:.3rem 0}
+.environment-photo-list small{display:block;font-size:.85em;line-height:1.5;overflow-wrap:anywhere}
+.environment-photo-examples summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}

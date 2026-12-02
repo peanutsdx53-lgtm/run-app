@@ -21,7 +21,7 @@ const browser=await engine.launch({headless:true});
 const out=resolve(root,'audit-output','learning-cross-course-'+engineName);
 await mkdir(out,{recursive:true});
 const cases=LESSON_CONTENT;
-assert.equal(cases.length,17);
+assert.equal(cases.length,21);
 try{
  for(const width of [390,1440]){
   const context=await browser.newContext({viewport:{width,height:850},serviceWorkers:'allow',reducedMotion:'reduce'});
@@ -32,7 +32,7 @@ try{
   await page.locator('.lc-top').waitFor({timeout:20000});
   await page.locator('.lc-top .rl-screen-help>summary').click();
   const card=await page.locator('.lc-top .rl-screen-help>p').textContent();
-  assert.match(card,/図と例/);assert.match(card,/走行記録は不要/);assert.equal(await page.locator('[data-lc-open]').count(),17);
+  assert.match(card,/図と例/);assert.match(card,/走行記録は不要/);assert.equal(await page.locator('[data-lc-open]').count(),21);
   const runs=await page.evaluate(async()=>{
    const [c,m]=await Promise.all([import('/ui/manualRunCanonical.js'),import('/ui/manualRunStore.js')]);
    const ready=await c.refresh();if(!ready.ok)return ready;
@@ -85,7 +85,7 @@ try{
   const notes=await page.evaluate(()=>localStorage.getItem('running-app-v2-exploration-notes-v1'));
   assert.equal(notes,null,'route changes cannot create personal notes');
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({gate:'L6-CROSS-COURSE',browser:engineName,width,status:'PASS',savedRuns:2,topicLinks:17,explicitRefPreserved:true}));
+  console.log(JSON.stringify({gate:'L6-CROSS-COURSE',browser:engineName,width,status:'PASS',savedRuns:2,topicLinks:21,explicitRefPreserved:true}));
   await context.close();
  }
 }finally{await browser.close();await new Promise(done=>server.close(done));}

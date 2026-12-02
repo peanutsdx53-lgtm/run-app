@@ -9,9 +9,9 @@ import {EXPLORE_LEGACY} from '../ui/inquiryTopics.js';
 import {parseLegacyOrTypedLink} from '../ui/recordRef.js';
 
 test('I0 cross-feature scientific and personal-data contract: learning never becomes a saved run',()=>{
-  assert.equal(LESSON_CONTENT.length,17);
+  assert.equal(LESSON_CONTENT.length,21);
   assert.equal(new Set(LESSON_CONTENT.map(x=>x.group)).size,5);
-  assert.equal(LESSON_CONTENT.flatMap(x=>[x.practice,x.review]).length,34);
+  assert.equal(LESSON_CONTENT.flatMap(x=>[x.practice,x.review]).length,42);
   for(const x of LESSON_CONTENT){
     assert.ok(CONTENT[x.topic]);
     const h=inquiryHref(null,x.topic,{entry:'learning'});

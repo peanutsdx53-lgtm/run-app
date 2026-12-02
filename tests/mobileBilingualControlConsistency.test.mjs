@@ -68,10 +68,10 @@ test('Selected bright controls use dark ink, neutral controls stay pale, and nat
 
 test('The revision is aligned across active shell and PWA; scientific and persistence contracts remain intact',()=>{
  const html=read('index.html'),app=read('app.js'),sw=read('sw.js');
- const ver='20261122-record-return-v1',prior='20261122-mobile-controls-v1',previous='20261122-gait-learning-type-v1',shell='20261202-atlas-review-v1',cacheGeneration='20261202-atlas-review-v1';
- for(const [src,fragment] of [[html,'ui/buttonContrastSystem.css?v=20261202-atlas-review-v1'],
+ const ver='20261122-record-return-v1',prior='20261122-mobile-controls-v1',previous='20261122-gait-learning-type-v1',shell='20261202-environment-v2',cacheGeneration='20261202-environment-v2';
+ for(const [src,fragment] of [[html,'ui/buttonContrastSystem.css?v=20261202-environment-v2'],
   [html,'ui/recordReturnActions.css?v=20261123-ux09-environment-states-v1'],
-  [html,'app.js?v=20261202-atlas-review-v1'],[app,'recordExperience.js?v=20261126-cleanup-v5'],
+  [html,'app.js?v=20261202-environment-v2'],[app,'recordExperience.js?v=20261126-cleanup-v5'],
   [app,'historyExperience.js?v=20261126-cleanup-v5'],[app,'gaitExperience.js?v=20261126-cleanup-v5'],[app,'inquiryIntegration.mountLearn('],[app,'consultationExperience.js?v=20261126-cleanup-v5-daily-only-usability1-terms'],
   [app,'bodyContextExperience.js?v=20261126-cleanup-v5-daily-only'],[app,'environmentExperience.js?v=20261123-ux09-environment-states-v1'],[app,'rofExperience.js?v=20261126-cleanup-v5-terms'],
   [sw,'running-app-ui-shell-'+cacheGeneration],[sw,'ui/gaitExperience.js?v=20261126-cleanup-v5'],[sw,'ui/recordReturnActions.css?v=20261123-ux09-environment-states-v1']])
