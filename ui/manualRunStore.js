@@ -46,7 +46,7 @@ const allowed=new Set(legacyRecordDraftFields);
 const validSnapshot=(draft)=>{
  if(!draft||typeof draft!=='object'||Array.isArray(draft))return false;
  if(Object.keys(draft).some(k=>!allowed.has(k)))return false;
- return Object.entries(draft).every(([k,v])=>v===null||typeof v==='number'&&Number.isFinite(v)||typeof v==='string'&&v.length<=MAX_CHARS);
+ return Object.entries(draft).every(([,v])=>v===null||typeof v==='number'&&Number.isFinite(v)||typeof v==='string'&&v.length<=MAX_CHARS);
 };
 const validRecord=r=>{
  if(!r||typeof r!=='object'||Array.isArray(r))return false;

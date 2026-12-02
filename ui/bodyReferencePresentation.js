@@ -65,7 +65,7 @@ const ANCHORS=Object.freeze({
  * Each rendered value is a real calculated reference number; unavailable
  * regions show no numeric badge, never zero or a manufactured baseline.
  */
-export function renderBodyReferenceLabels(view,rows,{prefix='reference'}={}){
+export function renderBodyReferenceLabels(view,rows){
  if(!view?.paths||!Array.isArray(rows))return '';
  return view.paths.map(([bodyId])=>{
   const point=ANCHORS[bodyId],row=bodyReferenceRow(rows,bodyId);

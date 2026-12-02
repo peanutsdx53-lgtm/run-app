@@ -199,7 +199,7 @@ export function planPortableRestore(storage,text){
  return {ok:true,parsed,old:before,writes,additions,
   hasExisting:DATA_KEYS.some(k=>existing.local[k]!==null)};
 }
-const verifyGpsMerge=(incoming,prior,key,limit)=>{
+const verifyGpsMerge=(incoming,prior,limit)=>{
  if(!incoming)return {ok:true,added:0};
  const existing=new Map(prior.map(x=>[x.id,x]));let added=0;
  for(const item of incoming){
@@ -217,8 +217,8 @@ export async function preflightPortableRestore(storage,text){
   const current=await gpsV2.exportGpsV2Backup();
   if(!current.ok)return {ok:false,reason:current.reason};
   const was=JSON.parse(current.text),incoming=data.gps;
-  const summaries=verifyGpsMerge(incoming.summaries,was.summaries,"id",2000);
-  const details=verifyGpsMerge(incoming.details,was.details,"id",2000);
+  const summaries=verifyGpsMerge(incoming.summaries,was.summaries,2000);
+  const details=verifyGpsMerge(incoming.details,was.details,2000);
   if(!summaries.ok)return summaries;if(!details.ok)return details;
  }
  return {...plan,hasExisting:plan.hasExisting||!!(data.gps&&(await gpsV2.readGpsV2Summaries()).records?.length)};

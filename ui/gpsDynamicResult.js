@@ -5,7 +5,7 @@
 import {BODY_REGION_VIEWS} from '../assets/bodyRegionVisuals.js';
 import {deriveReplaySpeeds,evaluateGpsReplayReference,gpsBodyRegionId} from './gpsReplayReference.js';
 import {bodyReferenceRow,bodyReferenceColor,BODY_REFERENCE_GRADIENT,renderBodyReferenceLabels,referenceReliefDefs,referenceReliefOverlays,bodyReferenceSilhouetteClipDef} from './bodyReferencePresentation.js';
-const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','"':'&quot;'}[c]));
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 export const GPS_REPLAY_BODY_NAMES={
  'BA-DISP-014':'股関節部','BA-DISP-015':'殿部','BA-DISP-016':'大腿前面',
  'BA-DISP-018':'大腿後面','BA-DISP-019':'膝蓋大腿関節部','BA-DISP-021':'脛骨部',
@@ -81,7 +81,7 @@ export function renderGpsResultSummary(summary){
  +(summary.energyEstimate?.ok?'<div><small>推定消費カロリー</small><strong>'+summary.energyEstimate.estimatedKcal.toFixed(1)+' <small>kcal</small></strong></div>':'')+'</div>'
  +'<p class="gd-note">この結果における12部位の数値は記録の平均速度に対応する文献参考値です（算出 '+count+'/12 部位）。個人の身体負荷の測定値ではありません。</p>'
  +(flag?'<div class="gd-summary-gate"><div><small>GPS / 走行の振り返り</small><strong>コース上のフラッグと身体の変化</strong><span>地点を選ぶと、その時点の速度と部位別参考値を確認できます</span></div><a class="gd-enter" href="#/dynamic-result?record='+encodeURIComponent(summary.id)+'">動的結果を開く ›</a></div>':'')
- +'<section class="gd-summary-regions"><h2>12部位の文献参考値</h2><div class="gd-summary-rows">'+summary.finalReference.regions.map((r,i)=>'<div><small>'+esc(names[gpsBodyRegionId(r.regionId)]||r.regionId)+'</small><strong>'+(Number.isFinite(r.value)?r.value.toFixed(1):'—')+'</strong></div>').join('')+'</div></section>'
+ +'<section class="gd-summary-regions"><h2>12部位の文献参考値</h2><div class="gd-summary-rows">'+summary.finalReference.regions.map(r=>'<div><small>'+esc(names[gpsBodyRegionId(r.regionId)]||r.regionId)+'</small><strong>'+(Number.isFinite(r.value)?r.value.toFixed(1):'—')+'</strong></div>').join('')+'</div></section>'
  +(!flag?'<p class="gd-note">動的結果は、保存時にコース・再生用データを選択した単一活動の記録で利用できます。</p>':'')
  +'</section>';
 }
