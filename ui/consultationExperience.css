@@ -88,7 +88,6 @@
 /* Three pages only for period mode; explicit pagination keeps content visible */
 .cp-period-only{display:none}
 .cp-app[data-mode-preview="period"] .cp-period-only{display:block}
-.cp-app[data-mode-preview="period"] .cp-period-original{display:none!important}
 
 /* Body diagram shapes and visible numeric layout with explanations */
 .cp-science-grid{grid-template-columns:minmax(0,263px) minmax(0,1fr);gap:15px}

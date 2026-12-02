@@ -83,7 +83,6 @@
  --radius:15px;
 }
 body{background:#f4f8fc}
-.app-shell{grid-template-columns:190px minmax(0,1fr)}
 .sidebar{background:#fff;border-color:#e7edf5;padding:19px 10px 0;gap:24px}
 .brand{font-size:1.42rem;letter-spacing:-.06em;padding:0 10px}.brand-mark{background:transparent;color:#168eb2;font-size:30px;width:34px;box-shadow:none}
 .side-link{padding:11px 12px;color:#627795;border-radius:10px;font-size:.88rem;gap:9px}
