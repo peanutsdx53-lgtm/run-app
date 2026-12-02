@@ -81,7 +81,7 @@ try{
  const html=await readFile(resolve(root,'index.html'),'utf8');
  const appEntry=html.match(/src="(\.\/app\.js\?v=[A-Za-z0-9_-]+)"/);
  assert.ok(appEntry,'versioned current app entry required');
- const required=['./index.html',appEntry[1], './app.js','./ui/manualRunStore.js?v=20261201-atlas-v2',consultationImport[0],inquiryImport[1], './ui/inquiryNotes.js','./ui/inquiryTopics.js','./ui/explorationContent.js','./ui/explorationContentView.js','./ui/explorationEvidenceView.js','./ui/explorationContentView.css','./ui/learningContent.js','./ui/learningContentView.js','./ui/learningContentView.css','./ui/referenceEvidenceInfo.js'];
+ const required=['./index.html',appEntry[1], './app.js','./ui/manualRunStore.js?v=20261202-atlas-dark-v1',consultationImport[0],inquiryImport[1], './ui/inquiryNotes.js','./ui/inquiryTopics.js','./ui/explorationContent.js','./ui/explorationContentView.js','./ui/explorationEvidenceView.js','./ui/explorationContentView.css','./ui/learningContent.js','./ui/learningContentView.js','./ui/learningContentView.css','./ui/referenceEvidenceInfo.js'];
  assert.ok(required.every(x=>assets.includes(x)),'all active inquiry/learning assets must be declared in production precache');
  const missingActive=await page.evaluate(async required=>{
   const keys=await caches.keys(),key=keys.find(k=>k.startsWith('running-app-ui-shell-'));
