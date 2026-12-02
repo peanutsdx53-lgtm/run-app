@@ -49,7 +49,13 @@ function verify(id,s,a,l){
   case 'distance-patterns':{const values=s.schedule?[4,8]:[3,3,3,3],d=s.newDistance-4.5;eq(a.bars,values.map(v=>v+' km'));has('12');has(Math.max(...values)+' km');has((d>0?'+':'')+d.toFixed(1)+' km');break;}
   case 'perceived-intensity':has('6:00/km');has(choose(['中強度の例','高強度の例'],['Example of moderate intensity','Example of vigorous intensity'],l)[s.talk]);break;
   case 'fueling-basics':eq(a.bars,['25','100']);eq(a.selected,[s.durationCase]);has(choose(['糖質補給は不要','糖質を補うことも選択肢'],['generally unnecessary','Carbohydrate along the way is an option'],l)[s.durationCase]);break;
-  case 'conditioning':has(choose(['体幹を支える','脚を動かす関節に関わる','地面を押す・足元を支える動きに関わる'],['Support the trunk','Involve the joint that moves the leg','Involve push-off and supporting the foot'],l)[s.supportType]);break;
+  case 'conditioning':{
+   const role=choose(['脚を動かす間も体幹を支える','股関節で脚を動かし、骨盤を支える働きに関わる','足首を動かし、地面を押す働きに関わる'],['Support the trunk while moving the legs','Move the leg at the hip and help support the pelvis','Move the ankle and contribute to push-off'],l)[s.supportType];
+   const example=choose(['体幹を支えるプランク','骨盤を持ち上げる運動（ヒップリフト）など','かかとを上げる運動など（一般例）'],['Plank to support the trunk','Pelvic lift (bridge), for example','Heel raises, for example (general example)'],l)[s.supportType];
+   has(role);has(example);eq(a.svgLabel,role);eq(a.circles,[[139,19],[[143,48],[155,69],[188,113]][s.supportType]]);
+   has(choose('運動の実施姿勢ではありません。','it is not an exercise instruction.',l));
+   has(choose('研究は複数種目を組み合わせて比較しました。','The study compared combinations of exercises.',l));break;
+  }
   case 'pace-basics':has('6:00/km');has(l?`${s.split} + ${12-s.split} = 12 minutes`:`最初${s.split}分＋次${12-s.split}分＝12分`);eq(a.bars,[String(s.split),String(12-s.split)]);break;
   case 'record-origin-missing':has(choose(['本人入力','GPSログ','算術値','本人の感覚','文献参考値','読取失敗'],['Manual input','GPS log','Calculated','Personal report','Literature','Read failure'],l)[s.origin]);has(choose(['測定の証明ではありません','取得条件の影響','5:30/km','有効な回答','本人の測定ではありません','0にも未回答にも'],['not proof of measurement','subject to measurement conditions','5:30/km','valid personal response','not a personal measurement','0 or unanswered'],l)[s.origin]);break;
   case 'step-pace':{const d=s.length*s.rate/100,t=Math.round(60000/d);has(`${d} m/min · ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}/km`);eq(a.ellipses,Math.round(720/s.length));break;}
