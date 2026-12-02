@@ -1,6 +1,6 @@
 /* English backup/restore/deletion UI; no change to data mutation, schema,
  * GPS route allowlists or backup privacy guarantees. */
-export const ENGLISH_FINAL_BACKUP=Object.freeze({
+export const ENGLISH_BACKUP_COPY=Object.freeze({
 "記録と自分の感覚を照らし合わせ、気づきや疑問を残せます。医学的診断ではありません。入力は任意です。": "Relate your running records to your own sensations and note insights or questions. This is not a medical diagnosis; writing is optional.",
 "気づきや次回の問い（1〜500文字）": "Insights or Questions for Next Time (1–500 Characters)",
 "記述を読み込みました。": "Reflections Loaded.",

@@ -1,6 +1,6 @@
 /* English for optional retrospective annotations. Original record IDs,
  * legal provenance, submitted values and rollback behavior are untouched. */
-export const ENGLISH_FINAL_ANNOTATION=Object.freeze({
+export const ENGLISH_ANNOTATION_COPY=Object.freeze({
  "運動前の疲労感": "Fatigue Before Activity",
  "運動後の疲労感": "Fatigue After Activity",
  "走る前": "Before Running",

@@ -1,5 +1,5 @@
 /* English copy for GPS measurement, saved routes and dynamic results. */
-export const ENGLISH_FINAL_GPS=Object.freeze({
+export const ENGLISH_GPS_COPY=Object.freeze({
   "分/km": "min/km",
  "準備": "Prepare",
  "GPSを受信できません。屋外などで確認してください": "GPS signal unavailable. Try outdoors or in an open area.",

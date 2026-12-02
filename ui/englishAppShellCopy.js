@@ -1,6 +1,6 @@
 /* Application-shell English copy, including GPS permission/security and
  * manual-save states. No user-authored text is translated or sent. */
-export const ENGLISH_FINAL_APP_SHELL=Object.freeze({
+export const ENGLISH_APP_SHELL_COPY=Object.freeze({
  "記録時と後日申告は別の情報です": "Original and Retrospective Reports Are Different Sources.",
  "後日申告は元の科学計算・過去比較に使用しません。原因や変化を自動判定しません。": "Retrospective Reports Do Not Recalculate Original Scientific Results or Past Comparisons. Causes and Changes Are Not Diagnosed.",
  "後日申告を安全に確認できません。補完画面から確認してください。": "Cannot Verify Later Report Safely. Review It in the Annotation Screen.",

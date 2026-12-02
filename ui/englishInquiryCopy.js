@@ -1,6 +1,6 @@
 /* English for read-only Explore inquiries (body, past comparison, conditions,
  * and daily condition). No private source text is translated. */
-export const ENGLISH_FINAL_INQUIRY=Object.freeze({
+export const ENGLISH_INQUIRY_COPY=Object.freeze({
  "元の手入力走行の本人記述": "Original Manual Run's User-Authored Notes",
  "元のGPS記録には、独立した身体観察の申告欄がありません。計測値から身体感覚を推定しません。": "The original GPS record has no separate body-observation field. Sensations are not inferred from measurements.",
  "本人が明示的に選ぶまで、元記録の私的な記述や後日追記を画面に表示しません。": "Private notes and later reports remain hidden until you explicitly choose to view them.",

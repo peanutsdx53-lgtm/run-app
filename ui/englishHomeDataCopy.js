@@ -1,5 +1,5 @@
 /* Home and daily condition English UI; self-authored notes remain unchanged. */
-export const ENGLISH_FINAL_HOME_DATA=Object.freeze({
+export const ENGLISH_HOME_DATA_COPY=Object.freeze({
  "就寝": "Bedtime",
  "☀ 起床": "☀ Wake-up",
  "就寝時刻": "Bedtime",

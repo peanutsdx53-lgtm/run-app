@@ -1,6 +1,6 @@
 /* English for all eight onboarding stages. The authoritative Japanese legal
  * documents and versioned explicit consent remain unmodified. */
-export const ENGLISH_FINAL_ONBOARDING=Object.freeze({
+export const ENGLISH_ONBOARDING_COPY=Object.freeze({
  "表示言語": "Display Language",
  "選択する": "Select",
  "利用規約・プライバシー": "Terms and Privacy",

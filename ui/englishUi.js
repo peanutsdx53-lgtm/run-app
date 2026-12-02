@@ -6,16 +6,16 @@ import {ENGLISH_SETTINGS_COPY} from './englishSettingsCopy.js?v=20261128-guide-l
 import {ENGLISH_GUIDE_COPY} from './englishGuideCopy.js?v=20261128-guide-learning-settings-copy';
 import {ENGLISH_SHARING_COPY} from './englishSharingCopy.js?v=20261125-ux16-19-batch-v1-daily-only-remaining-copy-terms';
 import {ENGLISH_ERRORS_COPY} from './englishErrorsCopy.js?v=20261128-remaining-copy-terms';
-import {ENGLISH_FINAL_ONBOARDING} from './englishFinalOnboarding.js?v=20261128-remaining-copy';
-import {ENGLISH_FINAL_RECORDING} from './englishFinalRecording.js?v=20261123-ux11-result-source-v1-remaining-copy';
-import {ENGLISH_FINAL_CONDITIONS} from './englishFinalConditions.js?v=20261126-cleanup-v5-daily-only-remaining-copy';
-import {ENGLISH_FINAL_HOME_DATA} from './englishFinalHomeData.js?v=20261125-ux15-condition-v1-daily-compact-stage3-copy-notes-copy-remaining-copy-condition-copy';
-import {ENGLISH_FINAL_BACKUP} from './englishFinalBackup.js?v=20261126-cleanup-v5-daily-only-remaining-copy';
-import {ENGLISH_FINAL_GPS} from './englishFinalGps.js?v=20261202-device-ui-v1';
-import {ENGLISH_FINAL_ANNOTATION} from './englishFinalAnnotation.js?v=20261128-remaining-copy-terms';
-import {ENGLISH_FINAL_INQUIRY} from './englishFinalInquiry.js';
-import {ENGLISH_FINAL_APP_SHELL} from './englishFinalAppShell.js';
-import {ENGLISH_SURFACE_REMAINDERS,translateResidualDynamic} from './englishSurfaceRemainders.js?v=20261125-ux16-19-batch-v1-readable-history-daily-only-stage3-copy-notes-copy-condition-copy-usability1-terms-retirednav';
+import {ENGLISH_ONBOARDING_COPY} from './englishOnboardingCopy.js?v=20261128-remaining-copy';
+import {ENGLISH_RECORDING_COPY} from './englishRecordingCopy.js?v=20261123-ux11-result-source-v1-remaining-copy';
+import {ENGLISH_CONDITIONS_COPY} from './englishConditionsCopy.js?v=20261126-cleanup-v5-daily-only-remaining-copy';
+import {ENGLISH_HOME_DATA_COPY} from './englishHomeDataCopy.js?v=20261125-ux15-condition-v1-daily-compact-stage3-copy-notes-copy-remaining-copy-condition-copy';
+import {ENGLISH_BACKUP_COPY} from './englishBackupCopy.js?v=20261126-cleanup-v5-daily-only-remaining-copy';
+import {ENGLISH_GPS_COPY} from './englishGpsCopy.js?v=20261202-device-ui-v1';
+import {ENGLISH_ANNOTATION_COPY} from './englishAnnotationCopy.js?v=20261128-remaining-copy-terms';
+import {ENGLISH_INQUIRY_COPY} from './englishInquiryCopy.js';
+import {ENGLISH_APP_SHELL_COPY} from './englishAppShellCopy.js';
+import {ENGLISH_CONTEXTUAL_COPY,translateContextualText} from './englishContextualCopy.js?v=20261125-ux16-19-batch-v1-readable-history-daily-only-stage3-copy-notes-copy-condition-copy-usability1-terms-retirednav';
 
 /* English interface: explicit, offline display phrase mappings. Never translate saved
  * user text, record IDs, scientific numbers, consent or legal document bodies.
@@ -288,16 +288,16 @@ export const ENGLISH_UI_TEXT=Object.freeze({
  "理由を確認する": "Review the Reason",
  ...ENGLISH_SHARING_COPY,
  ...ENGLISH_ERRORS_COPY,
- ...ENGLISH_FINAL_ONBOARDING,
- ...ENGLISH_FINAL_RECORDING,
- ...ENGLISH_FINAL_CONDITIONS,
- ...ENGLISH_FINAL_HOME_DATA,
- ...ENGLISH_FINAL_BACKUP,
- ...ENGLISH_FINAL_GPS,
- ...ENGLISH_FINAL_ANNOTATION,
- ...ENGLISH_FINAL_INQUIRY,
- ...ENGLISH_FINAL_APP_SHELL,
- ...ENGLISH_SURFACE_REMAINDERS,
+ ...ENGLISH_ONBOARDING_COPY,
+ ...ENGLISH_RECORDING_COPY,
+ ...ENGLISH_CONDITIONS_COPY,
+ ...ENGLISH_HOME_DATA_COPY,
+ ...ENGLISH_BACKUP_COPY,
+ ...ENGLISH_GPS_COPY,
+ ...ENGLISH_ANNOTATION_COPY,
+ ...ENGLISH_INQUIRY_COPY,
+ ...ENGLISH_APP_SHELL_COPY,
+ ...ENGLISH_CONTEXTUAL_COPY,
  "記録の選択と比較の範囲": "Record Selection and Comparison Scope",
  "別の走行や数値に自動で差し替えません。比較は結果画面で本人が選んだ記録に限ります。": "No other run or value is substituted automatically. Comparisons are limited to the records you choose in Results.",
  "任意のメモについて": "About Optional Notes",
@@ -407,7 +407,7 @@ export function translateUiText(text,context={}){
  const keyed=translateOptInActionText(trimmed,context);
  if(keyed!==null)return raw.replace(trimmed,keyed);
  const exact=Object.prototype.hasOwnProperty.call(ENGLISH_UI_TEXT,trimmed)?ENGLISH_UI_TEXT[trimmed]:null;
- const translated=exact??translateResidualDynamic(trimmed,context);
+ const translated=exact??translateContextualText(trimmed,context);
  return translated===null?raw:raw.replace(trimmed,translated);
 }
 const SKIP='script,style,textarea,input,code,pre,[contenteditable], [data-legal-backdrop], .fu-doc-scroll, [data-user-authored], .hx-discovery-note, .rv4-note p, .focus-fact strong, .entry-caption:not([data-history-system-caption]), [data-ax-editor] [data-ax-notice], [data-report-purpose], [data-report-observation], [data-report-question], .cp-condition strong, #cp-target, .cp-report-mode-usertext';

@@ -2,7 +2,7 @@
  * Do not translate user-authored content or the authoritative Japanese legal text.
  * Numerical composites are handled separately with narrow, contextual rules.
  */
-export const ENGLISH_SURFACE_REMAINDERS=Object.freeze({
+export const ENGLISH_CONTEXTUAL_COPY=Object.freeze({
  // Desktop-only result disclosures found by the five-width English audit.
  '今回の記録・保存コース':'Current Record and Saved Courses',
  '訂正して履歴を保存':'Save Correction and Revision History',
@@ -190,7 +190,7 @@ const ANCHOR=Object.freeze({
  '完全な疲労困憊（何も残っていない状態）':'Completely exhausted (nothing left)'
 });
 const REGIONS=Object.freeze({'股関節部':'Hip region','大腿前面':'Front thigh','膝蓋大腿関節部':'Patellofemoral region','脛骨部':'Tibial region','足関節部':'Ankle region'});
-export function translateResidualDynamic(text,{element=null,attribute=null}={}){
+export function translateContextualText(text,{element=null,attribute=null}={}){
  const s=String(text??'').trim();
  let m;
  // Populated recording views: these strings are UI-generated and have known

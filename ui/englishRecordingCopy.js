@@ -1,6 +1,6 @@
 /* English text for manual recording, course selection, draft validation,
  * review, steps and mixed running/walking. All validation rules unchanged. */
-export const ENGLISH_FINAL_RECORDING=Object.freeze({
+export const ENGLISH_RECORDING_COPY=Object.freeze({
  "保存する内容と出所を確認する": "Review What Will Be Saved and Its Source",
  "保存可否と出所を確認する": "Review Save Availability and Source",
  "選択なし": "No Selection",

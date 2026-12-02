@@ -1,6 +1,6 @@
 /* Display-only English copy: ROF-J, environment, body, optional fatigue
  * and Settings. No medical inference or storage fields are modified. */
-export const ENGLISH_FINAL_CONDITIONS=Object.freeze({
+export const ENGLISH_CONDITIONS_COPY=Object.freeze({
  "運動開始・終了の時刻（本人申告・任意）": "Exercise Start/End Times (Optional Self-report)",
  "終了日を修正（翌日終了の場合）": "Adjust End Date (If Activity Ended the Next Day)",
  "終了時刻が開始より早い場合は翌日と判定します。未入力の時刻は推定しません。": "An end time earlier than the start may indicate the following day. Missing times are not inferred.",
