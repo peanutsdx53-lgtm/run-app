@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6b8ce90b8cccc1826c5bd18c6ce720f9ae862227
+          ref: 2800ac1dbba2bd6b61816bcaed381de654076151
           path: candidate
       - uses: actions/checkout@v4
         with:
@@ -32,8 +32,8 @@ jobs:
           node-version: '22'
       - name: Verify exact candidate and attach private test harness
         run: |
-          test "$(git -C candidate rev-parse HEAD)" = "6b8ce90b8cccc1826c5bd18c6ce720f9ae862227"
-          test "$(git -C candidate rev-parse HEAD^{tree})" = "37c86ed2bc12ec0706263e329db31793fb66431f"
+          test "$(git -C candidate rev-parse HEAD)" = "2800ac1dbba2bd6b61816bcaed381de654076151"
+          test "$(git -C candidate rev-parse HEAD^{tree})" = "fb551a2f006184dc17fada8eeeb716770fe46ed3"
           cp -a baseline/tests candidate/tests
           python3 - <<'PY'
           from pathlib import Path
