@@ -5,7 +5,7 @@
  * This module does not create IndexedDB stores or touch GPS, annotation, manual,
  * legacy exploration-note, export, restore, consent, or PWA state.
  */
-import {normalizeRecordRef,resolveRecord} from './recordRef.js';
+import {normalizeRecordRef} from './recordRef.js';
 
 export const GPS_REFLECTION_TEXT_LIMIT=500;
 const failure=(code,reason)=>({ok:false,code,reason});
@@ -26,26 +26,3 @@ export function inspectGpsReflectionDraft(input){
  return success(Object.freeze({recordRef:ref.value,text:input.text.trim()}));
 }
 
-/**
- * Read-only parent preflight: every lookup must come from the strict GPS V2
- * authority. Never choose a latest run, never rebind deleted or damaged IDs.
- * The returned status is *not* a durable write permit; storage commit requires
- * independent validation in the write transaction.
- */
-export async function preflightGpsReflectionDraft(input,{gpsV2}={}){
- const draft=inspectGpsReflectionDraft(input);
- if(!draft.ok)return draft;
- const parent=await resolveRecord(draft.value.recordRef,{gpsV2});
- if(!parent.ok)return failure(parent.code,parent.reason);
- if(parent.value.ref?.sourceType!=='GPS_V2'||
-    parent.value.ref?.recordId!==draft.value.recordRef.recordId||
-    parent.value.record?.id!==draft.value.recordRef.recordId||
-    parent.value.sourceKind!=='GPS_DEVICE')
-  return failure('SOURCE_MISMATCH','GPS V2の保存元を特定できません');
- return success(Object.freeze({
-  recordRef:draft.value.recordRef,
-  text:draft.value.text,
-  recordDate:parent.value.record.date,
-  parentRecheckRequired:true
- }));
-}

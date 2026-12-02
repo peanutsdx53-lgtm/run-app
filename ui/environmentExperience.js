@@ -1,10 +1,9 @@
-// Environment Ver.4: visual inputs and draft editing only.
+// Environment: visual inputs and draft editing only.
 // Weather and subjective flags are UI-only unless the person explicitly copies
 // them into the already-supported environmentNote; no scientific schema changes.
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const weatherOptions=Object.freeze([['SUN','晴れ','☀'],['CLOUD','くもり','☁'],['RAIN','雨','☂'],['SNOW','雪','❄']]);
 export const conditionOptions=Object.freeze([['WIND','風が強い'],['HUMID','湿度が高い']]);
-export const environmentDraftKeys=Object.freeze(['temperatureC','environmentNote']);
 export function newEnvironmentUi(){return {weather:null,flags:[],notice:''};}
 export function temperatureError(value){
  const raw=String(value??'').trim();

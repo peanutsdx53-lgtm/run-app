@@ -8,26 +8,12 @@
 
 export const MOBILE_WALK_JOG_MODEL_VERSION = "2026-09-30.v1.3";
 
-export const MOBILE_GAIT_IDS = Object.freeze({
-  WALK: "WALK",
-  JOGGING: "JOGGING",
-});
 
 export const REGION_IDS = Object.freeze(
   Array.from({ length: 12 }, (_, index) => `R${String(index + 1).padStart(2, "0")}`),
 );
 
-export const STRICT_ALL12_BANDS = Object.freeze({
-  WALK: Object.freeze({ minMps: 85 / 60, maxMps: 1.75 }),
-  JOGGING: Object.freeze({ minMps: 2.1, maxMps: 2.5 }),
-  RUNNING_CURRENT_POINTER: Object.freeze({ minMps: 2.25, maxMps: 3.33 }),
-});
 
-export const TRANSITION_POLICY = Object.freeze({
-  strictGap: Object.freeze({ minExclusiveMps: 1.75, maxExclusiveMps: 2.1 }),
-  walkP1: Object.freeze({ minExclusiveMps: 1.75, maxInclusiveMps: 2.0 }),
-  jogP1: Object.freeze({ minInclusiveMps: 2.0, maxExclusiveMps: 2.1 }),
-});
 
 const EPS = 1e-9;
 
@@ -364,22 +350,4 @@ export function evaluateMobileWalkJogAllRegions({ gaitId, speedMps, allowProvisi
   );
 }
 
-export function hasStrictAll12Coverage(gaitId, speedMps) {
-  const speed = finiteNumber(speedMps);
-  const band = STRICT_ALL12_BANDS[gaitId];
-  return Boolean(band && speed != null && speed >= band.minMps - EPS && speed <= band.maxMps + EPS);
-}
 
-export function summarizeMobileWalkJogCoverage({ gaitId, speedMps, allowProvisional = false } = {}) {
-  const regions = evaluateMobileWalkJogAllRegions({ gaitId, speedMps, allowProvisional });
-  const available = regions.filter((result) => result?.index != null);
-  return Object.freeze({
-    gaitId,
-    inputSpeedMps: finiteNumber(speedMps),
-    strictAll12: hasStrictAll12Coverage(gaitId, speedMps),
-    availableRegionCount: available.length,
-    all12Available: available.length === 12,
-    provisionalRegionCount: available.filter((result) => result.evidenceTier === "P1_PROVISIONAL_BOUNDED_EXTENSION").length,
-    regions,
-  });
-}

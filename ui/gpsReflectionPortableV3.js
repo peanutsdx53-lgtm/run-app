@@ -27,18 +27,6 @@ const toV2=data=>({format:data.format,version:2,exportedAt:data.exportedAt,
 const candidates=(gps)=>gps.summaries.map(x=>({sourceType:'GPS_V2',recordId:x.id}));
 
 /** Keep V1 and V2 original data interpretation and error behavior intact. */
-export function inspectAnyPortableBackup(text){
- if(typeof text!=='string'||textBytes(text)>portable1.PORTABLE_MAX_BYTES)
-  return err('BAD_BACKUP','80MB以内のJSONを選択してください');
- let data;try{data=JSON.parse(text);}catch{
-  return err('BAD_BACKUP','JSONファイルを読み取れません');
- }
- if(data?.format!==portable1.PORTABLE_FORMAT)return err('BAD_FORMAT','未知の形式です');
- if(data.version===1)return portable1.inspectPortableBackup(text);
- if(data.version===2)return portable2.inspectPortableBackup(text);
- if(data.version===PRIVATE_PORTABLE_VERSION)return inspectPortableV3Backup(text);
- return err('BAD_VERSION','未対応のバックアップ版です');
-}
 
 /**
  * Exactly seven v3 envelope keys. Preserve every established six-key v2

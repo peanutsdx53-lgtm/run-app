@@ -7,7 +7,6 @@ import {updateGpsLiveMap} from './gpsLiveMap.js';
 import {SURFACES} from './recordExperience.js';
 import {saveReviewScope} from './saveReviewShared.js?v=20261202.2.12';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const descriptions={RUNNING:'連続した走行を記録します。速度の目標は自動設定しません。',JOGGING:'ゆっくり走ったことを記録します。走行速度による活動区分の自動判定は行いません。',WALK:'歩いた経路と時間を記録します。走行の12部位モデルは適用しません。'};
 const gpsIcon='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>';
 const opt=(data,selected)=>data.map(([key,label])=>`<option value="${key}" ${selected===key?'selected':''}>${label}</option>`).join('');
 function format(s,elapsedMs){const energy=gpsEnergyDisplay({...s,elapsedMs});return {distance:(s.distanceM/1000).toFixed(2),time:formatGpsClock(elapsedMs),pace:gpsPace(s.distanceM,elapsedMs),energy};}
@@ -129,4 +128,3 @@ export function updateMeasurementDom(root,s,elapsedMs){
  const flags=root.querySelector('[data-gps-map-flags]');if(flags)flags.hidden=!s.flags?.length;
  updateGpsLiveMap(root,s);
 }
-export function activityDescription(id){return descriptions[id]||'';}

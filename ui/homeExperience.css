@@ -13,7 +13,7 @@
 .app-shell:has(.home-v3) .main-frame{background:radial-gradient(ellipse at 90% 0%,#256072 0%,transparent 42%),linear-gradient(145deg,#091824,#0d2634 50%,#091620);min-height:100vh}
 .app-shell:has(.home-v3) .main-content{background:transparent;color:var(--hx-txt);max-width:1500px;margin:auto;padding-top:22px}
 .app-shell:has(.home-v3) .topbar{background:#0b1f2def;border-bottom-color:#36536a}
-.app-shell:has(.home-v3) .topbar-section{color:#f1f8fc}
+
 .app-shell:has(.home-v3) .mobile-nav{background:#0c1d2bef;border-top-color:#2e5263}
 .app-shell:has(.home-v3) .mobile-link{color:#c0cbd5}
 .app-shell:has(.home-v3) .mobile-link.is-active{color:#55dce3}
@@ -22,7 +22,7 @@
 .home-v3 .home-head h1{font-size:1.65rem;font-weight:900;letter-spacing:.03em;color:#f2f9fd;margin:0}
 .home-v3 .home-heading-actions{display:flex;gap:8px;align-items:center}
 .home-v3 .home-heading-actions button{cursor:pointer}
-.home-v3 .hx-preview-toggle{border:1px solid #4b6b77;background:#1d3949;color:#d2f0f4;border-radius:11px;padding:10px 12px;font-size:.78rem;font-weight:800}
+
 .home-v3 .dashboard-edit-trigger{border:1px solid #5a8698;background:#284c5d;color:#e5f9ff;min-height:40px;border-radius:11px;padding:9px 13px;font-weight:800}
 .home-v3 .dashboard-custom-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:stretch}
 .home-v3 .dashboard-widget{min-width:0}
@@ -34,7 +34,7 @@
 .home-v3 .hx-head h2{margin:0;color:inherit;font-size:1rem;font-weight:850}
 .home-v3 .hx-symbol{display:grid;place-items:center;flex:0 0 auto;width:36px;height:36px;border-radius:11px;background:#ffffff19;border:1px solid #ffffff1c;color:#85ecf4}
 .home-v3 .hx-icon{width:21px;height:21px;display:block}
-.home-v3 .hx-sample,.home-v3 .hx-right{margin-left:auto;white-space:nowrap;font-size:.69rem;font-weight:850;color:#bee2e5;border:1px solid #81dbe358;border-radius:30px;padding:5px 8px;background:#0a3d4b80}
+.home-v3 .hx-right{margin-left:auto;white-space:nowrap;font-size:.69rem;font-weight:850;color:#bee2e5;border:1px solid #81dbe358;border-radius:30px;padding:5px 8px;background:#0a3d4b80}
 .home-v3 .hx-title-button{display:block;width:100%;background:transparent;border:0;padding:0;margin:0;color:inherit;text-align:left;cursor:pointer}
 .home-v3 .hx-title-button:focus-visible,.home-v3 a:focus-visible,.home-v3 button:focus-visible{outline:3px solid #65e1e8;outline-offset:3px}
 .home-v3 .hx-latest{container:latest-run / inline-size;min-height:194px;background:radial-gradient(circle at 93% 4%,#1a9caa88,transparent 35%),linear-gradient(115deg,#12374b,#0b2737 65%,#124655)}
@@ -94,10 +94,9 @@
 .home-v3 .hx-shortcut:hover{background:#ffffff1a;transform:translateY(-2px)}
 .home-v3 .hx-optional{min-height:160px;background:linear-gradient(130deg,#15394c,#142e3d)}
 .home-v3 .hx-optional p{margin-top:20px;font-size:.82rem;line-height:1.6;color:#b8d2dd}
-.home-v3 .hx-demo-activity{height:80px;margin:20px 5px 0;display:flex;align-items:flex-end;gap:15px}
-.home-v3 .hx-demo-activity span{background:linear-gradient(#74d9ed,#1a86b4);flex:1;border-radius:5px 5px 0 0}
+
 .home-v3 .hx-warning{color:#ffddaa;font-size:.75rem}
-.home-v3 .hx-preview-banner{padding:9px 12px;border:1px solid #7fd3d787;border-radius:12px;background:#1a607168;color:#f2ffff;font-size:.78rem;margin-bottom:12px}
+
 .home-v3 .dashboard-edit-toolbar{background:#193a4b;border-color:#487585;border-radius:14px}
 .home-v3 .dashboard-edit-toolbar strong,.home-v3 .dashboard-edit-toolbar p{color:#eefafd}
 .home-v3 .dashboard-edit-toolbar .btn{border-color:#537d8a;background:#254a5b;color:#f3feff}
@@ -120,12 +119,12 @@
 .app-shell:has(.home-v3) .hx-dialog form{display:grid;gap:11px}
 .app-shell:has(.home-v3) .hx-dialog form label{font-size:.82rem;font-weight:750;display:grid;gap:5px}
 .app-shell:has(.home-v3) .hx-dialog input,.app-shell:has(.home-v3) .hx-dialog select,.app-shell:has(.home-v3) .hx-dialog textarea{width:100%;box-sizing:border-box;border:1px solid #a0c6cd;border-radius:9px;padding:10px;color:#12303b;background:#fff;font-size:1rem}
-.app-shell:has(.home-v3) .hx-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
 .app-shell:has(.home-v3) .hx-dialog-foot{display:flex;justify-content:flex-end;gap:8px}
 .app-shell:has(.home-v3) .hx-dialog-foot button{border:1px solid #69919c;background:#28495a;color:#f0faff;padding:10px 15px;border-radius:9px;cursor:pointer}
 .app-shell:has(.home-v3) .hx-dialog-foot .hx-save{background:#169cab}
 .app-shell:has(.home-v3) .hx-dialog-foot button:disabled{opacity:.45}
-.app-shell:has(.home-v3) .hx-dialog-notice{font-size:.73rem}
+
 .app-shell:has(.home-v3) .hx-ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}
 .app-shell:has(.home-v3) .hx-ach-grid span{border-radius:10px;padding:15px 8px;border:1px solid #c69c6073;background:#b38d4a21;font-size:.83rem}
 @media(max-width:800px){
@@ -137,7 +136,7 @@
  .home-v3 .home-head h1{font-size:1.45rem}
  .home-v3 .home-heading-actions{gap:5px}
  .home-v3 .home-heading-actions .btn{font-size:.75rem;min-height:36px;padding:7px 11px}
- .home-v3 .hx-preview-toggle{font-size:.7rem;padding:8px 9px}
+ 
  .home-v3 .dashboard-custom-grid{grid-template-columns:minmax(0,1fr);gap:12px}
  .home-v3 .dashboard-widget--half,.home-v3 .dashboard-widget--wide{grid-column:1/-1}
  .home-v3 .hx-card{padding:16px 15px;border-radius:19px}
@@ -175,7 +174,7 @@
 @media(max-width:365px){
  .home-v3 .hx-shortcut strong{font-size:.6rem}
  .home-v3 .hx-condition-stats strong{font-size:.84rem}
- .home-v3 .hx-preview-toggle{padding:7px}
+ 
  .home-v3 .home-heading-actions .btn{font-size:.66rem;padding:7px 8px}
 }
 @media(prefers-reduced-motion:reduce){.home-v3 *{transition-duration:.001ms!important}}
@@ -200,7 +199,7 @@
   font-variant-numeric:tabular-nums;
 }
 .app-shell:has(.home-v3) .hx-dialog p{font-size:.94rem;line-height:1.65}
-.app-shell:has(.home-v3) .hx-dialog .hx-dialog-notice{font-size:.875rem}
+
 .app-shell:has(.home-v3) .hx-ach-grid{gap:12px}
 .app-shell:has(.home-v3) .hx-ach-grid span{font-size:.95rem;line-height:1.5;padding:15px 12px}
 .home-v3 .hx-ach-data>small{font-size:.86rem;line-height:1.55}
@@ -238,16 +237,11 @@
  width:100%;
  min-width:0;
 }
-#app .hx-dialog form label,
-#app .hx-dialog .hx-form-grid{
+#app .hx-dialog form label{
  min-width:0;
  max-width:100%;
 }
-#app .hx-dialog .hx-form-grid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:10px;
-}
+
 #app .hx-dialog form input,
 #app .hx-dialog form select,
 #app .hx-dialog form textarea{
@@ -323,7 +317,6 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
    possible anywhere else, including inside the condition form. */
 .dashboard-custom-grid--dragging{touch-action:none;overscroll-behavior:none}
 .dashboard-touch-drag-active body{overscroll-behavior:none}
-
 
 /* 2026-10-24: confirmed sleep entry design v2. Primary input = bedtime/wake time;
    secondary input = self-reported total; both retain the provenance of the value. */
@@ -402,7 +395,6 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
  #app .hx-time-card small{font-size:.63rem}
 }
 
-
 /* Platform-neutral clock readout: keep native time input interactive but
    show a consistent HH:MM value rather than device-specific AM/PM formatting. */
 #app .hx-time-control{
@@ -428,7 +420,6 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
  #app .hx-time-control>span{font-size:14px}
  #app .hx-time-clock{width:15px;height:15px;flex-basis:15px}
 }
-
 
 /* 2026-10-24 parity polish: use the iPhone's native wheel, Android's familiar
    picker, and a visible keyboard-editable native control on pointer-fine PCs.
@@ -487,7 +478,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 .home-v3 .hx-run-trend-bar{height:12px;border-radius:8px;background:#183c4d;border:1px solid #476f7d;overflow:hidden}
 .home-v3 .hx-run-trend-bar>span{display:block;height:100%;background:#39bcc8;border-radius:8px}
 .home-v3 .hx-run-trend-point strong{text-align:right;font-variant-numeric:tabular-nums}
-.home-v3 .hx-run-trend-source,.home-v3 .hx-run-trend-limit{font-size:.76rem;line-height:1.65;color:#bddee5;overflow-wrap:anywhere}
+.home-v3 .hx-run-trend-source{font-size:.76rem;line-height:1.65;color:#bddee5;overflow-wrap:anywhere}
 @media(max-width:390px){.home-v3 .hx-run-trend-point{grid-template-columns:minmax(0,83px) minmax(24px,1fr) 65px;gap:6px;font-size:.69rem}}
 
 /* contextual action appears only in a readable empty running-record state.
@@ -587,7 +578,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 .home-v3 .hx-awards .hx-award-copy strong{font-size:.76rem;line-height:1.35;color:#f6e9d6;font-weight:800}
 .home-v3 .hx-awards .hx-award-copy small{font-size:.67rem;line-height:1.35;color:#cfbfae}
 .home-v3 .hx-awards .hx-award-item.won .hx-award-copy small{color:#ffe0a4}
-.home-v3 .hx-ach-source{font-size:.71rem;line-height:1.55;color:#dbcbb8;margin:12px 0 0}
+
 @media(max-width:800px){
  .home-v3 .hx-condition-empty{min-height:76px;padding:12px 13px}
  .home-v3 .hx-awards{gap:7px;margin-top:14px}
@@ -656,7 +647,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 #app .hx-ach-dialog .hx-ach-milestone-label{grid-column:2;grid-row:1;color:#f9efe3;font-size:.875rem;line-height:1.4;min-width:0;overflow-wrap:anywhere}
 #app .hx-ach-dialog .hx-ach-milestone-status{grid-column:2;grid-row:2;justify-self:start;display:inline-flex;align-items:center;min-width:0;color:#ffe3ad;font-weight:800;font-size:.72rem;line-height:1.35}
 #app .hx-ach-dialog .hx-ach-milestone.is-unearned .hx-ach-milestone-status{color:#cfc3b5}
-#app .hx-ach-dialog .hx-ach-limit{color:#d8cfc4;font-size:.875rem;line-height:1.7;margin:13px 0 0;overflow-wrap:anywhere}
+
 @media(max-width:800px){
  #app .hx-ach-dialog .hx-ach-grid.hx-ach-milestones{grid-template-columns:minmax(0,1fr);gap:8px}
  #app .hx-ach-dialog .hx-ach-milestone{grid-template-columns:32px minmax(0,1fr) auto;grid-template-rows:auto;min-height:55px;padding:11px 12px}
@@ -671,7 +662,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
  #app .hx-ach-dialog .hx-ach-milestone-symbol{width:28px;height:28px}
  #app .hx-ach-dialog .hx-ach-milestone-label{font-size:.875rem}
  #app .hx-ach-dialog .hx-ach-milestone-status{font-size:.69rem}
- #app .hx-ach-dialog .hx-ach-limit{font-size:.875rem}
+ 
 }
 
 /* Native date-picker: keep native date-picker behavior; recolor only
@@ -706,7 +697,6 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 #app .hx-dialog.hx-ach-dialog .hx-ach-milestone.is-unearned{border-color:#bda68d68;background:#95836d18}
 #app .hx-dialog.hx-ach-dialog .hx-ach-milestone-status{color:#ffdf9e}
 #app .hx-dialog.hx-ach-dialog .hx-ach-milestone.is-unearned .hx-ach-milestone-status{color:#ddcebc}
-#app .hx-dialog.hx-ach-dialog .hx-ach-limit{color:#e0d2c2}
 
 /* All Condition-dialog focus rings follow the lavender palette. */
 #app .hx-dialog.hx-condition-dialog .hx-dialog-head button:focus-visible,
@@ -729,7 +719,6 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
  html[lang="en"] .home-v3 .hx-condition-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
  html[lang="en"] .home-v3 .hx-condition-stats > div:last-child{grid-column:1/-1;}
 }
-
 
 /* Touch behavior: iOS Safari may retain :hover after touch.
    Override the generic pale widget hover without losing foreground contrast. */
@@ -813,7 +802,6 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 /* Place optional milestone help inside the clipped mobile dialog. */
 #app .home-v3 .hx-dialog .hx-ach-help>p{right:14px;width:min(320px,calc(100% - 28px));max-height:min(62dvh,400px);overflow-y:auto;overscroll-behavior:contain}
 
-
 /* Narrow layout: at 320px / 200% text the short Home title and
  * condition heading broke in the middle of Japanese words because adjacent
  * Edit/Help/Open controls consumed their flex width. Allow the controls to
@@ -828,7 +816,6 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
   flex:0 0 auto;margin-left:auto;
  }
 }
-
 
 /* Narrow layout for condition metrics:
  * Japanese 320px / 200% labels for Sleep, Waking Condition and Days Logged

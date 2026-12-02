@@ -19,11 +19,6 @@
 }
 @media screen and (max-width:480px){
 
-
-
-
-
-
  .s2-page .s2-item:not(:has(.s3-profile-form))>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 9px}
  .s2-page .s2-item:not(:has(.s3-profile-form)) .s2-item-copy{grid-column:2;grid-row:1;min-width:0}
  .s2-page .s2-item:not(:has(.s3-profile-form)) .s2-item-icon{grid-column:1;grid-row:1;align-self:start}
@@ -35,7 +30,7 @@
 /* icon and heading reflow, verified at 320px / enlarged text. */
 @media screen and (max-width:430px){
  .record-v3 .rv-head>.rv-back{font-size:28px;line-height:1;padding:0;place-items:center}
- .ex-dialog-head button{line-height:1}
+ 
 }
 /* Keep the one-row header at ordinary text size. At narrow
  * available width relative to root text, the heading needs its own row.

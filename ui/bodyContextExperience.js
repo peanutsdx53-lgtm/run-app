@@ -8,11 +8,9 @@ export const REGIONS = Object.freeze([
   ['BA-DISP-023','下腿後面'],['BA-DISP-024','足関節部'],['BA-DISP-025','アキレス腱部'],
   ['BA-DISP-027','後足部'],['BA-DISP-028','足底中部・内側縦足弓'],['BA-DISP-029','前足部']
 ].map(([id,name])=>Object.freeze({id,name})));
-export const DRAFT_KEYS = Object.freeze(['bodyObservation','shoeName','memo']);
 export const VIEWS = BODY_REGION_VIEWS;
 const safe = v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const region = id => REGIONS.find(r=>r.id===id);
-export const viewRegionIds = view => VIEWS.find(x=>x.key===view)?.paths.map(x=>x[0])??[];
 export function makeUi(){return {view:'front',focusId:null,selected:[],pickerOpen:false,selectedExpanded:false,notice:''};}
 export function setView(ui,key){if(!VIEWS.some(v=>v.key===key))return false;ui.view=key;ui.focusId=null;ui.pickerOpen=false;return true;}
 export function focusRegion(ui,id){if(!region(id))return false;const view=VIEWS.find(v=>v.key===ui.view);if(!view?.paths.some(p=>p[0]===id))return false;ui.focusId=id;ui.pickerOpen=false;return true;}
@@ -29,7 +27,6 @@ export function transferStatus(d,ui){
  const message=!selected.length?'選択した部位名を文章に追加できます。':already?'選択した部位名は自覚情報の文章に追加されています。':existing?'以前に追加した部位名があります。変更する場合は自覚情報の文章を直接編集してください。':'部位を選んだだけでは記録に残りません。残す場合は下のボタンで自覚情報の文章に追加してください。';
  return {disabled,message};
 }
-export function checkDefinitions(){const ids=VIEWS.flatMap(v=>v.paths.map(p=>p[0]));return VIEWS.length===3&&ids.length===12&&new Set(ids).size===12&&REGIONS.length===12&&REGIONS.every(r=>ids.includes(r.id));}
 
 function mapSvg(v,ui){const sid=`cx-${v.key}`;return `<svg class="cx-map-svg" viewBox="70 10 160 430" preserveAspectRatio="xMidYMid meet" role="group" aria-label="${v.title}の人体図">
 <defs><linearGradient id="${sid}-body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#32677a"/><stop offset=".5" stop-color="#1b485e"/><stop offset="1" stop-color="#0a2637"/></linearGradient><linearGradient id="${sid}-focus" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#79fff0"/><stop offset="1" stop-color="#12a8d6"/></linearGradient><filter id="${sid}-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>

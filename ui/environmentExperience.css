@@ -2,7 +2,7 @@
 .environment-v4{width:100%;max-width:1070px;margin:auto;padding:16px 17px 60px;color:#edfaff;min-width:0}
 .environment-v4 *{box-sizing:border-box}
 .environment-v4 .rv-head{margin-bottom:8px}
-.environment-v4 .e4-intro{color:#b7d3df;font-size:.91rem;margin:0 0 19px;line-height:1.6}
+
 .environment-v4 .e4-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;align-items:start}
 .environment-v4 .e4-panel{padding:23px;min-width:0}
 .environment-v4 .e4-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}
@@ -22,7 +22,7 @@
 .environment-v4 .e4-chip[aria-pressed=true],.environment-v4 .e4-flag[aria-pressed=true]{background:linear-gradient(115deg,#1198a5,#087589);border-color:#78e4e4;color:#fff}
 .environment-v4 .e4-flags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .environment-v4 .e4-flag{border:1px solid #548493;background:#103445;color:#eef7fa;border-radius:11px;min-height:49px;padding:8px 4px;font-size:.85rem;line-height:1.4;font-weight:750;cursor:pointer}
-.environment-v4 .e4-draft-note{border:1px solid #3e7587;background:#0b3040;border-radius:11px;padding:10px 11px;color:#bdd3dc;font-size:.76rem;line-height:1.6;margin:18px 0 0}
+
 .environment-v4 textarea{box-sizing:border-box;resize:vertical;min-height:162px;width:100%;border-radius:12px;background:#082737;border:1px solid #648f9b;padding:13px;color:#eef9fe;font-size:16px;line-height:1.6;color-scheme:dark}
 .environment-v4 .e4-summary{border-radius:11px;background:#0d3443;border:1px solid #3d7584;padding:14px 16px;margin-top:20px;line-height:1.6}
 .environment-v4 .e4-summary strong{font-size:.87rem}.environment-v4 .e4-summary p{margin:8px 0 0;color:#abd5dc;font-size:.83rem;overflow-wrap:anywhere}
@@ -49,7 +49,6 @@
 .environment-v4 .e4-selection-status[data-state="pending"]{border-color:#e0ac71;background:#3a3029;color:#ffe2b8}
 .environment-v4 .e4-selection-status[data-state="applied"]{border-color:#58bbba;background:#123c43;color:#dcffff}
 .environment-v4 .e4-commit:disabled{opacity:.58;cursor:not-allowed;border-color:#537983;background:#1b4b59}
-
 
 /* reduce repeated helper copy while keeping uncommitted selections visible. */
 .environment-v4 .rv-head{margin-bottom:12px}

@@ -6,11 +6,11 @@
 .cp-app .main-frame{background:radial-gradient(ellipse at 87% 0%,#18526899,transparent 38%),linear-gradient(145deg,#091824,#0d2634 50%,#091620);min-height:100vh}
 .cp-app .main-content{max-width:1600px;width:100%;margin:auto;padding:26px 27px 80px;color:#e5f5f9;background:none;display:block}
 .cp-app .topbar{display:none}.cp-app .mobile-nav{background:#0c1d2bef;border-top-color:#2e5263}.cp-app .mobile-link{color:#c0cbd5}.cp-app .mobile-link.is-active{color:#55dce3;background:#174353}
-.cp-app .cp-breadcrumb{font-size:12px;color:#91c6d0;letter-spacing:.03em;margin:0 0 12px}.cp-app .cp-breadcrumb a{color:#b6e9ef}
+
 .cp-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:22px}
 .cp-head h1{font-size:clamp(25px,2.4vw,34px);font-weight:850;color:#f1fcff;line-height:1.2;letter-spacing:-.035em}
 .cp-head p{margin:9px 0 0;font-size:13px;line-height:1.7;color:#b4d0db;max-width:790px}
-.cp-stage-label{font-size:11px;background:#143d4b;border:1px solid #378898;color:#9af4ed;border-radius:30px;padding:8px 13px;white-space:nowrap;font-weight:700}
+
 .cp-workspace{display:grid;grid-template-columns:minmax(340px,.88fr) minmax(450px,1.12fr);gap:18px;align-items:start}
 .cp-edit{display:grid;gap:15px}.cp-panel{background:#153443;border:1px solid #355f70;color:#ebf8fd;border-radius:19px;padding:21px;box-shadow:0 12px 24px #0004}
 .cp-panel-head{display:flex;gap:10px;align-items:center;margin-bottom:16px}.cp-step{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:#225a6b;color:#aefaf0;font-weight:800;font-size:13px}
@@ -18,7 +18,7 @@
 .cp-mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.cp-mode-button{color:#d6edf3;text-align:left;padding:12px 11px;border-radius:12px;border:1px solid #416776;background:#102937;display:flex;flex-direction:column;gap:5px;min-height:78px}
 .cp-mode-button span{font-size:12px;font-weight:800}.cp-mode-button small{font-size:11px;line-height:1.4;color:#aac5d1}.cp-mode-button.active{background:linear-gradient(145deg,#164d5a,#145465);border:1.5px solid #52d9d0;box-shadow:inset 0 0 0 1px #28afa355}.cp-mode-button.active span{color:#adfff2}
 .cp-label{font-size:12px;font-weight:750;color:#d4edf3;margin-bottom:7px;display:block}.cp-select,.cp-field{font-size:13px;color:#ebf8fc!important;background:#0c2634!important;border:1px solid #426676!important;border-radius:10px;padding:11px 12px;min-height:43px;width:100%;font-family:inherit}.cp-field{resize:vertical;min-height:87px;line-height:1.6}
-.cp-form-foot{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:11px;color:#8bb8c4}
+
 .cp-item-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cp-check{display:flex;align-items:center;gap:8px;padding:10px 9px;border:1px solid #416476;border-radius:11px;background:#102b39;color:#dceef3;min-height:46px;font-size:12px;cursor:pointer;line-height:1.45}
 .cp-check[hidden]{display:none!important}.cp-check input{accent-color:#5de3cf;flex-shrink:0;width:16px;height:16px}.cp-check.is-off{opacity:.6}
@@ -41,26 +41,26 @@
 .cp-summary-strip{font-size:10px;color:#657e87;margin-top:10px;line-height:1.7}
 .cp-wellbeing-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.cp-wellbeing{border:1px solid #d8e8ec;border-radius:8px;padding:13px 15px;min-height:118px}.cp-wellbeing h4{margin:0 0 11px;font-size:12px;color:#244f60}.cp-fatigue{display:flex;align-items:center;justify-content:center;gap:16px;font-size:12px;color:#657b85}.cp-bubble{display:grid;place-items:center;background:#ebf8fc;width:50px;height:48px;border:1px solid #cce6ea;border-radius:10px;color:#225568;font-size:23px;font-weight:900}.cp-bubble.orange{background:#fff3e6;color:#9a632b;border-color:#f3d8b7}.cp-bubble small{font-size:9px;font-weight:650;display:block;margin-top:-2px}.cp-wellbeing p{font-size:12px;line-height:1.8;color:#3c5a66}
 .cp-narrative{border:1px solid #dde8eb;border-radius:8px;background:#fff;padding:13px 14px;margin-bottom:9px}.cp-narrative h4{font-size:11px;color:#2c7786;margin:0 0 5px}.cp-narrative p{font-size:12px;line-height:1.75;color:#435e69;white-space:pre-line;overflow-wrap:anywhere;margin:0}
-.cp-small-print{font-size:10px;line-height:1.7;color:#657e85;padding-top:11px;border-top:1px solid #d4e4e7;margin-top:auto}
+
 .cp-footer{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#607e88;padding-top:14px;margin-top:auto;border-top:1px solid #cfdfe3}.cp-footer .number{font-weight:900;color:#316e80}
-.cp-body-figures{display:flex;justify-content:center;gap:9px;align-items:end;background:#f2f8fa;border:1px solid #deecef;border-radius:9px;padding:8px 13px}.cp-body-view{width:28%;margin:0;display:flex;flex-direction:column;align-items:center}.cp-body-view svg{display:block;width:100%;height:200px;max-height:200px}.cp-body-view figcaption{text-align:center;color:#62808c;font-size:10px;margin-top:4px;font-weight:800}.cp-svg-region{stroke-linejoin:round}
+.cp-body-figures{display:flex;justify-content:center;gap:9px;align-items:end;background:#f2f8fa;border:1px solid #deecef;border-radius:9px;padding:8px 13px}.cp-body-view{width:28%;margin:0;display:flex;flex-direction:column;align-items:center}.cp-body-view svg{display:block;width:100%;height:200px;max-height:200px}.cp-body-view figcaption{text-align:center;color:#62808c;font-size:10px;margin-top:4px;font-weight:800}
 .cp-science-grid{display:grid;grid-template-columns:250px 1fr;gap:15px;align-items:start}.cp-science-grid .cp-body-figures{padding:4px;gap:0;min-height:224px}.cp-science-grid .cp-body-view{width:33%}.cp-science-grid .cp-body-view svg{height:170px}
 .cp-part-columns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cp-part-table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:10px}.cp-part-table th{background:#e7f3f6;color:#3e6e7a;font-size:10px;text-align:left;padding:7px 5px}.cp-part-table th:last-child,.cp-part-table td:last-child{text-align:center;width:45px}.cp-part-table td{border-bottom:1px solid #e1e9ec;padding:6px 4px;color:#49616d;word-break:normal}
 .cp-info-note{color:#65808b;background:#f6f9fa;border-left:3px solid #7cb9c2;font-size:10px;line-height:1.7;padding:9px 10px;margin:10px 0}
 .cp-conditions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.cp-condition{padding:13px 12px;background:#f2f8fa;border:1px solid #deeaed;border-radius:8px}.cp-condition small{font-size:10px;color:#6b8189}.cp-condition strong{display:block;font-size:13px;color:#304f5c;margin-top:7px}
 .cp-trend{width:100%;height:130px;display:block;border-radius:8px;background:#f5fafb;border:1px solid #e0ebed}.cp-txtmeta{font-size:10px;color:#73858e;margin-top:8px;line-height:1.7}
 .cp-privacy{padding:11px;border-radius:8px;background:#eef7f8;font-size:10px;line-height:1.8;color:#55737e}
-.cp-empty{color:#7b96a2;font-size:11px}.cp-hidden{display:none!important}
+.cp-hidden{display:none!important}
 .cp-mobile-switch{display:none}
 @media(max-width:1320px){.cp-workspace{grid-template-columns:minmax(315px,.91fr) minmax(390px,1.09fr)}.cp-app .main-content{padding-left:17px;padding-right:17px}.cp-panel{padding:16px}}
 @media(max-width:1030px){.cp-workspace{grid-template-columns:1fr}.cp-preview-panel{width:100%}.cp-edit{display:grid;grid-template-columns:1fr 1fr}.cp-panel:last-child{grid-column:1/-1}}
-@media(max-width:800px){.cp-app .main-content{padding:15px 12px calc(96px + env(safe-area-inset-bottom));background:none}.cp-head{margin-bottom:15px}.cp-head h1{font-size:25px}.cp-head p{font-size:12px}.cp-stage-label{padding:6px 8px;font-size:10px}.cp-workspace{display:block}.cp-edit{display:grid;grid-template-columns:1fr;gap:11px}.cp-panel:last-child{grid-column:auto}.cp-panel{padding:16px;border-radius:16px}.cp-preview-panel{border-radius:16px;padding:11px}.cp-mobile-switch{display:grid;grid-template-columns:1fr 1fr;padding:4px;border:1px solid #3a6777;border-radius:11px;background:#102c3b;margin-bottom:13px}.cp-mobile-switch button{border:0;background:none;color:#9bbdc7;font-weight:800;padding:10px 5px;border-radius:8px;font-size:12px}.cp-mobile-switch button.active{background:#226174;color:#e3ffff}.cp-app[data-mobile-view="edit"] .cp-preview-panel{display:none}.cp-app[data-mobile-view="preview"] .cp-edit{display:none}.cp-source-banner{margin-top:4px}.cp-paper-stack{overflow:visible}.cp-stage-label{white-space:normal;text-align:center}.cp-preview-top{align-items:flex-start}.cp-preview-actions{width:100%}.cp-preview-actions .cp-button{flex:1}.cp-head{gap:10px}.cp-facts{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:360px){.cp-head{display:block}.cp-stage-label{display:inline-block;margin-top:8px}.cp-item-grid{grid-template-columns:1fr}}
+@media(max-width:800px){.cp-app .main-content{padding:15px 12px calc(96px + env(safe-area-inset-bottom));background:none}.cp-head{margin-bottom:15px}.cp-head h1{font-size:25px}.cp-head p{font-size:12px}.cp-workspace{display:block}.cp-edit{display:grid;grid-template-columns:1fr;gap:11px}.cp-panel:last-child{grid-column:auto}.cp-panel{padding:16px;border-radius:16px}.cp-preview-panel{border-radius:16px;padding:11px}.cp-mobile-switch{display:grid;grid-template-columns:1fr 1fr;padding:4px;border:1px solid #3a6777;border-radius:11px;background:#102c3b;margin-bottom:13px}.cp-mobile-switch button{border:0;background:none;color:#9bbdc7;font-weight:800;padding:10px 5px;border-radius:8px;font-size:12px}.cp-mobile-switch button.active{background:#226174;color:#e3ffff}.cp-app[data-mobile-view="edit"] .cp-preview-panel{display:none}.cp-app[data-mobile-view="preview"] .cp-edit{display:none}.cp-source-banner{margin-top:4px}.cp-paper-stack{overflow:visible}.cp-preview-top{align-items:flex-start}.cp-preview-actions{width:100%}.cp-preview-actions .cp-button{flex:1}.cp-head{gap:10px}.cp-facts{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:360px){.cp-head{display:block}.cp-item-grid{grid-template-columns:1fr}}
 @media print{
   @page{size:A4 portrait;margin:0}
   html,body{margin:0!important;padding:0!important;background:#fff!important}
   .cp-app,.cp-app .main-frame,.cp-app .main-content{display:block!important;background:#fff!important;min-height:0!important;padding:0!important;margin:0!important;max-width:none!important;width:100%!important}
-  .sidebar,.mobile-nav,.cp-breadcrumb,.cp-head,.cp-edit,.cp-mobile-switch,.cp-preview-top,.cp-source-banner{display:none!important}
+  .sidebar,.mobile-nav,.cp-head,.cp-edit,.cp-mobile-switch,.cp-preview-top,.cp-source-banner{display:none!important}
   .cp-workspace,.cp-preview-panel,.cp-paper-stack{padding:0!important;margin:0!important;border:0!important;background:#fff!important;box-shadow:none!important;display:block!important;width:100%!important;overflow:visible!important}
   .cp-paper-scale{width:210mm!important;height:297mm!important;margin:0!important;break-after:page;page-break-after:always}
   .cp-paper-scale:last-child{break-after:auto;page-break-after:auto}
@@ -83,7 +83,6 @@
 .cp-method-note{margin-top:12px;background:#f2f7f9;border:1px solid #dce8ec;border-radius:8px;padding:13px 15px}
 .cp-method-note strong{font-size:12px;color:#265363}
 .cp-method-note p{font-size:10.5px;line-height:1.85;color:#536d77;margin:6px 0 0}
-.cp-method-example{color:#177a8b!important;font-weight:700}
 
 /* Three pages only for period mode; explicit pagination keeps content visible */
 .cp-period-only{display:none}
@@ -103,16 +102,14 @@
 .cp-science-meaning span{font-size:10.8px;line-height:1.65;color:#496874}
 [data-output-section="body"] .cp-info-note{margin-top:10px;font-size:11px;line-height:1.68}
 [data-output-section="body"] .cp-info-note strong{color:#975929}
-.cp-short-note{margin-top:22px}
+
 .cp-app[data-mode-preview="period"] .cp-period-original{display:none!important}
 /* No added pages are hidden for single mode: 3 pages + period-only fourth */
-@media print{.cp-short-note{break-inside:avoid}}
 
 /* Print-readable kilometer scale for the activity distance trend */
 .cp-trend{height:172px}
 .cp-trend-axis-title{font-weight:800;font-size:12px;fill:#396b78}
-.cp-trend-y-labels text,.cp-trend-x-labels text{font-variant-numeric:tabular-nums}
-.cp-trend-value-labels text{paint-order:stroke;stroke:#f5fafb;stroke-width:3px;stroke-linejoin:round}
+
 @media print{.cp-trend{height:172px!important}}
 
 /* Page content can grow with user text: never clip it on printed paper. */
@@ -126,7 +123,7 @@
  .cp-app .cp-hidden,.cp-app .cp-period-only:not(.cp-printed){display:none!important}
  .cp-paper .cp-section{break-inside:avoid}
 }
-.cp-app .cp-empty-notice{border:1px solid #7ca8b5;background:#143d4b;color:#e0f8fa;border-radius:10px;padding:12px;font-size:12px;line-height:1.7}
+
 .cp-app .cp-part-table td:last-child{font-variant-numeric:tabular-nums;font-weight:800}
 .cp-app .cp-preview-panel .cp-paper-stack{overflow:auto}
 .cp-app .cp-body-view svg{max-width:100%;height:170px}
@@ -135,7 +132,7 @@
 @media screen{.cp-app .topbar{display:none!important}}
 
 /* Compact consultation header, aligned with other application screens. */
-.cp-app .cp-breadcrumb{display:none!important}
+
 .cp-app .cp-head{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:46px;padding:1px 2px;margin:0 0 15px}
 .cp-app .cp-back{height:42px;width:42px;flex:none;display:grid;place-items:center;border:1px solid #5c8492;background:#1b4152;border-radius:11px;color:#ebfcff;font-size:28px;font-weight:550;line-height:1;text-decoration:none}
 .cp-app .cp-back:hover{background:#215365;border-color:#82b8c0}
@@ -166,7 +163,6 @@
  .cp-app .cp-select,.cp-app .cp-field{font-size:16px!important;line-height:1.5}
 }
 
-
 /* C09 / layer-2 reflow: source-preserving report controls on a very
  * narrow effective CSS viewport under 200% CSS zoom. */
 .cp-app .main-content{container-name:consultation-narrow;container-type:inline-size}
@@ -182,7 +178,6 @@
  .cp-head h1{font-size:1.1rem;overflow-wrap:anywhere}
 }
 
-
 /* C09 cross-engine intrinsic sizing; preserves two mode columns where space
  * permits, but moves to one on unusually narrow effective layout widths. */
 @media screen and (max-width:800px){
@@ -196,7 +191,6 @@
  .cp-app .cp-paper-stack{max-width:100%;overflow-x:auto}
 }
 
-
 /* C09 WebKit: a native select can report the intrinsic width of a long
  * saved-record option outside its visibly narrower control. Keep the label
  * and option menu, while containing the closed control within its panel. */
@@ -207,7 +201,6 @@
 
 /* UX-029: avoid pale-on-light native record selectors in Safari/WebKit. */
 .cp-app .cp-select,.cp-app .cp-select option{color-scheme:dark;background-color:#0c2634;color:#ebf8fc}
-
 
 /* preserve explicit report selection and preview; reduce heading noise. */
 .cp-app .cp-head{align-items:center;gap:11px;margin-bottom:12px;min-width:0}
@@ -221,7 +214,6 @@
  .cp-app .cp-panel{padding:clamp(12px,2.6vw,17px)}
 }
 @media(max-width:355px){.cp-app .cp-head{gap:7px}.cp-app .cp-head h1{font-size:19px}}
-
 
 /* Header help is a popover. Earlier phone rules hid every paragraph in cp-head;
    the assistance paragraph must remain visible after explicit user expansion. */

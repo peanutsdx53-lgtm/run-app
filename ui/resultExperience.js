@@ -1,6 +1,6 @@
 import {BODY_REGION_VIEWS} from '../assets/bodyRegionVisuals.js';
 import {bodyReferenceRow,bodyReferenceEngineId,bodyReferenceColor,bodyReferenceScale,BODY_REFERENCE_GRADIENT,renderBodyReferenceLabels,referenceReliefDefs,referenceReliefOverlays,bodyReferenceSilhouetteClipDef} from './bodyReferencePresentation.js';
-import {RESULT_STYLES,RESULT_GAIT_STYLES,RESULT_VISUAL_STYLES,RESULT_BODY_LAYOUT_STYLES,RESULT_ANATOMY_RELIEF_STYLES,RESULT_GPS_GATE_STYLES,RESULT_REFLECTION_STYLES,RESULT_ROF_AUDIT_STYLES,RESULT_QUESTION_STYLES,RESULT_UI_CLEAN_STYLES,RESULT_P6B_STYLES} from './resultInlineStyles.js?v=20261202.2.15';
+import {RESULT_STYLES,RESULT_GAIT_STYLES,RESULT_VISUAL_STYLES,RESULT_BODY_LAYOUT_STYLES,RESULT_ANATOMY_RELIEF_STYLES,RESULT_GPS_GATE_STYLES,RESULT_REFLECTION_STYLES,RESULT_ROF_LAYOUT_STYLES,RESULT_QUESTION_STYLES,RESULT_CONTROL_LAYOUT_STYLES,RESULT_HEADER_AND_PROVENANCE_STYLES} from './resultInlineStyles.js?v=20261202.2.15';
 import {REGIONS} from './bodyContextExperience.js';
 import {comparableRunChoices,compareSavedRuns,gaitOf} from './runReflection.js';
 import {compareBodyReferenceRows} from './regionReferenceComparison.js';
@@ -34,7 +34,7 @@ export function resultImageAnnotation({gps=false,saved=false,reference=null}={})
  const reasons={GAIT_NOT_SELECTED:'活動種別が未選択のため算出しません',MIXED_GAIT_NOT_QUANTIFIED:'走歩混在を一つの値に換算しません',OUT_OF_SPEED_RANGE:'文献が扱う速度範囲外のため算出できません'};
  return Object.freeze({status:'文献参考値：算出対象外',detail:reasons[reference?.reason]||'該当条件で算出できる部位はありません'});
 }
-const M6_PRIVATE_PRINT_STYLES=`
+const PRIVATE_PRINT_STYLES=`
 @media print{
  .rv4-hero-report,.rv4-date,.rv4-fatigue,.rv4-history,.rv4-next-path,.rv4-export-menu,.rv4-details:not(.rv4-region-evidence){display:none!important}
  .rv4-posthoc-summary{display:none!important}
@@ -138,7 +138,7 @@ const RESULT_BUTTON_CONTRAST_STYLES=String.raw`
  -webkit-text-fill-color:inherit;
 }
 `;
-const RESULT_T01_READABILITY_STYLES=String.raw`
+const RESULT_READABILITY_STYLES=String.raw`
 .rv4-app .rv4-card-heading p,
 .rv4-app .rv4-date,
 .rv4-app .rv4-hero-report>span,
@@ -619,7 +619,7 @@ export function mountResult(host,inputDraft={},options={}){
    },'image/png');
   }catch{exportNotice(failText,true);}
  }
- if(!root.querySelector('.rv4-app'))root.innerHTML='<style data-result-inline-styles>'+RESULT_STYLES+RESULT_GAIT_STYLES+RESULT_VISUAL_STYLES+RESULT_ANATOMY_RELIEF_STYLES+RESULT_GPS_GATE_STYLES+RESULT_REFLECTION_STYLES+RESULT_ROF_AUDIT_STYLES+RESULT_QUESTION_STYLES+RESULT_UI_CLEAN_STYLES+RESULT_P6B_STYLES+M6_PRIVATE_PRINT_STYLES+RESULT_ACTIONS_V2_STYLES+RESULT_BUTTON_CONTRAST_STYLES+RESULT_BODY_LAYOUT_STYLES+RESULT_REFLECTION_ENTRY_STYLES+RESULT_HELP_RIGHT_STYLES+RESULT_T01_READABILITY_STYLES+'</style><div class="rv4-app"></div>';
+ if(!root.querySelector('.rv4-app'))root.innerHTML='<style data-result-inline-styles>'+RESULT_STYLES+RESULT_GAIT_STYLES+RESULT_VISUAL_STYLES+RESULT_ANATOMY_RELIEF_STYLES+RESULT_GPS_GATE_STYLES+RESULT_REFLECTION_STYLES+RESULT_ROF_LAYOUT_STYLES+RESULT_QUESTION_STYLES+RESULT_CONTROL_LAYOUT_STYLES+RESULT_HEADER_AND_PROVENANCE_STYLES+PRIVATE_PRINT_STYLES+RESULT_ACTIONS_V2_STYLES+RESULT_BUTTON_CONTRAST_STYLES+RESULT_BODY_LAYOUT_STYLES+RESULT_REFLECTION_ENTRY_STYLES+RESULT_HELP_RIGHT_STYLES+RESULT_READABILITY_STYLES+'</style><div class="rv4-app"></div>';
  // Keep the visible label in sync when the user changes document font scale
  // while the result is open. Disconnect a previous observer on remount.
  host._resultFontObserver?.disconnect();

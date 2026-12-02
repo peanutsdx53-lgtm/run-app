@@ -1,4 +1,4 @@
-/** M5 — presentation-only post-hoc editor model, not a scientific recalculation. */
+/** Presentation-only post-hoc editor model, not a scientific recalculation. */
 export const EDIT_FIELDS=Object.freeze([
  ['bodyObservation','身体の自覚情報'],
  ['shoeName','シューズ'],['memo','走行時のメモ'],['environmentNote','環境メモ'],

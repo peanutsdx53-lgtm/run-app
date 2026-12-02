@@ -1,7 +1,6 @@
-/* M6: strictly typed saved-record inquiry, without changing legacy notes. */
+/* Strictly typed saved-record inquiry, without changing legacy notes. */
 import {parseLegacyOrTypedLink,encodeTypedRecordQuery} from './recordRef.js';
 
-export const FATIGUE_TOPIC=Object.freeze({category:'01',topic:'自分が感じた疲れ'});
 const fail=(code,reason)=>({ok:false,code,reason});
 const ok=value=>({ok:true,value});
 

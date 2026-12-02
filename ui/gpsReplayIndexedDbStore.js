@@ -338,19 +338,6 @@ export async function importGpsV2Backup(text){
 }
 
 /** Reuse a saved v2 route in the existing simulation course interface. */
-export function gpsV2DetailToFeature(summary,detail){
- if(!validGpsV2Pair(summary,detail))return null;
- const segments=[];let group=[];
- for(const p of detail.route){
-  if(p.breakBefore&&group.length){segments.push(group);group=[];}
-  group.push({lat:p.lat,lon:p.lon,km:p.km,ele:p.ele??null,altitudeAccuracy:p.altitudeAccuracy??null,altitudeQuality:p.altitudeQuality??'missing'});
- }if(group.length)segments.push(group);
- const ele=detail.route.filter(p=>Number.isFinite(p.ele)).length;
- const unverified=ele===0&&detail.route.some(p=>p.altitudeQuality&&p.altitudeQuality!=='missing');
- return {kind:'gps',name:summary.date+'・GPS保存コース',segments,distanceKm:summary.distanceKm,
-  points:detail.route.length,elevationPoints:ele,elevationStatus:ele===detail.route.length?'complete':ele?'partial':unverified?'unverified':'none',
-  gapCount:Math.max(0,segments.length-1),simplified:detail.trackSimplified};
-}
 
 export async function clearGpsV2Runs(){
  try{

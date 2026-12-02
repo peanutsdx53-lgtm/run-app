@@ -1,5 +1,5 @@
 /** portable annotation snapshots and transactional import.
- * v1 backup inside portable-v2; no new user-facing annotation input until M4.
+ * Annotation backup in portable-v2.
  * No cross-database atomicity is promised (manual, GPS and annotation have separate stores).
  */
 import {openAnnotationStore,inspectAnnotationStore} from './annotationStore.js';

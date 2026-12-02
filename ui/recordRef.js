@@ -1,5 +1,5 @@
 /**
- * M1: read-only record identity across independently stored sources.
+ * Read-only record identity across independently stored sources.
  * This module never creates, modifies, deletes or silently substitutes a run.
  * The legacy exploration note store is deliberately not migrated here.
  */

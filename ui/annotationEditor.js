@@ -1,4 +1,4 @@
-/** M5 — optional post-hoc field editor, always separate from original measurements. */
+/** Optional post-hoc field editor, always separate from original measurements. */
 import {normalizeRecordRef,resolveRecord,encodeTypedRecordQuery} from './recordRef.js';
 import {openAnnotationStore,appendAnnotation,findAnnotationByRequestId} from './annotationStore.js';
 import {readEffectiveAnnotation} from './annotationReadModel.js';

@@ -50,9 +50,7 @@
 }
 /* Selected topic uses a dark teal card, not a bright action; keep its fill
    while ensuring its small index and arrow are readable on that background. */
-.ex-topic.is-picked :is(span,strong,b){
- color:#eaffff!important;
-}
+
 /* Focus remains visible even on a bright cyan surface. */
 :is(
  .record-v3 .rv-choice,
