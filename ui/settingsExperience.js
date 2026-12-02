@@ -57,8 +57,6 @@ export function saveDisplay(storage,settings,expectedRaw=undefined){
  return result.ok?{...result,value:{...data,theme:'dark'}}:result;
 }
 export function applyDisplay(settings,root){if(!root)return;root.classList.toggle('rl-text-large',settings.textSize==='large');root.classList.toggle('rl-reduce-motion',settings.motion==='reduce');root.lang=settings.language==='en'?'en':'ja';}
-export const PURPOSE_OPTIONS=purposeOptions;
-export const AGE_OPTIONS=ageOptions;
 const choice=(options,selected)=>options.map(([value,label])=>`<option value="${escape(value)}" ${selected===value?'selected':''}>${escape(label)}</option>`).join('');
 const item=(symbol,title,desc,body,{hint='',open=false}={})=>`<details class="s2-item" ${open?'open':''}><summary><span class="s2-item-icon" aria-hidden="true">${symbol}</span><span class="s2-item-copy"><strong>${title}</strong><small>${desc}</small></span>${hint?`<em class="s2-indicator">${hint}</em>`:''}<span class="s2-chevron" aria-hidden="true">⌄</span></summary><div class="s2-item-content">${body}</div></details>`;
 const group=(icon,title,children)=>{const tones={'表示と言語':'aqua','利用者情報':'mint','記録と測定':'blue','データとプライバシー':'violet','アプリとヘルプ':'slate'};return `<section class="s2-panel" data-settings-tone="${tones[title]||'aqua'}"><header class="s2-panel-head"><span class="s2-panel-icon" aria-hidden="true">${icon}</span><h2>${title}</h2></header><div class="s2-rows">${children.join('')}</div></section>`;};

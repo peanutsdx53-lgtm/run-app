@@ -3,7 +3,6 @@
  * No user-facing input or export is enabled by this module.
  */
 import {normalizeRecordRef} from './recordRef.js';
-export const ANNOTATION_SCHEMA_VERSION=1;
 export const ANNOTATION_DICTIONARY_VERSION=1;
 export const ANNOTATION_MAX_EVENTS=10_000;
 export const ANNOTATION_MAX_BYTES=24*1024*1024;
@@ -36,7 +35,6 @@ const percent=v=>num(v,0,100);
 const sum=arr=>arr.reduce((n,x)=>n+x,0);
 const near100=arr=>Math.abs(sum(arr)-100)<=0.01;
 const keysExactly=(p,required,optional=[])=>strict(p,required,optional);
-export const ANNOTATION_FIELDS=FIELDS;
 export const recordKeyOf=ref=>ref.sourceType+':'+ref.recordId;
 export const streamKeyOf=(ref,fieldKey)=>recordKeyOf(ref)+'|'+fieldKey+'|primary';
 export const annotationUtf8Bytes=text=>new TextEncoder().encode(text).length;
@@ -160,5 +158,3 @@ export function validateAnnotationEvent(event,{record}={}){
  if(annotationUtf8Bytes(JSON.stringify(event))>ANNOTATION_MAX_EVENT_BYTES)return fail('BAD_EVENT','追記した内容が長すぎます');
  return ok(event);
 }
-export const validAnnotationId=id=>typeof id==='string'&&idPattern.test(id);
-export const validAnnotationIso=iso;

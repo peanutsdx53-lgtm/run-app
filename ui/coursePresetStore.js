@@ -7,7 +7,7 @@ const MAX_PRESETS=50,MAX_BYTES=240000;
 const KEYS=['courseName','gradeMode','upPercent','downPercent','upGradePercent','downGradePercent','surfaceMode','primarySurface',
  ...SURFACES.map(([k])=>'surface'+k),
  ...Array.from({length:5},(_,i)=>['sectionShare'+i,'sectionDirection'+i,'sectionGrade'+i,'sectionSurface'+i]).flat()];
-export const COURSE_FIELDS=Object.freeze(KEYS);
+Object.freeze(KEYS);
 const keySet=new Set(KEYS);
 const surfaceIds=new Set(SURFACES.map(([k])=>k));
 const directions=new Set(['UPHILL','DOWNHILL','FLAT']);

@@ -33,7 +33,6 @@ export const BODY_REFERENCE_COLOR_STOPS=Object.freeze([
  Object.freeze({value:120,hex:'#D4AC7F'}),
  Object.freeze({value:140,hex:'#EA9659'})
 ]);
-export const BODY_REFERENCE_RANGE=Object.freeze({min:60,max:140});
 export const BODY_REFERENCE_GRADIENT='linear-gradient(90deg,'+
  BODY_REFERENCE_COLOR_STOPS.map(x=>(x.hex+' '+((x.value-60)/80*100).toFixed(2)+'%')).join(',')+')';
 const hexRgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));

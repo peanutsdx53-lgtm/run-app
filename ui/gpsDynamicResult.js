@@ -3,7 +3,7 @@
  * Does not change the manual/static result screen or scientific source files.
  */
 import {BODY_REGION_VIEWS} from '../assets/bodyRegionVisuals.js';
-import {deriveReplaySpeeds,evaluateGpsReplayReference,gpsBodyRegionId} from './gpsReplayReference.js';
+import {deriveReplaySpeeds,evaluateGpsReplayReference} from './gpsReplayReference.js';
 import {bodyReferenceRow,bodyReferenceColor,BODY_REFERENCE_GRADIENT,renderBodyReferenceLabels,referenceReliefDefs,referenceReliefOverlays,bodyReferenceSilhouetteClipDef} from './bodyReferencePresentation.js';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 export const GPS_REPLAY_BODY_NAMES={
@@ -68,22 +68,6 @@ export function routeGeometry(track){
   chunk.push(convert(p));
  }if(chunk.length>1)paths.push(svgLine(chunk));
  return {paths,coords:convert};
-}
-export function renderGpsResultSummary(summary){
- if(!summary||summary.schema!==2)return '<div class="gd-empty">GPS記録を確認できません。</div>';
- const flag=summary.detailSaved&&types[summary.activity];
- const avg=summary.distanceKm*3600/summary.activeSeconds;
- const count=summary.finalReference?.regions?.filter(x=>Number.isFinite(x.value)).length||0;
- return '<section class="gd-root gd-summary"><header class="gd-head"><div class="gd-heading"><a class="gd-back" href="#/history" aria-label="履歴へ戻る" style="display:grid;place-items:center;text-decoration:none;color:inherit">‹</a><div><div class="gd-eyebrow">GPS / 保存済み結果</div><h1>走行結果</h1><p class="gd-head-sub">'+esc(summary.date)+'　'+esc(types[summary.activity]||'混合運動')+'</p></div></div></header>'
- +'<div class="gd-summary-metrics"><div><small>距離</small><strong>'+summary.distanceKm.toFixed(2)+' <small>km</small></strong></div>'
- +'<div><small>活動時間</small><strong>'+time(summary.activeSeconds*1000)+'</strong></div>'
- +'<div><small>平均速度</small><strong>'+avg.toFixed(1)+' <small>km/h</small></strong></div>'
- +(summary.energyEstimate?.ok?'<div><small>推定消費カロリー</small><strong>'+summary.energyEstimate.estimatedKcal.toFixed(1)+' <small>kcal</small></strong></div>':'')+'</div>'
- +'<p class="gd-note">この結果における12部位の数値は記録の平均速度に対応する文献参考値です（算出 '+count+'/12 部位）。個人の身体負荷の測定値ではありません。</p>'
- +(flag?'<div class="gd-summary-gate"><div><small>GPS / 走行の振り返り</small><strong>コース上のフラッグと身体の変化</strong><span>地点を選ぶと、その時点の速度と部位別参考値を確認できます</span></div><a class="gd-enter" href="#/dynamic-result?record='+encodeURIComponent(summary.id)+'">動的結果を開く ›</a></div>':'')
- +'<section class="gd-summary-regions"><h2>12部位の文献参考値</h2><div class="gd-summary-rows">'+summary.finalReference.regions.map(r=>'<div><small>'+esc(names[gpsBodyRegionId(r.regionId)]||r.regionId)+'</small><strong>'+(Number.isFinite(r.value)?r.value.toFixed(1):'—')+'</strong></div>').join('')+'</div></section>'
- +(!flag?'<p class="gd-note">動的結果は、保存時にコース・再生用データを選択した単一活動の記録で利用できます。</p>':'')
- +'</section>';
 }
 export function mountGpsDynamicResult(host,summary,detail){
  if(!host)return {ok:false,reason:'NO_HOST'};

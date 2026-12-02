@@ -1,6 +1,5 @@
 /* M6: explicit opt-in for personal material in result image / print exports. */
 export const PRIVATE_EXPORT_DEFAULTS=Object.freeze({includeDate:false,includeRof:false});
-export const sourceLabels=Object.freeze({MANUAL:'本人入力',GPS_V2:'GPS計測値'});
 export function resultExportDisclosure({date='',before=null,after=null,includeDate=false,includeRof=false}={}){
  const score=x=>Number.isInteger(x)&&x>=0&&x<=10?String(x):'未回答';
  return Object.freeze({

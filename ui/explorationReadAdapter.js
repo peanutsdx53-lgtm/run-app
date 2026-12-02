@@ -57,25 +57,3 @@ export function compareLifeDays(data,a,b){
  if(first.source==='legacy-unknown'||first.source==='not-recorded'||first.minutes===null||second.minutes===null)return res('incompatible',{reason:'測定方法または値が確認できないため比較しません'});
  return res('complete',{minutesDelta:second.minutes-first.minutes,source:first.source,reason:'同一方法で記録された時間の記述的な差。原因を示しません'});
 }
-export function describeBodyReference(result,regionId){
- if(!/^R(?:0[1-9]|1[0-2])$/.test(String(regionId)))return res('invalid',{reason:'身体部位を確認できません'});
- if(!result||result.status!=='eligible'||result.regionId!==regionId||!['A1','A2','B'].includes(result.path)||!filled(result.sourceId)||!filled(result.metric)||!filled(result.unit)||!Number.isFinite(result.value)||!Number.isFinite(result.speedKmh)||!filled(result.version))return res('unavailable',{reason:'参考値の出典や計算条件を確認できないため数値を表示しません'});
- // The adapter never computes the result. It only describes the authorized upstream result.
- return res('complete',{source:'published-model-reference',regionId,value:result.value,unit:result.unit,speedKmh:result.speedKmh,sourceId:result.sourceId,path:result.path,version:result.version,metric:result.metric,reason:'文献に基づく参考値であり、本人の身体を測定した数値ではありません'});
-}
-/**
- * A read-only handoff for a future same-origin integration.
- * Do not infer saved run history from editor draft. Do not infer running from life entries.
- * A theme is related only when an eligible source item exists. All labels here are descriptive,
- * not diagnoses, health-risk rankings, or causes.
- */
-export function createExplorationContext({draft=null,conditions=null}={}){
- const course=readCourseDraft(draft),life=readLifeEntries(conditions);
- const highlights=[];
- if(course.status==='complete'&&(course.shares.up>0||course.shares.down>0))
-  highlights.push(Object.freeze({themeId:'上り坂・下り坂',source:'unsaved-draft',why:'入力途中の坂道情報があるため'}));
- if(life.status==='complete'&&life.records.some(v=>v.minutes!==null))
-  highlights.push(Object.freeze({themeId:'睡眠',source:'saved-life-records',why:'保存済みの生活記録に睡眠の入力があるため'}));
- const result={course,life,highlights:Object.freeze(highlights)};
- return Object.freeze(result);
-}

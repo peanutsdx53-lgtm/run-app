@@ -2,8 +2,7 @@
  * GPS RUNNING/JOGGING only; never infer a mass or a walking/mixed MET.
  * Active duration excludes explicitly paused periods.
  */
-import {estimateRunningEnergy,RUN_ENERGY_MODEL_ID} from './gpsMeasurementEnergy.js';
-export const GPS_ENERGY_MODEL_ID=RUN_ENERGY_MODEL_ID;
+import {estimateRunningEnergy} from './gpsMeasurementEnergy.js';
 export function estimateGpsEnergy(session){
  if(!session||!['RUNNING','JOGGING'].includes(session.activity))
   return {ok:false,reason:'ACTIVITY_NOT_SUPPORTED'};
