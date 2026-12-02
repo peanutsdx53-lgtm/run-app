@@ -20,9 +20,9 @@ const server=createServer(async(req,res)=>{try{const f=resolve(root,'.'+decodeUR
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const base='http://127.0.0.1:'+server.address().port+'/';
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
 const out=resolve(root,'audit-output',`p09-core-${engine}-${width}-${zoom}`);await mkdir(out,{recursive:true});
-const topics=Object.keys(CONTENT);assert.equal(topics.length,27);assert.equal(LESSON_CONTENT.length,17);
+const topics=Object.keys(CONTENT);assert.equal(topics.length,28);assert.equal(LESSON_CONTENT.length,21);
 const rows=[],operations=[],failures=[],images=new Set();
-const expected=1+1+27*5+17*7; // includes exploration catalog and lesson catalog
+const expected=1+1+28*5+21*7; // includes exploration catalog and lesson catalog
 const flush=async()=>writeFile(resolve(out,'report.json'),JSON.stringify({engine,width,zoom,expectedPerLanguage:expected,rows,operations,failures,uniqueImages:images.size,complete:rows.length===expected*2&&failures.length===0&&rows.every(r=>r.image&&r.hard.length===0)},null,2));
 try{
  for(const lang of ['ja','en']){
@@ -51,7 +51,7 @@ try{
    };
    const check=async(id,fn)=>{try{await fn();}catch(e){failures.push({lang,id,error:String(e),url:page.url(),pageErrors:[...pageErrors]});console.error(lang,id,e);await page.screenshot({path:resolve(out,`${lang}-${id}-failure.png`),fullPage:true}).catch(()=>{});await flush();}};
    const canonical=()=>page.evaluate(async()=>{const c=await import('/ui/manualRunCanonical.js');const r=await c.readCanonical();if(!r.ok)throw Error('canonical read failed');return {raw:r.raw,count:r.read?.records?.length};});
-   await go('#/learning','.lc-root');assert.equal((await canonical()).count,0);assert.equal(await page.locator('[data-lc-open]').count(),17);await capture('learning-catalog','.lc-root');
+   await go('#/learning','.lc-root');assert.equal((await canonical()).count,0);assert.equal(await page.locator('[data-lc-open]').count(),21);await capture('learning-catalog','.lc-root');
    for(const lesson of LESSON_CONTENT)await check(`lesson-${lesson.id}`,async()=>{
     const selector='.lc-root .lc-article';await go('#/learning?lesson='+lesson.id,selector);await page.locator('.lc-root h1').filter({hasText:lesson.title[lang==='en'?1:0]}).waitFor();
     assert.equal(await page.locator('[data-feedback]:visible').count(),0);await capture(`lesson-${lesson.id}-unanswered`,'.lc-root');

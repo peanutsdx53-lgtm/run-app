@@ -11,8 +11,8 @@ const raw=readFileSync(new URL('../app.js',import.meta.url),'utf8');
 const categories=[...raw.matchAll(/\{id:"(0[1-7])",name:"([^"]+)",color:[^\n]+?topics:\[(.*?)\]\}/g)].map(m=>({id:m[1],name:m[2],topics:[...m[3].matchAll(/"([^"]+)"/g)].map(x=>x[1])}));
 const storage=()=>{const m=new Map();return{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}};
 const ctx={categories,draft:{},conditions:{entries:[]},manualRuns:{ok:true,records:[]}};
-test('all 27 Explore topics have one optional note action and one genuine consultation link',()=>{
- assert.equal(Object.keys(CONTENT).length,27);
+test('all 28 Explore topics have one optional note action and one genuine consultation link',()=>{
+ assert.equal(Object.keys(CONTENT).length,28);
  for(const id of Object.keys(CONTENT))for(const lang of ['ja','en']){
   const html=markup(id,{},lang);
   assert.equal((html.match(/data-ex-consultation href="#\/consultation\?from=explore"/g)||[]).length,1,id);

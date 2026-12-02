@@ -11,8 +11,8 @@ test('runtime dictionary observations preserve overlapping dictionary membership
 });
 
 test('direct localized content observation keys cover every adopted title and question, separately from legacy dictionary keys',()=>{
- assert.equal(directKeys.inquiry.length,54);
- assert.equal(directKeys.learning.length,34);
+ assert.equal(directKeys.inquiry.length,56);
+ assert.equal(directKeys.learning.length,42);
  for(const scope of ['inquiry','learning']){
   assert.ok(directKeys[scope].every(x=>typeof x==='string'&&x.trim()&&!/[ぁ-ゟァ-ヿ一-龯]/.test(x)),scope);
   const key=directKeys[scope][0];

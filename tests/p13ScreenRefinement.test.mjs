@@ -7,7 +7,7 @@ import {markup} from './learningCurrentContract.mjs';
 import {LESSON_CONTENT} from '../ui/learningContent.js';
 import {inquiryHref,parseInquiryRoute} from '../ui/inquiryIntegration.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const cacheVersion='20261202-atlas-dark-v1';
+const cacheVersion='20261202-environment-v2';
 
 test('P13 history help is right-aligned and GPS content is a single compact disclosure',()=>{
  const app=read('app.js'),hist=HISTORY_STYLES;
@@ -43,7 +43,7 @@ test('P13 transient learning entry preserves record fields and current review',(
 });
 
 test('P13 version and mobile style are cached with the active application',()=>{
- const version='20261202-atlas-dark-v1',pwaVersion='20261202-atlas-dark-v1',presentationVersion='20261110-p14-visual-v4-daily',previous='20261110-p13-compact-v1',index=read('index.html'),sw=read('sw.js'),app=read('app.js'),css=read('ui/screenRefinementP13.css');
+ const version='20261202-environment-v2',pwaVersion='20261202-environment-v2',presentationVersion='20261110-p14-visual-v4-daily',previous='20261110-p13-compact-v1',index=read('index.html'),sw=read('sw.js'),app=read('app.js'),css=read('ui/screenRefinementP13.css');
  assert.ok(index.includes('app.js?v='+version));
  assert.ok(index.includes('pwa.js?v='+pwaVersion));
  assert.ok(index.includes('ui/screenCoherenceP14.css?v='+presentationVersion));

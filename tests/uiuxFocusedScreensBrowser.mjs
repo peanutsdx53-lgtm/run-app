@@ -151,7 +151,7 @@ try{
    }
    await page.goto(origin+'/#/learning',{waitUntil:'networkidle'});
    const learning=page.locator('#learning-root .lc-catalog');await learning.waitFor();
-   assert.equal(await learning.locator('.lc-category').count(),5,'five adopted lesson families');assert.equal(await learning.locator('[data-lc-open]').count(),17,'all adopted lessons remain');for(const id of ['pace-basics','running-motion-basics','effort-fatigue-recovery','record-origin-missing'])assert.equal(await learning.locator('[data-lc-open="'+id+'"]').count(),1,'existing core lesson retained');
+   assert.equal(await learning.locator('.lc-category').count(),5,'five adopted lesson families');assert.equal(await learning.locator('[data-lc-open]').count(),21,'all adopted lessons remain');for(const id of ['pace-basics','running-motion-basics','effort-fatigue-recovery','record-origin-missing'])assert.equal(await learning.locator('[data-lc-open="'+id+'"]').count(),1,'existing core lesson retained');
    await capture(page,'learning',lang,width);
    if(width===390){
     await page.goto(origin+'/#/learning?lesson=pace-basics',{waitUntil:'networkidle'});

@@ -20,6 +20,16 @@
 | `styles.css` 内の背景・風景 | CSS gradients / `clip-path` の装飾 | コードで作成した単純な幾何学的背景。外部素材なし | 一時装飾。作者のイラスト採用時に置き換え可能 |
 | その他のカード・レーダー・折れ線グラフ | JS/SVG/CSSによるUI | すべて表示用コード | ユーザーデータに連動するときに科学的出力を検証 |
 
+
+## 2026-12-02 走行環境の写真（非商用研究・公開配布候補）
+
+- `assets/environment/01_surface_asphalt.jpg` — Kurt Kaiser, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), [原本ページ](https://commons.wikimedia.org/wiki/File:Asphalt_road_texture.jpg)。利用条件確認 2026-12-02。幅800pxに縮小、JPEG再圧縮、内容改変なし。写真は見える環境特徴の例。
+- `assets/environment/02_surface_packed_gravel.jpg` — Mateusz Konieczny, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), [原本ページ](https://commons.wikimedia.org/wiki/File:Gravel_road_with_gravel_beaten_into_dirt.jpg)。利用条件確認 2026-12-02。幅800pxに縮小、JPEG再圧縮、内容改変なし。写真は見える環境特徴の例。
+- `assets/environment/03_surface_wet_cracks.jpg` — W.carter, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), [原本ページ](https://commons.wikimedia.org/wiki/File:Cracked_asphalt_after_rain_at_blue_hour.jpg)。利用条件確認 2026-12-02。幅800pxに縮小、JPEG再圧縮、内容改変なし。写真は見える環境特徴の例。
+- `assets/environment/04_weather_sun_and_shade.jpg` — BVBurton, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [原本ページ](https://commons.wikimedia.org/wiki/File:Daylight_through_forest_001.jpg)。利用条件確認 2026-12-02。幅800pxに縮小、JPEG再圧縮、内容改変なし。写真は見える環境特徴の例。
+
+`assets/environment/ATTRIBUTION.json` に元ファイルと加工後のSHA-256、サイズ、出典・ライセンス、日英の代替説明を記録。CC BY-SA画像は同じライセンスを保持。探究では既存の外部遷移を行わない方針に沿ってURLを文字で表示、学習では出典リンクを掲載。
+
 ## 外部素材を追加する前のチェックリスト
 - [ ] 作者／配布元・公開元のURLと素材名を記録した
 - [ ] ライセンス本文を確認し、利用日とバージョンを記録した

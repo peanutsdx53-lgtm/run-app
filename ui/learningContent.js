@@ -123,8 +123,8 @@ export const LESSON_CONTENT=freeze([
       "If 6 km and 33 minutes are entered, 5:30/km is calculated. A fatigue response of 0 is valid; unanswered means no value, read failure means the state is unknown, and out-of-range non-calculation is different again."
     ],
     "limit": [
-      "出所は正確さの保証ではありません。基準100は正常・安全・本人の負荷ではありません。前後の回答区分は実際の回答時刻を保証しません。",
-      "Origin does not guarantee accuracy. Reference 100 is not normality, safety or personal load. Before/after response categories do not prove actual response times."
+      "情報の出所と記録方法を確かめましょう。文献参考値は研究条件を基準とした値で、正常・安全の基準や本人の身体負荷を示すものではありません。前後の回答区分と実際の回答時刻は区別します。",
+      "Check the origin and recording method of each value. Literature reference values use a study condition as a baseline; they do not indicate normality, safety or personal load. Distinguish before/after response categories from actual response times."
     ],
     "sources": [
       "A",
@@ -1092,8 +1092,8 @@ export const LESSON_CONTENT=freeze([
       "Acceleration is how rapidly velocity changes; ground reaction force is the ground pushing on the body; loading rate describes how quickly force increases; contact time is the time the foot touches the ground."
     ],
     "limit": [
-      "硬さの測定法や靴が研究で異なり、床反力と足底圧を統合した分析です。明確な差なしは同じという証明ではなく、路面の安全順位や個人の傷害は分かりません。",
-      "Hardness measurement methods and shoes varied; the synthesis pooled ground reaction force and plantar pressure. No clear difference does not prove equality or rank surface safety or individual injury."
+      "対象は走歴1年以上の健康な成人です。硬さの測定法や靴は研究ごとに異なり、床反力と足底圧を標準化して統合しています。荷重率と接地時間の結果にも研究間のばらつきがあります。路面の安全順位や個人の傷害を示す結果ではありません。",
+      "Participants were healthy adults with at least one year of running experience. Surface hardness measurements and shoes varied; the synthesis standardized and pooled ground reaction force and plantar pressure. Loading rate and contact time findings also varied across studies. These findings do not rank surface safety or predict individual injury."
     ],
     "sources": [
       "M"
@@ -1508,8 +1508,473 @@ export const LESSON_CONTENT=freeze([
       "What should you check before, during and after exercise?"
     ]
   }
+,
+
+  {
+    "id": "distance-patterns",
+    "group": 0,
+    "title": [
+      "走行距離の増え方",
+      "How running distance changes"
+    ],
+    "goal": [
+      "週間距離と一回の距離を別々に見る",
+      "Consider weekly distance and distance per run separately"
+    ],
+    "question": [
+      "合計が同じでも、一回の距離は違う？",
+      "Can individual run distances differ when totals match?"
+    ],
+    "concept": [
+      "一週間の合計距離に加え、一回にどのくらい走ったか、最近経験した距離との違いにも注目しましょう。",
+      "Alongside weekly distance, consider the distance of each run and how it differs from recent experience."
+    ],
+    "example": [
+      "仮想例：3kmを4回走る場合と4km、8kmを走る場合は、どちらも合計12kmですが、最長の距離は異なります。最近30日間の最長が4.5kmなら、6kmは1.5km長い走りです。",
+      "Example: four 3 km runs and a 4 km plus an 8 km run both total 12 km, but their longest runs differ. If the longest in the past 30 days was 4.5 km, a 6 km run is 1.5 km longer."
+    ],
+    "limit": [
+      "成人5,205人の観察研究では最近30日の最長セッションに対する単回距離の増加と傷害発生率との関連が報告されました。初心者限定ではなく、個人の安全な距離や因果関係は示しません。研究は15分未満の中断を結合したセッションを使用しています。",
+      "An observational study of 5,205 adults reported an association between single-session distance increases relative to the longest session in the preceding 30 days and injury rates. It was not restricted to beginners and does not establish causation or an individual safe distance. The study combined sessions separated by less than 15 minutes."
+    ],
+    "sources": [
+      "A",
+      "DIST"
+    ],
+    "topic": "saved-comparison",
+    "practice": {
+      "prompt": [
+        "どちらの配分も合計12km。最長の一回は？",
+        "Both schedules total 12 km. Which has the longer individual run?"
+      ],
+      "choices": [
+        [
+          "3kmを4回",
+          "Four 3 km runs"
+        ],
+        [
+          "4kmと8km",
+          "4 km and 8 km"
+        ],
+        [
+          "同じ",
+          "The same"
+        ]
+      ],
+      "correct": 1,
+      "reasons": [
+        [
+          "最長は3kmです。",
+          "The longest is 3 km."
+        ],
+        [
+          "最長は8kmです。",
+          "The longest is 8 km."
+        ],
+        [
+          "合計が同じでも最長は異なります。",
+          "Equal totals can have different longest runs."
+        ]
+      ]
+    },
+    "review": {
+      "prompt": [
+        "以前より長く走った記録から、次に何を考える？",
+        "What could you consider after recording a longer run?"
+      ],
+      "choices": [
+        [
+          "安全だったと決める",
+          "Conclude it was safe"
+        ],
+        [
+          "走った感覚や条件も振り返る",
+          "Reflect on sensations and conditions too"
+        ],
+        [
+          "必ず能力が上がったと判断する",
+          "Conclude ability always improved"
+        ]
+      ],
+      "correct": 1,
+      "reasons": [
+        [
+          "距離だけで安全性は判断できません。",
+          "Distance alone does not establish safety."
+        ],
+        [
+          "記録と経験を照らし合わせる手掛かりになります。",
+          "It helps connect records and experience."
+        ],
+        [
+          "距離の差には走り方や条件も関わります。",
+          "Pacing and conditions also matter."
+        ]
+      ]
+    }
+  },
+  {
+    "id": "perceived-intensity",
+    "group": 0,
+    "title": [
+      "ペースと運動強度",
+      "Pace and exercise intensity"
+    ],
+    "goal": [
+      "相対的な運動のきつさを理解する",
+      "Understand relative exercise intensity"
+    ],
+    "question": [
+      "同じペースでも、きつさは違う？",
+      "Can the same pace feel different?"
+    ],
+    "concept": [
+      "同じ速さでも体力や走行条件によって、運動がどれほど大変に感じられるかは異なります。会話の余裕は相対的な運動強度を考える手掛かりです。",
+      "At the same speed, how demanding exercise feels varies with fitness and conditions. Ease of conversation can help interpret relative exercise intensity."
+    ],
+    "example": [
+      "仮想例：同じ6分/kmで、Aは会話できるが歌う余裕がなく、Bは数語ごとに息継ぎが必要でした。一般的な会話の目安では、それぞれ中強度、高強度の例です。",
+      "Example: at 6 min/km, A can talk but cannot sing; B needs to pause for breath after a few words. General talk-test guidance illustrates moderate and vigorous intensity respectively."
+    ],
+    "limit": [
+      "会話の目安は一般的な知識です。運動中に無理に話したり歌ったりする必要はありません。疲労感の数値や安全性に換算しません。",
+      "The talk test is general guidance. There is no need to force talking or singing during exercise. It does not convert to fatigue scores or safety judgments."
+    ],
+    "sources": [
+      "INTENSITY"
+    ],
+    "topic": "running-effort",
+    "practice": {
+      "prompt": [
+        "同じ6分/kmで、Aは会話でき、Bは数語で息継ぎ。何が違う？",
+        "At 6 min/km, A can talk; B pauses after a few words. What differs?"
+      ],
+      "choices": [
+        [
+          "平均ペース",
+          "Average pace"
+        ],
+        [
+          "会話の余裕",
+          "Ease of conversation"
+        ],
+        [
+          "必ず走行距離",
+          "Always distance"
+        ]
+      ],
+      "correct": 1,
+      "reasons": [
+        [
+          "ペースは同じです。",
+          "Pace is the same."
+        ],
+        [
+          "運動のきつさを考える手掛かりです。",
+          "This is a clue to exertion."
+        ],
+        [
+          "距離は示されていません。",
+          "Distance is unspecified."
+        ]
+      ]
+    },
+    "review": {
+      "prompt": [
+        "運動中の会話の余裕から分かることは？",
+        "What can ease of conversation tell you?"
+      ],
+      "choices": [
+        [
+          "きつさを考える手掛かり",
+          "A clue to exertion"
+        ],
+        [
+          "疲労感の点数",
+          "A fatigue score"
+        ],
+        [
+          "運動が安全という保証",
+          "A guarantee of safety"
+        ]
+      ],
+      "correct": 0,
+      "reasons": [
+        [
+          "相対的な強度の一般的な手掛かりです。",
+          "It is a general clue to relative intensity."
+        ],
+        [
+          "疲労感は別の感覚です。",
+          "Fatigue is a separate sensation."
+        ],
+        [
+          "症状や環境にも注意が必要です。",
+          "Symptoms and conditions also matter."
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fueling-basics",
+    "group": 4,
+    "title": [
+      "走る時間と補給",
+      "Running duration and fuelling"
+    ],
+    "goal": [
+      "糖質と水分の役割、補給機会を考える",
+      "Distinguish carbohydrate, fluids and opportunities to refuel"
+    ],
+    "question": [
+      "走る時間や環境で補給の考え方は変わる？",
+      "How do duration and conditions affect fuelling considerations?"
+    ],
+    "concept": [
+      "身体は糖質や脂質をエネルギー源として使います。長い持久的運動では途中で糖質を補うことも選択肢です。水分補給には汗などで失われる水分を補う役割があります。",
+      "The body uses carbohydrate and fat for energy. During prolonged endurance exercise, consuming carbohydrate along the way is an option. Drinking replaces fluids lost through sweat and other processes."
+    ],
+    "example": [
+      "25分の軽い走りと100分の持久的な走りでは補給を考える視点が異なります。同じ60分でも、暑さや給水できる場所に違いがあれば、準備を考える手掛かりになります。",
+      "A light 25-minute run and a prolonged 100-minute run involve different fuelling considerations. Even for 60 minutes, heat and access to drinks can affect preparation."
+    ],
+    "limit": [
+      "競技者向け補給資料の一般的な説明です。個人の必要量は発汗や体調などで変わります。水分の不足にも過剰摂取にも注意し、体調に異変があれば中止を優先します。",
+      "This is general information from guidance for athletes. Individual needs depend on sweating, condition and other factors. Avoid both insufficient and excessive drinking, and stop if unusual symptoms occur."
+    ],
+    "sources": [
+      "FUEL",
+      "FLUID",
+      "Q"
+    ],
+    "topic": "life-food",
+    "practice": {
+      "prompt": [
+        "水分補給と糖質補給の役割は？",
+        "What are the roles of fluids and carbohydrate?"
+      ],
+      "choices": [
+        [
+          "同じ役割だけ",
+          "Exactly the same role"
+        ],
+        [
+          "失われる水分とエネルギーをそれぞれ考える",
+          "Consider fluid replacement and energy separately"
+        ],
+        [
+          "水分は多いほどよい",
+          "More fluid is always better"
+        ]
+      ],
+      "correct": 1,
+      "reasons": [
+        [
+          "役割を分けて考えましょう。",
+          "Consider the roles separately."
+        ],
+        [
+          "水分補給とエネルギー補給を区別できます。",
+          "This distinguishes fluid replacement from energy intake."
+        ],
+        [
+          "過剰な水分摂取にも注意が必要です。",
+          "Excessive fluid intake can also be harmful."
+        ]
+      ]
+    },
+    "review": {
+      "prompt": [
+        "同じ60分、暑く給水場所の少ない道なら？",
+        "For the same 60 minutes on a hot route with few water stops?"
+      ],
+      "choices": [
+        [
+          "時間が同じなら準備も同じ",
+          "Prepare identically because the time is the same"
+        ],
+        [
+          "暑さと給水場所、途中で切り上げる方法を確認",
+          "Check heat, drink access and ways to stop early"
+        ],
+        [
+          "できるだけ多く飲めば安心",
+          "Drink as much as possible"
+        ]
+      ],
+      "correct": 1,
+      "reasons": [
+        [
+          "時間以外の条件も関わります。",
+          "Conditions beyond duration matter."
+        ],
+        [
+          "環境と行動の選択肢を確認できます。",
+          "This considers conditions and available actions."
+        ],
+        [
+          "過剰摂取にも注意します。",
+          "Avoid excessive drinking too."
+        ]
+      ]
+    }
+  },
+  {
+    "id": "conditioning",
+    "group": 1,
+    "title": [
+      "ランニングを支える身体づくり",
+      "Conditioning to support running"
+    ],
+    "goal": [
+      "補助運動の目的と研究プログラムの違いを知る",
+      "Understand exercise purposes and study programmes"
+    ],
+    "question": [
+      "走る動きと、身体づくりはどう関わる？",
+      "How can conditioning relate to running movement?"
+    ],
+    "concept": [
+      "走るときは脚を動かしながら身体を支えます。体幹を支える運動や、股関節周囲を動かす運動は身体づくりの選択肢です。",
+      "Running involves supporting the body while moving the legs. Trunk-support exercises and exercises involving the hip region are conditioning options."
+    ],
+    "example": [
+      "初心者を対象とした24週間の研究では共通の走行プログラムに、股関節・体幹、足首・足部、静的ストレッチの各プログラムを組み合わせて比較しました。股関節・体幹群では静的ストレッチ群より下肢の障害の発生しやすさを表す研究指標が低くなりました。足首・足部群では同様の低下が確認されませんでした。",
+      "A 24-week study of novice runners compared hip/core, ankle/foot and static stretching programmes alongside a common running programme. The study measure of lower-limb injury occurrence (hazard) was lower in the hip/core group than in the static stretching group. The ankle/foot group did not show the same reduction."
+    ],
+    "limit": [
+      "理学療法士が指導した複数の運動を組み合わせた研究です。個々の種目の効果、予防の仕組み、個人に適した強度・回数は確定していません。運動介入全般のレビューでも明確な予防効果は確認されていません。2026年の関連研究（178人の分析）では、走行動作・筋力の臨床的に意味のある改善は確認されませんでした。",
+      "The study involved a combination of exercises supervised by physiotherapists. Effects of individual exercises, mechanisms and suitable personal doses are not established. A review of exercise interventions overall did not establish a clear preventive effect. A related 2026 analysis of 178 participants did not find clinically meaningful changes in running mechanics or strength."
+    ],
+    "sources": [
+      "COND",
+      "CONDREVIEW",
+      "CONDMOTION"
+    ],
+    "topic": "body-movement",
+    "practice": {
+      "prompt": [
+        "体幹を支える運動の目的として適切なのは？",
+        "Which is an appropriate purpose of a trunk-support exercise?"
+      ],
+      "choices": [
+        [
+          "身体を支える働きに取り組む",
+          "Work on supporting the body"
+        ],
+        [
+          "必ず速くなる",
+          "Always run faster"
+        ],
+        [
+          "痛みを診断する",
+          "Diagnose pain"
+        ]
+      ],
+      "correct": 0,
+      "reasons": [
+        [
+          "身体づくりの一つの目的です。",
+          "This is one conditioning purpose."
+        ],
+        [
+          "速さの向上を保証するものではありません。",
+          "It does not guarantee faster running."
+        ],
+        [
+          "診断のための運動ではありません。",
+          "It is not a diagnostic exercise."
+        ]
+      ]
+    },
+    "review": {
+      "prompt": [
+        "複数の運動の研究で良い結果が得られたとき、何を読み取る？",
+        "What can you interpret from favourable results for a multi-exercise programme?"
+      ],
+      "choices": [
+        [
+          "一種目だけで予防できる",
+          "One exercise alone prevents injury"
+        ],
+        [
+          "研究で比較した組み合わせの結果",
+          "The outcome of the studied combination"
+        ],
+        [
+          "全員に同じ回数が適する",
+          "The same repetitions suit everyone"
+        ]
+      ],
+      "correct": 1,
+      "reasons": [
+        [
+          "個別種目の効果は分けて確認されていません。",
+          "Individual effects were not isolated."
+        ],
+        [
+          "研究の条件と組み合わせを確認します。",
+          "Consider the study conditions and combination."
+        ],
+        [
+          "個人への処方は別の判断です。",
+          "Personal prescription is a separate decision."
+        ]
+      ]
+    }
+  }
+
 ]);
 export const LESSON_SOURCES=freeze({
+
+  "DIST": [
+    [
+      "Schuster Brandt Frandsenら（2025）観察研究、5,205名。",
+      "Schuster Brandt Frandsen et al. (2025), observational study, 5,205 adults."
+    ],
+    "https://doi.org/10.1136/bjsports-2024-109380"
+  ],
+  "INTENSITY": [
+    [
+      "CDC 運動強度の測り方（会話の目安）。",
+      "CDC, Measuring Physical Activity Intensity (talk test)."
+    ],
+    "https://www.cdc.gov/physical-activity-basics/measuring/"
+  ],
+  "FUEL": [
+    [
+      "Australian Institute of Sport、Sports drinks、表1。",
+      "Australian Institute of Sport, Sports drinks, Table 1."
+    ],
+    "https://www.ausport.gov.au/ais/nutrition/supplements/group_a/sports-foods2/sports-drink"
+  ],
+  "FLUID": [
+    [
+      "McDermottら（2017）NATA水分補給声明。",
+      "McDermott et al. (2017), NATA fluid replacement position statement."
+    ],
+    "https://pubmed.ncbi.nlm.nih.gov/28985128/"
+  ],
+  "COND": [
+    [
+      "Leppänenら（2024）Run RCT、24週間。",
+      "Leppänen et al. (2024), Run RCT, 24 weeks."
+    ],
+    "https://pubmed.ncbi.nlm.nih.gov/38724071/",
+    "https://ukkinstituutti.fi/en/aineistot/the-runrct-hip-and-core-program/"
+  ],
+  "CONDMOTION": [
+    ["Jarskeら（2026）走行動作・筋力の関連研究、公開抄録。","Jarske et al. (2026), related analysis of running kinematics and strength; published abstract."],
+    "https://doi.org/10.1016/j.gaitpost.2026.110174"
+  ],
+  "CONDREVIEW": [
+    [
+      "Wuら（2024）運動介入のレビュー。",
+      "Wu et al. (2024), review of exercise interventions."
+    ],
+    "https://link.springer.com/article/10.1007/s40279-024-01993-7"
+  ]
+,
   "A": [
     [
       "算術・説明用の仮想例",
@@ -1591,16 +2056,19 @@ export const LESSON_SOURCES=freeze({
   ],
   "H": [
     [
-      "環境省「暑さ指数について学ぼう」および熱中症予防情報。",
-      "Ministry of the Environment, WBGT and heat illness prevention information."
+      "環境省「暑さ指数」・日本スポーツ協会「熱中症予防運動指針」。",
+      "Ministry of the Environment, WBGT; JSPO exercise guidelines for heat illness prevention."
     ],
-    "https://www.wbgt.env.go.jp/wbgt_lp.php"
+    "https://www.wbgt.env.go.jp/wbgt_lp.php",
+    "https://www.japan-sports.or.jp/medicine/heatstroke/tabid922.html",
+    "https://www.wbgt.env.go.jp/wbgt.php"
   ],
   "Q": [
     [
-      "厚労省「身体活動・運動を安全に行うためのポイント」2024-03-19更新。",
-      "MHLW, points for safe physical activity and exercise, updated 2024-03-19."
+      "厚労省「身体活動・運動を安全に行うためのポイント」・「こんな時は迷わず119へ」。",
+      "MHLW, safe physical activity and exercise; when to call emergency services."
     ],
-    "https://kennet.mhlw.go.jp/information/information/exercise/s-00-008.html"
+    "https://kennet.mhlw.go.jp/information/information/exercise/s-00-008.html",
+    "https://kakarikata.mhlw.go.jp/kakaritsuke/urgency.html"
   ]
 });

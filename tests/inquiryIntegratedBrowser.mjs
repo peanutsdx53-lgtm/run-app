@@ -84,7 +84,7 @@ try{
   await page.goto(base+'#/learning',{waitUntil:'networkidle'});await page.locator('.lc-root').waitFor();
   if(lang==='en'&&await page.locator('.lc-root').getAttribute('lang')!=='en'){await go('#/settings','[data-settings-v2]');const languageButton=page.locator('[data-settings-language=en]');await languageButton.locator('xpath=ancestor::details').evaluate(el=>{el.open=true});await languageButton.click();await page.waitForFunction(()=>document.documentElement.lang==='en');await go('#/learning','.lc-root');}
   assert.equal(await page.locator('.lc-root').getAttribute('lang'),lang);
-  assert.equal(await page.locator('[data-lc-open]').count(),17);assert.equal((await canonical()).count,0);
+  assert.equal(await page.locator('[data-lc-open]').count(),21);assert.equal((await canonical()).count,0);
   await page.locator('[data-lc-open="pace-basics"]').click();await page.locator('.atlas-chapters [data-lc-chapter="1"]').click();await page.locator('[data-lc-answer="practice"]').first().click();assert.equal((await canonical()).count,0);assert.deepEqual(await notes(),[]);
   const first=await save('2026-10-18',5,0),second=await save('2026-10-21',4,null),raw=(await canonical()).raw;
   await go('#/result?record='+encodeURIComponent(first)+'&view=compare','.rv4-grid');
@@ -198,7 +198,7 @@ try{
   assert.equal(await page.locator('dialog [data-run-index]').count(),1,'GPS excluded from manual pair');
   await page.locator('dialog [data-close]').click();
   await go(await href('practice-during',first),topic('practice-during'));
-  await page.locator('.xc-evidence [data-xc-action="record"]').click();
+  await page.locator('.xc-record-context [data-xc-action="record"]').click();
   await extra('record-picker','dialog [data-run-index]');await page.locator('dialog [data-run-index]').filter({hasText:'2026-10-25'}).click();
   await page.waitForFunction(id=>new URLSearchParams(location.hash.split('?')[1]).get('record')===id,gps.id);
   await page.waitForFunction(()=>document.querySelector('.xc-record-context')?.textContent.includes('2026-10-25'));

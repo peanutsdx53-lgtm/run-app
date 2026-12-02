@@ -1,5 +1,6 @@
 // Stable category/topic identities used by routes and stored notes. No view dependencies.
 export const EXPLORE_LEGACY={
+ "01|走っている間のきつさ": {"id":"running-effort","main":"A1","default":false},
  "01|距離・時間・ペース": {
   "id": "distance-time-pace",
   "main": "A1",

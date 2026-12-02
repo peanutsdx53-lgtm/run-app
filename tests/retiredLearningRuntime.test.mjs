@@ -19,7 +19,7 @@ test('retired learning view files have no production path or precache reference'
  for(const f of ['learningContent.js','learningContentView.js','learningContentView.css'])assert.ok(assets.includes('./ui/'+f));
  assert.match(read('app.js'),/inquiryIntegration\.mountLearn\(/);
  assert.match(read('index.html'),/ui\/learningContentView\.css/);
- assert.equal(LESSON_CONTENT.length,17);
+ assert.equal(LESSON_CONTENT.length,21);
  for(const p of paths.filter(p=>/\.css$/.test(p)))assert.doesNotMatch(readFileSync(p,'utf8'),/\.(?:lr|lm|lf|lo)-[a-z]/,p+' contains retired learning CSS');
  assert.doesNotMatch(read('ui/englishUi.js'),/translateLessonComposite/);
 });

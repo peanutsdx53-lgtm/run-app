@@ -7,7 +7,7 @@ import {inquiryHref,parseInquiryRoute} from '../ui/inquiryIntegration.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('P5 source gates: learning, nav and scientific provenance preserved',()=>{
  const app=read('app.js'),css=read('styles.css'),learnCSS=read('ui/learningContentView.css'),unified=read('ui/unifiedLearningShell.css'),explore=read('ui/explorationContentView.js');
- const learning=markup(null);assert.equal((learning.match(/class="lc-panel lc-category"/g)||[]).length,5);assert.equal(LESSON_CONTENT.length,17);assert.equal((learning.match(/data-lc-open=/g)||[]).length,17);assert.doesNotMatch(learning,/RUNLOAD LEARNING|内部審査候補|原著・教材確認中|RunLoad独自/);assert.match(learning,/学習の目的と使い方/);
+ const learning=markup(null);assert.equal((learning.match(/class="lc-panel lc-category"/g)||[]).length,5);assert.equal(LESSON_CONTENT.length,21);assert.equal((learning.match(/data-lc-open=/g)||[]).length,21);assert.doesNotMatch(learning,/RUNLOAD LEARNING|内部審査候補|原著・教材確認中|RunLoad独自/);assert.match(learning,/学習の目的と使い方/);
  for(const id of ['pace-basics','running-motion-basics','effort-fatigue-recovery','record-origin-missing'])assert.ok(learning.includes('data-lc-open="'+id+'"'));
  for(const x of LESSON_CONTENT)assert.equal(parseInquiryRoute(inquiryHref(null,x.topic,{entry:'learning'})).ref,null);
  assert.match(app,/const mobileNav=\[\["home".*\["record-start".*\["history".*\["exploration-tree".*\["settings"/);
