@@ -77,7 +77,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
     import("./ui/annotationEditor.js?v=20261202.2.36"),
     import("./ui/dataManagementUi.js?v=20261202.2"),
     import("./ui/firstUseExperience.js?v=20261202.2.30"),
-    import("./ui/legalDocuments.js?v=20261202.2"),
+    import("./ui/legalDocuments.js?v=20261203.2"),
     import("./ui/consultationExperience.js?v=20261202.2.37"),
     import("./ui/inquiryNotes.js"),
     import("./ui/interpretationRules.js?v=20261202.2.30"),
