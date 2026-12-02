@@ -97,7 +97,7 @@
 
 /* Match Home's existing frame, card relief and shared primary-action roles.
    Keep reading surfaces opaque; decorate only raised cards so text contrast is bounded. */
-.app-shell:has(.xc-root,.lc-root) .main-frame{background:radial-gradient(ellipse at 90% 0%,#256072 0%,transparent 42%),linear-gradient(145deg,#091824,#0d2634 50%,#091620)}
+.app-shell:has(.xc-root,.lc-root) .main-frame{background:radial-gradient(ellipse at 90% 0%,#256072 0%,transparent 42%),linear-gradient(145deg,#091824,#0d2634 50%,#091620) #061725}
 :is(.xc-root,.lc-root):is(.atlas-index,.atlas-detail){border:1px solid var(--atlas-line);border-radius:19px;box-shadow:var(--atlas-depth);background:var(--atlas-base)}
 :is(.atlas-index,.atlas-detail) :is(.atlas-context,.atlas-learning-feature,.atlas-figure,.xc-panel,.lc-panel):not(.xc-group,.lc-category){border-radius:15px;background-image:var(--atlas-texture);box-shadow:var(--atlas-depth)}
 /* Preserve transparent figure wrappers and index layout, not nested card decoration. */
@@ -126,7 +126,7 @@
 .atlas-detail .atlas-figure svg [fill="#14675e"]{fill:var(--atlas-accent)}
 .atlas-detail .atlas-figure svg :is([stroke="#366e64"],[stroke="#657d6e"]){stroke:var(--atlas-accent)}
 /* Same frame as Home, with selectors matching the actual route containers. */
-#app .app-shell:has(.xc-root,.lc-root) .main-frame{min-height:100vh;background:radial-gradient(ellipse at 90% 0%,#256072 0%,transparent 42%),linear-gradient(145deg,#091824,#0d2634 50%,#091620)}
+#app .app-shell:has(.xc-root,.lc-root) .main-frame{min-height:100vh;background:radial-gradient(ellipse at 90% 0%,#256072 0%,transparent 42%),linear-gradient(145deg,#091824,#0d2634 50%,#091620) #061725}
 #app .app-shell:has(.xc-root,.lc-root) .main-content{background:transparent;color:#f1f9fc}
 /* Text-scaled minimums: do not let the field name collapse to a single letter.
    Use actual flex wrapping rather than depending only on viewport width. */
