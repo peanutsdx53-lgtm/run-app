@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import {markup} from './learningCurrentContract.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const cacheVersion='20261202-atlas-dark-v1';
+const cacheVersion='20261202-atlas-review-v1';
 
 test('P12: Home guide, learning header, History and Exploration controls preserve behavior',()=>{
  const home=read('app.js');
@@ -15,13 +15,13 @@ test('P12: Home guide, learning header, History and Exploration controls preserv
  assert.match(read('ui/historyExperience.js'),/hx-screen-help rl-screen-help/);
  const exploration=read('ui/explorationContentView.js');
  assert.match(exploration,/xc-reflect/);
- assert.match(exploration,/ふり返りノート/);
+ assert.match(exploration,/保存したメモ/);assert.doesNotMatch(exploration,/ふり返りノート/);assert.match(exploration,/data-xc-action="memories"/);
  assert.doesNotMatch(exploration,/あとから画面上部の「ふり返り」/);
 });
 
 test('P12: newest stylesheet, module imports and PWA precache share one release version',()=>{
  const html=read('index.html'),sw=read('sw.js'),css=read('ui/screenCoherenceP12.css'),app=read('app.js');
- const version='20261202-atlas-dark-v1',pwaVersion='20261202-atlas-dark-v1',presentationVersion='20261110-p14-visual-v4-daily';
+ const version='20261202-atlas-review-v1',pwaVersion='20261202-atlas-review-v1',presentationVersion='20261110-p14-visual-v4-daily';
  const previous='20261110-p12-card-help-v1';
  assert.ok(html.indexOf('unifiedLearningShell.css')<html.indexOf('screenCoherenceP12.css'));
  assert.ok(html.indexOf('screenCoherenceP12.css')<html.indexOf('screenRefinementP13.css'));

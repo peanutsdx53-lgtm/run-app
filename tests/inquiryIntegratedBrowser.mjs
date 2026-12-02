@@ -198,7 +198,7 @@ try{
   assert.equal(await page.locator('dialog [data-run-index]').count(),1,'GPS excluded from manual pair');
   await page.locator('dialog [data-close]').click();
   await go(await href('practice-during',first),topic('practice-during'));
-  await page.locator('.xc-evidence [data-xc-action="record"]').click();
+  await page.locator('.xc-record-context [data-xc-action="record"]').click();
   await extra('record-picker','dialog [data-run-index]');await page.locator('dialog [data-run-index]').filter({hasText:'2026-10-25'}).click();
   await page.waitForFunction(id=>new URLSearchParams(location.hash.split('?')[1]).get('record')===id,gps.id);
   await page.waitForFunction(()=>document.querySelector('.xc-record-context')?.textContent.includes('2026-10-25'));

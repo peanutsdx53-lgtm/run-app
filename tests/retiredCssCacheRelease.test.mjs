@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('retired CSS release activates a fresh cache, keeps unrelated caches and matches page release',async()=>{
  const source=read('sw.js'),html=read('index.html');
- const release='20261202-atlas-dark-v1',current='running-app-ui-shell-'+release,previous='runload-ui-next-shell-20261128-previous';
+ const release='20261202-atlas-review-v1',current='running-app-ui-shell-'+release,previous='runload-ui-next-shell-20261128-previous';
  assert.equal(source.match(/const CACHE="([^"]+)"/)[1],current);
  assert.match(html,new RegExp('pwa\\.js\\?v='+release+'"'));
  assert.doesNotMatch(html,/(?:interpretationExperience|resultExperience)\\.css/);

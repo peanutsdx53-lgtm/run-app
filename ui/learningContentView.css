@@ -74,3 +74,10 @@
 /* Text placed on filled marks has its own on-mark ink, not the canvas ink. */
 [data-atlas-lesson-figure="sole-force"] .lc-worked-svg text[fill="#fff"]{fill:var(--atlas-on-action)}
 .lc-root.atlas-detail .lc-interaction svg:has(path[fill="#c99570"]) text{fill:#052939}
+
+/* Horizontal chapter rail, not a row of primary action buttons. */
+.lc-root.atlas-detail .atlas-chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0;background:transparent;border-bottom:1px solid var(--atlas-line)}
+.lc-root.atlas-detail .atlas-chapters button,.lc-root.atlas-detail .atlas-chapters button[aria-pressed=true]{border:0;border-radius:0;box-shadow:none;min-width:0;min-height:44px;padding:.65rem .2rem;background:transparent;color:var(--atlas-muted);-webkit-text-fill-color:var(--atlas-muted);border-bottom:3px solid transparent;font-size:.94rem;white-space:normal;overflow-wrap:anywhere}
+.lc-root.atlas-detail .atlas-chapters button[aria-pressed=true]{color:var(--atlas-ink);-webkit-text-fill-color:var(--atlas-ink);border-bottom-color:var(--atlas-action);font-weight:800}
+.lc-root.atlas-detail .atlas-chapters button:focus-visible{outline-offset:-3px}
+@container(max-width:12rem){.lc-root.atlas-detail .atlas-chapters{grid-template-columns:repeat(3,minmax(0,1fr))}.lc-root.atlas-detail .atlas-chapters button{font-size:.85rem}}
