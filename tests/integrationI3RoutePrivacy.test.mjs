@@ -24,5 +24,5 @@ test('I3: new cache generation is aligned with the private route repair',()=>{
  const version=index.match(/app\.js\?v=([\w-]+)/)?.[1];
  assert.ok(version,'current versioned app entry is present');
  assert.ok(sw.includes('app.js?v='+version),'current app entry is precached');
- assert.match(sw,/running-app-ui-shell-20261202-environment-v2/);
+ assert.match(sw,/running-app-ui-shell-20261202-device-ui-v1/);
 });

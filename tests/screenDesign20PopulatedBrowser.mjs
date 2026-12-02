@@ -228,7 +228,7 @@ if(extended&&(!widths.length||widths.length>3||
   });
   const guide='exploration-tree?category=06&topic='+encodeURIComponent('ウォームアップ');
   await verify('S12',guide,'.xc-article',async t=>{
-   assert.match(await t.locator('.xc-reflect h3').innerText(),/今回の気づき/);assert.equal(await t.locator('[data-xc-choice]').count(),4);assert.equal(await t.locator('[data-xc-note]').count(),1);
+   assert.match(await t.locator('.xc-reflect h3').innerText(),/振り返り（任意）/);assert.equal(await t.locator('[data-xc-choice]').count(),4);assert.equal(await t.locator('[data-xc-note]').count(),1);
   });
   await page.locator('[data-xc-action="note"]').click();
   await verify('S13',null,'dialog[data-inquiry-dialog]',async t=>{
