@@ -1,8 +1,7 @@
-// Proposed replacement *calculation kernel*, isolated from historical v3.1 and experimental walk/jog.
-// Product routing, persistence, history and UI have deliberately not been switched.
+// Running-only literature-reference calculation kernel.
 import { RUNNING_REGION_SERIES, RUNNING_REGION_BY_ID, SCIENCE_REGISTRY_VERSION, APPROVED_E_EXTENSIONS } from './runningEvidenceRegistry.js';
-export const RUNNING_MODEL_VERSION='runload-running-a1a2b-v4.0';
-export const RUNNING_SEMANTIC_VERSION='runload-running-evidence-construct-v4.0';
+export const RUNNING_MODEL_VERSION='running-a1a2b-v4.0';
+export const RUNNING_SEMANTIC_VERSION='running-evidence-construct-v4.0';
 const SAME_SPEED_EPS = 1e-11; // numeric unit conversion only; cannot snap 10.000 to 10.008km/h
 const finite = x => typeof x === 'number' && Number.isFinite(x);
 const unavailable = (regionId,reasonCode, context='FIXED_LITERATURE_SPEED') => ({

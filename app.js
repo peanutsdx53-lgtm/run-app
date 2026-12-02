@@ -1,4 +1,4 @@
-import {eraseAllAcrossNamespaces} from "./ui/previousNamespaceCleanup.js";
+import {eraseCurrentRecords} from "./ui/sessionReceiptCleanup.js";
 import {createInquiryIntegration,inquiryTopicId} from './ui/inquiryIntegration.js';
 import * as restDayStore from './ui/restDayStore.js';
 import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261202.2.13';
@@ -1202,7 +1202,7 @@ function recordExtras(){
           if(restored.partial){dataUi.preview=null;dataUi.pendingText="";}
         }else if(dataAction.hasAttribute('data-dm-delete-confirm')){
           if(!dataUi.deleteAgreed||!confirmedDeleteWord())return;
-          const removed=await manualRunLock.withManualRunWriteLock(()=>eraseAllAcrossNamespaces(async()=>{
+          const removed=await manualRunLock.withManualRunWriteLock(()=>eraseCurrentRecords(async()=>{
             const cleared=await canonical.portableMutation(nativeStorage,s=>dataManagement.removeAllPortableBase(s));
             return cleared.ok?dataManagement.removeAllPortableAnnotations(cleared):cleared;
           },{confirmed:true}));

@@ -9,7 +9,6 @@ import {EXPLORATION_NOTE_KEY,makeUi as makeExplorationUi} from "./inquiryNotes.j
 import {HOME_DASHBOARD_KEY,loadHomeDashboardLayout} from "./homeDashboardLayout.js";
 const PROFILE_KEY="running-app-v2-user-profile-v1",DISPLAY_KEY="running-app-v2-display-preferences-v1";
 import {LEGAL_CONSENT_KEY} from "./legalDocuments.js";
-import {PREVIOUS_LOCAL_RESET_KEYS} from "./previousNamespaceCleanup.js";
 import * as gpsV2 from "./gpsReplayIndexedDbStore.js?v=20261202.2";
 
 export const PORTABLE_FORMAT="running-data-portable-backup";
@@ -43,7 +42,7 @@ function decodeLocalFields(local){
   DATA_KEYS.some((key,i)=>key!==REST_DAY_KEY&&!Object.hasOwn(local,names[i])))return null;
  return Object.fromEntries(DATA_KEYS.map((key,i)=>[key,Object.hasOwn(local,names[i])?local[names[i]]:null]));
 }
-export const RESET_KEYS=Object.freeze([...DATA_KEYS,LEGAL_CONSENT_KEY,"running-app-v2-introduction-preview-v1",...PREVIOUS_LOCAL_RESET_KEYS]);
+export const RESET_KEYS=Object.freeze([...DATA_KEYS,LEGAL_CONSENT_KEY,"running-app-v2-introduction-preview-v1"]);
 const countKey=Object.freeze({
  [MANUAL_RUN_KEY]:"records",[REST_DAY_KEY]:"records",[CONDITION_KEY]:null,[COURSE_PRESET_KEY]:"records",
  [CONDITION_INSIGHTS_KEY]:"entries",[EXPLORATION_NOTE_KEY]:null
