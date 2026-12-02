@@ -1,5 +1,5 @@
 /**
- * G4-B0: pure, non-persistent GPS V2 voluntary-reflection event contract.
+ * pure, non-persistent GPS V2 voluntary-reflection event contract.
  * No IndexedDB, localStorage, GPS sources, page state, export, or consent mutations.
  * Future storage code MUST recheck the exact GPS parent in its commit transaction
  * and use a compare-and-swap revision before appending events.

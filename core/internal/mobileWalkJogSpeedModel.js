@@ -1,5 +1,5 @@
 /**
- * RunLoad mobile-only WALK / JOGGING speed model.
+ * Mobile WALK / JOGGING speed model.
  *
  * Scientific authority: Mobile Walk/Jog Numeric Freeze V1.3 (2026-09-30).
  * Isolation rule: this module is not imported by the existing RUNNING_CURRENT engine.

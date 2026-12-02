@@ -1,21 +1,21 @@
-import {translateOptInActionText} from './actionCopyKeys.js?v=20261122-ux04-stable-actions-v1';
-import {ENGLISH_RECORD_HISTORY_COPY} from './englishRecordHistoryCopy.js?v=20261201-p09-history-copy-v2';
-import {ENGLISH_RESULT_COPY} from './englishResultCopy.js?v=20261123-ux11-result-source-v1-readable-history-compact-remaining-copy-terms';
-import {ENGLISH_GPS_EXPLORATION_COPY} from './englishGpsExplorationCopy.js?v=20261127-daily-only-notes-copy-remaining-copy-usability1-ux109-retirednav';
-import {ENGLISH_SETTINGS_COPY} from './englishSettingsCopy.js?v=20261128-guide-learning-settings-copy';
-import {ENGLISH_GUIDE_COPY} from './englishGuideCopy.js?v=20261128-guide-learning-settings-copy';
-import {ENGLISH_SHARING_COPY} from './englishSharingCopy.js?v=20261125-ux16-19-batch-v1-daily-only-remaining-copy-terms';
-import {ENGLISH_ERRORS_COPY} from './englishErrorsCopy.js?v=20261128-remaining-copy-terms';
-import {ENGLISH_ONBOARDING_COPY} from './englishOnboardingCopy.js?v=20261128-remaining-copy';
-import {ENGLISH_RECORDING_COPY} from './englishRecordingCopy.js?v=20261123-ux11-result-source-v1-remaining-copy';
-import {ENGLISH_CONDITIONS_COPY} from './englishConditionsCopy.js?v=20261126-cleanup-v5-daily-only-remaining-copy';
-import {ENGLISH_HOME_DATA_COPY} from './englishHomeDataCopy.js?v=20261125-ux15-condition-v1-daily-compact-stage3-copy-notes-copy-remaining-copy-condition-copy';
-import {ENGLISH_BACKUP_COPY} from './englishBackupCopy.js?v=20261126-cleanup-v5-daily-only-remaining-copy';
-import {ENGLISH_GPS_COPY} from './englishGpsCopy.js?v=20261202-device-ui-v1';
-import {ENGLISH_ANNOTATION_COPY} from './englishAnnotationCopy.js?v=20261128-remaining-copy-terms';
+import {translateOptInActionText} from './actionCopyKeys.js?v=20261202.2.19';
+import {ENGLISH_RECORD_HISTORY_COPY} from './englishRecordHistoryCopy.js?v=20261202.2.47';
+import {ENGLISH_RESULT_COPY} from './englishResultCopy.js?v=20261202.2.23';
+import {ENGLISH_GPS_EXPLORATION_COPY} from './englishGpsExplorationCopy.js?v=20261202.2.43';
+import {ENGLISH_SETTINGS_COPY} from './englishSettingsCopy.js?v=20261202.2.44';
+import {ENGLISH_GUIDE_COPY} from './englishGuideCopy.js?v=20261202.2.44';
+import {ENGLISH_SHARING_COPY} from './englishSharingCopy.js?v=20261202.2.28';
+import {ENGLISH_ERRORS_COPY} from './englishErrorsCopy.js?v=20261202.2.46';
+import {ENGLISH_ONBOARDING_COPY} from './englishOnboardingCopy.js?v=20261202.2.45';
+import {ENGLISH_RECORDING_COPY} from './englishRecordingCopy.js?v=20261202.2.24';
+import {ENGLISH_CONDITIONS_COPY} from './englishConditionsCopy.js?v=20261202.2.35';
+import {ENGLISH_HOME_DATA_COPY} from './englishHomeDataCopy.js?v=20261202.2.27';
+import {ENGLISH_BACKUP_COPY} from './englishBackupCopy.js?v=20261202.2.35';
+import {ENGLISH_GPS_COPY} from './englishGpsCopy.js?v=20261202.2';
+import {ENGLISH_ANNOTATION_COPY} from './englishAnnotationCopy.js?v=20261202.2.46';
 import {ENGLISH_INQUIRY_COPY} from './englishInquiryCopy.js';
 import {ENGLISH_APP_SHELL_COPY} from './englishAppShellCopy.js';
-import {ENGLISH_CONTEXTUAL_COPY,translateContextualText} from './englishContextualCopy.js?v=20261125-ux16-19-batch-v1-readable-history-daily-only-stage3-copy-notes-copy-condition-copy-usability1-terms-retirednav';
+import {ENGLISH_CONTEXTUAL_COPY,translateContextualText} from './englishContextualCopy.js?v=20261202.2.29';
 
 /* English interface: explicit, offline display phrase mappings. Never translate saved
  * user text, record IDs, scientific numbers, consent or legal document bodies.
@@ -213,7 +213,7 @@ export const ENGLISH_UI_TEXT=Object.freeze({
  ...ENGLISH_GPS_EXPLORATION_COPY,
  ...ENGLISH_SETTINGS_COPY,
  ...ENGLISH_GUIDE_COPY,
- // Shared phrases retained from retired lesson dictionaries; not a lesson translation path.
+ // Shared interface phrases; not a lesson translation path.
  "Li, Dey & Forlizzi（2011）": "Li, Dey and Forlizzi (2011)",
  "次は走るときの股関節の動きを意識してみたい": "Next time I might pay attention to hip motion while running",
  "足首の動きについてもう少し調べたい": "I would like to learn more about ankle movement",
@@ -308,7 +308,7 @@ export const ENGLISH_UI_TEXT=Object.freeze({
 export function translateUiText(text,context={}){
  const raw=String(text??'');const trimmed=raw.trim();
  if(context.element?.closest?.('[data-user-authored]'))return raw;
- // S09 T10: this card describes one selected region. The conditions screen
+ // this card describes one selected region. The conditions screen
  // uses the same Japanese words for a multiple-region picker, so its plural
  // English dictionary entry must remain untouched.
  if(trimmed==='手入力'&&context.element?.matches?.('.hx-source-controls button[data-record-source="MANUAL"]'))return raw.replace(trimmed,'Manual');
@@ -402,7 +402,7 @@ export function translateUiText(text,context={}){
  if(trimmed==='選択中の部位'&&
     context.element?.matches?.('.rv4-reading > small')&&
     context.element?.closest?.('.rv4-body'))return raw.replace(trimmed,'Selected Region');
- // UX04: explicit labels opt into stable action IDs; all existing legacy
+ // explicit labels opt into stable action IDs; all existing legacy
  // exact-phrase mapping and context-specific scientific terms remain intact.
  const keyed=translateOptInActionText(trimmed,context);
  if(keyed!==null)return raw.replace(trimmed,keyed);
@@ -457,7 +457,7 @@ export function startEnglishUi(doc,{language='ja'}={}){
  const onHash=()=>schedule();doc.defaultView?.addEventListener('hashchange',onHash);
  function setLanguage(next){selected=next==='en'?'en':'ja';doc.documentElement.lang=selected;
   const manifest=doc.querySelector('link[rel="manifest"]');
-  if(manifest)manifest.setAttribute('href',selected==='en'?'./manifest.en.webmanifest':'./manifest.webmanifest?v=20261110-public-copy-v1');
+  if(manifest)manifest.setAttribute('href',selected==='en'?'./manifest.en.webmanifest':'./manifest.webmanifest?v=20261202.2.10');
   const apple=doc.querySelector('meta[name="apple-mobile-web-app-title"]');
   if(apple)apple.setAttribute('content',selected==='en'?'Running Records':'走行記録');
   if(selected==='en')schedule();else{doc.title='走行記録と振り返り';const m=doc.querySelector('meta[name="description"]');if(m)m.content='走行記録を振り返り、自分のペースで探究する';}

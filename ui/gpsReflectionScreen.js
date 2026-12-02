@@ -1,4 +1,4 @@
-/** G4-D: GPS post-run private notes, read only after an explicit user action. */
+/** GPS post-run private notes, read only after an explicit user action. */
 import {GPS_V2_DB,GPS_V2_DB_VERSION,GPS_V2_SUMMARIES,GPS_V2_DETAILS,
  GPS_V2_REFLECTION_CONTENT,GPS_V2_REFLECTION_EVENTS,
  readGpsV2Summaries,validGpsV2Summary,validGpsV2Pair} from './gpsReplayIndexedDbStore.js';

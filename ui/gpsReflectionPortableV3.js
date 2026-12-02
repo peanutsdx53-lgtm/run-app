@@ -1,5 +1,5 @@
 /**
- * G4-C3: PURE versioned portable v3 candidate, validation and restore preflight.
+ * Portable v3 assembly, validation and restore preflight.
  * NOT a download, UI action, IndexedDB import or restore permit. Versions 1/2
  * are dispatched unchanged to the existing inspectors. A GPS/private note
  * export additionally requires the independent explicit private-data choice.
@@ -75,8 +75,8 @@ export function inspectPortableV3Backup(text){
 }
 
 /**
- * Candidate assembly only. An exact GPS parent snapshot must be sourced from
- * one read-only G4-C2 IndexedDB transaction, never two independent GPS reads.
+ * Non-persistent backup assembly. An exact GPS parent snapshot must be sourced from
+ * one read-only IndexedDB transaction, never two independent GPS reads.
  * Caller must provide an explicit private opt-in, not merely includeGps.
  */
 export function preparePortableV3Candidate(v2Text,atomicGpsSnapshot,choice){
@@ -110,7 +110,7 @@ export function preparePortableV3Candidate(v2Text,atomicGpsSnapshot,choice){
 }
 
 /**
- * Strict no-write preflight for a future G4-C4 single-GPS-transaction restore.
+ * Strict read-only preflight for single-transaction GPS restore.
  * Existing *and* incoming GPS bundles must be complete/readable. Existing note
  * IDs may be skipped only when current text and COMPLETE metadata are equal;
  * divergent/stale/resurrected revisions are conflicts, not a silent merge.

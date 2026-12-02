@@ -71,14 +71,14 @@
  .cx-chosen-row{gap:6px}
 }
 
-/* S07: body/equipment shares the dark recording navigation on mobile. */
+/* body/equipment shares the dark recording navigation on mobile. */
 @media(max-width:800px){
  .app-shell:has(.cx-page) .mobile-nav{background:#0c1d2bef;border-top-color:#2e5263}
  .app-shell:has(.cx-page) .mobile-link{color:#c0cbd5}
  .app-shell:has(.cx-page) .mobile-link.is-active{color:#55dce3;background:transparent}
 }
 
-/* S07: visible selected-region transfer state and readable research limitations. */
+/* visible selected-region transfer state and readable research limitations. */
 .cx-transfer .cx-transfer-status{font-size:13px;line-height:1.65;color:#d4e8ee;margin:0 0 6px;overflow-wrap:anywhere;font-weight:550}
 .cx-transfer button:disabled{opacity:.58;cursor:not-allowed}
 .cx-science-note{font-size:13px;line-height:1.7;color:#c4dae2}
@@ -86,7 +86,7 @@
 @media(max-width:800px){.cx-page .cx-tab{min-height:44px;height:auto}.cx-page .cx-picker-trigger,.cx-page .cx-clear{min-height:44px}.cx-page .cx-selected-chip{min-height:44px}}
 
 
-/* P6-D: one header help, preserve three views, twelve regions and explicit note transfer. */
+/* one header help, preserve three views, twelve regions and explicit note transfer. */
 .cx-page .cx-header{margin-bottom:12px;gap:11px;align-items:center}
 .cx-page .cx-header>div{min-width:0}
 .cx-page .cx-screen-help{position:relative;flex:none;margin-left:auto;z-index:25}
@@ -173,14 +173,14 @@
  .cx-page .cx-context strong{overflow-wrap:anywhere}
 }
 
-/* UX08: show the current map selection beside long optional notes.
+/* show the current map selection beside long optional notes.
    Selection does not persist until the user explicitly adds names to their own text. */
 .cx-page .cx-notes-current{display:flex;gap:4px 7px;align-items:baseline;flex-wrap:wrap;margin:6px 0 0;color:#cce5ea;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
 .cx-page .cx-notes-current strong{color:#91f3e7;font-size:13px;font-variant-numeric:tabular-nums}
 .cx-page .cx-notes-current span:last-child{flex-basis:100%;font-size:12px}
 @media(max-width:430px){.cx-page .cx-notes-current{font-size:13px;line-height:1.6}}
 
-/* UX08 accessibility follow-up: note-location status grows with user text zoom. */
+/* Accessibility: note-location status grows with user text zoom. */
 .cx-page .cx-notes-current{font-size:clamp(12px,.8rem,20px)}
 .cx-page .cx-notes-current strong{font-size:clamp(13px,.82rem,22px)}
 .cx-page .cx-notes-current span:last-child{font-size:clamp(12px,.76rem,20px)}

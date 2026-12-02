@@ -1,9 +1,9 @@
-/** Reviewed, exact-match copy discovered from displayed 20-screen English audits.
+/** Exact-match interface translations.
  * Do not translate user-authored content or the authoritative Japanese legal text.
  * Numerical composites are handled separately with narrow, contextual rules.
  */
 export const ENGLISH_CONTEXTUAL_COPY=Object.freeze({
- // Desktop-only result disclosures found by the five-width English audit.
+ // Desktop result disclosure labels.
  '今回の記録・保存コース':'Current Record and Saved Courses',
  '訂正して履歴を保存':'Save Correction and Revision History',
  '「運動前／後」は回答区分です。入力操作時刻と本人申告の評価時刻を記録しますが、実際の時間的な順序が検証できないため、変化量や原因は判定しません。未回答は「—」で、0と区別します。':'Before/after are response categories. Entry times and self-reported assessment times may be recorded, but their actual chronological order is not verified, so changes or causes cannot be determined. An unanswered item (—) is distinct from a valid zero.',
@@ -209,7 +209,7 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
  }
 
 
- // UX15: translate only generated condition-history labels, never the user's notes.
+ // translate only generated condition-history labels, never the user's notes.
  if(inView('.cj-panel')&&!inView('[data-user-authored]')){
   const moods={'とても良い':'Very Good','良い':'Good','ふつう':'Normal','疲れ気味':'Somewhat Tired','良くない':'Not Good','未入力':'Not Entered'};
   const sources={'本人申告の睡眠時間':'Self-Reported Sleep Duration','申告した睡眠時間':'Self-Reported Sleep Duration','就床から起床までの経過時間':'Elapsed Time in Bed','就寝から起床までの経過時間':'Elapsed Time in Bed'};
@@ -227,7 +227,7 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
  }
 
 
- // S09: generated labels concatenate immutable record metadata and an activity
+ // generated labels concatenate immutable record metadata and an activity
  // code's display name. Translate only these exact system-generated surfaces.
  // Never rewrite record dates, distances, source objects, or user-entered notes.
  if(inView('.rv4-history')){
@@ -246,7 +246,7 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
  }
 
 
- // S09 comparison table: generated headers, durations and same-region limits.
+ // Comparison table: generated headers, durations and same-region limits.
  // This is deliberately scoped to system-generated cells, never saved notes.
  if(inView('.rv4-history')){
   if(element?.matches?.('.rv4-comparison-table th')){

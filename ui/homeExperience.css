@@ -3,7 +3,7 @@
 :root[data-theme="light"]{--condition-bg:#f1f4f7;--condition-surface:#ffffff;--condition-raised:#f1f4f7;--condition-text:#182b39;--condition-secondary:#4e606d;--condition-line:#748692;--condition-accent:#6246a6;--condition-on-accent:#ffffff;--condition-selected:#ece6fa}
 /* Home redesign, 2026-10-24. Scope is home-v3; other screens keep their own styles. */
 .app-shell:has(.home-v3){--hx-txt:#f1f8fc;--hx-muted:#b3cad5}
-/* Home-level shell follows the approved dark dashboard visual language. */
+/* Home-level shell follows the dark dashboard visual language. */
 .app-shell:has(.home-v3) .sidebar{background:linear-gradient(180deg,#0c2533,#071923);border-right-color:#254655}
 .app-shell:has(.home-v3) .side-link{color:#b8d5df}
 .app-shell:has(.home-v3) .side-link:hover,.app-shell:has(.home-v3) .side-link.is-active{color:#85eff0;background:#1e5666}
@@ -210,7 +210,7 @@
  .app-shell:has(.home-v3) .hx-dialog{padding:18px}
 }
 
-/* Condition / achievement dialogs: share the approved dark record form language.
+/* Condition / achievement dialogs: share the dark record form language.
    Safari iOS date controls have intrinsic min-content sizes; explicitly bound
    both the grid track and native picker inside the modal content box. */
 #app .hx-overlay{
@@ -490,7 +490,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 .home-v3 .hx-run-trend-source,.home-v3 .hx-run-trend-limit{font-size:.76rem;line-height:1.65;color:#bddee5;overflow-wrap:anywhere}
 @media(max-width:390px){.home-v3 .hx-run-trend-point{grid-template-columns:minmax(0,83px) minmax(24px,1fr) 65px;gap:6px;font-size:.69rem}}
 
-/* S02: contextual action appears only in a readable empty running-record state.
+/* contextual action appears only in a readable empty running-record state.
    Home widget editing, ordering and global navigation are unchanged. */
 .home-v3 .hx-latest--start{min-height:182px}
 .home-v3 .hx-latest--start .hx-latest-empty{max-width:56%;margin-top:27px}
@@ -511,7 +511,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
  .home-v3 .home-latest-action a{font-size:.82rem}
 }
 
-/* S02 approved optional screen help: no automatic display or persisted state. */
+/* Optional screen help: no automatic display or persisted state. */
 .home-v3 .hx-help-toggle{border:1px solid #5493a4;background:#123d4e;color:#e9f9fb;border-radius:11px;font-weight:800;font-size:.79rem;padding:10px 12px;min-height:44px;white-space:nowrap;cursor:pointer}
 .home-v3 .hx-help-toggle[aria-expanded="true"]{background:#185363;border-color:#8de1e3}
 .home-v3 .hx-help-toggle:focus-visible,.home-v3 .hx-guide-close:focus-visible{outline:3px solid #8dece9;outline-offset:3px}
@@ -544,7 +544,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
  .home-v3 .hx-guide-close{min-height:44px}
 }
 
-/* S02 final header balance: make Edit and screen-help equally tappable.
+/* Header controls: make Edit and screen-help equally tappable.
    Do not change the navigation, guide contents or dashboard preferences. */
 .home-v3 .home-head .home-heading-actions > .hx-help-toggle,
 .home-v3 .home-head .home-heading-actions > .dashboard-edit-trigger{
@@ -568,7 +568,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
  .home-v3 .home-head .home-heading-actions > .dashboard-edit-trigger{min-width:70px}
 }
 
-/* S02 condition + achievement: semantic empty state and 4 named milestones */
+/* Condition and achievement: semantic empty state and 4 named milestones */
 .home-v3 .hx-condition .hx-title-button,.home-v3 .hx-achievement .hx-title-button{min-height:44px;display:flex;align-items:center}
 .home-v3 .hx-condition .hx-title-button .hx-head,.home-v3 .hx-achievement .hx-title-button .hx-head{width:100%}
 .home-v3 .hx-condition-empty{min-height:83px;margin:8px 0 0;padding:15px 16px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:6px;position:relative;z-index:1;border:1px dashed #6da8b5a0;border-radius:12px;background:#ffffff0b}
@@ -603,7 +603,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
  .home-v3 .hx-ach-data>small{font-size:.68rem}
 }
 
-/* S02 condition: restful violet/indigo, distinct from orange Achievement and teal navigation.
+/* Condition: restful violet/indigo, distinct from orange Achievement and teal navigation.
    Accent is decorative/operational, not a wellness indicator or scientific rating. */
 .home-v3 .hx-condition{background:var(--condition-surface);border-color:var(--condition-line);color:var(--condition-text)}
 .home-v3 .hx-condition .hx-symbol{color:var(--condition-accent);background:var(--condition-raised);border-color:var(--condition-line)}
@@ -640,7 +640,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 .hx-daily-summary{margin-top:12px}
 .hx-daily-summary>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .hx-daily-summary>div>span{background:var(--condition-raised);border:1px solid var(--condition-line);border-radius:8px;padding:5px 8px;font-size:.85rem;overflow-wrap:anywhere}
-/* S02 detail polish: concise achievement milestones; no ranking or medical score. */
+/* Achievement details: concise achievement milestones; no ranking or medical score. */
 #app .hx-ach-dialog .hx-dialog-head button,#app .hx-condition-dialog .hx-dialog-head button{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;flex-shrink:0}
 #app .hx-ach-dialog .hx-ach-summary{margin-top:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 #app .hx-ach-dialog .hx-ach-summary>div{padding:13px 14px;border:1px solid #c5a37874;border-radius:12px;background:#f4b44c14;min-width:0}
@@ -674,7 +674,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
  #app .hx-ach-dialog .hx-ach-limit{font-size:.875rem}
 }
 
-/* S02 consistency correction: keep native date-picker behavior; recolor only
+/* Native date-picker: keep native date-picker behavior; recolor only
    the Condition's custom date surface to match its approved indigo theme. */
 #app .hx-dialog.hx-condition-dialog .rl-date-control{
  background:var(--condition-bg);border-color:var(--condition-line);color:var(--condition-text);
@@ -708,11 +708,11 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 #app .hx-dialog.hx-ach-dialog .hx-ach-milestone.is-unearned .hx-ach-milestone-status{color:#ddcebc}
 #app .hx-dialog.hx-ach-dialog .hx-ach-limit{color:#e0d2c2}
 
-/* All Condition-dialog focus rings follow the approved lavender palette. */
+/* All Condition-dialog focus rings follow the lavender palette. */
 #app .hx-dialog.hx-condition-dialog .hx-dialog-head button:focus-visible,
 #app .hx-dialog.hx-condition-dialog .hx-dialog-head button:focus{outline:3px solid var(--condition-accent);outline-offset:2px}
 
-/* P6 integrated zoom: wrap home heading actions only when their actual width is insufficient.
+/* Text zoom: wrap home heading actions only when their actual width is insufficient.
    Preserve current one-line desktop and normal mobile layout. */
 @media(max-width:800px){
  .home-v3 .home-head{flex-wrap:wrap}
@@ -731,7 +731,7 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 }
 
 
-/* Dark-home interaction audit: iOS Safari may retain :hover after touch.
+/* Touch behavior: iOS Safari may retain :hover after touch.
    Override the generic pale widget hover without losing foreground contrast. */
 #app .home-v3 .widget-edit-actions button:not(:disabled){
  background:#183848;color:#e4f7fa;-webkit-text-fill-color:#e4f7fa;
@@ -814,7 +814,7 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 #app .home-v3 .hx-dialog .hx-ach-help>p{right:14px;width:min(320px,calc(100% - 28px));max-height:min(62dvh,400px);overflow-y:auto;overscroll-behavior:contain}
 
 
-/* UX05 visual comparison: at 320px / 200% text the short Home title and
+/* Narrow layout: at 320px / 200% text the short Home title and
  * condition heading broke in the middle of Japanese words because adjacent
  * Edit/Help/Open controls consumed their flex width. Allow the controls to
  * wrap onto another line when necessary; NEVER shrink or truncate headings. */
@@ -830,7 +830,7 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 }
 
 
-/* UX05 second visual counterexample: even after headings were repaired,
+/* Narrow layout for condition metrics:
  * Japanese 320px / 200% labels for Sleep, Waking Condition and Days Logged
  * collided across the narrow three-column condition metric row. Use the
  * same two-column/last-row pattern already present for English, and allow
@@ -843,7 +843,7 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
  }
 }
 
-/* Design prototype: existing semantics and text remain unchanged. */
+/* Card surface styling. */
 .home-v3 .hx-card{--surface-accent:#83d5df;background-image:linear-gradient(135deg,#ffffff0b,transparent 45%,#06101825),repeating-radial-gradient(ellipse at 115% 5%,transparent 0 19px,#ffffff08 20px 21px,transparent 22px 37px);border-color:#68818c;box-shadow:inset 0 1px 0 #ffffff2b,inset 0 -1px 0 #0003,0 8px 22px #0003;}
 .home-v3 .hx-latest{background-color:#193743;}.home-v3 .hx-latest:before,.home-v3 .hx-latest:after{display:none}
 .home-v3 .hx-condition{--surface-accent:var(--condition-accent);background-color:var(--condition-surface);border-color:var(--condition-line)}

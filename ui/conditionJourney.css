@@ -112,11 +112,11 @@
 /* UX-026: force readable native select controls on WebKit and Chromium. */
 .cj-controls select,.cj-controls select option{color-scheme:dark;background-color:var(--condition-bg);color:var(--condition-text)}
 
-/* UIUX04/S14: full-width native selectors on phones; the source-method label must never be clipped at 390px. */
+/* full-width native selectors on phones; the source-method label must never be clipped at 390px. */
 @media(min-width:360px) and (max-width:480px){.cj-controls{grid-template-columns:minmax(0,1fr)}.cj-controls .cj-range{grid-column:1}}
 
 
-/* P6-E S14: same back/title/help row as other screens. */
+/* same back/title/help row as other screens. */
 .cj-screen .cj-page-head{display:flex;align-items:center;gap:12px;min-height:48px;padding:2px 4px;margin:0 4px 13px}
 .cj-screen .cj-page-head>div{flex:1;min-width:0}
 .cj-screen .cj-page-head h1{font-size:clamp(20px,2.35vw,29px);line-height:1.35;margin:0}
@@ -137,7 +137,7 @@
  .app-shell:has(.cj-screen) .main-frame{min-width:0;overflow-x:clip}
 }
 
-/* UX15: compact period controls, explicit missing state, non-evaluative mood key. */
+/* compact period controls, explicit missing state, non-evaluative mood key. */
 .cj-screen .cj-range-field{display:grid;gap:5px;flex:1 1 100%;min-width:0;max-width:100%;font-size:.85rem;color:var(--condition-secondary)}
 .cj-screen .cj-range{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:100%}
 .cj-screen .cj-range button{padding:8px 2px;white-space:nowrap;min-width:0;min-height:44px;line-height:1.2;font-variant-numeric:tabular-nums}

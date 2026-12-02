@@ -1,6 +1,6 @@
-import {HISTORY_STYLES} from "./historyInlineStyles.js?v=20261121-history-more-filters-v2";
+import {HISTORY_STYLES} from "./historyInlineStyles.js?v=20261202.2.17";
 import {linkedReflectionNotes} from "./noteRunLink.js";
-/* application v2 / History Ver.2 (approved visual contract)
+/* History interface
  * Presentation only: receives saved records explicitly from an authorised source.
  * No localStorage reads, no synthetic history, no draft fallback, no speculative results.
  */

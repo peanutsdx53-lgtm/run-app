@@ -1,5 +1,5 @@
 /**
- * G4-C5: optional portable-v3 GPS private note adapter.
+ * optional portable-v3 GPS private note adapter.
  * Existing v1/v2 export and restore paths remain exactly as before.
  * WARNING: GPS IDB atomic restore is NOT atomic with localStorage/annotation.
  */

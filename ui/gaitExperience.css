@@ -45,7 +45,7 @@
 @media(max-width:800px){.gait-v4{padding:16px 15px 120px}.gait-v4 .g4-grid{grid-template-columns:minmax(0,1fr);gap:15px}.gait-v4 .g4-footer{display:grid}.gait-v4 .g4-apply{width:100%}}
 @media(max-width:355px){.gait-v4{padding:12px 11px 115px}.gait-v4 .g4-panel{padding:13px}.gait-v4 .g4-choice{gap:5px}.gait-v4 .g4-choice button{font-size:.74rem;padding:8px 1px}.gait-v4 .g4-number{padding:0 6px}.gait-v4 .g4-number input{font-size:17px}.gait-v4 .g4-numbers{gap:7px}}
 
-/* P6-D: optional gait data and explicit run/walk constraint remain readable. */
+/* optional gait data and explicit run/walk constraint remain readable. */
 .gait-v4 .rv-head{margin-bottom:11px}
 .gait-v4 .g4-grid{gap:12px}
 .gait-v4 .g4-panel{padding:clamp(14px,1.4vw,19px)}

@@ -189,7 +189,7 @@
 }
 
 
-/* GPS stage 6: evidence status stays visible outside collapsible help.
+/* GPS evidence: evidence status stays visible outside collapsible help.
  * Location and speed are recorded data; anatomy is a speed-conditioned
  * literature reference, never a measurement of personal tissue load. */
 .gd-evidence-status{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;margin:0 0 11px;padding:11px 14px;border:1px solid #5c93a2;border-radius:12px;background:#133849;color:#e2f5f5;font-size:12px;line-height:1.6}
@@ -219,7 +219,7 @@
 .gd-note-disclosure summary:focus-visible{outline:3px solid #92fff1;outline-offset:3px;border-radius:4px}
 .gd-note-disclosure .gd-note{margin:0 0 8px;font-size:11px;line-height:1.7;overflow-wrap:anywhere}
 
-/* Stage 6 screenshot audit: keep bilingual anatomy panel headings wholly visible. */
+/* Bilingual layout: keep bilingual anatomy panel headings wholly visible. */
 .gd-speed-isolated{fill:#ffe6ab;stroke:#275c70;stroke-width:1.3}
 @media(max-width:680px){
  .gd-panel-head{height:auto;min-height:82px;flex:0 0 82px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:8px 7px}

@@ -13,14 +13,14 @@
 .lc-root{container-type:inline-size}.lc-root .lc-top{grid-template-columns:44px minmax(0,1fr) 44px;align-items:start}.lc-root .lc-back{box-sizing:border-box;width:44px;height:44px;border:1px solid #579eab;border-radius:11px;display:grid;place-items:center;color:#cff8f5;background:#12485b;text-decoration:none;font:850 28px/1 system-ui,sans-serif}.lc-root .lc-top>div{grid-column:2;grid-row:1}.lc-root .lc-top>.rl-screen-help{grid-column:3;grid-row:1}.lc-root .lc-top>.lc-back{grid-column:1;grid-row:1}
 @container (max-width: 12rem){.lc-root .lc-top>div{grid-column:1/-1;grid-row:2}.lc-root .lc-top>.rl-screen-help{grid-column:3;grid-row:1}}
 
-/* P09: keep the learning page in the same dark shell as inquiry. The lesson
+/* keep the learning page in the same dark shell as inquiry. The lesson
  * content remains a bounded reading column; no global light-screen override. */
 .app-shell:has(#learning-root){background:#061725;color:#ecf8fb}
 .app-shell:has(#learning-root) .main-frame{min-height:100vh;background:radial-gradient(ellipse at 81% 0%,#15556b33,transparent 42%),#061725}
 .app-shell:has(#learning-root) .main-content{max-width:none;width:100%;min-width:0;background:transparent;padding:22px clamp(14px,3vw,46px) 82px;grid-template-columns:minmax(0,1fr)}
 #learning-root{min-width:0}
 
-/* P09: reflow the chart by its actual available reading width, not by
+/* reflow the chart by its actual available reading width, not by
  * viewport width alone. At large text sizes preserve the label, value
  * and proportional track; do not clip them or reduce the text size. */
 .lc-root{container-name:lc-page}
@@ -40,7 +40,7 @@
  .lc-bar-row>.lc-track{grid-column:1;grid-row:3;width:100%;min-width:0}
 }
 
-/* Atlas chapters use the current RunLoad dark surface and action roles. */
+/* Lesson chapters use the application dark surface and action roles. */
 .lc-root.atlas-detail .atlas-chapters button,.lc-root.atlas-detail .lc-answers button,.lc-root.atlas-detail button[data-lc-chapter="back"],.lc-root.atlas-detail button[data-lc-explore]{background:var(--atlas-card);color:var(--atlas-ink);border-color:var(--atlas-control-line);-webkit-text-fill-color:var(--atlas-ink)}.lc-root.atlas-detail .atlas-chapters button[aria-pressed="true"],.lc-root.atlas-detail .lc-answers button[aria-pressed="true"],.lc-root.atlas-detail button.atlas-primary{background:var(--atlas-action);color:var(--atlas-on-action);border-color:var(--atlas-accent);-webkit-text-fill-color:var(--atlas-on-action)}.lc-root.atlas-detail button.atlas-source-link{background:transparent;color:var(--atlas-accent);border:0;-webkit-text-fill-color:var(--atlas-accent)}.lc-root.atlas-detail :focus-visible{outline:3px solid var(--atlas-accent);outline-offset:2px}.lc-root.atlas-detail .atlas-study-chart button.lc-bar-row{color:var(--atlas-ink);-webkit-text-fill-color:var(--atlas-ink)}.lc-root.atlas-detail .lc-feedback{color:var(--atlas-ink);background:var(--atlas-subpanel);border-color:var(--atlas-accent-line)}
 
 /* Atlas chapter system: aligned comparisons, no mandatory accordion. */

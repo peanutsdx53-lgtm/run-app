@@ -1,4 +1,4 @@
-/* Approved consultation / sharing experience E. No mutations of science, GPS or record stores. */
+/* Consultation and sharing interface. No mutations of science, GPS or record stores. */
 import {BODY_REGION_VIEWS} from '../assets/bodyRegionVisuals.js';
 import {localizeConsultationAfterDraw,englishReportRecordContext} from './englishConsultationReport.js';
 import {REGIONS} from './bodyContextExperience.js';

@@ -400,7 +400,7 @@ body{background:#f4f8fc}
  .tree-bubble text{font-weight:770}
 }
 
-/* Layout fidelity iteration: six-screen shell and compact mobile visual hierarchy. */
+/* Application layout: six-screen shell and compact mobile visual hierarchy. */
 :root{--blue:#277af0;--teal:#277af0;--teal-dark:#1865d4;--muted:#61738e;--bg:#f3f8ff;--shadow:0 3px 15px rgba(43,86,146,.065)}
 body{background:#f4f8ff}
 .app-shell{grid-template-columns:190px minmax(0,1fr)}
@@ -878,7 +878,7 @@ a:focus-visible,button:focus-visible{outline-offset:3px}
  .body-view svg{height:146px}
 }
 
-/* Mobile result refinement (iteration 2): visible run labels and editorial chart layout. */
+/* Mobile result layout: visible run labels and editorial chart layout. */
 @media(max-width:800px){
  .main-frame:has(.result-top) .main-content{gap:6px;padding-top:7px}
  .main-frame:has(.result-top) .result-top{padding:7px 10px}
@@ -934,7 +934,7 @@ a:focus-visible,button:focus-visible{outline-offset:3px}
  .main-frame:has(.result-top) .run-fact strong{font-size:.94rem}
 }
 
-/* Result-specific chroma reconciliation: the approved result reference uses teal, slate and amber.
+/* Result-specific chroma reconciliation: the result reference uses teal, slate and amber.
    Do not recolor the other five screens in this iteration. */
 @media(max-width:800px){
  .main-frame:has(.result-top) .result-top{border-color:#dfecef}
@@ -990,7 +990,7 @@ a:focus-visible,button:focus-visible{outline-offset:3px}
  .main-frame:has(.result-top) .fatigue-panel .fatigue-cell:nth-child(2)::before{top:25px}
 }
 
-/* All region pictograms are cropped views of the approved body SVG, not generated imagery. */
+/* All region pictograms are cropped views of the body SVG. */
 .region-picto{display:inline-block;width:20px;height:29px;max-width:100%;vertical-align:middle;overflow:hidden;object-fit:contain;justify-self:center}
 .region-picto-fallback{display:inline-grid;place-items:center;color:#91aabf}
 .selected-name .region-picto{width:27px;height:30px;flex-shrink:0}
@@ -1330,7 +1330,7 @@ a:focus-visible,button:focus-visible{outline-offset:3px}
   .explore-topic-detail .topic-choice .topic-index{min-width:22px;font-size:.88rem}
 }
 
-/* Home dashboard stage 1: independent application v2 layout control.
+/* Independent home dashboard layout control.
    Defaults match the existing two-column home presentation.
    Data values, recordings and authoritative mobile-home keys are never changed. */
 .home-heading-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
@@ -1431,7 +1431,7 @@ a:focus-visible,button:focus-visible{outline-offset:3px}
  .dashboard-drag-ghost,.dashboard-widget{transition:none!important}
 }
 
-/* Stage 2026-10-23: GPS-first record flow, author-confirmed ROF-J, and bounded zoomable exploration. */
+/* GPS-first record flow, author-confirmed ROF-J, and bounded zoomable exploration. */
 .mobile-start-controls{display:none}
 .record-choose-head{display:grid;gap:7px;padding:4px 2px}
 .record-choose-head h1{color:#183a60;font-size:1.5rem}
@@ -1626,7 +1626,7 @@ body:has(#activity-result){background:#051923}
  .app-shell:has(#activity-result) .mobile-link.is-active{color:#32e8e1}
 }
 
-/* History Ver.2 -- reuse the already approved dark navigation; UI body is Shadow DOM isolated. */
+/* History uses the dark navigation; UI body is Shadow DOM isolated. */
 body:has(#activity-history){background:#061725}
 .app-shell:has(#activity-history){background:#061725;min-height:100vh}
 .app-shell:has(#activity-history) .main-frame{background:radial-gradient(ellipse at 70% -10%,#15536b33,transparent 43%),#061725}
@@ -1702,7 +1702,7 @@ html:has(#activity-result),body:has(#activity-result),body:has(#activity-result)
  .app-shell:has(#activity-result) .mobile-link.is-active{color:#55dce3}
 }
 
-/* P5: auxiliary menu on narrow displays, keeping the approved five lower tabs. */
+/* auxiliary menu on narrow displays, keeping the five lower tabs. */
 .rl-tools-menu{display:none;position:relative;z-index:80;color:#264d68}
 .rl-tools-menu summary{list-style:none;min-height:44px;display:flex;gap:8px;align-items:center;justify-content:center;cursor:pointer;border:1px solid #ccdce6;border-radius:11px;padding:8px 12px;background:#f5f9fc;color:#205475;font-size:.8rem;font-weight:800}
 .rl-tools-menu summary::-webkit-details-marker{display:none}
@@ -1713,7 +1713,7 @@ html:has(#activity-result),body:has(#activity-result),body:has(#activity-result)
 @media(max-width:800px){.rl-tools-menu{display:block}.mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.mobile-link{min-width:0}.topbar-right{gap:8px}}
 @media(max-width:355px){.rl-tools-menu summary{padding:8px 9px;font-size:.76rem}}
 
-/* P6-B S09: keep the five navigation labels within the viewport at 200% text. */
+/* keep the five navigation labels within the viewport at 200% text. */
 @media(max-width:800px){
  .app-shell:has(#activity-result) .mobile-nav{
   height:auto;min-height:63px;grid-auto-rows:minmax(45px,auto);
@@ -1730,7 +1730,7 @@ html:has(#activity-result),body:has(#activity-result),body:has(#activity-result)
 }
 
 
-/* P6-C: at 200% text the five fixed navigation destinations must not clip. */
+/* at 200% text the five fixed navigation destinations must not clip. */
 @media(max-width:800px){
  .app-shell:has(.record-v3) .mobile-nav,
  .app-shell:has(.rr-page) .mobile-nav,
@@ -1750,7 +1750,7 @@ html:has(#activity-result),body:has(#activity-result),body:has(#activity-result)
 }
 
 
-/* P6-D: bottom nav 200%-font reflow for the 12-region subjective context screen. */
+/* bottom nav 200%-font reflow for the 12-region subjective context screen. */
 @media(max-width:800px){
  .app-shell:has(.cx-page) .mobile-nav{height:auto;min-height:63px;grid-auto-rows:minmax(45px,auto);align-items:stretch}
  .app-shell:has(.cx-page) .mobile-link{height:auto;min-height:45px;align-content:center;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
@@ -1758,7 +1758,7 @@ html:has(#activity-result),body:has(#activity-result),body:has(#activity-result)
 }
 
 
-/* P6-E: consistent compact header help across remaining non-record screens. */
+/* consistent compact header help across remaining non-record screens. */
 .rl-screen-help{position:relative;flex:0 0 auto;margin-left:auto;z-index:40}
 .rl-screen-help>summary{list-style:none;display:grid;place-items:center;width:44px;height:44px;border:1px solid #579eab;border-radius:11px;background:#12485b;color:#cff8f5;font-size:20px;line-height:1;font-weight:850;cursor:pointer}
 .rl-screen-help>summary::-webkit-details-marker{display:none}
@@ -1799,7 +1799,7 @@ html:has(#activity-result),body:has(#activity-result),body:has(#activity-result)
 }
 
 
-/* S09 only: unifiedLearningShell.css sets nav grid/links globally with !important,
+/* Result screen only: unifiedLearningShell.css sets nav grid/links globally with !important,
  * including auto-fit columns in rems that became 2 or 3 rows at 200% font.
  * Override just those competing properties, preserving every labeled destination.
  * No horizontal clipping, no icon-only replacement and 44px+ tap areas. */

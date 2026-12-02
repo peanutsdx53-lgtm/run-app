@@ -1,5 +1,5 @@
 /**
- * G4-C2: read-only GPS-V2/private-reflection snapshot boundary.
+ * read-only GPS-V2/private-reflection snapshot boundary.
  * NOT wired to user-facing portable export/restore or any screen.
  *
  * Both GPS parent rows and private current text + metadata-only event history

@@ -37,7 +37,7 @@
 }
 /* Shared navy and muted turquoise—not an isolated bright learning theme. */
 
-/* P11.1: complete subordinate lesson surfaces that kept legacy light accents.
+/* complete subordinate lesson surfaces that kept legacy light accents.
    Keep neutral inputs legible, and make disclosure symbols match the shared shell. */
 
 /* Learning begins with a plain lesson title instead of intro/checklist cards. */
@@ -45,7 +45,7 @@
 
 /* Dark-theme practice buttons: legible on default, iOS pressed and focus states. */
 
-/* Stage 7: the shared dark shell owns the mobile nav with !important, so
+/* The shared dark shell owns the mobile nav with !important, so
  * earlier styles.css responsive overrides did not apply. Reflow based on
  * rem-scaled target width. Normal 16px root fits five columns at 320px;
  * at 200% text the same buttons get two wider columns without splitting
@@ -71,15 +71,15 @@
 }
 
 
-/* Stage 7: prevent long English lesson labels at 200% from setting the
+/* Prevent long English lesson labels at 200% from setting the
  * auto-minimum width of the app's grid track (the observed 324/320 overflow). */
 
 
-/* Stage 7: at 320px with 200% text, a 44px help control cannot share
+/* At 320px with 200% text, a 44px help control cannot share
  * the Learning heading's flex row. Give the help and full title separate
  * rows, preserve both controls, and avoid horizontal clipping. */
 
-/* UX03: a fixed pixel-sized Settings subtitle did not grow at 200% root text.
+/* a fixed pixel-sized Settings subtitle did not grow at 200% root text.
  * Use the legacy size as the floor, but allow rem text scaling to expand naturally.
  * Cards and summary rows can grow vertically; do not hide or abbreviate labels. */
 .s2-page .s2-panel-head h2{font-size:max(16px,.88rem);line-height:1.4}

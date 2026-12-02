@@ -27,7 +27,7 @@
 .fu-intro-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:520px){.fu-intro-cards{grid-template-columns:minmax(0,1fr)}}
 
-/* P6 integrated zoom: keep first-use language choice within narrow visual width.
+/* Text zoom: keep first-use language choice within narrow visual width.
    This changes layout only; languages and consent behavior are unchanged. */
 @media(max-width:520px){
  .fu-language-list{min-width:0;grid-template-columns:minmax(0,1fr)}
@@ -106,7 +106,7 @@ body > .fu-doc-backdrop .fu-doc-scroll{min-height:0;overflow-y:auto;overscroll-b
 .fu-profile-form input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 
 
-/* UX05: eight-stage setup status must remain visible when the side rail is
+/* eight-stage setup status must remain visible when the side rail is
  * hidden on mobile. Preserve the separate five-chapter optional guide and
  * keep legal consent in step 2 as an explicit gate. Text is allowed to wrap,
  * rather than shrinking a 200%-zoom label or occluding a footer action. */

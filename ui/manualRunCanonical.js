@@ -1,4 +1,4 @@
-/** Stage 9: IndexedDB is the only authoritative source of manual-run V2 records.
+/** IndexedDB is the only authoritative source of manual-run V2 records.
  * No implicit import/migration from pre-release localStorage or research versions.
  * localStorage-backed UI reads are replaced with an in-memory read-only snapshot.
  * Every save performs a validated read-modify-write inside one IDB transaction.

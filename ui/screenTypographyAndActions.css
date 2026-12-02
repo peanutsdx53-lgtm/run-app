@@ -1,4 +1,4 @@
-/* P14: iPhone acceptance refinements; decorative palettes are not scores,
+/* Mobile typography and actions; decorative palettes are not scores,
    diagnoses, exercise recommendations or scientific state indicators. */
 
 /* One consistent top-level screen heading scale, including 6-tab screens
@@ -113,7 +113,7 @@
  }
 }
 
-/* P14.3: the Home Edit control is text, not a 20px help glyph. Make
+/* the Home Edit control is text, not a 20px help glyph. Make
    its lettering comfortably legible on a 320px screen without shrinking
    touch targets or changing the approved Edit -> Help order. */
 .home-v3 .home-head .dashboard-edit-trigger{

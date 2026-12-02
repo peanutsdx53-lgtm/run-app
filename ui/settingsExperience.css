@@ -10,7 +10,7 @@ html.rl-text-large{font-size:112.5%}html.rl-reduce-motion *,html.rl-reduce-motio
 /* First-use optional profile fields share this stylesheet; remain responsive. */
 .onboard-extra-profile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.onboard-extra-profile label{display:grid;gap:6px;min-width:0;font-size:12px}.onboard-extra-profile input{width:100%;min-width:0;min-height:44px;font-size:16px;border-radius:9px;padding:9px 12px}.onboard-extra-profile input::placeholder{font-size:12px}@media(max-width:360px){.onboard-extra-profile{grid-template-columns:minmax(0,1fr)}}
 
-/* Integrate the approved dark settings into application's real outer app shell. */
+/* Integrate dark settings into the application shell. */
 .app-shell:has([data-settings-v2]){background:#061725;min-height:100dvh}
 .app-shell:has([data-settings-v2]) .main-frame{background:radial-gradient(ellipse at 65% -7%,#15546a55,transparent 45%),#061725;min-height:100dvh}
 .app-shell:has([data-settings-v2]) .main-content{max-width:none;width:100%;padding:22px clamp(16px,2.7vw,44px) 80px;min-height:calc(100dvh - 55px);background:transparent}
@@ -24,7 +24,7 @@ html.rl-text-large{font-size:112.5%}html.rl-reduce-motion *,html.rl-reduce-motio
 /* CSS grid item with auto margins otherwise shrinks to intrinsic card width. */
 .app-shell:has([data-settings-v2]) .s2-page{width:100%;min-width:0}
 
-/* Settings v3 design candidate — restrained category accents and usable profile editor */
+/* Settings layout — restrained category accents and usable profile editor */
 .s2-panel[data-settings-tone="aqua"]{--tone:#4adadf;--tone-fill:#135466}
 .s2-panel[data-settings-tone="mint"]{--tone:#58dfbf;--tone-fill:#105e59}
 .s2-panel[data-settings-tone="blue"]{--tone:#6caff1;--tone-fill:#164877}
@@ -118,7 +118,7 @@ html.rl-text-large{font-size:112.5%}html.rl-reduce-motion *,html.rl-reduce-motio
 }
 
 
-/* P6-E S16: static language/theme chip is not an action; help stays near title. */
+/* static language/theme chip is not an action; help stays near title. */
 .s2-page .s2-heading{align-items:center;gap:12px;padding:5px 4px 14px}
 .s2-page .s2-heading>div:first-child{min-width:0}
 .s2-page .s2-heading .rl-screen-help{margin-left:auto}
@@ -131,7 +131,7 @@ html.rl-text-large{font-size:112.5%}html.rl-reduce-motion *,html.rl-reduce-motio
 @media(max-width:355px){.s2-page .s2-heading .s2-locale{display:none}.s2-page .s2-heading{flex-wrap:nowrap}}
 
 
-/* S17 cross-screen help rule: Settings title at left; help at the far right.
+/* Shared help layout: Settings title at left; help at the far right.
    The passive language/theme pill remains removed. */
 .s2-page .s2-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:12px;position:relative;z-index:51;min-width:0}
 .s2-page .s2-heading-main{display:flex;align-items:center;min-width:0;flex:1 1 auto}

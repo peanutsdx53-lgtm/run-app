@@ -1,9 +1,9 @@
 import {eraseAllAcrossNamespaces} from "./ui/previousNamespaceCleanup.js";
 import {createInquiryIntegration,inquiryTopicId} from './ui/inquiryIntegration.js';
 import * as restDayStore from './ui/restDayStore.js';
-import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261116-gps-stage5-v1';
-import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261201-p09-history-date-v4';
-import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-v1';
+import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261202.2.13';
+import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261202.2.48';
+import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
 (async function appMain(){
   "use strict";
   // Load independent screen modules concurrently instead of a 48-request serial waterfall.
@@ -49,41 +49,41 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-
   ]=await Promise.all([
     import("./ui/homeDashboardLayout.js"),
     import("./ui/homeDashboardDrag.js"),
-    import("./ui/homeExperience.js?v=20261202-device-ui-v1"),
-    import("./ui/rofExperience.js?v=20261126-cleanup-v5-terms"),
+    import("./ui/homeExperience.js?v=20261202.2"),
+    import("./ui/rofExperience.js?v=20261202.2.42"),
     import("./ui/recordDraftReview.js"),
-    import("./ui/recordReviewExperience.js?v=20261126-cleanup-v5-daily-only-design2"),
-    import("./ui/manualRunStore.js?v=20261202-device-ui-v1"),
+    import("./ui/recordReviewExperience.js?v=20261202.2.34"),
+    import("./ui/manualRunStore.js?v=20261202.2"),
     import("./ui/manualRunLock.js"),
     import("./ui/manualRunCanonical.js"),
-    import("./ui/recordExperience.js?v=20261126-cleanup-v5-design2"),
-    import("./ui/coursePresetStore.js?v=20261202-device-ui-v1"),
-    import("./ui/gaitExperience.js?v=20261126-cleanup-v5"),
-    import("./ui/environmentExperience.js?v=20261123-ux09-environment-states-v1"),
-    import("./ui/bodyContextExperience.js?v=20261126-cleanup-v5-daily-only"),
-    import("./ui/gpsPlatform.js?v=20261101-gps-mobile-v1"),
-    import("./ui/measurementExperience.js?v=20261202-device-ui-v1"),
-    import("./ui/gpsMeasurementCore.js?v=20261202-device-ui-v1"),
-    import("./ui/gpsReplayIndexedDbStore.js?v=20261202-device-ui-v1"),
-    import("./ui/gpsDynamicResult.js?v=20261126-cleanup-v5"),
-    import("./ui/gpsStorageHealth.js?v=20261027-gps-storage-v40"),
-    import("./ui/resultExperience.js?v=20261126-cleanup-v5-readable-history-compact-daily-only"),
+    import("./ui/recordExperience.js?v=20261202.2.38"),
+    import("./ui/coursePresetStore.js?v=20261202.2"),
+    import("./ui/gaitExperience.js?v=20261202.2.30"),
+    import("./ui/environmentExperience.js?v=20261202.2.22"),
+    import("./ui/bodyContextExperience.js?v=20261202.2.33"),
+    import("./ui/gpsPlatform.js?v=20261202.2.03"),
+    import("./ui/measurementExperience.js?v=20261202.2"),
+    import("./ui/gpsMeasurementCore.js?v=20261202.2"),
+    import("./ui/gpsReplayIndexedDbStore.js?v=20261202.2"),
+    import("./ui/gpsDynamicResult.js?v=20261202.2.30"),
+    import("./ui/gpsStorageHealth.js?v=20261202.2.02"),
+    import("./ui/resultExperience.js?v=20261202.2.41"),
     import("./ui/runQuestionContinuation.js"),
-    import("./ui/historyExperience.js?v=20261126-cleanup-v5"),
-    import("./ui/settingsExperience.js?v=20261202-device-ui-v1"),
-    import("./ui/portableDataV2.js?v=20261126-cleanup-v5"),
+    import("./ui/historyExperience.js?v=20261202.2.30"),
+    import("./ui/settingsExperience.js?v=20261202.2"),
+    import("./ui/portableDataV2.js?v=20261202.2.30"),
     import("./ui/recordRef.js"),
-    import("./ui/explorationLinkPolicy.js?v=20261108-professor-m6-v1-daily-only-usability1-ux109"),
-    import("./ui/annotationEditor.js?v=20261126-cleanup-v5-daily-only-terms"),
-    import("./ui/dataManagementUi.js?v=20261202-device-ui-v1"),
-    import("./ui/firstUseExperience.js?v=20261126-cleanup-v5"),
-    import("./ui/legalDocuments.js?v=20261202-device-ui-v1"),
-    import("./ui/consultationExperience.js?v=20261126-cleanup-v5-daily-only-usability1-terms-share-choice"),
+    import("./ui/explorationLinkPolicy.js?v=20261202.2.05"),
+    import("./ui/annotationEditor.js?v=20261202.2.36"),
+    import("./ui/dataManagementUi.js?v=20261202.2"),
+    import("./ui/firstUseExperience.js?v=20261202.2.30"),
+    import("./ui/legalDocuments.js?v=20261202.2"),
+    import("./ui/consultationExperience.js?v=20261202.2.37"),
     import("./ui/inquiryNotes.js"),
-    import("./ui/interpretationRules.js?v=20261126-cleanup-v5"),
-    import("./ui/actionIntentStore.js?v=20261202-device-ui-v1"),
-    import("./ui/conditionJourney.js?v=20261125-ux15-condition-v1-daily-compact-stage3-copy-notes-copy"),
-    import("./ui/conditionInsights.js?v=20261202-device-ui-v1")
+    import("./ui/interpretationRules.js?v=20261202.2.30"),
+    import("./ui/actionIntentStore.js?v=20261202.2"),
+    import("./ui/conditionJourney.js?v=20261202.2.26"),
+    import("./ui/conditionInsights.js?v=20261202.2")
   ]);
   // Independent IndexedDB stores can initialize together. Wait for canonical data
   // before the first actual screen to avoid treating unread records as absent.
@@ -324,7 +324,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261116-gps-stage4-
   return `<svg class="nav-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name==="record-start"?"record":name]||shapes.home}</svg>`;
 };
   const navHtml=(items,page,mobile)=>items.map(([path,icon,label])=>`<a class="${mobile?"mobile-link":"side-link"} ${page===path?"is-active":""}" href="#/${path}" data-ui-copy-key="nav.${path}" data-ui-action-kind="navigate" ${page===path?'aria-current="page"':""}><span class="nav-icon">${navIcon(path)}</span>${label}</a>`).join("");
-  // S02 optional screen-specific guidance. Does not write user data.
+  // Optional screen-specific guidance. Does not write user data.
   function homeScreenGuide(){
     if(!homeUi.guideOpen)return '<section id="home-screen-guide" hidden aria-label="ホーム画面の使い方"></section>';
     return `<section id="home-screen-guide" class="hx-screen-guide" role="region" aria-labelledby="home-screen-guide-title">
@@ -432,10 +432,10 @@ function recordExtras(){
   function recordEnvironment(){return environmentExperience.environmentPage(state.recordDraft,environmentUi);}
   
     // The current result is mounted exclusively by resultExperience.mountResult
-    // with explicit saved input and the approved three-tab presentation.
+    // with explicit saved input and the three-tab presentation.
     // History records are intentionally not sourced from the unsaved input draft.
     // Saved-history repository integration is a separate protected milestone.
-    // Running history retains its approved, independent visual structure.
+    // Running history retains its independent visual structure.
     function history(){
       return '<section id="activity-history" aria-label="履歴"></section>';
     }
@@ -1342,7 +1342,7 @@ function recordExtras(){
         conditionUi.notice=result.ok?"気づきを削除しました":result.reason;
       }
       render();window.scrollTo(0,y);
-      // S14: preserve focus on the actual chart control after rebuilding the graph.
+      // preserve focus on the actual chart control after rebuilding the graph.
       if(conditionControl.hasAttribute("data-cj-day"))app.querySelector('[data-cj-day="'+conditionUi.selected+'"]')?.focus({preventScroll:true});
       else if(conditionControl.hasAttribute("data-cj-range"))app.querySelector('[data-cj-range="'+conditionUi.days+'"]')?.focus({preventScroll:true});
       return;

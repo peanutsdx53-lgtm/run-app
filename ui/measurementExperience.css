@@ -297,7 +297,7 @@
  .gps-v35 .gps-live-actions button{min-width:0;max-width:100%}.gps-v35 .gps-live-prep-grid select{min-width:0;max-width:100%}
 }
 
-/* S17 GPS before/after: accessible, same proven provenance but clear input order */
+/* GPS before/after: accessible input order and provenance */
 .gps-v2 .gps-review-pre{display:grid;gap:8px;min-width:0;margin:18px 0 12px;padding:12px;border:1px solid #5f9dab;background:#113b4d;border-radius:12px;color:#f4fcff;font-size:.9rem;font-weight:800}
 .gps-v2 .gps-review-pre select,.gps-v2 .gps-review-rof-grid select{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:48px;padding:9px 12px;border:1px solid #659eac;border-radius:9px;background:#082d3e;color:#f4ffff;font-size:16px;color-scheme:dark}
 .gps-v2 .gps-review-pre small{font-size:.75rem;line-height:1.6;color:#c1dce6;font-weight:400}
@@ -394,7 +394,7 @@
 }
 
 
-/* P6-E S17: preserve GPS errors, consent, run state and privacy selection. */
+/* preserve GPS errors, consent, run state and privacy selection. */
 .gps-v2-header{gap:11px;margin-bottom:12px;min-width:0}
 .gps-v2-header>div{flex:1;min-width:0}
 .gps-v2-header .rl-screen-help{margin-left:auto}
@@ -407,7 +407,7 @@
 }
 @media(max-width:355px){.gps-v2-header{gap:7px}.gps-v2-header h1{font-size:18px}}
 
-/* GPS Stage 2 — visible, protected operation controls.
+/* GPS operation — visible, protected operation controls.
  * While measuring, navigation is hidden: the fixed bar therefore never
  * competes with the five-tab app navigation. Preserve map scrolling by padding. */
 .gps-v35 .gps-live-goal{

@@ -1,4 +1,4 @@
-/* S17: one screen-help visual contract across all ordinary screens.
+/* one screen-help visual contract across all ordinary screens.
    Screen content remains local and unchanged; dialogs' close buttons are not screen help. */
 :root{--rl-help-size:44px;--rl-help-border:#579eab;--rl-help-bg:#12485b;--rl-help-ink:#cff8f5;--rl-help-active-border:#89e8e7;--rl-help-active-bg:#176276}
 :is(.rl-screen-help,.rv-screen-help,.cx-screen-help,.rr-screen-help):not(.hx-ach-help){
@@ -58,7 +58,7 @@
  .ex-page .ex-top-help{display:none!important}
 }
 
-/* S17 narrow Environment header: match Course/ROF two-row header.
+/* Narrow Environment header: match Course/ROF two-row header.
    English 200% text must not push the help outside the right boundary. */
 @media(max-width:430px){
  .record-v3.environment-v4 .rv-head{

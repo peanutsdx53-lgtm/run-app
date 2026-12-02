@@ -1,4 +1,4 @@
-/** Professor M3: portable annotation snapshots and transactional import.
+/** portable annotation snapshots and transactional import.
  * v1 backup inside portable-v2; no new user-facing annotation input until M4.
  * No cross-database atomicity is promised (manual, GPS and annotation have separate stores).
  */

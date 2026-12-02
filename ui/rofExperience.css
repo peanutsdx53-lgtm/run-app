@@ -1,4 +1,4 @@
-/* ROF-J approved v4: five original illustrations, descriptions and 11 integer ticks. */
+/* ROF-J: five original illustrations, descriptions and 11 integer ticks. */
 .record-v3.rv4-page{max-width:1140px;margin:0 auto;min-width:0;color:#eef8fc;}
 .rv4-page *{box-sizing:border-box}
 .rv4-page .rv4-head{margin-bottom:16px;align-items:center}
@@ -74,7 +74,7 @@
 .rv4-run-times p,.rv4-timing small{grid-column:1/-1;margin:0;font-size:12px;line-height:1.6;color:#bdd7df}
 .rv4-run-times input:focus-visible,.rv4-timing input:focus-visible,.rv4-timing select:focus-visible{outline:2px solid #f4cc75;outline-offset:2px}
 
-/* S06 phone feedback: score before metadata, no accidental iOS date overflow. */
+/* Mobile layout: score before metadata, no accidental iOS date overflow. */
 .rv4-page .rv4-optional-meta{margin:10px 0 14px;border:1px solid #508697;border-radius:12px;background:#0b3342;min-width:0}
 .rv4-page .rv4-optional-meta>summary{padding:12px 14px;min-height:44px;cursor:pointer;font-size:13px;font-weight:750;line-height:1.5;color:#e4f7fb;overflow-wrap:anywhere}
 .rv4-page .rv4-meta-body{display:grid;gap:10px;padding:0 10px 10px;min-width:0}
@@ -98,7 +98,7 @@
  .rv4-page .rv4-next-actions button,.rv4-page .rv4-next-actions .rv4-done{width:100%;justify-self:stretch;max-width:100%;text-align:center}
 }
 
-/* S06 condition-style native time pickers. Native tap handling on iOS/Android,
+/* Native time pickers. Native tap handling on iOS/Android,
    editable controls on desktop, strict containment at 320/390 CSS pixels. */
 #app .rv4-page .rv4-run-times-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
 #app .rv4-page .rv4-run-time-card{min-width:0;max-width:100%;display:grid;gap:8px}
@@ -123,7 +123,7 @@
  #app .rv4-page .rv4-run-time-picks{grid-template-columns:minmax(0,1fr)}
 }
 
-/* S06 conditional date source layout: a single run date reused throughout the form.
+/* Conditional date source layout: a single run date reused throughout the form.
    No inner fieldset frame around inputs, avoiding 100%-width content-box overlaps. */
 #app .rv4-page .rv4-run-times{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:12px;border:0;background:transparent;margin:0}
 #app .rv4-page .rv4-run-times h3{margin:0 0 10px;font-size:14px;line-height:1.5;color:#eefcff;overflow-wrap:anywhere}
@@ -160,7 +160,7 @@
 #app .rv4-page .rv4-timing select,#app .rv4-page .rv4-timing input{box-sizing:border-box;min-width:0;max-width:100%;width:100%;font-size:16px}
 #app .rv4-page .rv4-end-day-caption[hidden]{display:none}
 
-/* S06: selected illustration's explanation sits directly below its image row.
+/* selected illustration's explanation sits directly below its image row.
    The exact attributed descriptor is retained, with controlled parenthetical wrap. */
 .rv4-page .rv4-rail .rv4-description{
  display:grid;gap:5px;margin:9px 0 0;padding:11px 13px;
@@ -192,7 +192,7 @@
  .rv4-page .rv4-rail .rv4-description>strong{font-size:13px;gap:2px 5px}
 }
 
-/* S06 score summary: the original descriptor is shown verbatim but grouped
+/* Score summary: the original descriptor is shown verbatim but grouped
    at the natural Japanese parenthetical boundary at every viewport. */
 .rv4-page .rv4-current strong[data-rof-v4-meaning]{
  display:flex;flex-wrap:wrap;align-items:baseline;column-gap:7px;row-gap:1px;
@@ -202,7 +202,7 @@
 .rv4-page .rv4-current .rv4-description-detail{font-size:.83em;font-weight:680}
 
 
-/* P6-D S06: same header help, simpler vertical hierarchy and full ROF-J scale. */
+/* same header help, simpler vertical hierarchy and full ROF-J scale. */
 .rv4-page .rv4-head{margin-bottom:9px;align-items:center}
 .rv4-page .rv4-head>div{flex:1;min-width:0}
 .rv4-page .rv4-head .rv-screen-help{margin-left:auto}
@@ -226,12 +226,12 @@
  .rv4-page .rv4-tools{flex-wrap:wrap}
 }
 
-/* P6 integrated zoom: score description should shrink instead of imposing
+/* Text zoom: score description should shrink instead of imposing
    intrinsic grid width when text scaling reduces the available inline space. */
 .rv4-page .rv4-current>div{flex:1 1 0;min-width:0;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
 .rv4-page .rv4-current>div>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
 
-/* P6 extreme zoom: permit Japanese score description to break when the
+/* Large text zoom: permit Japanese score description to break when the
    available row is narrower than a complete phrase. Preserve the original
    ROF-J wording and the separation between text and selected value. */
 @media(max-width:800px){
@@ -241,7 +241,7 @@
  }
 }
 
-/* UX08: a real zero is an answered score, never styled as no answer. */
+/* a real zero is an answered score, never styled as no answer. */
 .rv4-page .rv4-current[data-rof-v4-selected="true"]{border-color:#60e7dd;box-shadow:inset 3px 0 #39d7d0}
 .rv4-page .rv4-current[data-rof-v4-selected="false"]{border-color:#477584;box-shadow:none}
 .rv4-page .rv4-state-label{display:inline-block;justify-self:start;width:max-content;max-width:100%;padding:3px 8px;border-radius:8px;background:#195f66;border:1px solid #57d3cb;color:#e5fffc;font-size:12px;line-height:1.4;font-weight:800}
@@ -251,11 +251,11 @@
 .rv4-page .rv4-track:focus-within{outline:2px solid #9bf5ed;outline-offset:2px;border-radius:8px}
 @media(max-width:430px){.rv4-page .rv4-current>div{gap:4px}.rv4-page .rv4-state-label{font-size:12px}}
 
-/* UX08 accessibility follow-up: state and optional timing help scale at 200% text. */
+/* Accessibility: state and optional timing help scale at 200% text. */
 .rv4-page .rv4-state-label{font-size:clamp(12px,.76rem,21px)}
 .rv4-page .rv4-meta-intro{font-size:clamp(13px,.8rem,22px)}
 
-/* UX08 visual acceptance: five representative positions remain separate at
+/* Scale layout: five representative positions remain separate at
  * 320/390px and 200% zoom; full descriptions remain in the selected caption. */
 @media(max-width:430px){
  .rv4-page .rv4-anchor-row{height:184px}

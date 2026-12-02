@@ -1,4 +1,4 @@
-/* Consultation / share; approved preview E. Scope isolated to .cp-app. */
+/* Consultation and sharing. Scope isolated to .cp-app. */
 *{box-sizing:border-box}
 .cp-app{background:#081923;color:#ecf8fc;min-height:100vh}
 .cp-app .sidebar{background:linear-gradient(180deg,#0c2533,#071923);border-right-color:#244655}
@@ -69,7 +69,7 @@
   .cp-section{break-inside:avoid;page-break-inside:avoid}
 }
 
-/* Candidate B: print-first explanation instead of figure / 12-part table */
+/* Print-first explanation instead of figure / 12-part table */
 .cp-explain-lead{background:#eaf6f7;border-left:4px solid #1aa2ac;border-radius:8px;padding:14px 16px;margin-bottom:13px;color:#254653}
 .cp-explain-lead strong{font-size:13px;line-height:1.5;display:block;margin-bottom:4px}
 .cp-explain-lead p{font-size:11px;line-height:1.75;color:#496873;margin:0}
@@ -90,7 +90,7 @@
 .cp-app[data-mode-preview="period"] .cp-period-only{display:block}
 .cp-app[data-mode-preview="period"] .cp-period-original{display:none!important}
 
-/* Candidate C — restores actual body diagram shapes and visible numeric layout while preserving explanations */
+/* Body diagram shapes and visible numeric layout with explanations */
 .cp-science-grid{grid-template-columns:minmax(0,263px) minmax(0,1fr);gap:15px}
 .cp-science-grid .cp-body-figures{min-height:235px;padding:7px 4px;align-items:center}
 .cp-science-grid .cp-body-view{width:33.333%}
@@ -109,7 +109,7 @@
 /* No added pages are hidden for single mode: 3 pages + period-only fourth */
 @media print{.cp-short-note{break-inside:avoid}}
 
-/* Candidate D: print-readable kilometer scale for the activity distance trend */
+/* Print-readable kilometer scale for the activity distance trend */
 .cp-trend{height:172px}
 .cp-trend-axis-title{font-weight:800;font-size:12px;fill:#396b78}
 .cp-trend-y-labels text,.cp-trend-x-labels text{font-variant-numeric:tabular-nums}
@@ -135,7 +135,7 @@
 /* Consultation is a secondary screen: its global install action stays hidden. */
 @media screen{.cp-app .topbar{display:none!important}}
 
-/* Approved compact consultation header, aligned with other application screens. */
+/* Compact consultation header, aligned with other application screens. */
 .cp-app .cp-breadcrumb{display:none!important}
 .cp-app .cp-head{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:46px;padding:1px 2px;margin:0 0 15px}
 .cp-app .cp-back{height:42px;width:42px;flex:none;display:grid;place-items:center;border:1px solid #5c8492;background:#1b4152;border-radius:11px;color:#ebfcff;font-size:28px;font-weight:550;line-height:1;text-decoration:none}
@@ -155,7 +155,7 @@
 /* Long narratives may add physical PDF pages. Do not print misleading fixed sheet counts. */
 @media print{.cp-footer .number{display:none!important}}
 
-/* Stage 11 app-side keyboard/legibility: keep page-print typography unaffected. */
+/* App-side keyboard and legibility: keep page-print typography unaffected. */
 @media screen{
  .cp-app .cp-mode-button:focus-visible,.cp-app .cp-button:focus-visible,
  .cp-app .cp-mobile-switch button:focus-visible,.cp-app .cp-select:focus-visible,
@@ -210,7 +210,7 @@
 .cp-app .cp-select,.cp-app .cp-select option{color-scheme:dark;background-color:#0c2634;color:#ebf8fc}
 
 
-/* P6-E S15: preserve explicit report selection and preview; reduce heading noise. */
+/* preserve explicit report selection and preview; reduce heading noise. */
 .cp-app .cp-head{align-items:center;gap:11px;margin-bottom:12px;min-width:0}
 .cp-app .cp-head-copy{flex:1}
 .cp-app .cp-head .rl-screen-help{margin-left:auto}

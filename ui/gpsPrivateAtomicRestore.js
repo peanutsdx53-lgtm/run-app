@@ -1,5 +1,5 @@
 /**
- * G4-C4 internal-only GPS/private reflection restore transaction.
+ * Internal GPS/private reflection restore transaction.
  *
  * This module intentionally has NO user-facing import/export/restore handler.
  * Current portable-v1/v2 restore stays untouched. The caller must explicitly

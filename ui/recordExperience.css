@@ -1,4 +1,4 @@
-/* application v2 record experience – approved manual/course UI, isolated from other screens. */
+/* Manual and course record interface, isolated from other screens. */
 .app-shell:has(.record-v3){--rv-ink:#f0fafc;--rv-muted:#b3cfdb;--rv-cyan:#57e3df;--rv-border:#456d7e}
 .app-shell:has(.record-v3) .main-frame{background:radial-gradient(ellipse at 90% 0%,#1c657277,transparent 49%),linear-gradient(140deg,#0b2735,#081923 78%);min-height:100vh}
 .app-shell:has(.record-v3) .main-content{width:100%;max-width:1470px;margin:0 auto;color:#f0fafc;background:transparent}
@@ -501,7 +501,7 @@
 .record-v3 .rv-gait-entry-title strong{display:flex;align-items:center;gap:7px}
 @media(max-width:800px){.record-v3 .rv-required-progress{font-size:11px}.record-v3 .rv-gait-entry{margin-top:13px}}
 
-/* S07: copy density and same-card actions for an already selected course.
+/* copy density and same-card actions for an already selected course.
  * Record application and preset persistence are independent, not a 1→2 process. */
 .record-v3.rv-proposed-desk .rv-course-name-inline{
  grid-template-columns:minmax(0,1fr);gap:12px;
@@ -532,7 +532,7 @@
  .record-v3.rv-proposed-desk .rv-inline-preset-tools .rv-course-save-actions{grid-template-columns:minmax(0,1fr)}
 }
 
-/* Course S08: the two explicit delete decisions stay side-by-side inside the parent. */
+/* Course deletion: the two explicit delete decisions stay side-by-side inside the parent. */
 .record-v3.rv-course .rv-course-confirm{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
  gap:9px;min-width:0;max-width:100%;padding:10px;
@@ -552,7 +552,7 @@
  .record-v3.rv-course .rv-course-confirm button{padding:7px 2px;font-size:11px}
 }
 
-/* S08 multi-surface view shares the slope editor's focused numeric/slider workflow. */
+/* Multi-surface view shares the slope editor's focused numeric/slider workflow. */
 .record-v3.rv-course .rv-surface-tile b{
  color:#acf8ef;font-size:.76rem;font-weight:800;white-space:nowrap;
 }
@@ -591,7 +591,7 @@
  .record-v3.rv-course .rv-surface-pick{grid-template-columns:minmax(0,1fr)}
 }
 
-/* S09: use the same recognizable SVGs for optional sections in entry/review. */
+/* use the same recognizable SVGs for optional sections in entry/review. */
 .record-v3 .rv-link-icon svg{
  display:block;width:23px;height:23px;max-width:100%;max-height:100%;
  color:inherit;stroke:currentColor;fill:none;
@@ -608,7 +608,7 @@
  .record-v3.rv-proposed-desk .rv-condition-pair:has(.rv-section-rows)>.rv-step-surface{border-left:0;border-top:1px solid #366879;padding:14px 0 0}
 }
 
-/* S05: five variable-length segments stay scannable without altering input rules. */
+/* five variable-length segments stay scannable without altering input rules. */
 .record-v3.rv-course .rv-section-progress{border:1px solid #547f91;border-radius:10px;background:#0b3344;padding:10px 12px;color:#e6f7fa;font-size:.85rem;line-height:1.6;font-variant-numeric:tabular-nums;margin:3px 0 12px;overflow-wrap:anywhere}
 .record-v3.rv-course .rv-section-progress.is-complete{border-color:#67c5ba;color:#b9fff1}
 .record-v3.rv-course .rv-section-row{min-width:0;padding:14px;background:#113849}
@@ -621,7 +621,7 @@
 @media(max-width:800px){.record-v3.rv-course .rv-section-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.record-v3.rv-course .rv-section-row{padding:11px}.record-v3.rv-course .rv-section-progress{font-size:.84rem}}
 @media(max-width:355px){.record-v3.rv-course .rv-section-fields{gap:8px}.record-v3.rv-course .rv-section-fields input,.record-v3.rv-course .rv-section-fields select{padding:9px 7px}}
 
-/* S05 screenshot audit: 320px labels were as small as 9.44px.
+/* Maintain readable labels at narrow widths.
    Enlarge navigation and explanatory copy without changing controls or values. */
 @media(max-width:800px){
  .record-v3.rv-proposed-desk .rv-flow-rail>span{font-size:13px;line-height:1.45;min-height:44px}
@@ -631,14 +631,14 @@
 }
 
 
-/* S05: 01/02/03 cards already label the reading order. The tiny repeat rail
+/* 01/02/03 cards already label the reading order. The tiny repeat rail
    obscured labels on 320-390px phones, so retain it only when there is room. */
 @media(max-width:480px){
   .record-v3.rv-course.rv-proposed-desk .rv-flow-rail{display:none}
 }
 
 
-/* P6-C S03/S04: concise vertical flow, shared visible guidance and accessible controls. */
+/* Record entry: concise vertical flow, shared visible guidance and accessible controls. */
 .record-v3 .rv-head{justify-content:space-between;gap:11px;padding-bottom:12px}
 .record-v3 .rv-head>div{min-width:0}
 .record-v3 .rv-screen-help{position:relative;flex:none;margin-left:auto;z-index:15}
@@ -669,18 +669,18 @@
 }
 @media print{.record-v3 .rv-screen-help{display:none}}
 
-/* P6-C mobile readability: do not compress two large numeric inputs into 320px. */
+/* Mobile readability: do not compress two large numeric inputs into 320px. */
 @media(max-width:355px){
  .record-v3.rv-manual .rv-numbers{grid-template-columns:minmax(0,1fr);gap:10px}
  .record-v3.rv-manual .rv-unit-input{min-height:57px}
 }
 
 
-/* UX06: occurrence-date labels take natural width; number/unit columns reflow with text zoom. */
+/* occurrence-date labels take natural width; number/unit columns reflow with text zoom. */
 #app .record-v3.rv-manual .rv-date{grid-template-columns:max-content minmax(0,1fr);width:min(100%,320px)}
 @media(max-width:430px){.record-v3.rv-manual .rv-numbers{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}}
 
-/* P6-D S05/S07: keep ordered course entry and stable 44px controls. */
+/* Course entry: keep ordered course entry and stable 44px controls. */
 .record-v3.rv-course .rv-head{align-items:center;margin-bottom:9px}
 .record-v3.rv-proposed-desk .rv-flow-rail{margin-bottom:10px;padding:5px 0}
 .record-v3.rv-proposed-desk .rv-course-flow{gap:12px}
@@ -706,7 +706,7 @@
 }
 
 
-/* P6-D S07 legacy optional editor: align old white accordion to current dark palette. */
+/* Optional editor uses the dark palette. */
 .record-v3.rv-aux .record-extra-section{background:linear-gradient(145deg,#173e50,#0b2c3c);border:1px solid #4a8496;color:#e8f9fb;border-radius:13px}
 .record-v3.rv-aux .record-extra-section>summary{min-height:58px;background:transparent;color:#e9faff}
 .record-v3.rv-aux .record-extra-section[open]>summary{background:#144153;border-bottom:1px solid #497c8f}
@@ -730,7 +730,7 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
 }
 
 
-/* Stage 7 at 320–430px / 200% text: course, ROF-J and optional-entry
+/* At 320–430px / 200% text: course, ROF-J and optional-entry
  * headers must give the title a full row, above the description and away
  * from the two 44px controls. Do not split or clip English words. */
 @media(max-width:430px){
@@ -752,7 +752,7 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
   grid-column:1/-1;grid-row:2;min-width:0;width:100%;
  }
  .record-v3:is(.rv-course,.rv-aux,.rv4-page) .rv-head h1{
-  /* Override the later P14 !important screen-title rule only at 320px.
+  /* Override the shared !important screen-title rule only at 320px.
    * Cap the long English Course & Conditions heading by available width,
    * keeping whole words and the full 200% root-font scaling path. */
   font-size:min(1.3rem,10vw)!important;
@@ -906,7 +906,7 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
  }
 }
 
-/* P29 course choices: normal English compact columns, zoom-responsive fallback. */
+/* Course choices: normal English compact columns, zoom-responsive fallback. */
 @media(max-width:430px){
  html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice-row.rv-four{
   grid-template-columns:repeat(auto-fit,minmax(min(100%,3.6rem),1fr));gap:6px;

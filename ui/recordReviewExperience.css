@@ -99,7 +99,7 @@ button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:f
  .rr-page .rr-row-desc{white-space:normal;text-overflow:clip}
 }
 
-/* S09: essential input status is useful, but distinct from the distance card.
+/* essential input status is useful, but distinct from the distance card.
  * Only actual error/warning cards appear; successful review needs no repeated panel. */
 .rr-page .rr-required-status{
  margin-top:12px;
@@ -116,7 +116,7 @@ button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:f
 }
 
 
-/* S08: each required input has one stable label and state, including 320px phones. */
+/* each required input has one stable label and state, including 320px phones. */
 .rr-page .rr-required-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .rr-page .rr-required-status>span{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:0;min-height:54px;padding:7px 5px;text-align:center}
 .rr-page .rr-required-status b{font-size:12px;font-weight:790;line-height:1.35}
@@ -131,7 +131,7 @@ button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:f
 }
 
 
-/* P6-C S08: keep required-field and save validation visible while reducing nonessential chrome. */
+/* keep required-field and save validation visible while reducing nonessential chrome. */
 .rr-page .rr-heading{margin-bottom:12px;gap:12px}
 .rr-page .rr-heading-left{position:relative;min-width:0;flex:1}
 .rr-page .rr-screen-help{position:relative;flex:none;margin-left:auto;z-index:15}
@@ -166,12 +166,12 @@ button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:f
 }
 @media print{.rr-page .rr-screen-help{display:none}}
 
-/* Stage 3: empty optional destinations have one status badge and keep editing links. */
+/* Optional destination status: empty optional destinations have one status badge and keep editing links. */
 .rr-page .rr-row[data-review-empty="true"]{min-height:54px;padding-block:9px}
 .rr-page .rr-row[data-review-empty="true"] .rr-row-title{line-height:1.4}
 @media(max-width:430px){.rr-page .rr-row[data-review-empty="true"]{min-height:50px;padding-block:7px}}
 
-/* UX10: one explicit way to return from a long optional-detail list to the
+/* one explicit way to return from a long optional-detail list to the
  * existing, privacy-aware save scope. Never hide required fields or consent. */
 .rr-page .rr-summary-jump{display:flex;justify-content:flex-end;margin:12px 0 2px;min-width:0}
 .rr-page .rr-jump-scope{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;max-width:100%;padding:10px 14px;border-radius:10px;border:1px solid #65b5be;background:#114557;color:#e5f9fa;font:inherit;font-size:clamp(13px,.83rem,20px);font-weight:750;line-height:1.5;white-space:normal;overflow-wrap:anywhere;text-align:center;cursor:pointer}
@@ -180,7 +180,7 @@ button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:f
 .rr-page .rr-save-target{min-width:0;scroll-margin-top:14px}
 @media(max-width:430px){.rr-page .rr-summary-jump{justify-content:stretch}.rr-page .rr-jump-scope{width:100%}}
 
-/* UX10 focus-safe fixed-nav scroll clearance: a control focused by keyboard or
+/* Focus-safe fixed-nav scroll clearance: a control focused by keyboard or
  * script must scroll above the fixed five-item navigation, including 200% text. */
 @media(max-width:800px){
  .rr-page .rr-jump-scope,.rr-page .rr-foot-actions .rr-save{

@@ -94,7 +94,7 @@ export function strictCommonSpeedRange() {
   return minMps<=maxMps?{minMps,maxMps,minKmh:minMps*3.6,maxKmh:maxMps*3.6,widthKmh:(maxMps-minMps)*3.6}:null;
 }
 
-// Research candidate adapter: converts running facts to a literature-speed reference.
+// Literature-reference adapter: converts running facts to a literature-speed reference.
 // It NEVER changes the input record, stores a result, or infers a personal tissue measurement.
 export function evaluateRunningRecordReference(record={}) {
   const distanceKm=record.distanceKm, durationMinutes=record.durationMinutes;

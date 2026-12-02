@@ -1,4 +1,4 @@
-/* P12 screen coherence. Settings provides the baseline:
+/* Shared screen layout. Settings provides the baseline:
    help 44x44, border #579eab, background #12485b, radius 11px. */
 .home-v3 .home-head .home-heading-actions{
  display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:nowrap

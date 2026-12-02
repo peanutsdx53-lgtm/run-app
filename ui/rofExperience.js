@@ -1,4 +1,4 @@
-// Approved application v2 ROF-J Ver.4 interface.
+// ROF-J interface.
 // The authoritative 0..10 integer scale and original 5-image anchor descriptors
 // remain in rofJScale.js. This module never invents 2.5/7.5 scores.
 import {ROF_J_ANCHORS, ROF_J_RIGHTS, isValidRofJ, guidanceForRofJ, referenceImageUrl} from './rofJScale.js';
@@ -9,7 +9,7 @@ const labels=Object.freeze(['運動前','運動後']);
 export const nearestAnchorIndex=v=>{
  if(!isValidRofJ(v))return 2;
  // The intermediate anchors are explanatory positions, not score values.
- // For ties, follow the explanatory grouping used in the approved v4 prototype.
+ // For ties, follow the explanatory grouping used by the scale.
  if(v===0)return 0;
  if(v<=3)return 1;
  if(v<=6)return 2;

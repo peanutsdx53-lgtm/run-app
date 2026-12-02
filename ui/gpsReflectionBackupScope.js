@@ -1,5 +1,5 @@
 /**
- * G4-C1: explicit backup scope + pure validation of the current GPS private
+ * explicit backup scope + pure validation of the current GPS private
  * reflection snapshot. NO IndexedDB, file writing, UI, or backup-format change.
  *
  * includeGps alone does NOT consent to exporting a private reflection.

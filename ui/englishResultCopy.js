@@ -2,7 +2,7 @@
  * Caveats preserve per-region baseline=100, source applicability, self-report
  * timing uncertainty, and the difference between unanswered and score zero. */
 export const ENGLISH_RESULT_COPY=Object.freeze({
- // S09 complete comparison table and evidence copy; no translated user text.
+ // Comparison table and evidence copy; no translated user text.
  "項目": "Metric",
  "経過時間": "Elapsed Time",
  "運動前に感じた疲れ": "Self-reported Fatigue Before Activity",
@@ -23,7 +23,7 @@ export const ENGLISH_RESULT_COPY=Object.freeze({
  "科学的な出所と計算方法を確認できないため比較しません": "Comparison is unavailable because the scientific source and calculation method could not be verified.",
  "科学的指標・モデル・参照基準が異なるため比較しません": "Comparison is unavailable because the scientific measure, model, or reference basis differs.",
  "同一部位・同一科学的指標の文献参考値の差（ポイント）です。個人の身体負荷・傷害リスク・変化の原因は示しません。": "This difference (in points) is between research reference values for the same region and scientific measure. It does not establish the person's physical load, injury risk, or causes of change.",
- // S09 same-region comparison: system labels only, never personal notes.
+ // Same-region comparison: system labels only, never personal notes.
  "比較相手": "Comparison Record",
  "選択中": "Current Record",
  "参考値の差": "Reference Value Difference",

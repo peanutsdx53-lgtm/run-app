@@ -1,4 +1,4 @@
-/* UX04 opt-in action copy keys.
+/* Opt-in action copy keys.
  * A route/action identity is stable even when Japanese button text is edited.
  * This module is display-only. It never reads or writes records, user text,
  * legal copy, scientific values, localStorage, or translation preferences.

@@ -5,7 +5,7 @@ import {GPS_ACTIVITY,formatGpsClock,gpsPace,isGpsGoalValid} from './gpsMeasureme
 import {gpsEnergyDisplay} from './gpsEnergyDisplay.js';
 import {updateGpsLiveMap} from './gpsLiveMap.js';
 import {SURFACES} from './recordExperience.js';
-import {saveReviewScope} from './saveReviewShared.js?v=20261116-gps-stage4-v1';
+import {saveReviewScope} from './saveReviewShared.js?v=20261202.2.12';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const descriptions={RUNNING:'連続した走行を記録します。速度の目標は自動設定しません。',JOGGING:'ゆっくり走ったことを記録します。走行速度による活動区分の自動判定は行いません。',WALK:'歩いた経路と時間を記録します。走行の12部位モデルは適用しません。'};
 const gpsIcon='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>';

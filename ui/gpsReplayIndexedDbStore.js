@@ -8,7 +8,7 @@ import {inspectGpsReflectionContent,inspectGpsReflectionThread,inspectGpsReflect
  validateGpsReflectionEvent,GPS_REFLECTION_EVENT_SCHEMA} from './gpsReflectionEventContract.js';
 export const GPS_V2_DB='running-app-v2-gps-dynamic-v2';
 export const GPS_V2_SUMMARIES='summaries',GPS_V2_DETAILS='details';
-// G4-B1: same-origin, same-DB dependent stores. No note writer or public UI yet.
+// Same-origin dependent stores in the same database.
 // Version 2 upgrades existing V1 rows in place; never clear or rewrite originals.
 export const GPS_V2_DB_VERSION=2;
 export const GPS_V2_REFLECTION_CONTENT='reflectionContent';
@@ -263,7 +263,7 @@ export async function saveGpsV2Run(session,options={}){
 }
 // Hard-erasure of dependent GPS reflection text and event metadata in the SAME
 // transaction as the parent deletion. Reject absent indexes/blocked writes.
-// G4-B1 has no note writer, no UI and no backup inclusion.
+// Dependent rows must be erased with their parent.
 async function purgeGpsReflectionsInTransaction(tx,recordId){
  const notes=tx.objectStore(GPS_V2_REFLECTION_CONTENT);
  const events=tx.objectStore(GPS_V2_REFLECTION_EVENTS);
@@ -367,8 +367,8 @@ export async function clearGpsV2Runs(){
 }
 
 /**
- * G4-B2: explicit, voluntary GPS V2 reflection CREATE/EDIT/DELETE.
- * This API is NOT yet called by screens. Caller must provide the full typed
+ * explicit, voluntary GPS V2 reflection CREATE/EDIT/DELETE.
+ * Caller must provide the full typed
  * identity, note ID, unique request ID and CAS head. Never infer a latest run.
  *
  * The GPS parent, current private text and metadata-only history are read
@@ -377,7 +377,7 @@ export async function clearGpsV2Runs(){
  * transition aborts that transaction with no partial write. Deleting a note
  * physically removes the only current text row; DELETE events have no text.
  *
- * G4-C backup / G4-D UI remain separate gates; old backup formats are unchanged.
+ * Backup assembly and interface handling are separate from this transaction.
  */
 export async function commitGpsV2ReflectionChange(input){
  const fail=(code,reason)=>({ok:false,code,reason});

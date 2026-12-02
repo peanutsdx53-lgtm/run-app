@@ -1,6 +1,6 @@
 import {BODY_REGION_VIEWS} from '../assets/bodyRegionVisuals.js';
 import {bodyReferenceRow,bodyReferenceEngineId,bodyReferenceColor,bodyReferenceScale,BODY_REFERENCE_GRADIENT,renderBodyReferenceLabels,referenceReliefDefs,referenceReliefOverlays,bodyReferenceSilhouetteClipDef} from './bodyReferencePresentation.js';
-import {RESULT_STYLES,RESULT_GAIT_STYLES,RESULT_VISUAL_STYLES,RESULT_BODY_LAYOUT_STYLES,RESULT_ANATOMY_RELIEF_STYLES,RESULT_GPS_GATE_STYLES,RESULT_REFLECTION_STYLES,RESULT_ROF_AUDIT_STYLES,RESULT_QUESTION_STYLES,RESULT_UI_CLEAN_STYLES,RESULT_P6B_STYLES} from './resultInlineStyles.js?v=20261119-s09-focus-controls-v1-readable-history-daily-only';
+import {RESULT_STYLES,RESULT_GAIT_STYLES,RESULT_VISUAL_STYLES,RESULT_BODY_LAYOUT_STYLES,RESULT_ANATOMY_RELIEF_STYLES,RESULT_GPS_GATE_STYLES,RESULT_REFLECTION_STYLES,RESULT_ROF_AUDIT_STYLES,RESULT_QUESTION_STYLES,RESULT_UI_CLEAN_STYLES,RESULT_P6B_STYLES} from './resultInlineStyles.js?v=20261202.2.15';
 import {REGIONS} from './bodyContextExperience.js';
 import {comparableRunChoices,compareSavedRuns,gaitOf} from './runReflection.js';
 import {compareBodyReferenceRows} from './regionReferenceComparison.js';
@@ -79,7 +79,7 @@ const RESULT_REFLECTION_ENTRY_STYLES=String.raw`
 @media print{.rv4-condition-link,.rv4-run-details{display:none!important}.rv4-reflection-next{display:none!important}}
 `;
 const RESULT_HELP_RIGHT_STYLES=String.raw`
-/* S17 screen help: identical control to all ordinary application screen headers. */
+/* Screen help: identical control to all ordinary application screen headers. */
 .rv4-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:9px}
 .rv4-header-left{min-width:0;flex:1 1 auto}
 .rv4-actions{min-width:0;flex:0 1 auto}
@@ -169,7 +169,7 @@ const RESULT_T01_READABILITY_STYLES=String.raw`
  overflow-wrap:anywhere;
  min-width:0;
 }
-/* UX11: visible reference legend/cap remain legible under root font enlargement. */
+/* visible reference legend/cap remain legible under root font enlargement. */
 .rv4-app .rv4-body .rv4-reference-scale-section .rv4-scale-note{
  font-size:clamp(13px,0.75rem,21px);
  line-height:1.55;

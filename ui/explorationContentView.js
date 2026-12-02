@@ -185,7 +185,7 @@ const LESSON_INTENTS={
  'sleep-rest':P('在床時間と睡眠時間の違いを理解','Distinguish time in bed from sleep duration'),
  'exercise-safety':P('運動前・中・後の一般的な注意を確認','Review general precautions before, during and after exercise')
 };
-// Inquiry preserves the approved no-outbound-navigation boundary. Keep exact
+// Inquiry does not navigate to external destinations. Keep exact
 // bibliographic identifiers as text; the independent lesson retains source links.
 function citationText(l,v){return `${esc(v[l])}${v[2]?`<br><span>${esc(v[2].replace(/^https:\/\/doi\.org\//,'DOI: '))}</span>`:''}`;}
 function sourceDetails(l,c){return `<details class="xc-sources"><summary>${tr(l,'情報の根拠・出典','Basis and sources')}</summary><p class="atlas-figure-kind atlas-source-credit">${tr(l,'参考資料：','References: ')}${c.sources.map(k=>CITES[k]?esc(CITES[k][l]):'').join(' · ')}</p><ul>${c.sources.map(k=>{const v=CITES[k];return v?`<li>${citationText(l,v)}</li>`:'';}).join('')}${c.sources.includes('R')?`<li>${citationText(l,['Micklewrightら（2017）Experiment 3','Micklewright et al. (2017), Experiment 3','https://doi.org/10.1007/s40279-017-0711-5'])}</li>`:''}</ul><p>${tr(l,'模式図は説明用の自作または既存の図です。写真の著作者と出典は写真欄に記載しています。','Schematics are explanatory diagrams. Photo credits appear beside the photos.')}</p></details>`;}

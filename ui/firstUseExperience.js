@@ -1,7 +1,7 @@
 // First-use experience. Public copy intentionally avoids a provisional product name.
 import {BODY_REGION_VIEWS} from "../assets/bodyRegionVisuals.js";
 import {LEGAL_VERSION,legalDocumentMarkup,escapeLegalHtml} from "./legalDocuments.js";
-import {englishLegalDocumentMarkup,englishLegalParity} from "./englishLegalDocuments.js?v=20261120-legal-modal-bilingual-v1";
+import {englishLegalDocumentMarkup,englishLegalParity} from "./englishLegalDocuments.js?v=20261202.2.16";
 
 export const FIRST_USE_STEPS=Object.freeze(["表示言語","利用規約・プライバシー","記録と振り返り","記録する","結果を確認する","履歴と体調","情報を調べる・共有する","プロフィール"]);
 const h=escapeLegalHtml;

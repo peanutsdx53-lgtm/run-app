@@ -1,4 +1,4 @@
-// application v2 — Home dashboard visual preferences, stage 1.
+// Home dashboard visual preferences.
 // This module never reads/writes the authoritative app's original preference keys,
 // scientific values, personal records, or GPS information.
 export const HOME_DASHBOARD_KEY="running-app-v2-home-dashboard-layout-v1";
