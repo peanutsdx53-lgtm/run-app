@@ -81,3 +81,12 @@
 .lc-root.atlas-detail .atlas-chapters button[aria-pressed=true]{color:var(--atlas-ink);-webkit-text-fill-color:var(--atlas-ink);border-bottom-color:var(--atlas-action);font-weight:800}
 .lc-root.atlas-detail .atlas-chapters button:focus-visible{outline-offset:-3px}
 @container(max-width:12rem){.lc-root.atlas-detail .atlas-chapters{grid-template-columns:repeat(3,minmax(0,1fr))}.lc-root.atlas-detail .atlas-chapters button{font-size:.85rem}}
+
+/* Secondary links remain accessible without competing with the active chapter. */
+.lc-root.atlas-detail .lc-related{gap:.4rem;padding:.75rem 0;border-top:1px solid var(--atlas-line);background:transparent}
+.lc-root.atlas-detail .lc-related h3{font-size:1rem;line-height:1.5;font-weight:650;color:var(--atlas-muted)}
+.lc-root.atlas-detail .lc-related-rows{gap:0}
+.lc-root.atlas-detail .lc-related .atlas-row{grid-template-columns:minmax(0,1fr) 1rem;min-height:44px;padding:.55rem .25rem;background:transparent;border:0;border-bottom:1px solid var(--atlas-line);border-radius:0;box-shadow:none;text-align:left}
+.lc-root.atlas-detail .lc-related .atlas-thumb{display:none}
+.lc-root.atlas-detail .lc-related .atlas-row-copy>strong{font-size:1rem;line-height:1.45;font-weight:650}
+.lc-root.atlas-detail .lc-related .atlas-row-copy>span{font-size:.95rem;line-height:1.45}

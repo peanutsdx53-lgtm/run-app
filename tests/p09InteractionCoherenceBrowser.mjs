@@ -99,7 +99,13 @@ try{for(const lang of ['ja','en']){const l=lang==='en'?1:0;const context=await b
     for(const [key,v] of Object.entries(s)){
      const button=fig.locator(`[data-lc-set="${key}"][data-value="${v}"]`),slider=fig.locator(`[data-lc-range="${key}"]`),picker=fig.locator(`[data-lc-select="${key}"]`);
      if(await button.count()){if(await button.getAttribute('aria-pressed')!=='true')await activate(button,i%2?'Space':'Enter');assert.equal(await button.getAttribute('aria-pressed'),'true');assert.equal(await fig.locator(`[data-lc-set="${key}"][aria-pressed="true"]`).count(),1);}
-     else if(await picker.count()){await picker.focus();await picker.press('Home');for(let j=0;j<v;j++)await picker.press('ArrowDown');assert.equal(Number(await picker.inputValue()),v);}
+     else if(await picker.count()){
+      const original=await picker.elementHandle();assert.ok(original);await picker.focus();
+      await original.evaluate(el=>{el.__pickerRefocus=0;el.addEventListener('focus',()=>el.__pickerRefocus++);});
+      await picker.press('Home');for(let j=0;j<v;j++)await picker.press('ArrowDown');assert.equal(Number(await picker.inputValue()),v);
+      assert.ok(await original.evaluate(el=>el.isConnected&&el===document.querySelector(`[data-lc-select="${el.dataset.lcSelect}"]`)),'native select replaced');
+      assert.equal(await original.evaluate(el=>el.__pickerRefocus),0,'native select refocused after change');await original.dispose();
+     }
      else{assert.equal(await slider.count(),1);await slider.focus();await slider.press('Home');const min=Number(await slider.getAttribute('min')),step=Number(await slider.getAttribute('step'));for(let n=min;n<v;n+=step)await slider.press('ArrowRight');assert.equal(Number(await slider.inputValue()),v);}
     }
     const a=await fig.evaluate(el=>{const svg=el.querySelector('svg');const nums=(tag,attrs)=>[...el.querySelectorAll('svg '+tag)].map(x=>attrs.map(k=>Number(x.getAttribute(k))));const b=svg?.getBBox();const v=svg?.viewBox.baseVal;const textBounds=[...el.querySelectorAll('svg text')].map(x=>{const b=x.getBBox();return {text:x.textContent,x:b.x,y:b.y,right:b.x+b.width,bottom:b.y+b.height};});return {text:el.innerText,output:el.querySelector('.lc-output strong')?.innerText||'',svg:svg?.innerHTML||'',svgLabel:svg?.getAttribute('aria-label')||'',svgBox:b?{x:b.x,y:b.y,right:b.x+b.width,bottom:b.y+b.height}:null,view:v?{x:v.x,y:v.y,right:v.x+v.width,bottom:v.y+v.height}:null,textBounds,bars:[...el.querySelectorAll('.lc-bar-row strong')].map(x=>x.innerText),selected:[...el.querySelectorAll('.lc-bar-row')].flatMap((x,i)=>x.dataset.selected==='true'?[i]:[]),ellipses:el.querySelectorAll('svg ellipse').length,rects:nums('rect',['width','height']).map(([w,h])=>({w,h})),circles:nums('circle',['cx','cy']),circleR:nums('circle',['r']).flat(),docWidth:document.documentElement.scrollWidth,font:parseFloat(getComputedStyle(document.documentElement).fontSize)};});
