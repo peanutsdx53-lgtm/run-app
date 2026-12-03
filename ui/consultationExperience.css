@@ -218,3 +218,15 @@
 /* Header help is a popover. Earlier phone rules hid every paragraph in cp-head;
    the assistance paragraph must remain visible after explicit user expansion. */
 @media(max-width:800px){.cp-app .cp-head .rl-screen-help>p{display:block;max-width:none}}
+
+/* Preserve consultation title and help reachability at high text zoom. */
+@media screen and (max-width:800px){
+ .cp-app .cp-head-copy{min-width:0;max-width:100%}
+ .cp-app .cp-head h1{white-space:normal;overflow-wrap:anywhere;word-break:normal}
+}
+@container consultation-narrow (max-width:14rem){
+ .cp-app .cp-head{display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px;align-items:start;gap:7px}
+ .cp-app .cp-head>.cp-back{grid-column:1;grid-row:1;justify-self:start}
+ .cp-app .cp-head>.rl-screen-help{grid-column:3;grid-row:1;justify-self:end;margin-left:0!important}
+ .cp-app .cp-head>.cp-head-copy{grid-column:1/-1;grid-row:2;width:100%}
+}

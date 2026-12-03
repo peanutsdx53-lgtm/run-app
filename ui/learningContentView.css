@@ -95,3 +95,9 @@
 
 .lc-root.atlas-detail .lc-slider .lc-slider-name{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;white-space:normal}
 @media(max-width:430px){.lc-root.atlas-detail .lc-slider .lc-slider-caption{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}.lc-root.atlas-detail .lc-slider .lc-slider-name{word-break:break-all}.lc-root.atlas-detail .lc-slider .lc-slider-caption>strong{min-width:0;overflow-wrap:anywhere}}
+
+/* Keep keyboard and scrolled catalog targets clear of the fixed mobile navigation. */
+@media(max-width:800px){
+ .lc-root.atlas-index .lc-catalog [data-lc-open]{scroll-margin-block-end:max(96px,6rem)}
+ .app-shell:has(#learning-root) .main-content{padding-bottom:max(calc(110px + env(safe-area-inset-bottom,0px)),calc(6rem + env(safe-area-inset-bottom,0px)))}
+}
