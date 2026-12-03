@@ -337,7 +337,7 @@ export async function importGpsV2Backup(text){
  }catch{return {ok:false,reason:FAIL};}
 }
 
-/** Reuse a saved v2 route in the existing simulation course interface. */
+/** Clear GPS records and their dependent private reflection rows. */
 
 export async function clearGpsV2Runs(){
  try{

@@ -1,11 +1,11 @@
 /**
  * pure, non-persistent GPS V2 voluntary-reflection event contract.
  * No IndexedDB, localStorage, GPS sources, page state, export, or consent mutations.
- * Future storage code MUST recheck the exact GPS parent in its commit transaction
+ * The storage writer MUST recheck the exact GPS parent in its commit transaction
  * and use a compare-and-swap revision before appending events.
  * All revisions are metadata ONLY; current private text must be kept in a distinct
  * mutable row and physically erased in the same commit on DELETE.
- * This module alone does NOT authorize adding a GPS note UI.
+ * Validation alone does not authorize a storage write.
  */
 import {normalizeRecordRef} from './recordRef.js';
 import {inspectGpsReflectionDraft} from './gpsReflectionPreflight.js';

@@ -1,5 +1,5 @@
-/* application Body Context v8 — presentation-layer rendering.
- * Production integration must import existing v2 BODY_REGION_VIEWS without modifications.
+/* Body context presentation.
+ * Shared BODY_REGION_VIEWS supplies the anatomical geometry.
  * No scientific comparison values, injury interpretations or persistent region flags. */
 import { BODY_REGION_VIEWS } from '../assets/bodyRegionVisuals.js';
 export const REGIONS = Object.freeze([

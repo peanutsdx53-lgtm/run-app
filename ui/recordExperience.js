@@ -1,5 +1,5 @@
 // Presentation and interaction helpers for the current record screens.
-// Not a replacement for the authoritative v1 record/scientific storage contract.
+// Record and scientific validation remain separate from presentation.
 import {checkManualRequiredFields} from './recordDraftReview.js';
 import {recordIcon} from './recordIcons.js?v=20261202.2.04';
 export const SURFACES = Object.freeze([

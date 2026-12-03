@@ -1,7 +1,7 @@
 /* Condition palette: neutral surfaces; lavender identifies the feature. */
 :root{--condition-bg:#0d1c28;--condition-surface:#192d3b;--condition-raised:#223947;--condition-text:#f3f7fa;--condition-secondary:#bdcbd5;--condition-line:#7892a0;--condition-accent:#c4b5fd;--condition-on-accent:#24183e;--condition-selected:#393454}
 :root[data-theme="light"]{--condition-bg:#f1f4f7;--condition-surface:#ffffff;--condition-raised:#f1f4f7;--condition-text:#182b39;--condition-secondary:#4e606d;--condition-line:#748692;--condition-accent:#6246a6;--condition-on-accent:#ffffff;--condition-selected:#ece6fa}
-/* Home redesign, 2026-10-24. Scope is home-v3; other screens keep their own styles. */
+/* Styles scoped to the home screen. */
 .app-shell:has(.home-v3){--hx-txt:#f1f8fc;--hx-muted:#b3cad5}
 /* Home-level shell follows the dark dashboard visual language. */
 .app-shell:has(.home-v3) .sidebar{background:linear-gradient(180deg,#0c2533,#071923);border-right-color:#254655}
@@ -318,7 +318,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 .dashboard-custom-grid--dragging{touch-action:none;overscroll-behavior:none}
 .dashboard-touch-drag-active body{overscroll-behavior:none}
 
-/* 2026-10-24: confirmed sleep entry design v2. Primary input = bedtime/wake time;
+/* Sleep entry: Primary input = bedtime/wake time;
    secondary input = self-reported total; both retain the provenance of the value. */
 #app .hx-dialog [hidden]{display:none!important}
 #app .hx-sleep-section{min-width:0;display:grid;gap:14px}
@@ -666,7 +666,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 }
 
 /* Native date-picker: keep native date-picker behavior; recolor only
-   the Condition's custom date surface to match its approved indigo theme. */
+   the Condition's custom date surface to match its indigo theme. */
 #app .hx-dialog.hx-condition-dialog .rl-date-control{
  background:var(--condition-bg);border-color:var(--condition-line);color:var(--condition-text);
 }

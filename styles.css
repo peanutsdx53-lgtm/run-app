@@ -671,7 +671,7 @@ a:focus-visible,button:focus-visible{outline-offset:3px}
  
 }
 
-/* v2 Record complete-input hierarchy: optional sections retain the original
+/* Record input hierarchy: optional sections retain the
    scientific field meanings without creating fictitious observations. */
 .record-optional-stack{display:grid;gap:9px;min-width:0}
 .record-extra-section{background:#fff;border:1px solid #dbe8f1;border-radius:12px;min-width:0;overflow:hidden}
@@ -716,10 +716,9 @@ a:focus-visible,button:focus-visible{outline-offset:3px}
  .record-extra-grid{grid-template-columns:1fr}
 }
 
-/* Original application record UX: a compact fatigue summary that expands into
-   the approved five illustrations and independent 0-10 selectors only on demand. */
 
-/* Result Ver4: premium dark app chrome; scoped exclusively to the result route. */
+
+/* Dark shell scoped to the result route. */
 body:has(#activity-result){background:#051923}
 .app-shell:has(#activity-result){background:linear-gradient(155deg,#071f30,#051521);min-height:100vh}
 .app-shell:has(#activity-result) .main-frame{background:radial-gradient(ellipse at 60% -8%,#13536e58,transparent 40%),#061925}
@@ -758,7 +757,7 @@ html, body { background-color:#061725; }
   body { padding-top: env(safe-area-inset-top, 0px); }
 }
 
-/* application v2 shared headerless history shell — 2026-10-25.
+/* Headerless history shell.
    The OS safe area belongs to the viewport, not an empty app topbar. */
 .app-shell:has(#activity-history){background:#061725;min-height:100dvh}
 .app-shell:has(#activity-history) .topbar{display:none}

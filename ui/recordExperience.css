@@ -112,7 +112,7 @@
 .record-v3 .rv-method-card small{font-size:.8rem;color:#d1e8ee}
 .record-v3 .rv-method-card em{font-size:.72rem;font-style:normal;color:#ffe5b4}
 .record-v3 .rv-method-card .rv-chevron{position:relative}
-/* Previous auxiliary fields (ROF-J and v1 record comparators) are not removed. */
+/* Shared styles for auxiliary record fields. */
 .record-v3 .record-extra-section{color:#1e4257}
 .record-v3 .record-optional-stack{margin-top:9px}
 .record-v3 .rv-aux-wrap{max-width:870px;margin:0 auto}
@@ -149,8 +149,7 @@
 
 @media(min-width:801px){.record-v3 .rv-phone-only{display:none}}
 
-/* 2026-10-24 accessibility polish: compact date control, legible input values.
-   Scope only to v2 recording screens; no stored field or calculation changes. */
+/* Compact, legible date and input controls for recording screens. */
 .record-v3 .rv-date{
   display:grid;
   grid-template-columns:44px minmax(0,1fr);

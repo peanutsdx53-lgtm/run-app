@@ -157,7 +157,7 @@
 /* Override the more specific selected-state rule. */
 .xc-root.atlas-detail .xc-article .xc-reflect .xc-choices button[aria-pressed=true]{background:#214653;color:var(--atlas-ink);-webkit-text-fill-color:var(--atlas-ink);border-color:var(--atlas-line)}
 .xc-root.atlas-detail .xc-article .xc-reflect button.xc-clear{min-height:44px;color:var(--atlas-accent);-webkit-text-fill-color:var(--atlas-accent);background:transparent;border:0;box-shadow:none;text-decoration:underline;padding:.4rem 0}
-/* R17: enlarged headings and search controls must reflow within the available width. */
+/* Enlarged headings and search controls must reflow within the available width. */
 #app .app-shell .main-content .xc-root.atlas-detail .xc-top h1{white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;min-width:0}
 :is(.xc-root,.lc-root).atlas-index .atlas-search button{min-width:min(100%,max(44px,3rem));white-space:normal;overflow-wrap:anywhere}
 
