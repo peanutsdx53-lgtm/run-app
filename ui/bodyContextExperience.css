@@ -182,3 +182,9 @@
 .cx-page .cx-notes-current{font-size:clamp(12px,.8rem,20px)}
 .cx-page .cx-notes-current strong{font-size:clamp(13px,.82rem,22px)}
 .cx-page .cx-notes-current span:last-child{font-size:clamp(12px,.76rem,20px)}
+
+/* Record-only hit areas: the artwork remains unchanged; hit fills do not overlap. */
+.cx-page .cx-region-visual{pointer-events:none}
+.cx-page .cx-region-hit{fill:transparent;stroke:none;stroke-width:0;pointer-events:fill;cursor:pointer}
+.cx-page .cx-region-visual:has(+ .cx-region-hit:hover),.cx-page .cx-region-visual:has(+ .cx-region-hit:focus-visible){stroke:#d2ffff;stroke-width:2.6;filter:drop-shadow(0 0 6px #48e8f0)}
+.cx-page .cx-region-hit:focus-visible{outline:3px solid #9efff5;outline-offset:2px}

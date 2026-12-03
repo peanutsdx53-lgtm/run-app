@@ -49,13 +49,23 @@ try:
     if topic:
      page.locator('.xc-groups [data-xc-topic="'+topic+'"]').first.click();expect(page.locator('[data-xc-article="'+topic+'"]')).to_be_visible()
     if lesson:
-     page.locator('.lc-catalog [data-lc-open="'+lesson+'"]').first.click();page.wait_for_url(re.compile(r'#/learning\?lesson='+re.escape(lesson)+r'(?:&|$)'));expect(page.locator('.lc-article')).to_be_visible(timeout=10000);assert 'lesson='+lesson in page.url,page.url
+     expect(page.locator('#learning-root .lc-root.atlas-index')).to_be_visible(timeout=10000)
+     item=page.locator('.lc-catalog [data-lc-open="'+lesson+'"]').first
+     expect(item).to_be_visible();item.scroll_into_view_if_needed();item.click(trial=True);item.click()
+     page.wait_for_function('''id=>new URLSearchParams(location.hash.split('?')[1]||'').get('lesson')===id && !!document.querySelector('#learning-root .lc-article')''',arg=lesson,timeout=10000)
+     expect(page.locator('.lc-article')).to_be_visible(timeout=10000);assert 'lesson='+lesson in page.url,page.url
     for cond in conds:scan(name,cond)
     if help_test:
      help=page.locator('main details[class*="screen-help"] > summary,main details[class*="screenHelp"] > summary').first
      if help.count() and help.is_visible():
       help.evaluate('e=>{e.parentElement.open=true}');scan(name,(320,844,200),'help-open');help.evaluate('e=>{e.parentElement.open=false}')
-   except Exception as e:report['failures'].append({'screen':name,'target':target,'error':str(e),'traceback':traceback.format_exc()});print('ERROR',name,str(e)[:400],flush=True)
+   except Exception as e:
+    detail={'screen':name,'target':target,'error':str(e),'traceback':traceback.format_exc(),'actual_url':page.url}
+    try:
+     detail['heading']=page.locator('main').inner_text()[:400]
+     page.screenshot(path=str(out/('route-error-'+re.sub(r'[^a-zA-Z0-9-]','-',name)+'.png')),timeout=3000)
+    except Exception:pass
+    report['failures'].append(detail);print('ERROR',name,str(e)[:400],detail['actual_url'],flush=True)
   targets={'result':'result?record='+ids[-1],'annotation':annotation.removeprefix('#/') if annotation else 'annotation','dynamic-result':'dynamic-result?record=invalid'}
   for route in routes:run(route,targets.get(route,route),conditions,True)
   for tab in ['body','fatigue','radar']:run('result-'+tab,targets['result'],conditions,False,tab)

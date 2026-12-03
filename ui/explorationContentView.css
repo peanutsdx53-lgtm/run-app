@@ -211,3 +211,10 @@
  #app .app-shell .main-content .xc-root.atlas-detail .xc-top>.xc-back{grid-column:1;grid-row:1}
  #app .app-shell .main-content .xc-root.atlas-detail .xc-top>.rl-screen-help{grid-column:3;grid-row:1}
 }
+
+/* Reflow long English terms at narrow widths with large text. No clipping or font reduction. */
+@media(max-width:430px){
+ .xc-root.atlas-detail .xc-article :is(.atlas-concept,.atlas-figure,.atlas-context,.xc-panel,.xc-reflect,.atlas-linked-copy,.atlas-linked-lesson){min-width:0;max-width:100%;box-sizing:border-box}
+ .xc-root.atlas-detail .xc-article :is(h2,h3,p,b,strong,small,span,button,a,summary){min-width:0;overflow-wrap:anywhere;word-break:normal;white-space:normal}
+ .xc-root.atlas-detail .xc-article .atlas-concepts{grid-template-columns:minmax(0,1fr)}
+}
