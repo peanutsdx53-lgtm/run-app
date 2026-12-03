@@ -1,7 +1,10 @@
 """Full browser acceptance gate. Test files stay separate from deployable app.
-Use only on an authorized private verification runner. No simulated service worker.
+Run only on an authorized verification runner. No simulated service worker.
+Both engines: shut down the origin, assert connection refused and no network traffic.
+Chromium additionally uses Playwright offline emulation. WebKit emulation is
+separately diagnosed with a minimal literal worker (Playwright issue #42775).
 """
-import argparse, hashlib, json, re, threading, time, traceback
+import argparse, hashlib, json, re, threading, time, traceback, socket, errno
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -24,7 +27,42 @@ class Handler(BaseHTTPRequestHandler):
   self.send_response(status);self.send_header('Content-Type',types.get(file.suffix if file else '', 'application/octet-stream'));self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
  def log_message(self,*args):pass
 
-def verify(base,browser,report):
+def stop_origin(server,thread):
+ server.shutdown();server.server_close();thread.join(timeout=5);assert not thread.is_alive()
+
+def assert_origin_closed(base):
+ url=urlsplit(base)
+ try:
+  with socket.create_connection((url.hostname,url.port),timeout=3):pass
+ except ConnectionRefusedError:return
+ raise AssertionError('origin must refuse TCP connections')
+
+class LiteralHandler(BaseHTTPRequestHandler):
+ def do_GET(self):
+  if self.path=='/sw.js':
+   data=b"self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(new URL(e.request.url).pathname==='/literal')e.respondWith(new Response('worker-only',{headers:{'Content-Type':'text/plain'}}));});";typ='text/javascript'
+  elif self.path=='/':data=b'<html><body>worker probe</body></html>';typ='text/html'
+  else:data=b'not worker';typ='text/plain'
+  self.send_response(200 if self.path in ('/','/sw.js') else 404);self.send_header('Content-Type',typ);self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
+ def log_message(self,*args):pass
+
+def probe_offline_emulation(browser):
+ server=ThreadingHTTPServer(('127.0.0.1',0),LiteralHandler);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start();base=f'http://127.0.0.1:{server.server_port}/'
+ ctx=browser.new_context(service_workers='allow');page=ctx.new_page();stopped=False
+ probe={'engine':a.engine}
+ def literal():return page.evaluate("""async()=>{try{const r=await fetch('/literal');return {status:r.status,body:await r.text()}}catch(e){return {error:String(e)}}}""")
+ try:
+  page.goto(base);page.evaluate("navigator.serviceWorker.register('/sw.js')");page.wait_for_function('navigator.serviceWorker.controller?.state === "activated"',timeout=60000)
+  probe['online']=literal();assert probe['online']=={'status':200,'body':'worker-only'},probe
+  ctx.set_offline(True);probe['emulated_offline']=literal();probe['emulated_navigator_online']=page.evaluate('navigator.onLine');ctx.set_offline(False)
+  stop_origin(server,thread);stopped=True;assert_origin_closed(base)
+  probe['origin_stopped']=literal();assert probe['origin_stopped']=={'status':200,'body':'worker-only'},probe
+  probe['emulation_blocks_literal_worker']=probe['emulated_offline']!=probe['online'];print('LITERAL_WORKER_CONTROL',json.dumps(probe),flush=True);return probe
+ finally:
+  ctx.close()
+  if not stopped:stop_origin(server,thread)
+
+def verify(base,browser,report,server,thread):
  ctx=browser.new_context(viewport={'width':390,'height':844},service_workers='allow');page=ctx.new_page();page.set_default_timeout(18000)
  errors=[];external=[];report['errors']=errors;report['external_attempts']=external;report['checks']=[];report['offline_hashes']=[]
  def check(name,fn):
@@ -36,7 +74,7 @@ def verify(base,browser,report):
  def block_external(route):
   if urlsplit(route.request.url).netloc!=urlsplit(base).netloc:external.append({'url':route.request.url,'type':route.request.resource_type});route.abort()
   else:route.continue_()
- ctx.route('**/*',block_external);ctx.on('request',lambda r: external.append({'url':r.url,'type':r.resource_type}) if r.url.startswith(('http://','https://')) and urlsplit(r.url).netloc!=urlsplit(base).netloc else None);page.on('pageerror',lambda e:errors.append(str(e)))
+ ctx.route(re.compile(r'^https?://(?!'+re.escape(urlsplit(base).netloc)+r'(?:/|$))'),block_external);ctx.on('request',lambda r: external.append({'url':r.url,'type':r.resource_type}) if r.url.startswith(('http://','https://')) and urlsplit(r.url).netloc!=urlsplit(base).netloc else None);page.on('pageerror',lambda e:errors.append(str(e)))
  try:
   def first():
    go('#/home');visible('.onboard-dialog');page.locator('[data-onboard-language="ja"]').click();page.locator('[data-onboard-next]').click();expect(page.locator('[data-onboard-next]')).to_be_disabled();page.locator('[data-onboard-terms]').check();expect(page.locator('[data-onboard-next]')).to_be_disabled();page.locator('[data-onboard-privacy]').check();page.locator('[data-onboard-next]').click();page.locator('[data-onboard-next]').click();visible('[data-onboard-skip-profile]');page.locator('[data-onboard-skip-profile]').click();expect(page.locator('.onboard-dialog')).to_have_count(0);visible('.home-head');snap('home')
@@ -46,11 +84,21 @@ def verify(base,browser,report):
    info=page.evaluate('''async()=>{const r=await navigator.serviceWorker.getRegistration('./');const release=await new Promise((ok,fail)=>{const c=new MessageChannel();const timer=setTimeout(()=>fail(Error('release timeout')),5000);c.port1.onmessage=e=>{clearTimeout(timer);ok(e.data.release);c.port1.close()};navigator.serviceWorker.controller.postMessage({type:'RUNNING_APP_GET_RELEASE'},[c.port2])});const keys=await caches.keys();const inventory=[];for(const k of keys){inventory.push({key:k,urls:(await (await caches.open(k)).keys()).map(r=>r.url)})}return{scope:r.scope,release,secure:isSecureContext,inventory}}''')
    report['installation']=info;assert_eq(info['scope'],base);assert_eq(info['release'],release);assert info['secure'];matching=[x for x in info['inventory'] if x['key'].endswith('-'+release)];assert_eq(len(matching),1);assert_eq(len(matching[0]['urls']),181)
   check('B14_production_install_cache_ready',install)
-  # Keep actual worker and CacheStorage. Disable the browser network rather than substituting mock responses.
-  ctx.set_offline(True);before=len(logs)
+  # Stop the actual listening socket; no response can come from the origin.
+  # WebKit's offline emulation may reject before service-worker dispatch.
+  stop_origin(server,thread);report['origin_stopped']=True;assert_origin_closed(base)
+  if a.engine=='chromium':ctx.set_offline(True)
+  report['transport']='origin-stopped'+('+browser-offline' if a.engine=='chromium' else '')
+  report['navigator_online']=page.evaluate('navigator.onLine');before=len(logs)
+  if a.engine=='chromium':assert not report['navigator_online']
+  def negative_control():
+   assert_origin_closed(base)
+   result=page.evaluate("""async()=>{try{const r=await fetch(new URL('./uncached-negative-control?unique=20261203',location.href),{cache:'no-store'});return {status:r.status}}catch(e){return {error:String(e)}}}""")
+   report['uncached_negative_control']=result;assert 'error' in result,result
+  check('B14_origin_connection_refused_and_uncached_fetch_fails',negative_control)
   def hashes():
    rows=page.evaluate('''async assets=>{const rows=[];for(const rel of assets){try{const response=await fetch(new URL(rel,location.href));const bytes=await response.arrayBuffer();const h=await crypto.subtle.digest('SHA-256',bytes);rows.push({rel,status:response.status,bytes:bytes.byteLength,sha256:[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')})}catch(e){rows.push({rel,error:String(e)})}}return rows}''',assets)
-   report['offline_hashes']=rows;assert_eq(len(rows),len(assets));assert all(x.get('status')==200 and x.get('sha256')==expected[x['rel']] for x in rows),[x for x in rows if x.get('sha256')!=expected[x['rel']]][:5];assert not page.evaluate('navigator.onLine')
+   report['offline_hashes']=rows;assert_eq(len(rows),len(assets));assert all(x.get('status')==200 and x.get('sha256')==expected[x['rel']] for x in rows),[x for x in rows if x.get('sha256')!=expected[x['rel']]][:5];assert_origin_closed(base)
   check('B14_offline_all_263_aliases_exact_bytes',hashes)
   def record(mins,memo,via_lesson=False):
    go('#/record');visible('[data-draft="distance"]');page.locator('[data-draft="date"]').fill('2026-12-01');page.locator('[data-draft="distance"]').fill('5');page.locator('[data-draft="minutes"]').fill(mins);page.locator('[data-manual-gait="RUNNING"]').click()
@@ -68,28 +116,31 @@ def verify(base,browser,report):
   check('B04_B05_result_knowledge_return',reference)
   def reopen():
    nonlocal page
-   page.close();page=ctx.new_page();page.set_default_timeout(18000);page.on('pageerror',lambda e:errors.append(str(e)));page.goto(urls[1],wait_until='load',timeout=30000);visible('.rv4-distance strong');assert '5.00' in page.locator('.rv4-distance strong').inner_text();assert not page.evaluate('navigator.onLine');go('#/history');visible('#app')
+   page.close();page=ctx.new_page();page.set_default_timeout(18000);page.on('pageerror',lambda e:errors.append(str(e)));page.goto(urls[1],wait_until='load',timeout=30000);visible('.rv4-distance strong');assert '5.00' in page.locator('.rv4-distance strong').inner_text();assert_origin_closed(base);go('#/history');visible('#app')
   check('B14_offline_close_and_reopen_browser_tab',reopen)
   def articles():
    go('#/learning');expect(page.locator('.lc-catalog [data-lc-open]')).to_have_count(21);page.locator('[data-lc-open="activity-types"]').first.click();visible('.lc-article');img=page.locator('.atlas-photo-frame img').first;expect(img).to_be_visible();img.scroll_into_view_if_needed();page.wait_for_function('document.querySelector(".atlas-photo-frame img")?.naturalWidth > 0');assert urlsplit(img.evaluate('e=>e.src')).netloc==urlsplit(base).netloc;page.locator('[data-lc-chapter="1"]').first.click();page.locator('[data-lc-set="movement"][data-value="1"]').click();page.locator('[data-lc-answer="practice"][data-value="1"]').click();visible('[data-feedback="practice"]');go('#/exploration-tree');expect(page.locator('.xc-groups [data-xc-topic]')).to_have_count(20);snap('inquiry')
   check('B07_B08_B15_offline_articles_and_photo',articles)
   def language():
-   go('#/settings');page.locator('[data-settings-language="en"]').locator('xpath=ancestor::details').evaluate('e=>e.open=true');page.locator('[data-settings-language="en"]').click();page.wait_for_function('document.documentElement.lang === "en"');go('#/learning?lesson=activity-types');visible('.lc-article');assert_eq(page.locator('.lc-root').get_attribute('lang'),'en');assert not page.evaluate('navigator.onLine')
+   go('#/settings');page.locator('[data-settings-language="en"]').locator('xpath=ancestor::details').evaluate('e=>e.open=true');page.locator('[data-settings-language="en"]').click();page.wait_for_function('document.documentElement.lang === "en"');go('#/learning?lesson=activity-types');visible('.lc-article');assert_eq(page.locator('.lc-root').get_attribute('lang'),'en');assert_origin_closed(base)
   check('B08_offline_language_change',language)
-  assert not external,external;assert not errors,errors;assert_eq(len(logs),before);report['offline_server_requests']=len(logs)-before;report['status']='PASS'
+  assert_origin_closed(base);assert not external,external;assert not errors,errors;assert_eq(len(logs),before);report['offline_server_requests']=len(logs)-before;report['status']='PASS'
  finally:ctx.close()
 
 summary={'engine':a.engine,'release':release,'candidate_files':len([f for f in root.rglob('*') if f.is_file() and not any(x in f.relative_to(root).parts for x in ('.git','.github','verification','verification-output'))]),'runs':[]}
-server=ThreadingHTTPServer(('127.0.0.1',0),Handler);threading.Thread(target=server.serve_forever,daemon=True).start()
 try:
  with sync_playwright() as pw:
   browser=getattr(pw,a.engine).launch(headless=True,**({'executable_path':a.executable} if a.executable else {}))
   try:
+   summary['literal_worker_control']=probe_offline_emulation(browser)
    for scope in ['root','subpath']:
+    server=ThreadingHTTPServer(('127.0.0.1',0),Handler);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
     prefix='/' if scope=='root' else '/verification-app/';base=f'http://127.0.0.1:{server.server_port}'+prefix;report={'scope':scope,'status':'FAIL'};summary['runs'].append(report)
-    try:verify(base,browser,report)
+    try:verify(base,browser,report,server,thread)
     except Exception as e:report['exception']=str(e);report['traceback']=traceback.format_exc();print('FAIL',scope,str(e),flush=True)
+    finally:
+     if not report.get('origin_stopped'):stop_origin(server,thread)
   finally:browser.close()
 finally:
- server.shutdown();(out/'report.json').write_text(json.dumps(summary,indent=2,ensure_ascii=False));(out/'requests.json').write_text(json.dumps(logs,indent=2))
+ (out/'report.json').write_text(json.dumps(summary,indent=2,ensure_ascii=False));(out/'requests.json').write_text(json.dumps(logs,indent=2))
 assert len(summary['runs'])==2 and all(r['status']=='PASS' for r in summary['runs']), 'full browser acceptance failed or blocked'
