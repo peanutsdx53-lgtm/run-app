@@ -1,0 +1,45 @@
+name: Final visual verification
+on:
+  push:
+    branches: [verify/publication-files]
+    paths:
+      - 'verification/visual_browser.py'
+      - '.github/workflows/final-visual-verification.yml'
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        lang: [ja, en]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact app inventory
+        run: |
+          python - <<'PY'
+          import hashlib,json,pathlib
+          inventory=json.loads(pathlib.Path('verification/candidate_sha256.json').read_text())
+          assert len(inventory)==185
+          for name,want in inventory.items():
+              assert hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()==want,name
+          print('commit', '${{ github.sha }}', 'candidate files',len(inventory))
+          PY
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.52.0
+          python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Audit rendered routes and articles
+        run: python verification/visual_browser.py --candidate . --out visual-output --engine ${{ matrix.engine }} --lang ${{ matrix.lang }}
+      - name: Save audit artifacts including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-${{ matrix.engine }}-${{ matrix.lang }}-${{ github.sha }}
+          path: visual-output/
