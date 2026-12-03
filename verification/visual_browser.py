@@ -38,6 +38,9 @@ try:
   def scan(name,condition,phase='default'):
    w,h,scale=condition;page.set_viewport_size({'width':w,'height':h});page.evaluate('(s)=>{document.documentElement.style.fontSize=s+"%";window.scrollTo(0,0)}',scale);page.wait_for_timeout(45)
    row={'screen':name,'width':w,'height':h,'scale':scale,'phase':phase,'route':page.url.split('#/',1)[-1],**page.evaluate(measure)};report['rows'].append(row)
+   if name=='consultation' and phase=='default':
+    overlap=page.evaluate("""()=>{const h=document.querySelector('.cp-head h1'),s=document.querySelector('.cp-head .rl-screen-help summary');if(!h||!s)return null;const r=document.createRange();r.selectNodeContents(h);const b=s.getBoundingClientRect();return [...r.getClientRects()].some(a=>Math.min(a.right,b.right)>Math.max(a.left,b.left)&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top))}""")
+    if overlap is not False:row['collisions'].append({'kind':'consultation-header-help-overlap','value':overlap})
    issue=bool(row['leaks'] or row['clipped'] or row['collisions'] or row['brokenImages'] or row['documentWidth']>w+2)
    if issue:print('FINDING',name,condition,phase,len(row['leaks']),len(row['clipped']),len(row['collisions']),row['documentWidth'],json.dumps({k:row[k] for k in ('leaks','clipped','collisions')},ensure_ascii=False),flush=True)
    if (condition==(390,844,100) and phase=='default') or (issue and sum(1 for x in report['rows'] if x.get('screenshot') and x.get('finding'))<30):
