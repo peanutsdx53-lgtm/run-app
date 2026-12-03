@@ -93,9 +93,23 @@ def verify(base,browser,report,server,thread):
   if a.engine=='chromium':assert not report['navigator_online']
   def negative_control():
    assert_origin_closed(base)
-   result=page.evaluate("""async()=>{try{const r=await fetch(new URL('./uncached-negative-control?unique=20261203',location.href),{cache:'no-store'});return {status:r.status}}catch(e){return {error:String(e)}}}""")
-   report['uncached_negative_control']=result;assert 'error' in result,result
-  check('B14_origin_connection_refused_and_uncached_fetch_fails',negative_control)
+   # Use a separate real page so the deliberately failed request cannot be
+   # counted as an unexpected page error on the application-operation page.
+   control=ctx.new_page();control_errors=[]
+   control.on('pageerror',lambda e:control_errors.append(str(e)))
+   report['negative_control_page_errors']=control_errors
+   try:
+    control.goto(base+'#/home',wait_until='load',timeout=30000)
+    expect(control.locator('.home-head')).to_be_visible(timeout=18000)
+    assert not control_errors,control_errors
+    result=control.evaluate("""async()=>{try{const r=await fetch(new URL('./uncached-negative-control?unique=20261203',location.href),{cache:'no-store'});return {status:r.status}}catch(e){return {error:String(e)}}}""")
+    report['uncached_negative_control']=result;assert 'error' in result,result
+    # Verify a subsequent page round trip, preserving all error events.
+    assert control.evaluate('Boolean(navigator.serviceWorker.controller)')
+   finally:control.close()
+   # WebKit also emits a pageerror for this caught, deliberately failed fetch.
+   # Any other error, or more than one event, remains a test failure.
+   assert control_errors in ([],['Response served by service worker is an error']),control_errors
   def hashes():
    rows=page.evaluate('''async assets=>{const rows=[];for(const rel of assets){try{const response=await fetch(new URL(rel,location.href));const bytes=await response.arrayBuffer();const h=await crypto.subtle.digest('SHA-256',bytes);rows.push({rel,status:response.status,bytes:bytes.byteLength,sha256:[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')})}catch(e){rows.push({rel,error:String(e)})}}return rows}''',assets)
    report['offline_hashes']=rows;assert_eq(len(rows),len(assets));assert all(x.get('status')==200 and x.get('sha256')==expected[x['rel']] for x in rows),[x for x in rows if x.get('sha256')!=expected[x['rel']]][:5];assert_origin_closed(base)
@@ -124,6 +138,8 @@ def verify(base,browser,report,server,thread):
   def language():
    go('#/settings');page.locator('[data-settings-language="en"]').locator('xpath=ancestor::details').evaluate('e=>e.open=true');page.locator('[data-settings-language="en"]').click();page.wait_for_function('document.documentElement.lang === "en"');go('#/learning?lesson=activity-types');visible('.lc-article');assert_eq(page.locator('.lc-root').get_attribute('lang'),'en');assert_origin_closed(base)
   check('B08_offline_language_change',language)
+  assert not errors,errors
+  check('B14_origin_connection_refused_and_uncached_fetch_fails',negative_control)
   assert_origin_closed(base);assert not external,external;assert not errors,errors;assert_eq(len(logs),before);report['offline_server_requests']=len(logs)-before;report['status']='PASS'
  finally:ctx.close()
 
