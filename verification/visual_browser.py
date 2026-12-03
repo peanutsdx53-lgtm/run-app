@@ -51,7 +51,10 @@ try:
     if lesson:
      expect(page.locator('#learning-root .lc-root.atlas-index')).to_be_visible(timeout=10000)
      item=page.locator('.lc-catalog [data-lc-open="'+lesson+'"]').first
-     expect(item).to_be_visible();item.scroll_into_view_if_needed();item.click(trial=True);item.click()
+     expect(item).to_be_visible()
+     item.evaluate("e=>e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})")
+     page.wait_for_function('''id=>{const e=document.querySelector('.lc-catalog [data-lc-open="'+id+'"]');if(!e)return false;const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return e.contains(document.elementFromPoint(x,y))}''',arg=lesson,timeout=5000)
+     item.click()
      page.wait_for_function('''id=>new URLSearchParams(location.hash.split('?')[1]||'').get('lesson')===id && !!document.querySelector('#learning-root .lc-article')''',arg=lesson,timeout=10000)
      expect(page.locator('.lc-article')).to_be_visible(timeout=10000);assert 'lesson='+lesson in page.url,page.url
     for cond in conds:scan(name,cond)

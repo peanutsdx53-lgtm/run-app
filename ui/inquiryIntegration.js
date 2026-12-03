@@ -121,5 +121,7 @@ export function createInquiryIntegration(deps){
  }
  function mountLearn(node,hash){host=node;route=hash;const p=new URLSearchParams(hash.split('?')[1]||'');const id=p.getAll('lesson').length===1&&resolveLessonId(p.get('lesson'))?p.get('lesson'):null;if(p.has('lesson')&&!id){const n=document.createElement('p');n.dataset.inquiryLocalized='';n.setAttribute('role','status');n.textContent=t('指定された教材は利用できません。一覧から選んでください。','The requested lesson is unavailable. Choose a lesson from the list.');node.before(n);}cleanupLesson=mountLearningContent(node,{language:language(),lessonId:id,onLessonChange(id){const h='#/learning'+(id?'?lesson='+encodeURIComponent(id):'');history.replaceState(null,'',h);route=h;},onExplore(id){returnRoute=null;returnSelection=null;navigate(inquiryHref(null,id,{entry:'learning'}));}});if(returnRoute){const back=document.createElement('button');back.type='button';back.className='inquiry-return';back.dataset.inquiryLocalized='';back.textContent=t('元の探究に戻る','Return to previous inquiry');back.addEventListener('click',()=>{const target=returnRoute;returnRoute=null;navigate(target);});node.before(back);}}
  function onRoute(hash){if(route&&hash!==route)dispose();if(!hash.startsWith('#/learning')&&hash!==returnRoute&&hash!==returnSelection?.route){returnRoute=null;returnSelection=null;}}
- return {mountExplore,mountLearn,dispose,onRoute};
+ // Route can change via replaceState while the same lesson host remains mounted.
+ function isMountedLearning(hash){return route===hash&&hash.startsWith('#/learning')&&!!cleanupLesson&&!!host?.isConnected&&!!host.querySelector('.lc-root');}
+ return {mountExplore,mountLearn,dispose,onRoute,isMountedLearning};
 }

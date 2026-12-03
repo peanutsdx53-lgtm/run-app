@@ -482,6 +482,9 @@ function recordExtras(){
     let stopHomeDrag=null;
     let focusRenderedRoute=null,focusRenderedInputs=null;
     function focusInputSnapshot(){
+      // Learning reads no canonical run data. Do not detach a tapped lesson or
+      // reset its local chapter/quiz state merely because window focus returns.
+      if(currentPage()==='learning')return JSON.stringify(['learning',settingsUi.display.language,settingsUi.display.textSize,settingsUi.display.motion]);
       if(!['consultation','exploration-tree'].includes(currentPage()))return null;
       try{
         if(!nativeStorage)return null;
@@ -1969,6 +1972,9 @@ function recordExtras(){
       measurementExperience.updateMeasurementDom(live,gpsController.state,gpsController.elapsed());return;
     }
     const fresh=focusInputSnapshot();
+    if(fresh!==null&&fresh===focusRenderedInputs&&currentPage()==='learning'&&inquiryIntegration.isMountedLearning(route)){
+      focusRenderedRoute=route;return;
+    }
     if(fresh!==null&&focusRenderedRoute===route&&fresh===focusRenderedInputs)return;
     render();
   }
