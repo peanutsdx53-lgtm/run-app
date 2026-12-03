@@ -38,6 +38,8 @@
 .record-v3 .rv-unit-input input{width:100%;min-width:0;padding:4px 0;border:0;background:transparent;color:#fff;font-size:clamp(1.35rem,3vw,1.85rem);font-weight:850;font-variant-numeric:tabular-nums;outline:none}
 .record-v3 .rv-unit-input input::-webkit-inner-spin-button{-webkit-appearance:none}
 .record-v3 .rv-unit-input em{font-size:.77rem;font-style:normal;color:#bfdae4;white-space:nowrap;flex-shrink:0}
+.record-v3 .rv-derived:not([hidden]){display:flex;flex-wrap:wrap;gap:4px 12px;min-width:0;overflow-wrap:anywhere}
+.record-v3 .rv-derived[hidden],.record-v3 .rv-derived [hidden]{display:none!important}
 .record-v3 .rv-derived{font-size:.79rem;color:#a8d6e2;margin:13px 0 0}
 .record-v3 .rv-derived strong{color:#e7ffff;font-size:.9rem}
 .record-v3 .rv-derived small{font-size:.67rem;color:#9db9c5;margin-left:7px}
@@ -54,7 +56,7 @@
 .record-v3 .rv-main-button{display:block;width:100%;border:1px solid #4ad4e5;border-radius:13px;background:linear-gradient(110deg,#08a5ba,#1784b1);color:#fff;min-height:48px;padding:12px 15px;font-size:.9rem;font-weight:850;box-shadow:0 8px 20px #0004;cursor:pointer}
 .record-v3 .rv-main-button:hover{filter:brightness(1.1)}
 .record-v3 .rv-course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
-.record-v3 .rv-course-name .rv-field{margin-top:10px}
+
 .record-v3 .rv-hint{margin:12px 0 0}
 .record-v3 .rv-slopes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:14px}
 .record-v3 .rv-slope-tile{display:grid;gap:8px;justify-items:center;border:1px solid #4b7889;background:#153849;border-radius:12px;padding:13px 3px 10px;min-width:0;color:#f5fcff;min-height:61px}
@@ -69,7 +71,7 @@
 .record-v3 .rv-fine{margin-top:14px;border:1px solid #386a7b;border-radius:13px;padding:11px;background:#0a2b3b;display:grid;gap:12px}
 .record-v3 .rv-fine-top{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:.8rem}
 .record-v3 .rv-fine-top label{display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:.74rem}
-.record-v3 .rv-fine-top input,.record-v3 .rv-surface-percent input[type=number]{width:75px;text-align:right;background:#153c50;border:1px solid #6c9ead;color:#f3ffff;border-radius:8px;padding:6px;font-size:.85rem;font-variant-numeric:tabular-nums}
+.record-v3 .rv-fine-top input{width:75px;text-align:right;background:#153c50;border:1px solid #6c9ead;color:#f3ffff;border-radius:8px;padding:6px;font-size:.85rem;font-variant-numeric:tabular-nums}
 .record-v3 .rv-fine-control{display:grid;grid-template-columns:39px minmax(0,1fr) 39px;align-items:center;gap:8px}
 .record-v3 .rv-fine-control button{height:40px;border-radius:9px;border:1px solid #6a98a7;background:#1b4b5b;color:#f4feff;font-size:1.4rem}
 .record-v3 input[type=range]{width:100%;accent-color:#58e8e2;cursor:pointer;min-width:0}
@@ -83,11 +85,7 @@
 .record-v3 .rv-surface-head h3{font-size:.84rem;color:#f3fcff}
 .record-v3 .rv-surface-head strong{font-size:.72rem;white-space:nowrap}
 .record-v3 .rv-ok{color:#85e9c7!important}.record-v3 .rv-invalid{color:#ffcc91!important}
-.record-v3 .rv-surface-percents{display:grid;gap:10px;margin-top:14px}
-.record-v3 .rv-surface-percent{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px}
-.record-v3 .rv-surface-percent strong{font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.record-v3 .rv-surface-percent label{display:flex;align-items:center;gap:5px;font-size:.8rem}
-.record-v3 .rv-surface-percent input[type=range]{grid-column:1/-1}
+
 .record-v3 .rv-summary-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #49718265;font-size:.81rem}
 .record-v3 .rv-summary-line span{color:#b4d3db;flex-shrink:0}
 .record-v3 .rv-summary-line strong{text-align:right;font-size:.79rem;line-height:1.55;overflow-wrap:anywhere}
@@ -103,7 +101,7 @@
 .record-v3 .rv-add{min-height:43px;border:1px solid #5bc9cb;border-radius:11px;background:#155365;color:#e4ffff;font-size:.78rem;font-weight:800}
 .record-v3 .rv-add:disabled{opacity:.42;cursor:default}
 .record-v3 .rv-method{max-width:540px;margin:0 auto}
-.record-v3 .rv-method-caption{font-size:.91rem;margin:1px 0 16px;color:#cfe4eb}
+
 .record-v3 .rv-method-cards{display:grid;gap:13px}
 .record-v3 .rv-method-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;min-height:168px;border-radius:18px;padding:18px;text-decoration:none;color:#fff;border:1px solid #4fa4af;box-shadow:0 12px 25px #0004}
 .record-v3 .rv-method-card:before{content:"";position:absolute;width:240px;height:240px;top:-170px;right:-100px;border-radius:50%;border:1px solid #ffffff25;box-shadow:0 0 0 40px #ffffff0b,0 0 0 80px #ffffff06}
@@ -116,7 +114,7 @@
 .record-v3 .rv-method-card small{font-size:.8rem;color:#d1e8ee}
 .record-v3 .rv-method-card em{font-size:.72rem;font-style:normal;color:#ffe5b4}
 .record-v3 .rv-method-card .rv-chevron{position:relative}
-/* Previous auxiliary fields (ROF-J and v1 record comparators) are not removed. */
+/* Shared styles for auxiliary record fields. */
 .record-v3 .record-extra-section{color:#1e4257}
 .record-v3 .record-optional-stack{margin-top:9px}
 .record-v3 .rv-aux-wrap{max-width:870px;margin:0 auto}
@@ -153,8 +151,7 @@
 
 @media(min-width:801px){.record-v3 .rv-phone-only{display:none}}
 
-/* 2026-10-24 accessibility polish: compact date control, legible input values.
-   Scope only to v2 recording screens; no stored field or calculation changes. */
+/* Compact, legible date and input controls for recording screens. */
 .record-v3 .rv-date{
   display:grid;
   grid-template-columns:44px minmax(0,1fr);
@@ -175,20 +172,11 @@
   letter-spacing:0;
   font-variant-numeric:tabular-nums;
 }
-.record-v3 .rv-field>input:not(.rv-unit-input input),
-.record-v3 .rv-section-fields input,
-.record-v3 .rv-section-fields select,
-.record-v3 .rv-course-grid input[type="text"],
-.record-v3 .rv-fine-top input,
-.record-v3 .rv-surface-percent input[type="number"],
-.record-v3 .rv-aux-wrap input:not([type="range"]),
-.record-v3 .rv-aux-wrap select,
-.record-v3 .rv-aux-wrap textarea{
+.record-v3 .rv-field>input:not(.rv-unit-input input),.record-v3 .rv-section-fields input,.record-v3 .rv-section-fields select,.record-v3 .rv-course-grid input[type="text"],.record-v3 .rv-fine-top input,.record-v3 .rv-aux-wrap input:not([type="range"]),.record-v3 .rv-aux-wrap select,.record-v3 .rv-aux-wrap textarea{
   font-size:1rem;
   line-height:1.35;
 }
-.record-v3 .rv-fine-top input,
-.record-v3 .rv-surface-percent input[type="number"]{
+.record-v3 .rv-fine-top input{
   width:86px;
   min-height:42px;
   padding:7px 9px;
@@ -295,9 +283,9 @@
  #app .rl-date-value{font-size:16px}
 }
 
-/* V30: one course editor for the Home shortcut and recording details. */
+/* One course editor for the Home shortcut and recording details. */
 .record-v3.rv-course{min-width:0;width:100%}
-.record-v3 .rv-presets{min-width:0}
+
 .record-v3 .rv-course-save-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
 .record-v3 .rv-course-save-actions button,.record-v3 .rv-preset-actions button,.record-v3 .rv-course-confirm button{min-height:44px;border:1px solid #4c94a3;border-radius:11px;padding:9px 13px;background:#155566;color:#eaffff;font-size:.84rem;font-weight:750;cursor:pointer}
 .record-v3 .rv-course-save-actions button:first-child{background:#167184;border-color:#67dbd7}
@@ -313,35 +301,32 @@
 .record-v3 .rv-course-confirm p{flex:1 0 100%;line-height:1.65;margin:0;font-size:.81rem;color:#fff0ef;overflow-wrap:anywhere}
 @media(max-width:420px){.record-v3 .rv-course-save-actions button{width:100%}.record-v3 .rv-preset-actions{width:100%}.record-v3 .rv-preset-actions button{flex:1}}
 
-/* Ver.31 layout preview only: single reading direction on phone and desktop. */
+/* Responsive record layout: single reading direction on phone and desktop. */
 .record-v3.rv-course{max-width:870px;margin-inline:auto;padding-bottom:64px}
 .record-v3.rv-course .rv-course-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:17px}
 .record-v3.rv-course .rv-course-grid .rv-course-summary{grid-column:auto}
-.record-v3.rv-course .rv-flow-intro{font-size:.89rem;line-height:1.8;color:#bfdae4;margin:-5px 0 22px;padding:0 3px}
+
 .record-v3.rv-course .rv-panel{padding:clamp(17px,2.8vw,27px);border-radius:19px}
 .record-v3.rv-course .rv-course-step{min-width:0}
 .record-v3.rv-course .rv-section-title{justify-content:flex-start;gap:12px;margin-bottom:17px;font-size:1.03rem;line-height:1.45}
 .record-v3.rv-course .rv-section-title small{margin-left:auto;white-space:nowrap}
 .record-v3.rv-course .rv-step-index{display:inline-grid;place-items:center;flex:0 0 38px;height:34px;border-radius:10px;border:1px solid #5cbdbe80;background:#1670864f;font-size:.78rem;font-variant-numeric:tabular-nums;letter-spacing:.05em;color:#8eecea}
-.record-v3.rv-course .rv-step-lead{font-size:.81rem;line-height:1.7;color:#b3cfdb;margin:-2px 0 16px}
-.record-v3.rv-course .rv-presets .rv-preset-list{margin-top:14px}
-.record-v3.rv-course .rv-presets .rv-preset-item{padding:14px 16px;gap:12px}
-.record-v3.rv-course .rv-course-name .rv-field{margin-top:3px}
+
 .record-v3.rv-course .rv-summary-actions{margin-top:20px;display:grid;gap:12px}
 .record-v3.rv-course .rv-summary-actions .rv-main-button{margin:0;min-height:54px}
 .record-v3.rv-course .rv-course-save-actions{margin-top:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:11px}
 .record-v3.rv-course .rv-course-save-actions button{background:#124255;border-color:#64a5b4;min-height:49px}
 .record-v3.rv-course .rv-course-save-actions button:first-child{background:#174d60;border-color:#65b9c3}
-.record-v3.rv-course .rv-save-caption{font-size:.75rem;line-height:1.65;color:#abcbd7;margin:0}
+
 .record-v3.rv-course :is(.rv-preset-item,.rv-panel,.rv-section-title,.rv-summary-line)>*{min-width:0}
 @media(min-width:801px){.record-v3.rv-course .rv-course-grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:800px){.record-v3.rv-course{padding-bottom:22px}.record-v3.rv-course .rv-course-grid{gap:12px}.record-v3.rv-course .rv-flow-intro{margin:0 0 17px}.record-v3.rv-course .rv-panel{padding:17px}.record-v3.rv-course .rv-step-index{flex-basis:34px;height:32px}}
+@media(max-width:800px){.record-v3.rv-course{padding-bottom:22px}.record-v3.rv-course .rv-course-grid{gap:12px}.record-v3.rv-course .rv-panel{padding:17px}.record-v3.rv-course .rv-step-index{flex-basis:34px;height:32px}}
 @media(max-width:355px){.record-v3.rv-course .rv-panel{padding:14px}.record-v3.rv-course .rv-section-title{gap:8px;font-size:.94rem}}
 
-/* PC density study — local visual proposal. All course interactions still use the V30 controls. */
+/* Compact desktop layout uses the shared course controls. */
 .record-v3.rv-proposed-desk{max-width:980px;margin-inline:auto; padding-bottom:55px}
 .record-v3.rv-proposed-desk .rv-head{margin-bottom:15px;align-items:flex-start}
-.record-v3.rv-proposed-desk .rv-flow-intro{margin:5px 0 0;color:#9fbfcf;line-height:1.55;font-size:.79rem;padding:0}
+
 .record-v3.rv-proposed-desk .rv-flow-rail{display:flex;align-items:center;gap:12px;color:#c7e1e9;margin:0 0 17px;padding:7px 0;font-size:.76rem;font-weight:750}
 .record-v3.rv-proposed-desk .rv-flow-rail span{display:flex;align-items:center;gap:7px;white-space:nowrap}
 .record-v3.rv-proposed-desk .rv-flow-rail b{color:#73eee7;font-size:.72rem;letter-spacing:.04em}
@@ -356,7 +341,7 @@
 .record-v3.rv-proposed-desk .rv-block-label{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .record-v3.rv-proposed-desk .rv-block-label strong{font-size:.78rem}
 .record-v3.rv-proposed-desk .rv-block-label span{font-size:.72rem;color:#92b7c9}
-.record-v3.rv-proposed-desk .rv-presets .rv-preset-list{margin-top:0}
+
 .record-v3.rv-proposed-desk .rv-preset-list{display:grid;gap:7px;max-height:180px;overflow-y:auto}
 .record-v3.rv-proposed-desk .rv-preset-item{background:#1040546b;padding:9px 12px;min-height:52px;gap:10px}
 .record-v3.rv-proposed-desk .rv-preset-actions button{min-height:35px;padding:7px 16px}
@@ -388,7 +373,7 @@
 .record-v3.rv-proposed-desk .rv-summary-actions > .rv-main-button{margin:0;flex:1.25;min-height:47px;font-size:.86rem}
 .record-v3.rv-proposed-desk .rv-course-save-actions{flex:1;display:flex;gap:9px;margin:0;min-width:0}
 .record-v3.rv-proposed-desk .rv-course-save-actions button{flex:1;min-height:47px;padding:6px 10px;font-size:.78rem;line-height:1.35}
-.record-v3.rv-proposed-desk .rv-save-caption{font-size:.71rem;line-height:1.6;margin:3px 0 0}
+
 @media (max-width:800px){
  .record-v3.rv-proposed-desk{max-width:100%;padding-bottom:20px}
  .record-v3.rv-proposed-desk .rv-flow-rail{font-size:.67rem;gap:7px;margin:0 0 9px}
@@ -415,8 +400,7 @@
 .record-v3.rv-proposed-desk .rv-condition-pair .rv-surface-tile{font-size:.79rem}
 @media(max-width:800px){.record-v3.rv-proposed-desk .rv-block-label{align-items:flex-start;flex-direction:column;gap:3px}}
 
-
-/* V31c presentation-only refinements: clearer two outcomes and compact PC step rail. */
+/* Two outcome states and compact desktop step rail. */
 .record-v3.rv-proposed-desk .rv-flow-rail{
  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
  padding:0;margin-bottom:16px;
@@ -444,17 +428,17 @@
  min-width:0;padding:11px 13px;border:1px solid #396979;
  background:#0b2d3db3;border-radius:11px;display:grid;align-content:start;gap:10px;
 }
-.record-v3.rv-proposed-desk .rv-commit-group--apply{border-color:#368d9e;background:#0b3a4ab0}
+
 .record-v3.rv-proposed-desk .rv-commit-label{display:flex;align-items:center;gap:7px;color:#d9eef3;font-size:.76rem;font-weight:800}
 .record-v3.rv-proposed-desk .rv-commit-label b{display:grid;place-items:center;background:#175e6b;border-radius:6px;width:19px;height:19px;font-size:.7rem;color:#8cf7ec}
 .record-v3.rv-proposed-desk .rv-commit-group--save .rv-commit-label b{background:#274d5c;color:#e4d6b0}
 .record-v3.rv-proposed-desk .rv-summary-actions > .rv-commit-group > .rv-main-button{margin:0;min-height:47px;width:100%;flex:none}
 .record-v3.rv-proposed-desk .rv-commit-group .rv-course-save-actions{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
 .record-v3.rv-proposed-desk .rv-commit-group .rv-course-save-actions button{flex:1 1 125px;min-width:0;min-height:47px}
-.record-v3.rv-proposed-desk .rv-commit-help{color:#9bbfcf;font-size:.70rem;line-height:1.55;margin:0}
+
 .record-v3.rv-proposed-desk .rv-course-select-strip{padding:12px 14px}
 .record-v3.rv-proposed-desk .rv-preset-item{border-color:#4c7b89}
-.record-v3.rv-proposed-desk .rv-save-caption{margin-top:9px}
+
 @media(max-width:800px){
  .record-v3.rv-proposed-desk .rv-flow-rail{gap:5px;margin-bottom:12px}
  .record-v3.rv-proposed-desk .rv-flow-rail >span{padding:7px 5px;gap:4px;font-size:.66rem;justify-content:center;text-align:center;border-radius:8px}
@@ -490,8 +474,7 @@
 /* Show required status beside Basic information, parallel to Optional on Added information. */
 .record-v3 .rv-section-title .rv-required-heading{color:#ffdfae;font-weight:750}
 .record-v3 .rv-required-progress{font-size:12px;line-height:1.5;margin:8px 0 15px}
-.record-v3 .rv-required-pending{color:#ffe0aa}
-.record-v3 .rv-required-all-done{color:#86f0e2}
+
 .record-v3 [data-required-field][data-required-ok="false"]>.rv-unit-input input{border-color:#bf9973}
 .record-v3 .rv-gait-entry[data-required-ok="false"]{border-color:#a98258}
 .record-v3 .rv-field>span{display:flex;align-items:center;gap:8px}
@@ -543,7 +526,7 @@
  padding:8px 4px;font-size:clamp(11px,1.5vw,14px);
  white-space:normal;overflow-wrap:anywhere;
 }
-.record-v3.rv-proposed-desk .rv-summary-actions--single{grid-template-columns:minmax(0,1fr)}
+
 @media(max-width:800px){
  .record-v3.rv-course .rv-course-confirm{gap:7px;padding:8px}
  .record-v3.rv-course .rv-course-confirm button{font-size:clamp(11px,3.2vw,14px)}
@@ -626,17 +609,15 @@
 @media(max-width:800px){
  .record-v3.rv-proposed-desk .rv-flow-rail>span{font-size:13px;line-height:1.45;min-height:44px}
  .record-v3.rv-proposed-desk .rv-condition-pair .rv-hint{font-size:13px;line-height:1.65}
- .record-v3.rv-proposed-desk .rv-save-caption{font-size:13px;line-height:1.6}
+ 
  .record-v3.rv-proposed-desk .rv-block-heading small{font-size:12.5px;white-space:normal;text-align:right}
 }
-
 
 /* 01/02/03 cards already label the reading order. The tiny repeat rail
    obscured labels on 320-390px phones, so retain it only when there is room. */
 @media(max-width:480px){
   .record-v3.rv-course.rv-proposed-desk .rv-flow-rail{display:none}
 }
-
 
 /* Record entry: concise vertical flow, shared visible guidance and accessible controls. */
 .record-v3 .rv-head{justify-content:space-between;gap:11px;padding-bottom:12px}
@@ -675,7 +656,6 @@
  .record-v3.rv-manual .rv-unit-input{min-height:57px}
 }
 
-
 /* occurrence-date labels take natural width; number/unit columns reflow with text zoom. */
 #app .record-v3.rv-manual .rv-date{grid-template-columns:max-content minmax(0,1fr);width:min(100%,320px)}
 @media(max-width:430px){.record-v3.rv-manual .rv-numbers{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}}
@@ -705,7 +685,6 @@
  .record-v3.rv-proposed-desk .rv-block-heading small{margin-left:0}
 }
 
-
 /* Optional editor uses the dark palette. */
 .record-v3.rv-aux .record-extra-section{background:linear-gradient(145deg,#173e50,#0b2c3c);border:1px solid #4a8496;color:#e8f9fb;border-radius:13px}
 .record-v3.rv-aux .record-extra-section>summary{min-height:58px;background:transparent;color:#e9faff}
@@ -719,8 +698,8 @@
 .record-v3.rv-aux .record-extra-field{color:#bedde6}
 .record-v3.rv-aux .record-extra-field :is(input,select,textarea){background:#082a3c;color:#f1fdff;border:1px solid #52869a;min-height:44px;color-scheme:dark;font-size:16px}
 .record-v3.rv-aux .record-extra-help{color:#afcfdb}
-.record-v3.rv-aux .record-course-section,.record-v3.rv-aux .record-runwalk-fields{background:#0b3546;border-color:#3c798b;color:#d4f2f5}
-.record-v3.rv-aux .record-course-section>strong{color:#b9ecef}
+.record-v3.rv-aux .record-runwalk-fields{background:#0b3546;border-color:#3c798b;color:#d4f2f5}
+
 .record-v3.rv-aux .record-extra-section>summary:focus-visible{outline:3px solid #86f7eb;outline-offset:2px}
 
 /* U-20261115-03: long English choices wrap within their buttons on both PC and phones. */
@@ -728,7 +707,6 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
 @media(max-width:650px){
  html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{font-size:.69rem}
 }
-
 
 /* At 320–430px / 200% text: course, ROF-J and optional-entry
  * headers must give the title a full row, above the description and away
@@ -766,7 +744,6 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
   font-size:1rem!important;
  }
 }
-
 
 /* Record-entry readability: responsive cards preserve complete text at
    English/Japanese 320–430 CSS px with a 200% root font.

@@ -54,7 +54,7 @@
 .cj-home-observation{font-weight:650}
 .cj-home-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:13px}
 .cj-home-actions>*{flex:1 1 130px;text-align:center;display:inline-flex;align-items:center;justify-content:center}
-.cj-home-shortcut{margin-top:10px}.cj-home-shortcut a{color:var(--condition-accent);text-decoration:underline;text-underline-offset:4px}
+
 .cj-panel button:focus-visible,.cj-panel a:focus-visible,.cj-panel select:focus-visible,.cj-panel textarea:focus-visible{outline:3px solid var(--condition-accent);outline-offset:3px}
 @media(max-width:480px){.cj-panel{margin:12px 8px 25px;padding:17px 13px;border-radius:23px}.cj-controls label{flex-basis:100%}.cj-chart-viewport{padding:8px 4px}.cj-day{min-width:40px}}
 @media(prefers-reduced-motion:reduce){.cj-panel *{scroll-behavior:auto!important;transition:none!important}}
@@ -114,7 +114,6 @@
 
 /* full-width native selectors on phones; the source-method label must never be clipped at 390px. */
 @media(min-width:360px) and (max-width:480px){.cj-controls{grid-template-columns:minmax(0,1fr)}.cj-controls .cj-range{grid-column:1}}
-
 
 /* same back/title/help row as other screens. */
 .cj-screen .cj-page-head{display:flex;align-items:center;gap:12px;min-height:48px;padding:2px 4px;margin:0 4px 13px}

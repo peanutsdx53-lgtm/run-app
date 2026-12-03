@@ -1,4 +1,4 @@
-/** M2: strict, versioned, non-diagnostic post-hoc annotation contract.
+/** Strict, versioned, non-diagnostic post-hoc annotation contract.
  * Never mutates a running record or substitutes a scientific measurement.
  * No user-facing input or export is enabled by this module.
  */

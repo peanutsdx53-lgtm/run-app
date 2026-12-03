@@ -1,4 +1,4 @@
-/** M2 read model: user-reported addenda never become original measurements. */
+/** Annotation read model: user-reported addenda never become original measurements. */
 import {normalizeRecordRef,resolveRecord} from './recordRef.js';
 import {readAnnotationThread} from './annotationStore.js';
 import {validateAnnotationEvent} from './annotationSchema.js';

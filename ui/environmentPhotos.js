@@ -86,9 +86,9 @@ const PHOTOS=Object.freeze([
   }
 ]);
 const escapeText=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function environmentPhotos(language,kind,{links=false}={}){
+export function environmentPhotos(language,kind,{links=false,skipFirst=false}={}){
  const l=language==='en'||language===1?1:0,t=(ja,en)=>l?en:ja,e=escapeText;
- const selected=kind==='surface'?PHOTOS.slice(0,3):kind==='weather'?PHOTOS.slice(3):[];
+ const selected=kind==='surface'?PHOTOS.slice(skipFirst?1:0,3):kind==='weather'?PHOTOS.slice(skipFirst?4:3):[];
  if(!selected.length)return '';
  const ref=(url,title)=>links?`<a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(title)}</a>`:`${e(title)}: ${e(url)}`;
  return `<details class="environment-photo-examples" data-environment-photos="${e(kind)}"><summary>${t('写真で環境の特徴を見る','See environmental features in photos')}</summary><p>${kind==='surface'?t('見える特徴と、走って感じた足元の特徴を分けて考えましょう。','Notice visible features, then consider how the ground felt during your run.'):t('日差しと木陰の違いに注目しましょう。','Notice the contrast between sunlight and shade.')}</p><div class="environment-photo-list">${selected.map(x=>`<figure><img src="./assets/environment/${e(x.name)}" width="${x.width}" height="${x.height}" loading="lazy" decoding="async" alt="${e(x.alt[l])}"><figcaption><strong>${e(x.title[l])}</strong><p>${e(x.description[l])}</p><small>${e(x.author)} · ${ref(x.licenseURL,x.license)} · ${ref(x.source,'Wikimedia Commons')} · ${t('縮小・JPEG再圧縮','Resized and JPEG-recompressed')}</small></figcaption></figure>`).join('')}</div><p>${kind==='surface'?t('写真は見た目の例です。硬さや摩擦は測定していません。','These are visual examples; hardness and friction were not measured.'):t('撮影時の気温・湿度・風・暑さ指数は不明です。','Temperature, humidity, wind and WBGT at the time of the photo are unknown.')}</p></details>`;

@@ -61,7 +61,7 @@
 .rv4-rights{font-size:11px;color:#b4d2dc;line-height:1.55}
 .rv4-rights summary{cursor:pointer;min-height:33px;padding:6px 0;font-weight:800}
 .rv4-rights a{color:#81e4e8;margin-right:12px}
-.rv4-help{margin:0;color:#b7d2dc;line-height:1.6;font-size:11px}
+
 .rv4-done{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 15px;justify-self:end;background:#0a93a2;border-radius:11px;border:1px solid #63e5e7;color:#f9ffff;font-size:14px;font-weight:850;text-decoration:none}
 .rv4-page button:focus-visible,.rv4-page a:focus-visible,.rv4-page input:focus-visible{outline:2px solid #f4cc75;outline-offset:3px}
 @media(min-width:850px){.rv4-workspace{grid-template-columns:minmax(0,1fr) 270px;gap:17px}.rv4-current{grid-column:2;grid-row:1}.rv4-rail{grid-column:1;grid-row:1 / span 2;padding:18px}.rv4-aside{grid-column:2;grid-row:2}.rv4-picture{width:min(100%,103px);height:124px}.rv4-anchor{width:106px;padding:7px 3px 9px}.rv4-anchor>strong{font-size:12px}.rv4-anchor>small{font-size:11px}.rv4-rail-top{margin-bottom:20px}.rv4-anchor-row{height:185px;margin:0 57px}.rv4-axis{margin:20px 44px 0}}
@@ -103,9 +103,7 @@
 #app .rv4-page .rv4-run-times-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
 #app .rv4-page .rv4-run-time-card{min-width:0;max-width:100%;display:grid;gap:8px}
 #app .rv4-page .rv4-run-time-card>strong{font-size:13px}
-#app .rv4-page .rv4-run-time-picks{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
-#app .rv4-page .rv4-run-time-picks label{min-width:0;max-width:100%;display:grid;gap:5px;font-size:12px}
-#app .rv4-page .rv4-run-time-picks input[type=date]{display:block;box-sizing:border-box;max-width:100%;min-width:0;width:100%;height:46px;padding:5px;border-radius:9px;border:1px solid #6699a6;background:#092b3a;color:#f4ffff;color-scheme:dark;font-size:16px}
+
 #app .rv4-page .rv4-native-time{display:flex;position:relative;align-items:center;justify-content:space-between;gap:5px;box-sizing:border-box;width:100%;max-width:100%;min-width:0;height:48px;padding:0 10px;border:1px solid #6699a6;border-radius:9px;background:#092b3a;color:#f4ffff}
 #app .rv4-page .rv4-native-time>span{min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:750}
 #app .rv4-page .rv4-native-time svg{width:19px;min-width:19px;height:19px;stroke:currentColor;stroke-width:1.8;fill:none;pointer-events:none}
@@ -117,10 +115,7 @@
 }
 @media(max-width:600px){
  #app .rv4-page .rv4-run-times-grid{grid-template-columns:minmax(0,1fr)}
- #app .rv4-page .rv4-run-time-picks{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:380px){
- #app .rv4-page .rv4-run-time-picks{grid-template-columns:minmax(0,1fr)}
+ 
 }
 
 /* Conditional date source layout: a single run date reused throughout the form.
@@ -200,7 +195,6 @@
 }
 .rv4-page .rv4-current .rv4-description-main{font-size:1em}
 .rv4-page .rv4-current .rv4-description-detail{font-size:.83em;font-weight:680}
-
 
 /* same header help, simpler vertical hierarchy and full ROF-J scale. */
 .rv4-page .rv4-head{margin-bottom:9px;align-items:center}

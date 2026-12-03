@@ -1,0 +1,44 @@
+# Template: place in .github/workflows/ only on an explicitly authorized verification repository/branch.
+# No Pages deployment or release creation. Candidate files are checked out at a fixed commit.
+name: Installed offline browser verification
+on:
+  push:
+    branches: [verify/publication-files]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify immutable candidate inventory
+        run: |
+          python - <<'PY'
+          import hashlib,json,pathlib
+          root=pathlib.Path('.')
+          inventory=json.loads(pathlib.Path('verification/candidate_sha256.json').read_text())
+          assert len(inventory)==185
+          for name,want in inventory.items():
+              assert hashlib.sha256((root/name).read_bytes()).hexdigest()==want,name
+          print('commit', '${{ github.sha }}', 'candidate files',len(inventory))
+          PY
+      - name: Browser dependencies
+        run: |
+          python -m pip install playwright==1.52.0
+          python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Run real service worker and offline UI
+        run: python verification/offline_browser.py --candidate . --engine ${{ matrix.engine }} --out verification-output
+      - name: Preserve evidence including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline-${{ matrix.engine }}-${{ github.sha }}
+          path: verification-output/

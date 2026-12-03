@@ -7,13 +7,7 @@ import {calculateRunningReference} from '../core/activity/running.js';
 import {calculateJoggingReference} from '../core/activity/jogging.js';
 import {calculateWalkingReference} from '../core/activity/walking.js';
 
-export const GPS_REPLAY_REFERENCE_VERSION='gps-replay-reference-v1';
 export const GPS_REPLAY_ACTIVITY=['RUNNING','JOGGING','WALK'];
-import {BODY_REFERENCE_IDS,bodyReferenceEngineId,engineReferenceBodyId} from './bodyReferencePresentation.js';
-// Keep the public mapping names used by GPS tests and saved result screens.
-export const GPS_REPLAY_BODY_IDS=BODY_REFERENCE_IDS;
-export const gpsEngineRegionId=bodyReferenceEngineId;
-export const gpsBodyRegionId=engineReferenceBodyId;
 const finite=Number.isFinite;
 const blank=(state,extra={})=>({state,referenceOnly:true,rows:[],...extra});
 
@@ -79,16 +73,4 @@ export function evaluateGpsReplayReference({activity,speedMps}={}){
   count:validRows.length,modelVersion:output.modelVersion,
   semanticVersion:output.semanticVersion,source:output.source
  };
-}
-/** Returns display-ready references aligned to raw replay fixes.
- * Values are per speed condition, never averaged into a session load.
- */
-export function buildGpsReplayFrames({activity,points}={}){
- if(!GPS_REPLAY_ACTIVITY.includes(activity))return {ok:false,reason:'ACTIVITY_NOT_SUPPORTED',frames:[]};
- let speeds;
- try{speeds=deriveReplaySpeeds(points);}catch(err){return {ok:false,reason:err.message,frames:[]};}
- const frames=speeds.map(s=>({
-  ...s,reference:s.speedMps===null?blank(s.state,{activity}):evaluateGpsReplayReference({activity,speedMps:s.speedMps})
- }));
- return {ok:true,version:GPS_REPLAY_REFERENCE_VERSION,activity,frames};
 }

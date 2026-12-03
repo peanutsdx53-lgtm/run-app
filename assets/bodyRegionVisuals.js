@@ -1,4 +1,4 @@
-// Geometry based on Body Map Lab v48; rear lower-limb overlays recentered on the actual silhouette midline (x≈152).
+// Rear lower-limb overlays align with the silhouette midline (x≈152).
 // Same 70 10 160 430 viewBox and 12 scientific display IDs; palette and navigation belong to each screen.
 // The <path> in silhouette is kept separate from fine finger/toe strokes so SVG clip paths stay valid.
 export const BODY_REGION_VIEWS = Object.freeze([

@@ -1,14 +1,7 @@
-// Isolated, not yet routed into v3.1 records, UI or persistence.
-// Data transcription only: Current/18 (65 independent original values) and Current/13 (Gazendam coefficients).
+// Source transcription: 65 independent original values and Gazendam coefficients.
 // A2 anchors are independent formula examples, not published table observations.
 // No E extension is approved; the registry does not accept external approval flags.
-export const SCIENCE_REGISTRY_VERSION = 'runload-running-evidence-a1a2b-candidate-20261019';
-export const RESEARCH_EXPECTATION_SHA256 = Object.freeze({
-  current18:'93e275b1581b8170ca28e760407d5973435086e242ccf02681b063c835bd2a30',
-  current19:'1b131c85e60a9f4d893930587478ce92fd72b3a059e1a4adbd164287f188c025',
-  current13:'1d33ab93c2c2fc0248ec27d29694ad0a31b8818fc32337c4db225c58e18163b9'
-});
-export const APPROVED_E_EXTENSIONS = Object.freeze([]);
+export const SCIENCE_REGISTRY_VERSION = 'running-evidence-a1a2b-20261019';
 const series = [
   {
     "regionId": "R01",

@@ -1,3 +1,4 @@
+import {activityDuration,averagePaceSeconds,paceClock} from './activityDisplay.js';
 /** Descriptive comparison of two independently saved manual activity records.
  * Values are recorded facts, not physiological predictions or causal findings.
  * This module NEVER edits the run store or recomputes research reference data.
@@ -13,9 +14,9 @@ export const comparableRunChoices=(read,currentId)=>read?.ok===true&&Array.isArr
  read.records.filter(r=>isComparableManualRun(r)&&r.id!==currentId)
   .sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt)):[];
 const fatigue=n=>Number.isInteger(n)&&n>=0&&n<=10?n:null;
-const paceSeconds=r=>Math.round(r.durationSeconds/r.distanceKm);
-const paceText=seconds=>`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')} 分/km`;
-const durationText=r=>`${(r.durationSeconds/60).toFixed(1)} 分`;
+const paceSeconds=r=>averagePaceSeconds(r.durationSeconds,r.distanceKm);
+const paceText=seconds=>paceClock(seconds)+' /km';
+const durationText=r=>activityDuration(r.durationSeconds);
 const distanceText=r=>`${r.distanceKm.toFixed(2)} km`;
 const makeRow=(key,label,first,second,change,unit)=>({key,label,first,second,change,unit});
 export function compareSavedRuns(current,other){
@@ -29,8 +30,8 @@ export function compareSavedRuns(current,other){
  const afterA=fatigue(other.rofAfter),afterB=fatigue(current.rofAfter);
  const rows=[
   makeRow('distance','距離',distanceText(other),distanceText(current),round(current.distanceKm-other.distanceKm), 'km'),
-  makeRow('duration','経過時間',durationText(other),durationText(current),round((current.durationSeconds-other.durationSeconds)/60,1),'分'),
-  makeRow('pace','平均ペース',paceText(paceSeconds(other)),paceText(paceSeconds(current)),round((paceSeconds(current)-paceSeconds(other))/60,2),'分/km'),
+  makeRow('duration','経過時間',durationText(other),durationText(current),(current.durationSeconds-other.durationSeconds)/60,'分'),
+  makeRow('pace','平均ペース',paceText(paceSeconds(other)),paceText(paceSeconds(current)),(paceSeconds(current)-paceSeconds(other))/60,'分/km'),
   makeRow('rofBefore','運動前に感じた疲れ',beforeA===null?'未回答':String(beforeA),beforeB===null?'未回答':String(beforeB),beforeA!==null&&beforeB!==null?beforeB-beforeA:null,'点'),
   makeRow('rofAfter','運動後に感じた疲れ',afterA===null?'未回答':String(afterA),afterB===null?'未回答':String(afterB),afterA!==null&&afterB!==null?afterB-afterA:null,'点')
  ];

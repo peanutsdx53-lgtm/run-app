@@ -1,6 +1,8 @@
+import {restoreResultSelection,regionKnowledge} from './knowledgeNavigation.js';
+import {activityDuration,averagePaceSeconds,paceClock,comparisonDifference,comparisonRecordDetails,comparisonRecordLabels} from './activityDisplay.js';
 import {BODY_REGION_VIEWS} from '../assets/bodyRegionVisuals.js';
 import {bodyReferenceRow,bodyReferenceEngineId,bodyReferenceColor,bodyReferenceScale,BODY_REFERENCE_GRADIENT,renderBodyReferenceLabels,referenceReliefDefs,referenceReliefOverlays,bodyReferenceSilhouetteClipDef} from './bodyReferencePresentation.js';
-import {RESULT_STYLES,RESULT_GAIT_STYLES,RESULT_VISUAL_STYLES,RESULT_BODY_LAYOUT_STYLES,RESULT_ANATOMY_RELIEF_STYLES,RESULT_GPS_GATE_STYLES,RESULT_REFLECTION_STYLES,RESULT_ROF_AUDIT_STYLES,RESULT_QUESTION_STYLES,RESULT_UI_CLEAN_STYLES,RESULT_P6B_STYLES} from './resultInlineStyles.js?v=20261202.2.15';
+import {RESULT_STYLES,RESULT_GAIT_STYLES,RESULT_VISUAL_STYLES,RESULT_BODY_LAYOUT_STYLES,RESULT_ANATOMY_RELIEF_STYLES,RESULT_GPS_GATE_STYLES,RESULT_REFLECTION_STYLES,RESULT_ROF_LAYOUT_STYLES,RESULT_QUESTION_STYLES,RESULT_CONTROL_LAYOUT_STYLES,RESULT_HEADER_AND_PROVENANCE_STYLES} from './resultInlineStyles.js?v=20261203.4';
 import {REGIONS} from './bodyContextExperience.js';
 import {comparableRunChoices,compareSavedRuns,gaitOf} from './runReflection.js';
 import {compareBodyReferenceRows} from './regionReferenceComparison.js';
@@ -34,7 +36,7 @@ export function resultImageAnnotation({gps=false,saved=false,reference=null}={})
  const reasons={GAIT_NOT_SELECTED:'活動種別が未選択のため算出しません',MIXED_GAIT_NOT_QUANTIFIED:'走歩混在を一つの値に換算しません',OUT_OF_SPEED_RANGE:'文献が扱う速度範囲外のため算出できません'};
  return Object.freeze({status:'文献参考値：算出対象外',detail:reasons[reference?.reason]||'該当条件で算出できる部位はありません'});
 }
-const M6_PRIVATE_PRINT_STYLES=`
+const PRIVATE_PRINT_STYLES=`
 @media print{
  .rv4-hero-report,.rv4-date,.rv4-fatigue,.rv4-history,.rv4-next-path,.rv4-export-menu,.rv4-details:not(.rv4-region-evidence){display:none!important}
  .rv4-posthoc-summary{display:none!important}
@@ -138,7 +140,7 @@ const RESULT_BUTTON_CONTRAST_STYLES=String.raw`
  -webkit-text-fill-color:inherit;
 }
 `;
-const RESULT_T01_READABILITY_STYLES=String.raw`
+const RESULT_READABILITY_STYLES=String.raw`
 .rv4-app .rv4-card-heading p,
 .rv4-app .rv4-date,
 .rv4-app .rv4-hero-report>span,
@@ -177,6 +179,11 @@ const RESULT_T01_READABILITY_STYLES=String.raw`
 }
 `;
 
+const KNOWLEDGE_STYLES=`
+.rv4-knowledge-links{display:grid;gap:8px;margin:12px 0;min-width:0}
+.rv4-knowledge-links button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:start;width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:10px 12px;border:1px solid #56a4ae;border-radius:10px;background:#124456;color:#efffff;font:inherit;line-height:1.45;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+.rv4-knowledge-links button span:first-child{min-width:0}.rv4-knowledge-links button span:last-child{flex:none}.rv4-knowledge-links button:focus-visible{outline:2px solid #a8fff0;outline-offset:2px}.rv4-knowledge-links button:active{background:#197e8e}@media print{.rv4-knowledge-links{display:none}}
+`;
 export function mountResult(host,inputDraft={},options={}){
  // GPS summaries reuse the same result experience; never convert GPS
  // reference values into an invented manual record.
@@ -208,8 +215,9 @@ export function mountResult(host,inputDraft={},options={}){
  let chosen='BA-DISP-019',view='front',tab=options.showFatigue?'fatigue':options.showCompare?'radar':'body',picker=false,showBodyNumbers=false;
  const distance=positive(draft.distance),h=number(draft.hours),m=number(draft.minutes),s=number(draft.seconds);
  const duration=h===null&&m===null&&s===null?null:(h??0)*60+(m??0)+(s??0)/60;
- const seconds=distance!==null&&duration>0?Math.round(duration*60/distance):null;
- const pace=seconds===null?'—':Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+ const recordedSeconds=fromSaved&&Number.isInteger(options.record?.durationSeconds)?options.record.durationSeconds:duration>0?Math.round(duration*60):null;
+ const durationText=activityDuration(recordedSeconds);
+ const pace=paceClock(averagePaceSeconds(recordedSeconds,distance));
  const validRof=x=>{const n=number(x);return n!==null&&Number.isInteger(n)&&n>=0&&n<=10?n:null};
  const before=validRof(draft.rofBefore),after=validRof(draft.rofAfter);
  const hasInput=[distance,duration>0?duration:null,before,after,positive(draft.steps),draft.bodyObservation,draft.shoeName,draft.memo].some(x=>x!==null&&x!==undefined&&x!=='');
@@ -225,10 +233,11 @@ export function mountResult(host,inputDraft={},options={}){
  // Explicit saved ID only. An invalid ?compare= never silently selects another run.
  const choices=fromSaved?comparableRunChoices(options.compareRecords,options.recordId):[];
  const sameGait=choices.filter(r=>gaitOf(r)===gaitOf(options.record));
- const compareId=options.compareId!==undefined?options.compareId:(sameGait[0]?.id||null);
+ const restoredCompare=fromSaved&&options.knowledgeState?.recordKey==='MANUAL:'+options.recordId&&Object.hasOwn(options.knowledgeState,'compareId')?options.knowledgeState.compareId:undefined;
+ const compareId=restoredCompare!==undefined?restoredCompare:options.compareId!==undefined?options.compareId:(sameGait[0]?.id||null);
  const other=choices.find(r=>r.id===compareId)||null;
  const comparison=fromSaved&&other?compareSavedRuns(options.record,other):null;
- const hasInvalidCompare=options.compareId!==undefined&&options.compareId!==null&&!other;
+ const hasInvalidCompare=(restoredCompare!==undefined||options.compareId!==undefined)&&compareId!==null&&!other;
  const resultLink=fromSaved?'#/result?record='+encodeURIComponent(options.recordId):'#/result';
  const resultReflectionHref=resultReflectionEntry({saved:fromSaved,recordId:options.recordId,record:options.record});
  for(const item of data){
@@ -242,6 +251,13 @@ export function mountResult(host,inputDraft={},options={}){
   chosen=firstAvailable.id;
   view=BODY_REGION_VIEWS.find(v=>v.paths.some(([id])=>id===chosen))?.key||view;
  }
+ const recordKey=fromGps?'GPS_V2:'+gps.id:fromSaved?'MANUAL:'+options.recordId:null;
+ if(recordKey){({chosen,view,tab,picker,showBodyNumbers}=restoreResultSelection(options.knowledgeState,recordKey,{chosen,view,tab,picker,showBodyNumbers}));}
+ const knowledgeLinks=()=>{
+  if(!options.onKnowledge||!recordKey||!regionKnowledge(chosen))return '';
+  const en=document.documentElement.lang==='en';
+  return '<div class="rv4-knowledge-links" data-inquiry-localized><button type="button" data-result-knowledge="reference"><span>'+(en?'Understand reference values':'参考値の見方')+'</span><span aria-hidden="true">→</span></button><button type="button" data-result-knowledge="body"><span>'+(en?'Learn about this body region':'この部位を知る')+'</span><span aria-hidden="true">→</span></button></div>';
+ };
  const current=()=>data.find(x=>x.id===chosen)||data[0];
  const selectedView=()=>BODY_REGION_VIEWS.find(x=>x.key===view)||BODY_REGION_VIEWS[0];
  const svgMap=()=>{
@@ -284,7 +300,7 @@ export function mountResult(host,inputDraft={},options={}){
    '<p>'+clean(evidence.note)+'</p>';
   return '<details class="rv4-details rv4-region-evidence" data-region-evidence="'+clean(selected.id)+'">'+
    '<summary><span class="rv4-icon">'+icon('memo')+'</span><span><strong>文献の根拠と条件</strong><small>'+clean(badge)+'</small></span><b>⌄</b></summary>'+
-   '<div class="rv4-note">'+entry+'</div></details>';
+   '<div class="rv4-note">'+entry+'</div>'+((options.onKnowledge&&recordKey&&regionKnowledge(chosen)&&reference?.activity==='RUNNING')?'<div class="rv4-knowledge-links" data-inquiry-localized><button type="button" data-result-knowledge="measure"><span>'+(document.documentElement.lang==='en'?'Learn about the running research measure':'ランニング研究の測定量を学ぶ')+'</span><span aria-hidden="true">→</span></button></div>':'')+'</details>';
  };
  const body=()=>{if(!hasInput)return '<section class="rv4-card rv4-body rv4-empty-card" data-pane="body"><div class="rv4-card-heading"><span class="rv4-icon">'+icon('body')+'</span><div><h2>部位の文献参考値</h2></div></div><p class="rv4-empty-note">記録後に参考値を表示します。</p></section>';
    const r=current(),v=selectedView(),scale=bodyReferenceScale(r.value);
@@ -301,14 +317,14 @@ export function mountResult(host,inputDraft={},options={}){
       '<div class="rv4-reference-scale-section"><div class="rv4-scale" style="background-image:'+BODY_REFERENCE_GRADIENT+';background-color:#66C4B5" role="img" aria-label="部位ごとの文献参考値の色目盛り。左端60、中央は文献基準100、右端140。色は数値の相対的な違いを示します。">'+
       '<span class="rv4-scale-ref"></span>'+(scale?'<span class="rv4-scale-current" style="left:'+scale.position.toFixed(2)+'%"></span>':'')+'</div>'+
       '<div class="rv4-scale-labels"><span>60</span><span>100</span><span>140</span></div>'+
-      '<div class="rv4-scale-note" data-reference-scale-meaning>各部位の文献基準100との差を示す色です。危険度ではありません。</div>'+
+      '<div class="rv4-scale-note" data-reference-scale-meaning>部位ごとに研究の基準を100とした参考値です。色は基準との差を示し、本人の負荷・危険度の測定値ではありません。</div>'+
       (scale?.clipped?'<div class="rv4-scale-note">色は60〜140で表示します。参考値は変更しません。</div>':'')+'</div>')
      +'<div class="rv4-figure-actions"><span>タップで部位を確認</span><button type="button" data-label-toggle aria-pressed="'+showBodyNumbers+'">'+(showBodyNumbers?'数値を隠す':'図に数値を表示')+'</button></div><div class="rv4-region-selection"><button type="button" class="rv4-picker" data-picker-toggle aria-expanded="'+picker+'"><span>部位を選ぶ</span><span aria-hidden="true">⌄</span></button></div>'
     +(picker?'<div class="rv4-choices">'+v.paths.map(([id])=>{const n=data.find(x=>x.id===id);return '<button type="button" data-region="'+id+'" class="'+(id===chosen?'active':'')+'">'+clean(n?.name||id)+'</button>'}).join('')+'</div>':'')
     +(fromGps&&gps.detailSaved&&['RUNNING','JOGGING','WALK'].includes(gps.activity)?
        '<div class="rv4-gps-gate"><div><small>GPSコースと身体の変化</small><strong>フラッグ地点の参考値を振り返る</strong><span>コース上の地点・速度・人体図を連動表示します</span></div><a data-gps-dynamic-gate href="#/dynamic-result?record='+encodeURIComponent(gps.id)+'">動的結果を見る ›</a></div>':'')
 
-    +evidencePanel()+referenceHelp()+'</section>';
+    +knowledgeLinks()+evidencePanel()+referenceHelp()+'</section>';
   };
 
  const fatigueScaleRow=(phase,value)=>{
@@ -344,20 +360,17 @@ export function mountResult(host,inputDraft={},options={}){
  const fatigue=()=>!hasInput?'<section class="rv4-card rv4-fatigue rv4-empty-card" data-pane="fatigue"><div class="rv4-card-heading"><span class="rv4-icon warm">'+icon('fatigue')+'</span><div><h2>疲労感の記録</h2></div></div><p class="rv4-empty-note">疲労感の回答はありません。</p></section>':'<section class="rv4-card rv4-fatigue" data-pane="fatigue" data-rof-time-status="unverified"><div class="rv4-card-heading"><span class="rv4-icon warm">'+icon('fatigue')+'</span><div><h2>疲労感の記録</h2><p class="rv4-fatigue-caption" data-source-rof>自分で回答した疲労感（0〜10）</p></div></div>'+fatigueScale()+'<details class="rv4-fatigue-method"><summary>'+(fromSaved&&options.record?.rofEvidence?'疲労感の見方・回答履歴・訂正':fromGps?'疲労感の見方・回答履歴':'疲労感の見方')+'</summary><div class="rv4-fatigue-method-content"><p><strong>疲労感の評価方法（ROF-J）</strong></p><p>感じている疲労感を0〜10で回答する日本語版の尺度です。</p><p>'+ROF_J_ANCHORS.filter(a=>Number.isInteger(a.position)).map(a=>'<span>'+clean(a.positionLabel)+'</span>: <span>'+clean(a.descriptor)+'</span>').join('<br>')+'</p><p><a href="'+clean(ROF_J_RIGHTS.scaleUrl)+'" target="_blank" rel="noopener noreferrer">'+clean(ROF_J_RIGHTS.scale)+'</a></p><p>'+(fromGps?'GPSが測定した疲労感ではなく、本人の回答です。入力操作時刻は評価・発生時刻の実測ではないため、時間的な差や原因は判定しません。':'「運動前／後」は回答区分です。入力操作時刻と本人申告の評価時刻を記録しますが、実際の時間的な順序が検証できないため、変化量や原因は判定しません。')+'未回答は「—」で、0と区別します。</p>'
  +responseHistory()+'</div></details></section>';
  const radar=()=>{
-  const sameKind=(a,b)=>a.date===b.date&&a.distanceKm===b.distanceKm&&gaitOf(a)===gaitOf(b);
-  const optionsHtml=choices.map(r=>{
-   const matches=choices.filter(c=>sameKind(c,r));
-   const ordinal=matches.findIndex(c=>c.id===r.id)+1;
-   const suffix=matches.length>1?' ・ 同条件'+ordinal+'/'+matches.length:'';
-   return '<option value="'+clean(r.id)+'"'+(compareId===r.id?' selected':'')+'>'+clean(r.date)+' ・ '+r.distanceKm.toFixed(2)+' km ・ '+clean(ACTIVITY_LABELS[gaitOf(r)]||'活動種別不明')+suffix+(gaitOf(r)===gaitOf(options.record)?'':'（活動種別が異なる）')+'</option>';
-  }).join('');
+  const activityName=r=>ACTIVITY_LABELS[gaitOf(r)]||'活動種別不明';
+  const labels=comparisonRecordLabels(choices,activityName);
+  const selectedSequence=labels.find(r=>r.id===compareId)?.sequence;
+  const optionsHtml=choices.map((r,i)=>'<option value="'+clean(r.id)+'"'+(compareId===r.id?' selected':'')+'>'+clean(labels[i].label)+(gaitOf(r)===gaitOf(options.record)?'':'（活動種別が異なる）')+'</option>').join('');
   const selector=fromSaved&&choices.length?'<label class="rv4-compare-label" for="rv4-compare-select">比較する記録</label><select id="rv4-compare-select" data-compare-select><option value="">記録を選ぶ</option>'+optionsHtml+'</select>':'';
   // Reference values are re-evaluated from both saved records using the current model.
   // This is not a stored historical output snapshot from the original run date.
   const regionCmp=fromSaved&&other?compareBodyReferenceRows(
     options.record,other,reference,calculateActivityReference(other),bodyReferenceEngineId(chosen)):null;
   // The compared record may share a date or be later than the selected record.
-   const provenance=fromSaved&&other?'<div class="rv4-compare-summary" aria-label="比較中の記録"><div><small>比較する記録</small><strong>'+clean(other.date)+'</strong><span>'+format(other.distanceKm,2)+' km ・ '+clean(ACTIVITY_LABELS[gaitOf(other)]||'種別不明')+'</span></div><div><small>今回の記録</small><strong>'+clean(options.record.date)+'</strong><span>'+format(Number(options.record.distanceKm),2)+' km ・ '+clean(ACTIVITY_LABELS[gaitOf(options.record)]||'種別不明')+'</span></div></div>':'';
+   const provenance=fromSaved&&other?'<div class="rv4-compare-summary" aria-label="比較中の記録"><div><small>比較する記録</small><strong>'+clean(other.date)+(selectedSequence?' · '+(document.documentElement.lang==='en'?'Record ':'記録')+clean(selectedSequence):'')+'</strong><span>'+clean(comparisonRecordDetails(other,activityName(other)))+'</span></div><div><small>今回の記録</small><strong>'+clean(options.record.date)+'</strong><span>'+clean(comparisonRecordDetails(options.record,activityName(options.record)))+'</span></div></div>':'';
    const regionCmpView=fromSaved&&other&&comparison?.status==='ready'?'<section class="rv4-region-compare" aria-label="同一部位の文献参考値比較">'+
     '<div class="rv4-region-compare-heading"><h3>部位の文献参考値</h3><span>同一部位</span></div>'+
     '<label class="rv4-region-compare-picker">比較する部位 <select data-reference-compare-region aria-label="文献参考値を比較する部位">'+
@@ -371,8 +384,8 @@ export function mountResult(host,inputDraft={},options={}){
       '</div>':
       '<p class="rv4-region-compare-unavailable" role="status">この部位の参考値は比較できません</p>')+
     '<details class="rv4-region-compare-method"><summary>'+(regionCmp?.status==='ready'?'比較値の算出条件と限界':'比較できない理由')+'</summary><p>'+(regionCmp?.status==='ready'?'保存した走行情報を現在の同一モデルで再計算した参考値です。記録当時の結果を再現したものではありません。'+clean(regionCmp.note):clean(regionCmp?.reason||'両方の記録について参考情報を確認できません'))+'</p></details></section>':'';
-  const compareCards=comparison?.status==='ready'?'<div class="rv4-compare-cards" aria-label="二件の記録の比較">'+comparison.rows.map(r=>'<div class="rv4-compare-card"><strong>'+clean(r.label)+'</strong><div><span><small>比較相手</small>'+clean(r.first)+'</span><span><small>今回</small>'+clean(r.second)+'</span><span><small>差</small>'+(r.change===null?'比較できません':(r.change>0?'+':'')+r.change+' '+clean(r.unit))+'</span></div></div>').join('')+'</div>':'';
-  const compareTable=comparison?.status==='ready'?'<div class="rv4-comparison-scroller"><table class="rv4-comparison-table"><thead><tr><th scope="col">項目</th><th scope="col">比較相手 '+clean(comparison.other.date)+'</th><th scope="col">選択中 '+clean(comparison.current.date)+'</th><th scope="col">差</th></tr></thead><tbody>'+comparison.rows.map(r=>'<tr><th scope="row">'+clean(r.label)+'</th><td>'+clean(r.first)+'</td><td>'+clean(r.second)+'</td><td>'+(r.change===null?'比較できません':(r.change>0?'+':'')+r.change+' '+clean(r.unit))+'</td></tr>').join('')+'</tbody></table></div>'+compareCards+'<div class="rv4-comparison-memos"><div><small>比較相手のメモ</small><p'+(comparison.other.memo?' data-user-authored':'')+'>'+clean(comparison.other.memo||'メモなし')+'</p></div><div><small>選択中の記録のメモ</small><p'+(comparison.current.memo?' data-user-authored':'')+'>'+clean(comparison.current.memo||'メモなし')+'</p></div></div><details class="rv4-comparison-caution"><summary>比較結果の限界</summary><p>'+comparison.uncertainty+'</p></details>':
+  const compareCards=comparison?.status==='ready'?'<div class="rv4-compare-cards" aria-label="二件の記録の比較">'+comparison.rows.map(r=>'<div class="rv4-compare-card"><strong>'+clean(r.label)+'</strong><div><span><small>比較相手</small>'+clean(r.first)+'</span><span><small>今回</small>'+clean(r.second)+'</span><span><small>差</small>'+clean(comparisonDifference(r,document.documentElement.lang==='en'))+'</span></div></div>').join('')+'</div>':'';
+  const compareTable=comparison?.status==='ready'?'<div class="rv4-comparison-scroller"><table class="rv4-comparison-table"><thead><tr><th scope="col">項目</th><th scope="col">比較相手 '+clean(comparison.other.date)+'</th><th scope="col">選択中 '+clean(comparison.current.date)+'</th><th scope="col">差</th></tr></thead><tbody>'+comparison.rows.map(r=>'<tr><th scope="row">'+clean(r.label)+'</th><td>'+clean(r.first)+'</td><td>'+clean(r.second)+'</td><td>'+clean(comparisonDifference(r,document.documentElement.lang==='en'))+'</td></tr>').join('')+'</tbody></table></div>'+compareCards+'<div class="rv4-comparison-memos"><div><small>比較相手のメモ</small><p'+(comparison.other.memo?' data-user-authored':'')+'>'+clean(comparison.other.memo||'メモなし')+'</p></div><div><small>選択中の記録のメモ</small><p'+(comparison.current.memo?' data-user-authored':'')+'>'+clean(comparison.current.memo||'メモなし')+'</p></div></div><details class="rv4-comparison-caution"><summary>比較結果の限界</summary><p>'+comparison.uncertainty+'</p></details>':
    '<p class="rv4-comparison-empty">'+clean(!hasInput?'走行記録を保存すると、過去との比較を確認できます。':fromGps?'GPS記録の文献参考値は自動で比較しません。':hasInvalidCompare?'指定された比較相手は保存記録にありません。':comparison?.reason||'同じ活動種別の保存記録をもう1件残すと、距離・時間・疲労感を見比べられます。')+'</p>';
 
   // A previous note remains on its original run. The user chooses a specific
@@ -421,7 +434,7 @@ export function mountResult(host,inputDraft={},options={}){
  '<p><strong>時間</strong><span data-source-duration>出所：'+clean(origin.duration)+'</span></p>'+
  '<p><strong>平均ペース</strong><span data-source-pace>出所：'+clean(origin.pace)+'</span></p>'+
  '<p><strong>疲労感</strong><span data-source-rof-detail>出所：'+clean(origin.rof)+'</span></p></div></details>';
- const hero=()=>!hasInput?'':'<section class="rv4-hero"><div class="rv4-hero-glow"></div><div class="rv4-hero-left"><small class="rv4-date">'+titleDate+'　<span>'+clean(ACTIVITY_LABELS[fromGps?gps.activity:fromSaved?gaitOf(options.record):draft.activityGait]||'活動種別未設定')+'</span></small><div class="rv4-measures"><div class="rv4-distance"><small>距離</small><strong>'+format(distance,2)+'</strong><span>km</span></div><div class="rv4-secondary"><div><small>時間</small><strong>'+(duration>0?format(duration,0)+' 分':'—')+'</strong></div><div><small>平均ペース</small><strong>'+pace+' <em>/km</em></strong></div></div></div></div><div class="rv4-hero-report"><span>疲労感（本人回答）</span><div class="rv4-today-chips"><span>運動前 <b>'+(before??'—')+'</b></span><span>運動後 <b>'+(after??'—')+'</b></span></div></div>'+resultNotice()+extras()+sourceDetails()+'</section>';
+ const hero=()=>!hasInput?'':'<section class="rv4-hero"><div class="rv4-hero-glow"></div><div class="rv4-hero-left"><small class="rv4-date">'+titleDate+'　<span>'+clean(ACTIVITY_LABELS[fromGps?gps.activity:fromSaved?gaitOf(options.record):draft.activityGait]||'活動種別未設定')+'</span></small><div class="rv4-measures"><div class="rv4-distance"><small>距離</small><strong>'+format(distance,2)+'</strong><span>km</span></div><div class="rv4-secondary"><div><small>'+(fromGps?'測定中の時間':'経過時間')+'</small><strong>'+durationText+'</strong></div><div><small>平均ペース</small><strong>'+pace+' <em>/km</em></strong></div></div></div></div><div class="rv4-hero-report"><span>疲労感（本人回答）</span><div class="rv4-today-chips"><span>運動前 <b>'+(before??'—')+'</b></span><span>運動後 <b>'+(after??'—')+'</b></span></div></div>'+resultNotice()+extras()+sourceDetails()+'</section>';
  // WebKit can keep a native <summary> at 13px even when its rem-based
  // style is important. Match the *visible* text to the actual document root.
  // This does not measure or change any running/scientific reference values.
@@ -449,6 +462,7 @@ export function mountResult(host,inputDraft={},options={}){
    }
   }
   app.innerHTML='<div class="rv4-frame"><header class="rv4-header"><div class="rv4-header-left"><h1>結果</h1></div>'+resultActions()+reflectionPath()+'</header>'+hero()+(hasInput?'':resultNotice())+missingActivityPanel()+nav()+'<div class="rv4-grid" data-tab-state="'+tab+'">'+body()+'<div class="rv4-side">'+fatigue()+radar()+'</div></div>'+(options.getPostHocHtml?'<section class="rv4-posthoc-summary" data-posthoc-summary aria-label="記録時と後日申告の区別">'+options.getPostHocHtml()+'</section>':'')+conditionLink()+reflectionInvite()+'</div>';
+  if(!rendered&&options.knowledgeState?.recordKey===recordKey&&options.knowledgeState?.openEvidence===true){const detail=app.querySelector('.rv4-region-evidence');if(detail)detail.open=true;}
   for(const [selector,open] of openState){
    const el=app.querySelector(selector);
    if(el)el.open=open;
@@ -562,6 +576,7 @@ export function mountResult(host,inputDraft={},options={}){
       root.querySelector('[data-reference-compare-region]')?.focus({preventScroll:true});
     }
   });
+  root.querySelectorAll('[data-result-knowledge]').forEach(b=>b.addEventListener('click',()=>options.onKnowledge?.(b.dataset.resultKnowledge,{chosen,view,tab,picker,showBodyNumbers,compareId,openEvidence:root.querySelector('.rv4-region-evidence')?.open===true})));
   root.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;draw();root.querySelector('[data-tab="'+tab+'"]')?.focus({preventScroll:true})}));
   root.querySelector('[data-picker-toggle]')?.addEventListener('click',()=>{picker=!picker;draw();root.querySelector('[data-picker-toggle]')?.focus({preventScroll:true})});
   root.querySelector('[data-print]')?.addEventListener('click',()=>window.print());
@@ -595,7 +610,7 @@ export function mountResult(host,inputDraft={},options={}){
    t(isEnglish?copy.dateText:disclosure.dateText,70,148,20,'#9ecbd7',540);
    t(isEnglish?copy.distance:'距離',70,205,22,'#9ecbd7');
    t(format(distance,2)+' km',65,333,100);
-   t(isEnglish?copy.duration+'  '+format(duration,0)+' min':'時間  '+format(duration,0)+' 分',70,414,28,'#effdff',545);
+   t((isEnglish?copy.duration:'時間')+'  '+durationText,70,414,28,'#effdff',545);
    t(isEnglish?copy.pace+'  '+pace+' /km':'平均ペース  '+pace+' /km',70,465,28,'#effdff',545);
    t(isEnglish?copy.source:fromGps?'端末に保存したGPS記録':fromSaved?'端末に保存した手入力記録':'まだ保存していない記録',70,553,20,'#9ecbd7',545);
    t(isEnglish?copy.referenceHeading:'文献参考値の表示状況',685,211,20,'#abd6de',450);
@@ -619,7 +634,7 @@ export function mountResult(host,inputDraft={},options={}){
    },'image/png');
   }catch{exportNotice(failText,true);}
  }
- if(!root.querySelector('.rv4-app'))root.innerHTML='<style data-result-inline-styles>'+RESULT_STYLES+RESULT_GAIT_STYLES+RESULT_VISUAL_STYLES+RESULT_ANATOMY_RELIEF_STYLES+RESULT_GPS_GATE_STYLES+RESULT_REFLECTION_STYLES+RESULT_ROF_AUDIT_STYLES+RESULT_QUESTION_STYLES+RESULT_UI_CLEAN_STYLES+RESULT_P6B_STYLES+M6_PRIVATE_PRINT_STYLES+RESULT_ACTIONS_V2_STYLES+RESULT_BUTTON_CONTRAST_STYLES+RESULT_BODY_LAYOUT_STYLES+RESULT_REFLECTION_ENTRY_STYLES+RESULT_HELP_RIGHT_STYLES+RESULT_T01_READABILITY_STYLES+'</style><div class="rv4-app"></div>';
+ if(!root.querySelector('.rv4-app'))root.innerHTML='<style data-result-inline-styles>'+RESULT_STYLES+RESULT_GAIT_STYLES+RESULT_VISUAL_STYLES+RESULT_ANATOMY_RELIEF_STYLES+RESULT_GPS_GATE_STYLES+RESULT_REFLECTION_STYLES+RESULT_ROF_LAYOUT_STYLES+RESULT_QUESTION_STYLES+RESULT_CONTROL_LAYOUT_STYLES+RESULT_HEADER_AND_PROVENANCE_STYLES+PRIVATE_PRINT_STYLES+RESULT_ACTIONS_V2_STYLES+RESULT_BUTTON_CONTRAST_STYLES+RESULT_BODY_LAYOUT_STYLES+RESULT_REFLECTION_ENTRY_STYLES+KNOWLEDGE_STYLES+RESULT_HELP_RIGHT_STYLES+RESULT_READABILITY_STYLES+'</style><div class="rv4-app"></div>';
  // Keep the visible label in sync when the user changes document font scale
  // while the result is open. Disconnect a previous observer on remount.
  host._resultFontObserver?.disconnect();

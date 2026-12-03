@@ -1,10 +1,9 @@
-// Environment Ver.4: visual inputs and draft editing only.
+// Environment: visual inputs and draft editing only.
 // Weather and subjective flags are UI-only unless the person explicitly copies
 // them into the already-supported environmentNote; no scientific schema changes.
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const weatherOptions=Object.freeze([['SUN','晴れ','☀'],['CLOUD','くもり','☁'],['RAIN','雨','☂'],['SNOW','雪','❄']]);
 export const conditionOptions=Object.freeze([['WIND','風が強い'],['HUMID','湿度が高い']]);
-export const environmentDraftKeys=Object.freeze(['temperatureC','environmentNote']);
 export function newEnvironmentUi(){return {weather:null,flags:[],notice:''};}
 export function temperatureError(value){
  const raw=String(value??'').trim();
@@ -62,7 +61,7 @@ export function environmentPage(d={},ui=newEnvironmentUi()){
  <section class="rv-panel e4-panel"><div class="e4-top"><h2>環境メモ</h2><small>任意</small></div>
  <label class="e4-label">気づいたこと<textarea data-draft="environmentNote" rows="5" maxlength="500" placeholder="例：向かい風が強かった。日陰は涼しかった。">${safe(d.environmentNote)}</textarea></label>
  <button type="button" class="e4-commit" data-e4-commit ${environmentSelectionState(d,ui).status==='pending'?'':'disabled'}>選択した天候などを環境メモに反映</button><p data-e4-notice role="status">${safe(ui.notice||'')}</p>
- <div class="e4-summary"><strong>入力内容の確認</strong><p data-e4-summary>${safe(environmentSummary(d,ui))}</p><p class="e4-save-boundary">環境メモへの反映は、走行記録の保存完了ではありません。</p></div>
+ <div class="e4-summary"><strong>入力内容の確認</strong><p data-e4-summary>${safe(environmentSummary(d,ui))}</p><p class="e4-save-boundary">環境メモを反映後、記録内容の確認画面で保存してください。</p></div>
  <p class="e4-error" data-e4-error role="alert" ${temperatureError(d.temperatureC)?'':'hidden'}>${safe(temperatureError(d.temperatureC))}</p>
  </section></div><footer class="e4-bottom rl-record-footer">
  <div class="e4-leave-warning" data-e4-leave-warning hidden role="group" aria-label="未反映の条件を確認">

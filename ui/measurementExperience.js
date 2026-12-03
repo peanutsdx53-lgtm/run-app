@@ -7,7 +7,6 @@ import {updateGpsLiveMap} from './gpsLiveMap.js';
 import {SURFACES} from './recordExperience.js';
 import {saveReviewScope} from './saveReviewShared.js?v=20261202.2.12';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const descriptions={RUNNING:'連続した走行を記録します。速度の目標は自動設定しません。',JOGGING:'ゆっくり走ったことを記録します。走行速度による活動区分の自動判定は行いません。',WALK:'歩いた経路と時間を記録します。走行の12部位モデルは適用しません。'};
 const gpsIcon='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>';
 const opt=(data,selected)=>data.map(([key,label])=>`<option value="${key}" ${selected===key?'selected':''}>${label}</option>`).join('');
 function format(s,elapsedMs){const energy=gpsEnergyDisplay({...s,elapsedMs});return {distance:(s.distanceM/1000).toFixed(2),time:formatGpsClock(elapsedMs),pace:gpsPace(s.distanceM,elapsedMs),energy};}
@@ -79,6 +78,7 @@ export function measurementPage(s,elapsedMs=0,experience={},reviewUi={}){
   <div class="gps-live-steps" aria-label="操作順序"><span class="${ready?'is-current':''}" ${ready?'aria-current="step"':''}><b>01</b> 準備</span><span class="${working?'is-current':''}" ${working?'aria-current="step"':''}><b>02</b> 測定</span><span class="${finished?'is-current':''}" ${finished?'aria-current="step"':''}><b>03</b> 保存</span></div>
   ${ready?`<section class="gps-v35-panel gps-live-prep"><div class="gps-live-section-head"><b>01</b><div><h2>今回の活動</h2></div></div>
    <div class="gps-activity-surface"><label for="gps-activity"><span class="gps-activity-icon">${gpsIcon}</span><span><small>運動の形式</small><select id="gps-activity" data-gps-activity>${opt(Object.entries(GPS_ACTIVITY),s.activity)}</select></span><span class="gps-activity-arrow" aria-hidden="true">⌄</span></label></div>
+   <p class="activity-knowledge-copy">実際の歩き方・走り方に合う種目を選びます。</p><button type="button" class="activity-knowledge-link" data-activity-knowledge><span>活動種目の違いを知る</span><span aria-hidden="true">→</span></button>
    <div class="gps-live-prep-grid"><label>測定の目標<select data-gps-goal-mode>${opt([['free','目標なし'],['time','時間で設定'],['distance','距離で設定']],s.goalMode||'free')}</select></label><label ${s.goalMode==='free'?'hidden':''}>${s.goalMode==='time'?'目標時間（分）':'目標距離（km）'}<span class="gps-goal-input"><input type="number" data-gps-goal-value inputmode="decimal" step="0.1" min="0.1" max="1000" aria-describedby="gps-goal-hint" aria-invalid="${!goalValid}" ${s.goalMode==='free'?'disabled':'required'} value="${esc(s.goalValue||'')}"><small>${s.goalMode==='time'?'分':'km'}</small></span></label><p id="gps-goal-hint" data-gps-goal-hint data-copy="${esc(goalHint(s))}" ${goalValid?'hidden':''} role="status">${esc(goalHint(s))}</p></div>
    <a href="#/gps-rof" class="gps-rof-link" data-gps-rof-entry="before"><span><strong>運動前の疲労感</strong><small>任意・イラストで選択</small></span><output>${reportedScore(experience.rofBefore)}</output><span aria-hidden="true">›</span></a>
    <label class="gps-live-checkbox gps-screen-awake-pref"><input type="checkbox" data-gps-keep-awake ${s.keepScreenAwake?'checked':''}><span><b>測定中は画面を点灯したままにする（任意）</b><small>対応する端末で利用できます</small></span></label>
@@ -129,4 +129,3 @@ export function updateMeasurementDom(root,s,elapsedMs){
  const flags=root.querySelector('[data-gps-map-flags]');if(flags)flags.hidden=!s.flags?.length;
  updateGpsLiveMap(root,s);
 }
-export function activityDescription(id){return descriptions[id]||'';}

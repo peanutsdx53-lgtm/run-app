@@ -6,5 +6,5 @@ export function calculateJoggingReference({speedMps}){
   semanticVersion:'mobile-walk-jog-reference-v1.3',speedMps,
   rows:result.map(x=>({regionId:x.regionId,value:x.index,calculationState:x.index===null?'NOT_CALCULABLE':'CALCULATED',
    reasonCode:x.reasonCode||null,route:x.evidenceTier||null,sourceSha256:null,evidence:x})),
-  source:'runload-app/mobileWalkJogSpeedModel/v1.3'};
+  source:'activity-reference/mobileWalkJogSpeedModel/v1.3'};
 }

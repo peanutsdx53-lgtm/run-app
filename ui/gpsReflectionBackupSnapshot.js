@@ -1,6 +1,6 @@
 /**
  * read-only GPS-V2/private-reflection snapshot boundary.
- * NOT wired to user-facing portable export/restore or any screen.
+ * Called by the portable backup adapter; does not render a screen.
  *
  * Both GPS parent rows and private current text + metadata-only event history
  * come from ONE final IndexedDB readonly transaction. The initial strict GPS
@@ -78,7 +78,7 @@ export async function readGpsPrivateBackupSnapshot(choice={}){
   return {ok:true,includedGps:false,includedReflections:false,gps:null,reflections:null};
 
  // Preflight upgrades old GPS v1 -> v2 through the established owner.
- // Never use these preflight records in the returned candidate backup.
+ // Never use these preflight records in the returned backup snapshot.
  const preliminary=await readGpsV2Summaries();
  if(!preliminary.ok)return fail('UNREADABLE_PARENT','GPS保存元を安全に開けません');
 

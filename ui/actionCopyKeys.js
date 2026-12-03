@@ -25,13 +25,6 @@ export const UI_ACTION_COPY=Object.freeze({
  'action.select-region':action('部位を選ぶ','Select a Region','select'),
  'action.open-help':action('使い方','Help','disclose'),
 });
-export function actionCopy(key,language='ja'){
- const entry=Object.hasOwn(UI_ACTION_COPY,key)?UI_ACTION_COPY[key]:null;
- return entry?entry[language==='en'?'en':'ja']:null;
-}
-export function actionKind(key){
- return Object.hasOwn(UI_ACTION_COPY,key)?UI_ACTION_COPY[key].kind:null;
-}
 export function translateOptInActionText(text,{element,attribute}={}){
  // Only a tagged UI text node. Never touch aria, placeholders, saved or
  // user-authored text; those follow their existing independent policies.

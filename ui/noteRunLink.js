@@ -13,16 +13,6 @@ export function resolveOptionalNoteRunLink(focusRunId,manualRuns){
  const run=findLinkableRun(manualRuns,focusRunId);
  return run?{ok:true,recordId:run.id,recordDate:run.date}:{ok:false,reason:'指定された保存済み走行が見つからないため、この走行に関連づけて保存できません'};
 }
-export function noteIsForRun(note,recordId){return isRunId(recordId)&&note?.recordId===recordId;}
-export function visibleTopicNotes(notes,topicId,focusRunId=null){
- if(!Array.isArray(notes))return [];
- return notes.filter(n=>n?.topicId===topicId&&(focusRunId?noteIsForRun(n,focusRunId):!n.recordId));
-}
-export function noteRunBackLink(note,manualRuns){
- if(!note?.recordId)return null;
- const run=findLinkableRun(manualRuns,note.recordId);
- return run?{recordId:run.id,date:run.date}:null;
-}
 /** read-only per-record reflection selection, never guessing a deleted parent.
  * Legacy notes without a topicId remain eligible when their exact recordId matches.
  * The explicit all-notes catalog remains accessible in general Explore. */

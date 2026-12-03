@@ -1,3 +1,0 @@
-Candidate: 2800ac1dbba2bd6b61816bcaed381de654076151
-Tree: fb551a2f006184dc17fada8eeeb716770fe46ed3
-Verification request for the cleaned publication candidate.

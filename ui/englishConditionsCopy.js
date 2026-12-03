@@ -112,7 +112,7 @@ export const ENGLISH_CONDITIONS_COPY=Object.freeze({
  "端末に合わせる": "Use Device Settings",
  "動きを抑える": "Reduce Motion",
  "すべて任意": "All Optional",
- "必要な項目だけ入力できます。情報はこの端末に保存し、自動送信しません。": "Enter only what you need. Information is saved on this device and is not sent automatically.",
+ "入力した項目は端末内に保存します。自動送信はありません。": "Entered information is saved on this device. Nothing is sent automatically.",
  "走る目的": "Running Goal",
  "一つ選択・任意": "Choose One · Optional",
  "選択肢は必要なときだけ表示します。": "Options appear only when needed.",

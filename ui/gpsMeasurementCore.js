@@ -1,5 +1,5 @@
 /* GPS factual measurement, separately versioned from the scientific engine.
- * Key filters are ported from legacy runMeasurementCore.js, with immutable copies
+ * Measurement filters use immutable copies
  * of geolocation values, explicit gap boundaries, and no browser globals at import.
  */
 // Altitude thresholds are conservative display gates, NOT a certified elevation accuracy.

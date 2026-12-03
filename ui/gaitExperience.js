@@ -10,7 +10,6 @@ const formatOptions=Object.freeze([
 const parsed=value=>String(value??"").trim()===""?null:Number(value);
 const quantity=(v,min,max)=>{const n=parsed(v);return n!==null&&Number.isFinite(n)&&n>=min&&n<=max?n:null};
 const fmt=(n,d=1)=>Number(n).toFixed(d);
-export const gaitKeys=Object.freeze(["steps","stepsProvenance","activityGait","runningFormat","runWalkRunningDistanceKm","runWalkRunningDurationMinutes"]);
 export function gaitValidation(d={}){
  const errors=[],warnings=[];
  if(!allowedActivities.has(String(d.activityGait??'UNKNOWN')))errors.push("活動種別を選び直してください。");

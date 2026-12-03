@@ -11,10 +11,6 @@ export const bodyReferenceEngineId=id=>{
  const index=BODY_REFERENCE_IDS.indexOf(id);
  return index<0?null:'R'+String(index+1).padStart(2,'0');
 };
-export const engineReferenceBodyId=engineId=>{
- const match=/^R(0[1-9]|1[0-2])$/.exec(engineId||'');
- return match?BODY_REFERENCE_IDS[Number(match[1])-1]:null;
-};
 export const bodyReferenceRow=(rows,bodyId)=>Array.isArray(rows)?
  rows.find(r=>r.regionId===bodyReferenceEngineId(bodyId))||null:null;
 export const calculatedReference=(row)=>row?.calculationState==='CALCULATED'&&

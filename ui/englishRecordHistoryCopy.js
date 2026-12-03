@@ -77,7 +77,6 @@ export const ENGLISH_RECORD_HISTORY_COPY=Object.freeze({
  "検索条件の説明": "Search Filter Help",
  "全期間を選んでも、月間集計は表示中の月のみです。": "Even with All Time selected, the monthly summary covers only the displayed month.",
  "記録の種類": "Record Type",
- "記録方法": "Recording Method",
  "GPS計測": "GPS Measured",
  "GPSで計測": "Measured by GPS",
  "GPSの記録は上の履歴一覧に含まれます。ここではバックアップと保存容量を管理します。": "GPS recordings appear in the history list above. Manage backups and storage here.",

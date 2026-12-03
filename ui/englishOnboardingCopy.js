@@ -1,6 +1,13 @@
-/* English for all eight onboarding stages. The authoritative Japanese legal
+/* English for setup and the detailed guide. The authoritative Japanese legal
  * documents and versioned explicit consent remain unmodified. */
 export const ENGLISH_ONBOARDING_COPY=Object.freeze({
+ "自分の走りを知る4つの操作":"Four ways to understand your running",
+ "距離・時間と走った感覚を残す。":"Record distance, time and how the run felt.",
+ "ペース・疲労感・文献参考値の意味を知る。":"Understand pace, fatigue and research reference values.",
+ "同じ指標・方法で比較できる記録を見る。":"Compare eligible past runs.",
+ "気づきや次の疑問を残す。":"Note observations and questions for next time.",
+ "比較や気づきの記入は任意です。詳しいガイドは設定から確認できます。":"Comparison and reflection are optional. Open the detailed guide in Settings.",
+ "ガイドを終了":"Finish Guide",
  "表示言語": "Display Language",
  "選択する": "Select",
  "利用規約・プライバシー": "Terms and Privacy",

@@ -1,4 +1,4 @@
-/** M2 internal-only append-only annotations. No UI or backup integration until M3. */
+/** Append-only annotation storage. */
 import {normalizeRecordRef,resolveRecord} from './recordRef.js';
 import {ANNOTATION_MAX_EVENTS,ANNOTATION_MAX_BYTES,ANNOTATION_MAX_EVENT_BYTES,
  annotationUtf8Bytes,recordKeyOf,streamKeyOf,validateAppendRequest,validateAnnotationEvent,
@@ -203,20 +203,3 @@ export async function inspectAnnotationStore(db){
  }catch(e){return issue(e);}
 }
 
-/** Non-mutating orphan classification. No automatic relinking to same-date records. */
-export async function quarantineMissingParents(db,resolveParent=baseParent){
- const integrity=await inspectAnnotationStore(db);if(!integrity.ok)return integrity;
- try{
-  const tx=db.transaction('events','readonly'),done=finished(tx),events=await request(tx.objectStore('events').getAll());await done;
-  const parents=new Map();for(const e of events){
-   if(!parents.has(e.recordKey))parents.set(e.recordKey,e.recordRef);
-  }
-  const orphanKeys=[];
-  for(const [key,ref] of parents){
-   const parent=await parentOf(ref,resolveParent);
-   if(parent.code==='NOT_FOUND')orphanKeys.push(key);
-   else if(!parent.ok)return fail('UNREADABLE_PARENT','元の走行記録を読み取れないため、別ファイルに分けられるか確認できません');
-  }
-  return ok({count:orphanKeys.length,recordKeys:orphanKeys,inspectionOnly:true});
- }catch(e){return issue(e);}
-}
