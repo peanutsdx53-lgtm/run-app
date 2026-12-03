@@ -282,7 +282,7 @@
  #app .rl-date-value{font-size:16px}
 }
 
-/* V30: one course editor for the Home shortcut and recording details. */
+/* One course editor for the Home shortcut and recording details. */
 .record-v3.rv-course{min-width:0;width:100%}
 
 .record-v3 .rv-course-save-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
@@ -322,7 +322,7 @@
 @media(max-width:800px){.record-v3.rv-course{padding-bottom:22px}.record-v3.rv-course .rv-course-grid{gap:12px}.record-v3.rv-course .rv-panel{padding:17px}.record-v3.rv-course .rv-step-index{flex-basis:34px;height:32px}}
 @media(max-width:355px){.record-v3.rv-course .rv-panel{padding:14px}.record-v3.rv-course .rv-section-title{gap:8px;font-size:.94rem}}
 
-/* PC density study — local visual proposal. All course interactions still use the V30 controls. */
+/* Compact desktop layout uses the shared course controls. */
 .record-v3.rv-proposed-desk{max-width:980px;margin-inline:auto; padding-bottom:55px}
 .record-v3.rv-proposed-desk .rv-head{margin-bottom:15px;align-items:flex-start}
 
@@ -399,7 +399,7 @@
 .record-v3.rv-proposed-desk .rv-condition-pair .rv-surface-tile{font-size:.79rem}
 @media(max-width:800px){.record-v3.rv-proposed-desk .rv-block-label{align-items:flex-start;flex-direction:column;gap:3px}}
 
-/* V31c presentation-only refinements: clearer two outcomes and compact PC step rail. */
+/* Two outcome states and compact desktop step rail. */
 .record-v3.rv-proposed-desk .rv-flow-rail{
  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
  padding:0;margin-bottom:16px;

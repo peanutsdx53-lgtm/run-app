@@ -33,7 +33,7 @@
  .app-shell:has(.gps-v2) .main-content{padding:19px 13px calc(94px + env(safe-area-inset-bottom))}
  .gps-v2-header{margin-bottom:17px}
  .gps-v2-metrics strong{font-size:clamp(1.47rem,6vw,1.86rem)}
- .app-shell:has(.gps-v2--demo-active) .mobile-nav{display:none}
+ 
 }
 @media(max-width:350px){
  .gps-v2-header{gap:9px}.gps-v2-back{width:45px;flex-basis:45px;height:45px}
@@ -51,9 +51,9 @@
  .app-shell:has(.gps-v2) .mobile-link.is-active{
   color:#50e1e3;background:transparent;
  }
- .app-shell:has(.gps-v2--demo-active) .mobile-nav{display:none}
+ 
 }
-/* V35: explicit GPS measurement + single activity selector */
+/* GPS measurement and single activity selector */
 .gps-v35{max-width:1120px;display:grid;gap:16px}
 .gps-v35 .gps-v2-header{margin:0;align-items:center}
 
