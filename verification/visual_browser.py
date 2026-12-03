@@ -42,10 +42,14 @@ try:
    if issue:print('FINDING',name,condition,phase,len(row['leaks']),len(row['clipped']),len(row['collisions']),row['documentWidth'],flush=True)
    if (condition==(390,844,100) and phase=='default') or (issue and sum(1 for x in report['rows'] if x.get('screenshot') and x.get('finding'))<30):
     filename=f'{len(report["rows"]):04d}-{re.sub(r"[^a-zA-Z0-9-]","-",name)}-{w}-{scale}-{phase}.png';page.screenshot(path=str(out/filename),animations='disabled',timeout=15000);row['screenshot']=filename;row['finding']=issue
-  def run(name,target,conds,help_test=False,tab=None):
+  def run(name,target,conds,help_test=False,tab=None,topic=None,lesson=None):
    try:
     page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"');go(target)
-    if tab:page.locator('[data-tab="'+tab+'"]').click();page.wait_for_timeout(100)
+    if tab:page.locator('[data-tab="'+tab+'"]').click();expect(page.locator('[data-tab="'+tab+'"]')).to_have_attribute('aria-pressed','true');page.wait_for_timeout(100)
+    if topic:
+     page.locator('.xc-groups [data-xc-topic="'+topic+'"]').first.click();expect(page.locator('[data-xc-article="'+topic+'"]')).to_be_visible()
+    if lesson:
+     page.locator('.lc-catalog [data-lc-open="'+lesson+'"]').first.click();expect(page.locator('.lc-article')).to_be_visible();assert 'lesson='+lesson in page.url,page.url
     for cond in conds:scan(name,cond)
     if help_test:
      help=page.locator('main details[class*="screen-help"] > summary,main details[class*="screenHelp"] > summary').first
@@ -54,14 +58,14 @@ try:
    except Exception as e:report['failures'].append({'screen':name,'target':target,'error':str(e),'traceback':traceback.format_exc()});print('ERROR',name,str(e)[:400],flush=True)
   targets={'result':'result?record='+ids[-1],'annotation':annotation.removeprefix('#/') if annotation else 'annotation','dynamic-result':'dynamic-result?record=invalid'}
   for route in routes:run(route,targets.get(route,route),conditions,True)
-  for tab in ['body','radar']:run('result-'+tab,targets['result'],conditions,False,tab)
+  for tab in ['body','fatigue','radar']:run('result-'+tab,targets['result'],conditions,False,tab)
   # Actual application article routes, all topics and lessons, at normal and stress widths.
-  for topic in topics:run('inquiry-'+topic,'exploration-tree?topic='+topic,[(390,844,100),(320,844,200)])
-  for lesson in lessons:run('lesson-'+lesson,'learning?lesson='+lesson,[(390,844,100),(320,844,200)])
+  for topic in topics:run('inquiry-'+topic,'exploration-tree',[(390,844,100),(320,844,200)],topic=topic)
+  for lesson in lessons:run('lesson-'+lesson,'learning',[(390,844,100),(320,844,200)],lesson=lesson)
   ctx.close();browser.close()
 except Exception as e:report['fatal']={'error':str(e),'traceback':traceback.format_exc()};print('FATAL',str(e),flush=True)
 finally:
  server.shutdown();report['summary']={'rows':len(report['rows']),'leak_rows':sum(bool(x['leaks']) for x in report['rows']),'clip_rows':sum(bool(x['clipped']) for x in report['rows']),'collision_rows':sum(bool(x['collisions']) for x in report['rows']),'document_overflow_rows':sum(x['documentWidth']>x['width']+2 for x in report['rows']),'broken_image_rows':sum(bool(x['brokenImages']) for x in report['rows']),'route_errors':len(report['failures']),'page_errors':len(report['errors'])};(out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print('SUMMARY',json.dumps(report['summary']),flush=True)
 # Findings are deliberately non-passing pending review; no hidden exclusions.
-assert 'fatal' not in report and not report['failures'] and not report['errors'] and len(report['rows'])>=26*11+41*2,report['summary']
+assert 'fatal' not in report and not report['failures'] and not report['errors'] and len(report['rows'])>=27*11+41*2,report['summary']
 assert not any(report['summary'][x] for x in ('leak_rows','clip_rows','collision_rows','document_overflow_rows','broken_image_rows')),report['summary']
