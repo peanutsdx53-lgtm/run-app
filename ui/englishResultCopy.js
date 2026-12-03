@@ -5,6 +5,7 @@ export const ENGLISH_RESULT_COPY=Object.freeze({
  // Comparison table and evidence copy; no translated user text.
  "項目": "Metric",
  "経過時間": "Elapsed Time",
+ "測定中の時間": "Active Time",
  "運動前に感じた疲れ": "Self-reported Fatigue Before Activity",
  "運動後に感じた疲れ": "Self-reported Fatigue After Activity",
  "比較できません": "Not Comparable",
@@ -44,7 +45,7 @@ export const ENGLISH_RESULT_COPY=Object.freeze({
  "出所：疲労感／本人回答。前後差や原因は判定しません。": "Source: fatigue self-report. Differences or causes are not determined.",
  "文献参考値の条件と限界": "Reference Scope & Limits",
  "部位の文献参考値": "Research Reference Values by Body Region",
- "各部位の文献基準100との差を示す色です。危険度ではありません。": "Colors show differences from each region's own source-study baseline of 100, not medical risk.",
+ "部位ごとに研究の基準を100とした参考値です。色は基準との差を示し、本人の負荷・危険度の測定値ではありません。": "Each region uses its study baseline of 100. Color shows the difference, not measured personal tissue load or risk.",
  "色は60〜140で表示します。参考値は変更しません。": "The color scale ends at 60 and 140; the calculated reference value is not changed.",
  "各部位自身の文献基準を100とした参考値": "Reference Values Normalized to 100 Within Each Region's Own Source Study",
  "文献が扱う速度範囲外のため算出できません": "Unavailable: Outside the Source Study's Speed Range",

@@ -18,8 +18,8 @@ export const CONTENT=freeze({
       "How demanding did running feel?"
     ],
     "insight": [
-      "選んだ走行のペースと、そのとき覚えている呼吸や会話の余裕を照らし合わせてみましょう。坂道や暑さ、その日の調子も手掛かりになります。",
-      "Compare the pace of the chosen run with what you recall about breathing or ease of conversation. Hills, heat and daily condition may also be clues."
+      "同じペースでも、坂道や暑さ、その日の調子で感じるきつさは変わり得ます。",
+      "The same pace can feel different depending on hills, heat and how you feel that day."
     ],
     "limit": [
       "運動中のきつさは運動前後の疲労感の回答とは別の情報です。会話の余裕を思い出せないときは、記録だけを確認できます。",
@@ -48,7 +48,19 @@ export const CONTENT=freeze({
       "Is there a particular part of the run or a question you want to revisit?"
     ],
     "visual": "pace",
-    "theme": "A1"
+    "theme": "A1",
+    "headline": [
+      "同じペースなのに、今日はきつかった？",
+      "Why did the same pace feel harder today?"
+    ],
+    "lead": [
+      "走っている間の呼吸や会話の余裕を、ペースや坂道と照らし合わせてみましょう。",
+      "Review your breathing and ease of conversation alongside your pace and any hills you ran."
+    ],
+    "photoIds": [
+      "track-day"
+    ],
+    "sections": []
   },
   "distance-time-pace": {
     "title": [
@@ -98,7 +110,19 @@ export const CONTENT=freeze({
       "Which part would you like to know more about?"
     ],
     "visual": "pace",
-    "theme": "A1"
+    "theme": "A1",
+    "headline": [
+      "平均ペースから、どこまで走り方が分かる？",
+      "What does your average pace tell you?"
+    ],
+    "lead": [
+      "全体の時間と距離から平均ペースを読み、途中の走りを思い出してみましょう。",
+      "Read your average pace from total distance and time, then think back to how you ran along the way."
+    ],
+    "photoIds": [
+      "track-day"
+    ],
+    "sections": []
   },
   "felt-fatigue": {
     "title": [
@@ -111,7 +135,8 @@ export const CONTENT=freeze({
     ],
     "links": [
       "effort-fatigue-recovery",
-      "record-origin-missing"
+      "record-origin-missing",
+      "perceived-intensity"
     ],
     "question": [
       "前と後の回答をどう捉えた？",
@@ -148,7 +173,58 @@ export const CONTENT=freeze({
       "What did the number leave out?"
     ],
     "visual": "fatigue",
-    "theme": "B1"
+    "theme": "B1",
+    "headline": [
+      "走る前と後、どんな疲れを感じた？",
+      "How did you feel before and after running?"
+    ],
+    "lead": [
+      "疲労感の回答と、そのときの身体の感覚を見直してみましょう。",
+      "Revisit your fatigue responses and how your body felt at the time."
+    ],
+    "photoIds": [],
+    "sections": [
+      {
+        "id": "fatigue-reading",
+        "title": [
+          "疲れの感じ方",
+          "Understanding fatigue"
+        ],
+        "insight": [
+          "運動のきつさと疲れている感覚は、研究では異なる問いとして扱われることがあります。本人がいつも明確に区別できるとは限りません。",
+          "Research may ask different questions about exertion and fatigue. People do not always distinguish them clearly."
+        ],
+        "limit": [
+          "研究で使う別の尺度に本人の回答を換算しません。言葉や数値は身体の損傷や回復完了を示しません。",
+          "Your responses are not converted to another scale. Words and ratings do not establish tissue damage or completed recovery."
+        ],
+        "prompt": [
+          "考えたい場面",
+          "Which situation interests you?"
+        ],
+        "choices": [
+          [
+            "運動中のきつさ",
+            "Effort during exercise"
+          ],
+          [
+            "終わった後の疲れ",
+            "Fatigue afterwards"
+          ],
+          [
+            "区別しづらかった",
+            "Hard to distinguish"
+          ]
+        ],
+        "next": [
+          "どんな言葉ならそのときの感覚を伝えられそうですか？",
+          "What words best describe what you felt?"
+        ],
+        "sources": [
+          "R"
+        ]
+      }
+    ]
   },
   "saved-comparison": {
     "title": [
@@ -168,8 +244,8 @@ export const CONTENT=freeze({
       "How did distance and sensations change compared with an earlier run?"
     ],
     "insight": [
-      "一回に走った距離を以前の記録と並べ、ペースや走ったときの感覚も振り返ると、練習の変化を具体的に捉えられます。",
-      "Comparing individual run distances alongside pace and sensations helps you describe changes in your running."
+      "比較する2件を自分で選び、一回の走行距離と平均ペースを並べます。",
+      "Choose two runs yourself to compare their distances and average pace."
     ],
     "limit": [
       "距離・時間・ペースは比較可能な手入力記録で確認します。文献参考値は同じ部位・指標・計算方法・基準で比べます。変化の理由は当時の状況や感覚も手掛かりに考えましょう。",
@@ -198,7 +274,19 @@ export const CONTENT=freeze({
       "Which conditions were similar or different?"
     ],
     "visual": "compare",
-    "theme": "A2"
+    "theme": "A2",
+    "headline": [
+      "前の走りと、今回は何が違った？",
+      "What changed between your runs?"
+    ],
+    "lead": [
+      "距離やペースに加えて、走った条件や感じ方を比べてみましょう。",
+      "Compare distance and pace alongside the conditions and how each run felt."
+    ],
+    "photoIds": [
+      "track-day"
+    ],
+    "sections": []
   },
   "voluntary-reflection": {
     "title": [
@@ -208,14 +296,16 @@ export const CONTENT=freeze({
     "sources": [
       "D"
     ],
-    "links": [],
+    "links": [
+      "record-origin-missing"
+    ],
     "question": [
       "以前の疑問に今どう考える？",
       "How do you now think about an earlier question?"
     ],
     "insight": [
-      "以前のメモを開くと、当時何を気にしていたかを確かめられます。今の気づきは別の言葉で残せます。記録を中断しても、以前のメモから再開できます。",
-      "An earlier note can show what concerned you at the time. You can record today's thoughts separately. You can pause recording and resume from an earlier note."
+      "中断しても以前のメモから再開し、今の気づきを残せます。",
+      "Pause and resume from an earlier note, then record your current thoughts."
     ],
     "limit": [
       "以前のメモは書き換えません。次の走行との関連は本人が選ぶもので、疑問の解決や継続を義務にしません。",
@@ -244,7 +334,58 @@ export const CONTENT=freeze({
       "What has changed in how you think about it?"
     ],
     "visual": "notes",
-    "theme": "D2"
+    "theme": "D2",
+    "headline": [
+      "次に走るとき、何を確かめたい？",
+      "What would you like to notice next time?"
+    ],
+    "lead": [
+      "気づいたことや気になることを、必要なときに自分の言葉で残せます。",
+      "Whenever useful, write down what you noticed or would like to find out, in your own words."
+    ],
+    "photoIds": [],
+    "sections": [
+      {
+        "id": "personal-record-use",
+        "title": [
+          "自分に合う記録の使い方",
+          "Using records in my own way"
+        ],
+        "insight": [
+          "距離、感覚、走行条件など、必要な情報は本人の疑問によって変わります。記録しないことも選べます。",
+          "Useful information depends on your question: distance, sensations, conditions or something else. Not recording is also a choice."
+        ],
+        "limit": [
+          "記録量を評価せず、追跡や学習を強制しません。空欄と保存失敗を区別します。",
+          "The amount of logging is not graded and neither logging nor learning is required. Blank fields differ from failed reads."
+        ],
+        "prompt": [
+          "残したい手掛かり",
+          "Which information would you like to keep?"
+        ],
+        "choices": [
+          [
+            "距離・時間",
+            "Distance and time"
+          ],
+          [
+            "身体の感覚",
+            "Body sensations"
+          ],
+          [
+            "道や生活の条件",
+            "Route or daily context"
+          ]
+        ],
+        "next": [
+          "自分の問いに不要だった情報はありますか？",
+          "Was any recorded information unnecessary for your question?"
+        ],
+        "sources": [
+          "D"
+        ]
+      }
+    ]
   },
   "body-posture": {
     "title": [
@@ -254,12 +395,14 @@ export const CONTENT=freeze({
     "sources": [
       "F",
       "G",
-      "L"
+      "L",
+      "D"
     ],
     "links": [
       "running-motion-basics",
       "speed-motion",
-      "conditioning"
+      "conditioning",
+      "activity-types"
     ],
     "question": [
       "見た動きと感じた動きは同じ？",
@@ -296,7 +439,58 @@ export const CONTENT=freeze({
       "Which movement would you like to understand next?"
     ],
     "visual": "phase",
-    "theme": "B2"
+    "theme": "B2",
+    "headline": [
+      "走るとき、脚や腕はどう動く？",
+      "How do your legs and arms move when you run?"
+    ],
+    "lead": [
+      "接地から次の接地までの動きと、自分が覚えている姿勢や腕の感覚を考えます。",
+      "Explore the movement from one foot contact to the next, and recall your posture and how your arms felt."
+    ],
+    "photoIds": [],
+    "sections": [
+      {
+        "id": "body-upper",
+        "title": [
+          "体幹と腕の動き",
+          "Torso and arm movement"
+        ],
+        "insight": [
+          "腕の動き、肩の感じ、体幹の姿勢など、本人が覚えていることを言葉に分けて整理します。",
+          "Separate what you remember about arm movement, shoulder sensations and torso posture."
+        ],
+        "limit": [
+          "下肢の研究結果から上半身の動きや効果は判断できません。見たことと感じたことを分けます。",
+          "Lower-limb research does not establish upper-body motion or its effects. Keep observation and sensation separate."
+        ],
+        "prompt": [
+          "気になった場所",
+          "Which area interests you?"
+        ],
+        "choices": [
+          [
+            "肩",
+            "Shoulders"
+          ],
+          [
+            "腕",
+            "Arms"
+          ],
+          [
+            "体幹",
+            "Torso"
+          ]
+        ],
+        "next": [
+          "見たことと感じたことをどう区別しますか？",
+          "How would you distinguish what you saw from what you felt?"
+        ],
+        "sources": [
+          "D"
+        ]
+      }
+    ]
   },
   "body-movement": {
     "title": [
@@ -321,8 +515,8 @@ export const CONTENT=freeze({
       "Which part of the body interests you?"
     ],
     "insight": [
-      "脚には関節・骨・筋肉・腱など異なる構造があります。部位を選び、その位置と研究で調べる量を確かめます。",
-      "Joints, bones, muscles and tendons are different structures. Choose a region to see its location and the quantity studied there."
+      "脚には関節・骨・筋肉・腱などがあり、それぞれ働きが異なります。",
+      "The legs contain joints, bones, muscles and tendons with different functions."
     ],
     "limit": [
       "選択色は身体状態を表しません。位置の図は模式図で、痛みの原因や個人の身体への力は分かりません。",
@@ -351,53 +545,17 @@ export const CONTENT=freeze({
       "What would you like to know about that region?"
     ],
     "visual": "body",
-    "theme": "B2"
-  },
-  "body-upper": {
-    "title": [
-      "体幹と腕の動き",
-      "Torso and arm movement"
+    "theme": "B2",
+    "headline": [
+      "足・膝・股関節はどこにある？",
+      "Where are the ankle, knee and hip?"
     ],
-    "sources": [
-      "D"
+    "lead": [
+      "身体の部位を選び、その位置や研究で調べる量を見てみましょう。",
+      "Choose a body region to explore its location and what researchers measure there."
     ],
-    "links": [],
-    "question": [
-      "腕や体幹の何が気になった？",
-      "What did you notice about your arms or torso?"
-    ],
-    "insight": [
-      "腕の動き、肩の感じ、体幹の姿勢など、本人が覚えていることを言葉に分けて整理します。",
-      "Separate what you remember about arm movement, shoulder sensations and torso posture."
-    ],
-    "limit": [
-      "下肢の研究結果から上半身の動きや効果は判断できません。見たことと感じたことを分けます。",
-      "Lower-limb research does not establish upper-body motion or its effects. Keep observation and sensation separate."
-    ],
-    "prompt": [
-      "気になった場所",
-      "Which area interests you?"
-    ],
-    "choices": [
-      [
-        "肩",
-        "Shoulders"
-      ],
-      [
-        "腕",
-        "Arms"
-      ],
-      [
-        "体幹",
-        "Torso"
-      ]
-    ],
-    "next": [
-      "見たことと感じたことをどう区別しますか？",
-      "How would you distinguish what you saw from what you felt?"
-    ],
-    "visual": "upper",
-    "theme": "B2"
+    "photoIds": [],
+    "sections": []
   },
   "reference-reading": {
     "title": [
@@ -413,7 +571,6 @@ export const CONTENT=freeze({
       "tissue-stress",
       "tendon-strain",
       "sole-force",
-      "step-repeat",
       "record-origin-missing"
     ],
     "question": [
@@ -451,7 +608,17 @@ export const CONTENT=freeze({
       "How is this number different from your own sensations?"
     ],
     "visual": "reference",
-    "theme": "A3"
+    "theme": "A3",
+    "headline": [
+      "身体の参考値「100」は何を表す？",
+      "What does a reference value of 100 mean?"
+    ],
+    "lead": [
+      "研究の条件を基準にした数値の読み方を、部位ごとに確認しましょう。",
+      "Explore how research-based reference values are read within each body region."
+    ],
+    "photoIds": [],
+    "sections": []
   },
   "slope-running": {
     "title": [
@@ -464,7 +631,7 @@ export const CONTENT=freeze({
     ],
     "links": [
       "slope-body",
-      "step-repeat"
+      "tissue-stress"
     ],
     "question": [
       "坂道の向きや角度を覚えている？",
@@ -501,7 +668,19 @@ export const CONTENT=freeze({
       "Can you recall slope direction and the region you noticed separately?"
     ],
     "visual": "slope",
-    "theme": "C1"
+    "theme": "C1",
+    "headline": [
+      "坂道では、走った感覚がどう変わる？",
+      "How does running on hills feel?"
+    ],
+    "lead": [
+      "坂道の割合や傾きと、上り下りで感じた違いを整理してみましょう。",
+      "Think about the share and gradient of hills, and how uphill and downhill running felt."
+    ],
+    "photoIds": [
+      "hill-road"
+    ],
+    "sections": []
   },
   "course-surface": {
     "title": [
@@ -552,7 +731,19 @@ export const CONTENT=freeze({
       "When the footing stood out, did your leg sensations, pace or actions such as walking or resting change?"
     ],
     "visual": "surface",
-    "theme": "C1"
+    "theme": "C1",
+    "headline": [
+      "舗装路と土の道、足元はどう違う？",
+      "How do paved and unpaved routes feel?"
+    ],
+    "lead": [
+      "路面の種類や凹凸、滑りやすさなどを、自分の感覚と照らし合わせます。",
+      "Compare surface type, unevenness and slipperiness with your own experience."
+    ],
+    "photoIds": [
+      "existing-surface"
+    ],
+    "sections": []
   },
   "course-weather": {
     "title": [
@@ -571,8 +762,8 @@ export const CONTENT=freeze({
       "What do you remember besides temperature?"
     ],
     "insight": [
-      "日差し・湿度・風は暑さを考える別の情報です。気温だけから暑さ指数は求められません。",
-      "Sun, humidity and wind provide other context for heat. Air temperature alone cannot establish wet-bulb globe temperature (WBGT)."
+      "暑さ指数には気温だけでなく湿度や輻射熱も関わります。",
+      "WBGT reflects humidity and radiant heat as well as air temperature."
     ],
     "limit": [
       "本人の記録以外の当時の天候や現在の暑さ指数は推定しません。強い異変があれば運動を中止することを優先します。",
@@ -601,7 +792,19 @@ export const CONTENT=freeze({
       "In those conditions, how did heat sensation, breathing or actions such as taking a break change?"
     ],
     "visual": "weather",
-    "theme": "C2"
+    "theme": "C2",
+    "headline": [
+      "日なたと日陰で、走りやすさは違う？",
+      "How do sun and shade change the run?"
+    ],
+    "lead": [
+      "気温に加え、日差しや湿度、風も思い出してみましょう。",
+      "Think back to sunlight, humidity and wind as well as air temperature."
+    ],
+    "photoIds": [
+      "existing-weather"
+    ],
+    "sections": []
   },
   "course-location": {
     "title": [
@@ -614,15 +817,16 @@ export const CONTENT=freeze({
     ],
     "links": [
       "record-origin-missing",
-      "running-motion-basics"
+      "running-motion-basics",
+      "activity-types"
     ],
     "question": [
       "どこで、どう記録した？",
       "Where and how was the run recorded?"
     ],
     "insight": [
-      "屋外・室内という場所の違いと、GPS・機器の表示・本人入力という記録方法の違いは別です。",
-      "Outdoor or indoor location is separate from recording by GPS, a machine display or personal entry."
+      "屋外でも機器表示や本人入力、屋内でも本人入力など、記録方法は場所と分けて考えます。",
+      "Consider recording methods separately from location, including device readings or manual entry."
     ],
     "limit": [
       "トレッドミル研究の条件を本人の屋外走行と同一視しません。屋内の距離や経路をGPSのない情報から補いません。",
@@ -651,56 +855,17 @@ export const CONTENT=freeze({
       "What was measured, and what did you enter yourself?"
     ],
     "visual": "location",
-    "theme": "C2"
-  },
-  "fatigue-reading": {
-    "title": [
-      "疲れの感じ方",
-      "Understanding fatigue"
+    "theme": "C2",
+    "headline": [
+      "屋外と室内、記録の取り方はどう違う？",
+      "How do indoor and outdoor records differ?"
     ],
-    "sources": [
-      "R"
+    "lead": [
+      "走った場所と、距離・時間を調べた方法を分けて確認します。",
+      "Review where you ran separately from how you obtained your distance and time."
     ],
-    "links": [
-      "effort-fatigue-recovery",
-      "perceived-intensity"
-    ],
-    "question": [
-      "きつさと疲れをどう言葉にする？",
-      "How would you describe effort and fatigue?"
-    ],
-    "insight": [
-      "運動のきつさと疲れている感覚は、研究では異なる問いとして扱われることがあります。本人がいつも明確に区別できるとは限りません。",
-      "Research may ask different questions about exertion and fatigue. People do not always distinguish them clearly."
-    ],
-    "limit": [
-      "研究で使う別の尺度に本人の回答を換算しません。言葉や数値は身体の損傷や回復完了を示しません。",
-      "Your responses are not converted to another scale. Words and ratings do not establish tissue damage or completed recovery."
-    ],
-    "prompt": [
-      "考えたい場面",
-      "Which situation interests you?"
-    ],
-    "choices": [
-      [
-        "運動中のきつさ",
-        "Effort during exercise"
-      ],
-      [
-        "終わった後の疲れ",
-        "Fatigue afterwards"
-      ],
-      [
-        "区別しづらかった",
-        "Hard to distinguish"
-      ]
-    ],
-    "next": [
-      "どんな言葉ならそのときの感覚を伝えられそうですか？",
-      "What words best describe what you felt?"
-    ],
-    "visual": "sensations",
-    "theme": "B1"
+    "photoIds": [],
+    "sections": []
   },
   "recovery-discomfort": {
     "title": [
@@ -752,7 +917,17 @@ export const CONTENT=freeze({
       "What do you want to remember about the location and timing?"
     ],
     "visual": "discomfort",
-    "theme": "B3"
+    "theme": "B3",
+    "headline": [
+      "痛みや違和感は、いつ・どこで感じた？",
+      "When and where did discomfort occur?"
+    ],
+    "lead": [
+      "覚えている場所や場面、感覚を整理しましょう。",
+      "Review the location, circumstances and sensations you remember."
+    ],
+    "photoIds": [],
+    "sections": []
   },
   "recovery-rest": {
     "title": [
@@ -772,8 +947,8 @@ export const CONTENT=freeze({
       "Is taking a rest day the same as feeling rested?"
     ],
     "insight": [
-      "走行記録、本人が残した休養の記録、記録がない日は別です。休養の申告と休めた感覚も分けて考えます。",
-      "A recorded run, a declared rest day and a day without records differ. A rest declaration and feeling rested are also different."
+      "休養の申告、走行記録、記録のない日を区別します。",
+      "Distinguish a rest declaration, a run record and a day with no record."
     ],
     "limit": [
       "記録がない日を休養日とみなしません。休養日数や回復の程度を自動で決めません。",
@@ -802,7 +977,19 @@ export const CONTENT=freeze({
       "What is missing from your rest-day records?"
     ],
     "visual": "rest",
-    "theme": "C4"
+    "theme": "C4",
+    "headline": [
+      "走らなかった日は、どんな過ごし方だった？",
+      "How did you spend a day away from running?"
+    ],
+    "lead": [
+      "休養したという記録と、休まったという感覚を別々に確認します。",
+      "Review a recorded rest day separately from how rested you felt."
+    ],
+    "photoIds": [
+      "sleep"
+    ],
+    "sections": []
   },
   "recovery-context": {
     "title": [
@@ -816,15 +1003,16 @@ export const CONTENT=freeze({
     ],
     "links": [
       "effort-fatigue-recovery",
-      "record-origin-missing"
+      "record-origin-missing",
+      "sleep-rest"
     ],
     "question": [
       "走った日の状況はどこまで分かる？",
       "How much do your records tell you about that day?"
     ],
     "insight": [
-      "走行の記録と生活の記録を、本人が選んで並べられます。疲労感・睡眠・一日の調子は別の情報です。",
-      "You can explicitly choose a run and a daily record to examine together. Fatigue, sleep and daily condition are separate information."
+      "疲労感・睡眠・起床時や日中の調子は、それぞれ別の情報として確認します。",
+      "Review fatigue, sleep, and how you felt on waking or during the day as separate information."
     ],
     "limit": [
       "同じ日付でも出来事が同時とは限りません。生活条件が疲労の原因だったとは決めません。",
@@ -853,7 +1041,61 @@ export const CONTENT=freeze({
       "What other information might help you think about what is unknown?"
     ],
     "visual": "context",
-    "theme": "B1"
+    "theme": "B1",
+    "headline": [
+      "走った日の体調や生活はどうだった？",
+      "How did daily life and condition relate to your run?"
+    ],
+    "lead": [
+      "選んだ日の生活記録と走行記録を並べ、気づいたことを整理しましょう。",
+      "Place daily and running records you choose side by side and consider what stands out."
+    ],
+    "photoIds": [
+      "sleep"
+    ],
+    "sections": [
+      {
+        "id": "life-daily",
+        "title": [
+          "日々のコンディション",
+          "Daily condition"
+        ],
+        "insight": [
+          "起きたときの感覚、一日の調子、自由記述はそれぞれ別の情報です。本人が選んだ日付の回答だけを確認します。",
+          "How you felt on waking, daily condition and personal notes are distinct. Only the date you choose is reviewed."
+        ],
+        "limit": [
+          "回答を点数にまとめません。走行との自動関連付けや、翌日の走行可否の判断もしません。",
+          "Responses are not combined into a score or automatically linked to a run. They do not determine whether you can run tomorrow."
+        ],
+        "prompt": [
+          "確認したい生活情報",
+          "Which daily information interests you?"
+        ],
+        "choices": [
+          [
+            "起きたとき",
+            "On waking"
+          ],
+          [
+            "一日の調子",
+            "During the day"
+          ],
+          [
+            "自由記述",
+            "Personal note"
+          ]
+        ],
+        "next": [
+          "自分の言葉で調子を残すなら何を残したいですか？",
+          "What would you want to describe in your own words?"
+        ],
+        "sources": [
+          "D",
+          "W"
+        ]
+      }
+    ]
   },
   "life-food": {
     "title": [
@@ -874,8 +1116,8 @@ export const CONTENT=freeze({
       "When could you eat or drink?"
     ],
     "insight": [
-      "走る時間や暑さ、途中の休憩などと合わせて、食事や水分を取れた場面を振り返りましょう。",
-      "Recall opportunities to eat or drink alongside duration, heat and breaks."
+      "走る時間や暑さ、途中の休憩は、補給できた場面を思い出す手掛かりです。",
+      "Duration, heat and breaks can help you recall opportunities to eat or drink."
     ],
     "limit": [
       "この記録から栄養不足や脱水を診断せず、必要量・補給間隔も決めません。",
@@ -904,57 +1146,19 @@ export const CONTENT=freeze({
       "What do you remember about opportunities to eat or drink and how your body felt then?"
     ],
     "visual": "food",
-    "theme": "C3"
-  },
-  "life-daily": {
-    "title": [
-      "日々のコンディション",
-      "Daily condition"
+    "theme": "C3",
+    "headline": [
+      "走る前後、食事や水分をどう取った？",
+      "How did you eat and drink around your run?"
     ],
-    "sources": [
-      "D",
-      "W"
+    "lead": [
+      "走る時間、暑さ、給水できる場所を思い出しながら振り返ります。",
+      "Recall your running duration, heat and opportunities to drink."
     ],
-    "links": [
-      "record-origin-missing",
-      "sleep-rest"
+    "photoIds": [
+      "water-outdoor"
     ],
-    "question": [
-      "その日の調子をどう残した？",
-      "How did you record your daily condition?"
-    ],
-    "insight": [
-      "起きたときの感覚、一日の調子、自由記述はそれぞれ別の情報です。本人が選んだ日付の回答だけを確認します。",
-      "How you felt on waking, daily condition and personal notes are distinct. Only the date you choose is reviewed."
-    ],
-    "limit": [
-      "回答を点数にまとめません。走行との自動関連付けや、翌日の走行可否の判断もしません。",
-      "Responses are not combined into a score or automatically linked to a run. They do not determine whether you can run tomorrow."
-    ],
-    "prompt": [
-      "確認したい生活情報",
-      "Which daily information interests you?"
-    ],
-    "choices": [
-      [
-        "起きたとき",
-        "On waking"
-      ],
-      [
-        "一日の調子",
-        "During the day"
-      ],
-      [
-        "自由記述",
-        "Personal note"
-      ]
-    ],
-    "next": [
-      "自分の言葉で調子を残すなら何を残したいですか？",
-      "What would you want to describe in your own words?"
-    ],
-    "visual": "daily",
-    "theme": "C3"
+    "sections": []
   },
   "sleep-recovery": {
     "title": [
@@ -1003,56 +1207,19 @@ export const CONTENT=freeze({
       "How did duration differ from how you felt on waking?"
     ],
     "visual": "sleep",
-    "theme": "C3"
-  },
-  "practice-warmup": {
-    "title": [
-      "ウォームアップ",
-      "Preparing to run"
+    "theme": "C3",
+    "headline": [
+      "寝た時間と、休まった感覚は同じ？",
+      "How do sleep duration and restfulness differ?"
     ],
-    "sources": [
-      "Q",
-      "D"
+    "lead": [
+      "寝床にいた時間、眠った時間の申告、起床時の感覚を区別します。",
+      "Distinguish time in bed, reported sleep time and how you felt on waking."
     ],
-    "links": [
-      "exercise-safety"
+    "photoIds": [
+      "sleep"
     ],
-    "question": [
-      "走る前に何を確認した？",
-      "What did you check before running?"
-    ],
-    "insight": [
-      "一般的な運動の注意では、体調や天候を確認し、準備をしてから運動することが案内されています。",
-      "General exercise guidance advises checking how you feel and the weather, and preparing before activity."
-    ],
-    "limit": [
-      "準備をしたことだけで安全や怪我の予防を保証しません。異変があれば運動の開始を優先しないでください。",
-      "Preparing does not guarantee safety or injury prevention. Do not prioritise starting exercise if you feel unwell."
-    ],
-    "prompt": [
-      "覚えている準備",
-      "What preparation do you remember?"
-    ],
-    "choices": [
-      [
-        "体調の確認",
-        "Checked how I felt"
-      ],
-      [
-        "天候の確認",
-        "Checked weather"
-      ],
-      [
-        "身体を動かす準備",
-        "Prepared to move"
-      ]
-    ],
-    "next": [
-      "次に走る前に確認したいことは何ですか？",
-      "What would you want to check before another run?"
-    ],
-    "visual": "warmup",
-    "theme": "C4"
+    "sections": []
   },
   "practice-during": {
     "title": [
@@ -1072,8 +1239,8 @@ export const CONTENT=freeze({
       "Why did you change what you were doing during the run?"
     ],
     "insight": [
-      "ペースを変えた、休んだ、終えたなど、途中の行動を覚えている範囲で整理できます。保存した目印があれば、その場面を振り返る手掛かりになります。",
-      "Recall changes such as slowing, resting or stopping. A saved flag can mark a recorded moment."
+      "途中でペースを変えた、休んだ、終えたなどの行動を思い出します。GPSの保存した目印も手掛かりになります。",
+      "Recall actions such as changing pace, resting or ending the run. Saved GPS markers can help you revisit a moment."
     ],
     "limit": [
       "目印は記録した場面を探す手掛かりです。強い痛みや体調の異変があれば記録より中止を優先してください。",
@@ -1102,56 +1269,100 @@ export const CONTENT=freeze({
       "What do you remember about why you changed your action?"
     ],
     "visual": "during",
-    "theme": "C4"
-  },
-  "practice-after": {
-    "title": [
-      "クールダウン・ストレッチ",
-      "After the run"
+    "theme": "C4",
+    "headline": [
+      "走る前・途中・終わった後に何をした？",
+      "What did you do before, during and after your run?"
     ],
-    "sources": [
-      "Q",
-      "D"
+    "lead": [
+      "準備、途中での調整、通常終了後の体調確認を振り返ります。",
+      "Think back to preparation, adjustments during a run and how you checked your condition after a routine finish."
     ],
-    "links": [
-      "exercise-safety"
-    ],
-    "question": [
-      "終わった後に何をして、どう感じた？",
-      "What did you do and feel after finishing?"
-    ],
-    "insight": [
-      "通常の運動終了後は、身体の調子を確認し、整理運動を行うことが一般的な注意に含まれます。実施した行動と感覚は別です。",
-      "After a routine finish, general guidance includes checking how you feel and cooling down. Actions and sensations are separate."
-    ],
-    "limit": [
-      "ストレッチの効果や回復を本人記録から決めません。体調の異変があるときは整理運動のために継続しないでください。",
-      "Your record does not establish stretching effects or recovery. Do not continue just to cool down if you feel unwell."
-    ],
-    "prompt": [
-      "振り返りたい行動",
-      "Which action do you remember?"
-    ],
-    "choices": [
-      [
-        "整理運動",
-        "Cooling down"
-      ],
-      [
-        "休憩",
-        "Resting"
-      ],
-      [
-        "体調の確認",
-        "Checking how I felt"
-      ]
-    ],
-    "next": [
-      "終了後に気になった感覚はありますか？",
-      "What did you notice after finishing?"
-    ],
-    "visual": "after",
-    "theme": "C4"
+    "photoIds": [],
+    "sections": [
+      {
+        "id": "practice-warmup",
+        "title": [
+          "ウォームアップ",
+          "Preparing to run"
+        ],
+        "insight": [
+          "一般的な運動の注意では、体調や天候を確認し、準備をしてから運動することが案内されています。",
+          "General exercise guidance advises checking how you feel and the weather, and preparing before activity."
+        ],
+        "limit": [
+          "準備をしたことだけで安全や怪我の予防を保証しません。異変があれば運動の開始を優先しないでください。",
+          "Preparing does not guarantee safety or injury prevention. Do not prioritise starting exercise if you feel unwell."
+        ],
+        "prompt": [
+          "覚えている準備",
+          "What preparation do you remember?"
+        ],
+        "choices": [
+          [
+            "体調の確認",
+            "Checked how I felt"
+          ],
+          [
+            "天候の確認",
+            "Checked weather"
+          ],
+          [
+            "身体を動かす準備",
+            "Prepared to move"
+          ]
+        ],
+        "next": [
+          "次に走る前に確認したいことは何ですか？",
+          "What would you want to check before another run?"
+        ],
+        "sources": [
+          "Q",
+          "D"
+        ]
+      },
+      {
+        "id": "practice-after",
+        "title": [
+          "クールダウン・ストレッチ",
+          "After the run"
+        ],
+        "insight": [
+          "通常の運動終了後は、身体の調子を確認し、整理運動を行うことが一般的な注意に含まれます。実施した行動と感覚は別です。",
+          "After a routine finish, general guidance includes checking how you feel and cooling down. Actions and sensations are separate."
+        ],
+        "limit": [
+          "ストレッチの効果や回復を本人記録から決めません。体調の異変があるときは整理運動のために継続しないでください。",
+          "Your record does not establish stretching effects or recovery. Do not continue just to cool down if you feel unwell."
+        ],
+        "prompt": [
+          "振り返りたい行動",
+          "Which action do you remember?"
+        ],
+        "choices": [
+          [
+            "整理運動",
+            "Cooling down"
+          ],
+          [
+            "休憩",
+            "Resting"
+          ],
+          [
+            "体調の確認",
+            "Checking how I felt"
+          ]
+        ],
+        "next": [
+          "終了後に気になった感覚はありますか？",
+          "What did you notice after finishing?"
+        ],
+        "sources": [
+          "Q",
+          "D"
+        ]
+      }
+    ]
   },
   "practice-boundaries": {
     "title": [
@@ -1199,7 +1410,17 @@ export const CONTENT=freeze({
       "Without continuing exercise unnecessarily, what might you want to ask about?"
     ],
     "visual": "stop",
-    "theme": "C4"
+    "theme": "C4",
+    "headline": [
+      "いつ走るのをやめ、助けを求める？",
+      "When should you stop and seek help?"
+    ],
+    "lead": [
+      "体調の異変に気づいたら中止し、必要に応じて相談する選択肢を確認します。",
+      "Learn when to stop exercising after noticing unusual symptoms and when to seek help."
+    ],
+    "photoIds": [],
+    "sections": []
   },
   "goal-meaning": {
     "title": [
@@ -1207,7 +1428,8 @@ export const CONTENT=freeze({
       "Why I run"
     ],
     "sources": [
-      "D"
+      "D",
+      "McCormick2024"
     ],
     "links": [],
     "question": [
@@ -1215,8 +1437,8 @@ export const CONTENT=freeze({
       "What do you want from running now?"
     ],
     "insight": [
-      "走る目的は人によって異なり、以前の自分と違ってもかまいません。距離や速さだけで目的を決める必要はありません。",
-      "People run for different reasons, and yours may change. Your purpose need not be defined by distance or speed."
+      "走る目的は人によって異なり、以前の自分と違ってもかまいません。",
+      "Running purposes differ between people and can change over time."
     ],
     "limit": [
       "目的を自動で推定・採点しません。理由を選んだり書いたりすることも任意です。",
@@ -1245,147 +1467,114 @@ export const CONTENT=freeze({
       "Has your purpose changed? You can describe what matters now, including resting or leaving the question open."
     ],
     "visual": "purpose",
-    "theme": "D1"
-  },
-  "goal-choices": {
-    "title": [
-      "目標との付き合い方",
-      "Working with goals"
+    "theme": "D1",
+    "headline": [
+      "自分にとって、走る楽しさとは？",
+      "What makes running meaningful to you?"
     ],
-    "sources": [
-      "D"
+    "lead": [
+      "景色、気分、目的や目標との付き合い方など、自分にとって大切な経験を考えます。",
+      "Consider scenery, mood, personal goals and what makes running meaningful to you."
     ],
-    "links": [],
-    "question": [
-      "目標の数字と経験にはどんな違いがある？",
-      "How do a target and the experience differ?"
+    "photoIds": [
+      "track-night"
     ],
-    "insight": [
-      "距離や時間の目標があっても、それを達成したかどうかと、本人がどう感じたかは別です。",
-      "Even with a distance or time target, whether it was reached is separate from how you felt."
-    ],
-    "limit": [
-      "目標の未達を失敗と採点しません。目標が保存されていない場合は推定しません。",
-      "Missing a target is not graded as failure. An unsaved target is not inferred."
-    ],
-    "prompt": [
-      "考えたい目標",
-      "What aspect of a target interests you?"
-    ],
-    "choices": [
-      [
-        "距離",
-        "Distance"
-      ],
-      [
-        "時間",
-        "Time"
-      ],
-      [
-        "数字以外の目的",
-        "A non-numeric purpose"
-      ]
-    ],
-    "next": [
-      "数字以外に今回の経験から得たものはありますか？",
-      "What did you gain besides the numbers?"
-    ],
-    "visual": "goal",
-    "theme": "D1"
-  },
-  "goal-enjoyment": {
-    "title": [
-      "楽しみ方",
-      "Enjoying running"
-    ],
-    "sources": [
-      "D"
-    ],
-    "links": [],
-    "question": [
-      "数字とは別に何が印象に残った？",
-      "What stood out besides numbers?"
-    ],
-    "insight": [
-      "道の景色、走っている時間、走った後の気分など、本人が覚えている経験に目を向けます。",
-      "Consider experiences you remember, such as scenery, time spent running or how you felt afterwards."
-    ],
-    "limit": [
-      "楽しさを点数化しません。楽しめなかった日も書かなくてもよく、行動を強制しません。",
-      "Enjoyment is not scored. You need not write about an unenjoyable day, and no behaviour is required."
-    ],
-    "prompt": [
-      "印象に残ったこと",
-      "What stood out?"
-    ],
-    "choices": [
-      [
-        "場所や景色",
-        "Place or scenery"
-      ],
-      [
-        "走っている感覚",
-        "The feeling of running"
-      ],
-      [
-        "終わった後の気分",
-        "Mood afterwards"
-      ]
-    ],
-    "next": [
-      "もう一度思い出したい場面はありますか？",
-      "Is there a moment you would like to remember?"
-    ],
-    "visual": "enjoyment",
-    "theme": "D1"
-  },
-  "personal-record-use": {
-    "title": [
-      "自分に合う記録の使い方",
-      "Using records in my own way"
-    ],
-    "sources": [
-      "D"
-    ],
-    "links": [
-      "record-origin-missing"
-    ],
-    "question": [
-      "次の疑問に何の記録が役立つ？",
-      "Which records help with your next question?"
-    ],
-    "insight": [
-      "距離、感覚、走行条件など、必要な情報は本人の疑問によって変わります。記録しないことも選べます。",
-      "Useful information depends on your question: distance, sensations, conditions or something else. Not recording is also a choice."
-    ],
-    "limit": [
-      "記録量を評価せず、追跡や学習を強制しません。空欄と保存失敗を区別します。",
-      "The amount of logging is not graded and neither logging nor learning is required. Blank fields differ from failed reads."
-    ],
-    "prompt": [
-      "残したい手掛かり",
-      "Which information would you like to keep?"
-    ],
-    "choices": [
-      [
-        "距離・時間",
-        "Distance and time"
-      ],
-      [
-        "身体の感覚",
-        "Body sensations"
-      ],
-      [
-        "道や生活の条件",
-        "Route or daily context"
-      ]
-    ],
-    "next": [
-      "自分の問いに不要だった情報はありますか？",
-      "Was any recorded information unnecessary for your question?"
-    ],
-    "visual": "record",
-    "theme": "D2"
+    "sections": [
+      {
+        "id": "goal-choices",
+        "title": [
+          "目標との付き合い方",
+          "Working with goals"
+        ],
+        "insight": [
+          "距離や時間の目標があっても、それを達成したかどうかと、本人がどう感じたかは別です。",
+          "Even with a distance or time target, whether it was reached is separate from how you felt."
+        ],
+        "limit": [
+          "目標の未達を失敗と採点しません。目標が保存されていない場合は推定しません。",
+          "Missing a target is not graded as failure. An unsaved target is not inferred."
+        ],
+        "prompt": [
+          "考えたい目標",
+          "What aspect of a target interests you?"
+        ],
+        "choices": [
+          [
+            "距離",
+            "Distance"
+          ],
+          [
+            "時間",
+            "Time"
+          ],
+          [
+            "数字以外の目的",
+            "A non-numeric purpose"
+          ]
+        ],
+        "next": [
+          "数字以外に今回の経験から得たものはありますか？",
+          "What did you gain besides the numbers?"
+        ],
+        "sources": [
+          "D"
+        ]
+      },
+      {
+        "id": "goal-enjoyment",
+        "title": [
+          "楽しみ方",
+          "Enjoying running"
+        ],
+        "insight": [
+          "道の景色、走っている時間、走った後の気分など、本人が覚えている経験に目を向けます。",
+          "Consider experiences you remember, such as scenery, time spent running or how you felt afterwards."
+        ],
+        "limit": [
+          "楽しさを点数化しません。楽しめなかった日も書かなくてもよく、行動を強制しません。",
+          "Enjoyment is not scored. You need not write about an unenjoyable day, and no behaviour is required."
+        ],
+        "prompt": [
+          "印象に残ったこと",
+          "What stood out?"
+        ],
+        "choices": [
+          [
+            "場所や景色",
+            "Place or scenery"
+          ],
+          [
+            "走っている感覚",
+            "The feeling of running"
+          ],
+          [
+            "終わった後の気分",
+            "Mood afterwards"
+          ]
+        ],
+        "next": [
+          "もう一度思い出したい場面はありますか？",
+          "Is there a moment you would like to remember?"
+        ],
+        "sources": [
+          "D"
+        ]
+      },
+      {
+        "id": "research-context",
+        "title": [
+          "走る理由と暮らし",
+          "Reasons to run and daily life"
+        ],
+        "insight": [
+          "新たに走り始めた人への面接研究では、本人にとって意味のある理由や生活上の制約が語られました。自分にとって何が大切か、振り返る手掛かりにできます。",
+          "Interviews with people new to running identified personally meaningful reasons to run and constraints in daily life. These can prompt reflection on what matters to you."
+        ],
+        "sources": [
+          "McCormick2024"
+        ]
+      }
+    ]
   }
 });
 export const THEMES=freeze({
@@ -1401,13 +1590,11 @@ export const THEMES=freeze({
   ],
   "B1": [
     "felt-fatigue",
-    "fatigue-reading",
     "recovery-context"
   ],
   "B2": [
     "body-posture",
-    "body-movement",
-    "body-upper"
+    "body-movement"
   ],
   "B3": [
     "recovery-discomfort"
@@ -1422,23 +1609,17 @@ export const THEMES=freeze({
   ],
   "C3": [
     "life-food",
-    "life-daily",
     "sleep-recovery"
   ],
   "C4": [
     "recovery-rest",
-    "practice-warmup",
     "practice-during",
-    "practice-after",
     "practice-boundaries"
   ],
   "D1": [
-    "goal-meaning",
-    "goal-choices",
-    "goal-enjoyment"
+    "goal-meaning"
   ],
   "D2": [
-    "voluntary-reflection",
-    "personal-record-use"
+    "voluntary-reflection"
   ]
 });

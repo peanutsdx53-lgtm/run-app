@@ -76,7 +76,7 @@
  :is(.record-v3 .rv-main-button,.rr-page .rr-foot-actions .rr-save){transition:none}
 }
 
-/* 2026-11-22: role-driven extensions for phone controls. The contrast of the
+/* Role-based styles for phone controls. The contrast of the
    background determines the ink: selected/primary cyan -> navy, neutral dark
    -> pale. Keep danger/disabled/white lesson panels in their own roles. */
 
@@ -220,7 +220,7 @@
  color:#b7dce5!important;
 }
 
-/* 2026-11-22, visual follow-up: both three-choice Gait groups share a single
+/* Both three-choice activity groups share a single
    two-column rhythm. Unknown is deliberately last and spans the bottom row
    at all widths; values/ids/validation do not change. */
 .gait-v4 .g4-choice{

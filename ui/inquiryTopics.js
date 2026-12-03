@@ -137,3 +137,50 @@ export const EXPLORE_LEGACY={
   "default": false
  }
 };
+
+const integratedTopics=Object.freeze({
+  "fatigue-reading": "felt-fatigue",
+  "personal-record-use": "voluntary-reflection",
+  "body-upper": "body-posture",
+  "life-daily": "recovery-context",
+  "practice-warmup": "practice-during",
+  "practice-after": "practice-during",
+  "goal-choices": "goal-meaning",
+  "goal-enjoyment": "goal-meaning"
+});
+const archivedTitles=Object.freeze({
+  "fatigue-reading": [
+    "疲れの感じ方",
+    "Understanding fatigue"
+  ],
+  "personal-record-use": [
+    "自分に合う記録の使い方",
+    "Using records in my own way"
+  ],
+  "body-upper": [
+    "体幹と腕の動き",
+    "Torso and arm movement"
+  ],
+  "life-daily": [
+    "日々のコンディション",
+    "Daily condition"
+  ],
+  "practice-warmup": [
+    "ウォームアップ",
+    "Preparing to run"
+  ],
+  "practice-after": [
+    "クールダウン・ストレッチ",
+    "After the run"
+  ],
+  "goal-choices": [
+    "目標との付き合い方",
+    "Working with goals"
+  ],
+  "goal-enjoyment": [
+    "楽しみ方",
+    "Enjoying running"
+  ]
+});
+export const currentTopicId=id=>typeof id==='string'&&Object.hasOwn(integratedTopics,id)?integratedTopics[id]:id;
+export const archivedTopicTitle=(id,lang)=>Object.hasOwn(archivedTitles,id)?archivedTitles[id][lang]:null;

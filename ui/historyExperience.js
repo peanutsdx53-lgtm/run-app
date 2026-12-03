@@ -1,4 +1,5 @@
-import {HISTORY_STYLES} from "./historyInlineStyles.js?v=20261202.2.17";
+import {activityDuration,averagePaceSeconds,paceClock} from './activityDisplay.js';
+import {HISTORY_STYLES} from "./historyInlineStyles.js?v=20261203.4";
 import {linkedReflectionNotes} from "./noteRunLink.js";
 /* History interface
  * Presentation only: receives saved records explicitly from an authorised source.
@@ -21,10 +22,10 @@ const positive=v=>{const n=finite(v);return n!==null&&n>0?n:null;};
 const dateParts=v=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(v)))return null;const [y,m,d]=v.split('-').map(Number);const dt=new Date(Date.UTC(y,m-1,d));return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d?{y,m,d}:null;};
 const todayMonth=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');};
 const monthShift=(month,offset)=>{const m=/^(\d{4})-(\d{2})$/.exec(month||'');if(!m)return todayMonth();const d=new Date(Date.UTC(+m[1],+m[2]-1+offset,1));return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');};
-const formattedSeconds=s=>{const sec=finite(s);if(sec===null||sec<0)return '—';const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),t=Math.floor(sec%60);return(h>0?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(t).padStart(2,'0');};
+const formattedSeconds=s=>activityDuration(finite(s));
 const distanceText=n=>positive(n)===null?'—':n.toFixed(2);
 const activityName=r=>({RUNNING:'ランニング',JOGGING:'ジョギング',WALK:'ウォーキング',RUN_WALK:'走歩混在'})[r.activityGait]||'活動種別不明';
-const pace=r=>{const d=positive(r.distanceKm),s=positive(r.durationSeconds);if(d===null||s===null)return '—';const v=Math.round(s/d);return Math.floor(v/60)+':'+String(v%60).padStart(2,'0');};
+const pace=r=>paceClock(averagePaceSeconds(positive(r.durationSeconds)===null?null:Math.round(r.durationSeconds),positive(r.distanceKm)));
 const humanDate=iso=>{const p=dateParts(iso);return p?`${p.y}年${p.m}月${p.d}日`:'日付未取得';};
 const weekday=iso=>{const p=dateParts(iso);return p?['日','月','火','水','木','金','土'][new Date(Date.UTC(p.y,p.m-1,p.d)).getUTCDay()]:'';};
 // A saved record must carry a stable explicit identity, valid date, and type.

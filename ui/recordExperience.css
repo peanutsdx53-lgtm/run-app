@@ -38,6 +38,8 @@
 .record-v3 .rv-unit-input input{width:100%;min-width:0;padding:4px 0;border:0;background:transparent;color:#fff;font-size:clamp(1.35rem,3vw,1.85rem);font-weight:850;font-variant-numeric:tabular-nums;outline:none}
 .record-v3 .rv-unit-input input::-webkit-inner-spin-button{-webkit-appearance:none}
 .record-v3 .rv-unit-input em{font-size:.77rem;font-style:normal;color:#bfdae4;white-space:nowrap;flex-shrink:0}
+.record-v3 .rv-derived:not([hidden]){display:flex;flex-wrap:wrap;gap:4px 12px;min-width:0;overflow-wrap:anywhere}
+.record-v3 .rv-derived[hidden],.record-v3 .rv-derived [hidden]{display:none!important}
 .record-v3 .rv-derived{font-size:.79rem;color:#a8d6e2;margin:13px 0 0}
 .record-v3 .rv-derived strong{color:#e7ffff;font-size:.9rem}
 .record-v3 .rv-derived small{font-size:.67rem;color:#9db9c5;margin-left:7px}

@@ -234,14 +234,12 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
   const activities={'ランニング':'Running','ジョギング':'Jogging','ウォーキング':'Walking',
    '活動種別不明':'Activity Type Unknown','種別不明':'Type Unknown'};
   if(element?.matches?.('select[data-compare-select] option')){
-   const choice=s.match(/^(\d{4}-\d{2}-\d{2}) ・ ([\d,.]+) km ・ (ランニング|ジョギング|ウォーキング|活動種別不明|種別不明)(?: ・ 同条件(\d+)\/(\d+))?(（活動種別が異なる）)?$/);
-   if(choice)return choice[1]+' · '+choice[2]+' km · '+activities[choice[3]]+
-    (choice[4]?' · Same-Condition Record '+choice[4]+'/'+choice[5]:'')+
-    (choice[6]?' (Different Activity Type)':'');
+   const choice=s.match(/^(?:記録(\d+)\/(\d+) ・ )?(\d{4}-\d{2}-\d{2}) ・ ([\d,.]+) km ・ ([\d:]+|—) ・ ([\d:]+|—) \/km ・ (ランニング|ジョギング|ウォーキング|活動種別不明|種別不明)(（活動種別が異なる）)?$/);
+   if(choice)return (choice[1]?'Record '+choice[1]+'/'+choice[2]+' · ':'')+choice[3]+' · '+choice[4]+' km · '+choice[5]+' · '+choice[6]+' /km · '+activities[choice[7]]+(choice[8]?' (Different Activity Type)':'');
   }
   if(element?.matches?.('.rv4-compare-summary span')){
-   const summary=s.match(/^([\d,.]+) km ・ (ランニング|ジョギング|ウォーキング|活動種別不明|種別不明)$/);
-   if(summary)return summary[1]+' km · '+activities[summary[2]];
+   const summary=s.match(/^([\d,.]+) km ・ ([\d:]+|—) ・ ([\d:]+|—) \/km ・ (ランニング|ジョギング|ウォーキング|活動種別不明|種別不明)$/);
+   if(summary)return summary[1]+' km · '+summary[2]+' · '+summary[3]+' /km · '+activities[summary[4]];
   }
  }
 

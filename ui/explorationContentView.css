@@ -184,3 +184,22 @@
 .xc-root.atlas-detail :is(.atlas-figure figcaption,.xc-small){font-size:.95rem;line-height:1.55}
 
 .xc-root.atlas-detail [data-xc-article="recovery-context"] .atlas-concept>strong>span{display:block}
+
+/* Editorial images use the existing card palette and flexible text columns. */
+.atlas-row .atlas-photo-thumb{display:block;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:6px;background:var(--atlas-subpanel);min-width:0;align-self:center}
+.atlas-photo-thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.atlas-article-photo{margin:0;min-width:0;max-width:100%;display:grid;gap:.35rem}
+.atlas-photo-frame{width:100%;max-height:24rem;overflow:hidden;background:var(--atlas-subpanel);border-radius:10px;display:grid;place-items:center}
+.atlas-photo-frame img{width:100%;height:100%;object-fit:contain;display:block;min-height:0;min-width:0}
+.atlas-photo-failed{visibility:hidden}
+.atlas-article-photo figcaption{font-size:.875rem;line-height:1.5;color:var(--atlas-muted);overflow-wrap:anywhere}
+.atlas-article-photo figcaption a{color:inherit;text-decoration:underline}
+.atlas-article-lead{font-size:1rem;line-height:1.6;margin:.25rem 0;overflow-wrap:anywhere}
+.atlas-integrated-section{min-width:0;overflow-wrap:anywhere;border-top:1px solid var(--atlas-line);padding:.5rem 0}
+.atlas-integrated-section summary,.xc-boundary summary{cursor:pointer;line-height:1.5;font-weight:600;min-height:44px;display:list-item;padding:.35rem 0;box-sizing:border-box}
+@media(max-width:360px){.xc-root.atlas-index .atlas-row{grid-template-columns:minmax(0,1fr) 1rem}.xc-root.atlas-index .atlas-row .atlas-photo-thumb,.xc-root.atlas-index .atlas-row .atlas-thumb{grid-column:1/-1;width:min(100%,6rem);justify-self:start}.xc-root.atlas-index .atlas-row-copy{grid-column:1;min-width:0}}
+
+.xc-root.atlas-detail .atlas-connected .atlas-photo-thumb{display:none}
+.xc-root.atlas-index .atlas-row .atlas-photo-thumb{max-width:100%}
+.xc-root .atlas-photo-frame img{max-height:24rem;max-width:100%}
+@container(max-width:16rem){.xc-root.atlas-index .atlas-row .atlas-photo-thumb{grid-column:1/-1;width:min(100%,6rem);justify-self:start}}

@@ -101,6 +101,14 @@ export const LESSON_CONTENT=freeze([
     "question": [
       "同じ平均ペースでも走り方は違う？",
       "Can runs with the same average pace differ?"
+    ],
+    "headline": [
+      "平均ペースはどうやって求める？",
+      "How is average pace calculated?"
+    ],
+    "lead": [
+      "1kmにかかった平均時間の意味を、短い計算例で理解します。",
+      "Use a short calculation to understand the average time per kilometre."
     ]
   },
   {
@@ -132,7 +140,7 @@ export const LESSON_CONTENT=freeze([
       "R",
       "S"
     ],
-    "topic": "personal-record-use",
+    "topic": "voluntary-reflection",
     "practice": {
       "prompt": [
         "GPS距離だけで路面の種類は分かる？",
@@ -198,6 +206,14 @@ export const LESSON_CONTENT=freeze([
     "question": [
       "この数字はどこから来た？",
       "Where did this value come from?"
+    ],
+    "headline": [
+      "記録の数字は、どこから来た？",
+      "Where did the numbers come from?"
+    ],
+    "lead": [
+      "本人入力、計算値、感覚、研究の参考値などの違いを知ります。",
+      "Learn how entered information, calculated values, feelings and literature reference values differ."
     ]
   },
   {
@@ -284,6 +300,14 @@ export const LESSON_CONTENT=freeze([
     "question": [
       "一歩の長さと歩数で速さはどう変わる？",
       "How do step length and step rate change speed?"
+    ],
+    "headline": [
+      "一歩の長さと歩数で速さはどう変わる？",
+      "How do step length and step rate affect speed?"
+    ],
+    "lead": [
+      "一歩の長さと1分間の歩数を使って、進む距離の例を考えます。",
+      "Explore distance travelled using step length and steps per minute."
     ]
   },
   {
@@ -373,6 +397,14 @@ export const LESSON_CONTENT=freeze([
     "question": [
       "脚はどう動き、何を測れる？",
       "How does the leg move, and what can be measured?"
+    ],
+    "headline": [
+      "足が地面に着いてから、次の一歩まで",
+      "From one foot contact to the next"
+    ],
+    "lead": [
+      "支持期と遊脚期、関節の位置や測定方法を図で知ります。",
+      "Use diagrams to learn about stance, swing, joint locations and measurement methods."
     ]
   },
   {
@@ -459,6 +491,14 @@ export const LESSON_CONTENT=freeze([
     "question": [
       "速く走ると身体の動きはどう変わる？",
       "What changes when people run faster?"
+    ],
+    "headline": [
+      "走る速さが変わると、身体の動きは？",
+      "How does movement change with running speed?"
+    ],
+    "lead": [
+      "定期ランナーの研究から、歩幅や関節角度の群平均を読みます。",
+      "Read group averages for stride length and joint angles in a study of regular runners."
     ]
   },
   {
@@ -546,6 +586,14 @@ export const LESSON_CONTENT=freeze([
     "question": [
       "関節の仕事は何を表す？",
       "What does joint work mean?"
+    ],
+    "headline": [
+      "股関節や足首の「仕事」とは？",
+      "What is mechanical work at the hip and ankle?"
+    ],
+    "lead": [
+      "関節の正の仕事という力学的エネルギーの指標を知ります。",
+      "Learn about positive joint work, a measure of mechanical energy."
     ]
   },
   {
@@ -633,6 +681,14 @@ export const LESSON_CONTENT=freeze([
     "question": [
       "筋肉の電気信号で何が分かる？",
       "What does a muscle signal tell us?"
+    ],
+    "headline": [
+      "筋肉の電気信号は何を測っている？",
+      "What does a muscle electrical signal measure?"
+    ],
+    "lead": [
+      "筋電図と、研究で分析する基本パターンの成分係数を区別します。",
+      "Distinguish muscle electrical signals from the coefficients of basic patterns analysed in research."
     ]
   },
   {
@@ -721,7 +777,99 @@ export const LESSON_CONTENT=freeze([
     "question": [
       "同じ力でも面積が違ったら？",
       "What if the same force acts over different areas?"
-    ]
+    ],
+    "headline": [
+      "同じ力でも、面積や回数で何が変わる？",
+      "How do area and repetition change what a force represents?"
+    ],
+    "lead": [
+      "応力、時間、距離、繰り返しの意味を別々の例で知ります。",
+      "Explore stress, time, distance and repetition using separate examples."
+    ],
+    "repetition": {
+      "title": [
+        "一歩と繰り返し",
+        "One step and repetition"
+      ],
+      "goal": [
+        "一回の量と繰り返した合計を区別する",
+        "Distinguish one occurrence from the accumulated total"
+      ],
+      "concept": [
+        "仮に毎回同じ量が加わるなら、一回の量と回数の両方で合計が変わります。",
+        "If the same amount is added each time, both the amount and number of repetitions determine the total."
+      ],
+      "example": [
+        "一回4の量を5回なら20。一回2の量を10回でも20です。",
+        "An amount of 4 repeated 5 times totals 20; an amount of 2 repeated 10 times also totals 20."
+      ],
+      "limit": [
+        "説明用の加算です。原著の応力・ひずみの積分や重み付き指標、身体の損傷・回復を計算するものではありません。",
+        "This is illustrative addition, not the published stress/strain integrations, weighted measures, tissue damage or recovery."
+      ],
+      "sources": [
+        "A",
+        "V"
+      ],
+      "practice": {
+        "prompt": [
+          "一回3の量を8回繰り返すと？",
+          "What is 3 repeated 8 times?"
+        ],
+        "choices": [
+          [
+            "24",
+            "24"
+          ],
+          [
+            "11",
+            "11"
+          ]
+        ],
+        "correct": 0,
+        "reasons": [
+          [
+            "3×8＝24。",
+            "3 × 8 = 24."
+          ],
+          [
+            "回数分の加算が必要です。",
+            "Add the amount eight times."
+          ]
+        ]
+      },
+      "review": {
+        "prompt": [
+          "一歩の仮の量が小さいなら合計も必ず小さい？",
+          "If the amount per step is smaller, must the total be smaller?"
+        ],
+        "choices": [
+          [
+            "必ず小さい",
+            "Always smaller"
+          ],
+          [
+            "回数も必要",
+            "The number of steps matters"
+          ]
+        ],
+        "correct": 1,
+        "reasons": [
+          [
+            "回数が多い場合があります。",
+            "There may be more repetitions."
+          ],
+          [
+            "一回の量と回数の両方で決まります。",
+            "Both quantities determine the total."
+          ]
+        ]
+      },
+      "question": [
+        "一歩が小さければ合計も小さい？",
+        "Does a smaller amount per step mean a smaller total?"
+      ]
+    }
   },
   {
     "id": "tendon-strain",
@@ -809,6 +957,17 @@ export const LESSON_CONTENT=freeze([
     "question": [
       "腱の伸びをどう表す？",
       "How is tendon elongation expressed?"
+    ],
+    "relatedLessons": [
+      "tissue-stress"
+    ],
+    "headline": [
+      "腱が伸びる割合は、どう表す？",
+      "How is tendon strain expressed?"
+    ],
+    "lead": [
+      "元の長さに対する変化の割合と、研究の累積指標を区別します。",
+      "Distinguish relative change in length from cumulative measures used in research."
     ]
   },
   {
@@ -897,93 +1056,14 @@ export const LESSON_CONTENT=freeze([
     "question": [
       "足裏の力と圧力はどう違う？",
       "How do force and pressure differ?"
-    ]
-  },
-  {
-    "id": "step-repeat",
-    "group": 2,
-    "title": [
-      "一歩と繰り返し",
-      "One step and repetition"
     ],
-    "goal": [
-      "一回の量と繰り返した合計を区別する",
-      "Distinguish one occurrence from the accumulated total"
+    "headline": [
+      "足裏の力と圧力は何が違う？",
+      "What is the difference between sole force and pressure?"
     ],
-    "concept": [
-      "仮に毎回同じ量が加わるなら、一回の量と回数の両方で合計が変わります。",
-      "If the same amount is added each time, both the amount and number of repetitions determine the total."
-    ],
-    "example": [
-      "一回4の量を5回なら20。一回2の量を10回でも20です。",
-      "An amount of 4 repeated 5 times totals 20; an amount of 2 repeated 10 times also totals 20."
-    ],
-    "limit": [
-      "説明用の加算です。原著の応力・ひずみの積分や重み付き指標、身体の損傷・回復を計算するものではありません。",
-      "This is illustrative addition, not the published stress/strain integrations, weighted measures, tissue damage or recovery."
-    ],
-    "sources": [
-      "A",
-      "V"
-    ],
-    "topic": "reference-reading",
-    "practice": {
-      "prompt": [
-        "一回3の量を8回繰り返すと？",
-        "What is 3 repeated 8 times?"
-      ],
-      "choices": [
-        [
-          "24",
-          "24"
-        ],
-        [
-          "11",
-          "11"
-        ]
-      ],
-      "correct": 0,
-      "reasons": [
-        [
-          "3×8＝24。",
-          "3 × 8 = 24."
-        ],
-        [
-          "回数分の加算が必要です。",
-          "Add the amount eight times."
-        ]
-      ]
-    },
-    "review": {
-      "prompt": [
-        "一歩の仮の量が小さいなら合計も必ず小さい？",
-        "If the amount per step is smaller, must the total be smaller?"
-      ],
-      "choices": [
-        [
-          "必ず小さい",
-          "Always smaller"
-        ],
-        [
-          "回数も必要",
-          "The number of steps matters"
-        ]
-      ],
-      "correct": 1,
-      "reasons": [
-        [
-          "回数が多い場合があります。",
-          "There may be more repetitions."
-        ],
-        [
-          "一回の量と回数の両方で決まります。",
-          "Both quantities determine the total."
-        ]
-      ]
-    },
-    "question": [
-      "一歩が小さければ合計も小さい？",
-      "Does a smaller amount per step mean a smaller total?"
+    "lead": [
+      "足裏の位置と最大力、面積あたりの力を区別します。",
+      "Explore sole regions, peak force and force per area."
     ]
   },
   {
@@ -1070,6 +1150,14 @@ export const LESSON_CONTENT=freeze([
     "question": [
       "坂道で研究の指標はどう変わる？",
       "How do research measures change on hills?"
+    ],
+    "headline": [
+      "坂道によって、研究の身体指標はどう変わる？",
+      "How do hills change research measures?"
+    ],
+    "lead": [
+      "平坦・上り・下りの研究平均を、同じ部位と指標で比べます。",
+      "Compare research averages on level, uphill and downhill surfaces within the same region and measure."
     ]
   },
   {
@@ -1084,8 +1172,8 @@ export const LESSON_CONTENT=freeze([
       "Distinguish measures and findings in surface research"
     ],
     "concept": [
-      "柔らかい路面で、すねの動く速さの変化を表す加速度は小さくなりました。一方、地面から受ける力など、力の増える速さ、接地時間には明確な差が確認されませんでした。Mitchellらのレビュー（25研究492人、定量統合22研究392人）の結果です。",
-      "On softer surfaces, peak tibial acceleration was lower. Clear differences were not found in ground force-related measures, loading rate or contact time. Mitchell’s review included 25 studies (492 people); 22 studies (392 people) contributed to the quantitative synthesis."
+      "柔らかい路面では、すねの速度が変化する速さ（脛骨のピーク加速度）が小さくなりました。一方、床反力・足底圧を標準化した指標、荷重率、接地時間では明確な差が確認されませんでした。Mitchellらのレビューは25研究492人（定量統合22研究392人）を対象としています。",
+      "Peak tibial acceleration was lower on softer surfaces. No clear differences were detected in standardized ground reaction force/plantar pressure measures, loading rate or contact time. Mitchell’s review included 25 studies (492 people), with 22 studies (392 people) in the quantitative synthesis."
     ],
     "example": [
       "加速度は動く速さが急に変わる程度。地面からの力は身体を押し返す力、荷重率はその力の増え方、接地時間は足が地面に触れている時間です。",
@@ -1156,6 +1244,14 @@ export const LESSON_CONTENT=freeze([
     "question": [
       "路面で何が変わると分かった？",
       "What did surface research find?"
+    ],
+    "headline": [
+      "柔らかい路面と硬い路面で何が違う？",
+      "What differs between softer and harder surfaces?"
+    ],
+    "lead": [
+      "路面研究で調べた加速度・力・接地時間の違いを知ります。",
+      "Learn how acceleration, force and contact time differ in research on running surfaces."
     ]
   },
   {
@@ -1242,6 +1338,14 @@ export const LESSON_CONTENT=freeze([
     "question": [
       "同じ気温でも暑さは違う？",
       "Can heat conditions differ at the same temperature?"
+    ],
+    "headline": [
+      "暑さ指数を知って、走る環境を考える",
+      "Use WBGT to understand exercise conditions"
+    ],
+    "lead": [
+      "気温以外の暑さの条件と、公的な運動指針を確認します。",
+      "Explore conditions beyond air temperature and official guidance for exercise in heat."
     ]
   },
   {
@@ -1273,7 +1377,7 @@ export const LESSON_CONTENT=freeze([
       "A",
       "D"
     ],
-    "topic": "fatigue-reading",
+    "topic": "felt-fatigue",
     "practice": {
       "prompt": [
         "同じ距離と平均ペースなら疲労感は必ず同じ？",
@@ -1331,6 +1435,14 @@ export const LESSON_CONTENT=freeze([
     "question": [
       "きつさと疲れは同じ感覚？",
       "Are exertion and fatigue the same feeling?"
+    ],
+    "headline": [
+      "運動のきつさと疲労感はどう違う？",
+      "How do exertion and fatigue differ?"
+    ],
+    "lead": [
+      "運動中のきつさと、疲れているという感覚を別の手掛かりとして知ります。",
+      "Understand effort during exercise and perceived fatigue as separate clues."
     ]
   },
   {
@@ -1419,6 +1531,14 @@ export const LESSON_CONTENT=freeze([
     "question": [
       "寝床にいた時間は睡眠時間と同じ？",
       "Is time in bed the same as sleep time?"
+    ],
+    "headline": [
+      "寝床にいた時間から、睡眠時間は分かる？",
+      "Does time in bed reveal sleep duration?"
+    ],
+    "lead": [
+      "入眠や途中の覚醒を含む在床時間と、実際に眠った時間を区別します。",
+      "Distinguish time in bed, including time awake, from time actually asleep."
     ]
   },
   {
@@ -1506,10 +1626,16 @@ export const LESSON_CONTENT=freeze([
     "question": [
       "走る前・中・後に何を確かめる？",
       "What should you check before, during and after exercise?"
+    ],
+    "headline": [
+      "走る前の準備と、途中で体調が変わったとき",
+      "Preparation and responding to changes during a run"
+    ],
+    "lead": [
+      "体調確認と、異変があったときに中止することを知ります。",
+      "Learn how to check your condition and when to stop exercising if you notice unusual symptoms."
     ]
-  }
-,
-
+  },
   {
     "id": "distance-patterns",
     "group": 0,
@@ -1534,8 +1660,8 @@ export const LESSON_CONTENT=freeze([
       "Example: four 3 km runs and a 4 km plus an 8 km run both total 12 km, but their longest runs differ. If the longest in the past 30 days was 4.5 km, a 6 km run is 1.5 km longer."
     ],
     "limit": [
-      "成人5,205人の観察研究では最近30日の最長セッションに対する単回距離の増加と傷害発生率との関連が報告されました。初心者限定ではなく、個人の安全な距離や因果関係は示しません。研究は15分未満の中断を結合したセッションを使用しています。",
-      "An observational study of 5,205 adults reported an association between single-session distance increases relative to the longest session in the preceding 30 days and injury rates. It was not restricted to beginners and does not establish causation or an individual safe distance. The study combined sessions separated by less than 15 minutes."
+      "成人5,205人（走歴中央値9.5年）の観察研究では、最近30日の最長セッションを基準とした単回距離の増加と傷害発生率との関連が報告されました。個人の安全な距離や因果関係を決める研究ではありません。15分未満の中断は同じセッションにまとめています。",
+      "An observational study of 5,205 adults (median running experience 9.5 years) reported an association between single-session distance increases relative to the longest session in the preceding 30 days and injury rates. It does not establish causation or an individual safe distance. Breaks shorter than 15 minutes were combined into one session."
     ],
     "sources": [
       "A",
@@ -1611,7 +1737,19 @@ export const LESSON_CONTENT=freeze([
           "Pacing and conditions also matter."
         ]
       ]
-    }
+    },
+    "headline": [
+      "一週間の距離が同じでも、走り方は違う？",
+      "Can the same weekly distance come from different runs?"
+    ],
+    "lead": [
+      "合計距離と一回の距離を分け、最近の走行経験を振り返る視点を学びます。",
+      "Distinguish weekly totals from individual run distances and reflect on recent running experience."
+    ],
+    "boundarySummary": [
+      "走歴中央値9.5年の成人の観察研究です。個人の安全な距離は決められません。",
+      "This observational study involved adults with a median 9.5 years of running experience. It does not establish an individual safe distance."
+    ]
   },
   {
     "id": "perceived-intensity",
@@ -1713,7 +1851,15 @@ export const LESSON_CONTENT=freeze([
           "Symptoms and conditions also matter."
         ]
       ]
-    }
+    },
+    "headline": [
+      "同じペースでも、きつさが違う理由",
+      "Why the same pace can feel different"
+    ],
+    "lead": [
+      "会話の余裕を手掛かりに、相対的な運動強度の考え方を知ります。",
+      "Learn how ease of conversation can help you understand relative exercise intensity."
+    ]
   },
   {
     "id": "fueling-basics",
@@ -1817,7 +1963,15 @@ export const LESSON_CONTENT=freeze([
           "Avoid excessive drinking too."
         ]
       ]
-    }
+    },
+    "headline": [
+      "水分とエネルギー、それぞれの役割",
+      "Different roles of fluids and energy"
+    ],
+    "lead": [
+      "走る時間や環境によって、補給を考える視点が変わります。",
+      "Consider how duration and environmental conditions affect fuelling and drinking opportunities."
+    ]
   },
   {
     "id": "conditioning",
@@ -1839,12 +1993,12 @@ export const LESSON_CONTENT=freeze([
       "Running involves supporting the body while moving the legs. Trunk-support exercises and exercises involving the hip region are conditioning options."
     ],
     "example": [
-      "初心者を対象とした24週間の研究では共通の走行プログラムに、股関節・体幹、足首・足部、静的ストレッチの各プログラムを組み合わせて比較しました。股関節・体幹群では静的ストレッチ群より下肢の障害の発生しやすさを表す研究指標が低くなりました。足首・足部群では同様の低下が確認されませんでした。",
-      "A 24-week study of novice runners compared hip/core, ankle/foot and static stretching programmes alongside a common running programme. The study measure of lower-limb injury occurrence (hazard) was lower in the hip/core group than in the static stretching group. The ankle/foot group did not show the same reduction."
+      "初心者325人の24週間の研究では、理学療法士の指導下で共通の走行プログラムに股関節・体幹、足首・足部、静的ストレッチの各プログラムを組み合わせました。股関節・体幹群では対照群より下肢傷害の発生率に関する指標が低く、足首・足部群では過用傷害の明確な低下は確認されず、急性傷害の発生率は高くなりました。",
+      "A 24-week study of 325 novice runners compared hip/core, ankle/foot and static stretching programmes alongside a shared running programme under physiotherapist supervision. Lower-limb injury hazard was lower in the hip/core group than in the control group; the ankle/foot group showed no clear reduction in overuse injuries and a higher acute injury hazard."
     ],
     "limit": [
-      "理学療法士が指導した複数の運動を組み合わせた研究です。個々の種目の効果、予防の仕組み、個人に適した強度・回数は確定していません。運動介入全般のレビューでも明確な予防効果は確認されていません。2026年の関連研究（178人の分析）では、走行動作・筋力の臨床的に意味のある改善は確認されませんでした。",
-      "The study involved a combination of exercises supervised by physiotherapists. Effects of individual exercises, mechanisms and suitable personal doses are not established. A review of exercise interventions overall did not establish a clear preventive effect. A related 2026 analysis of 178 participants did not find clinically meaningful changes in running mechanics or strength."
+      "理学療法士が指導した複数の運動を組み合わせた研究です。個々の種目の効果、予防の仕組み、個人に適した強度・回数は確定していません。運動介入全般のレビューでも明確な予防効果は確認されていません。2026年の関連研究（178人の分析）では、走行動作・筋力の臨床的に意味のある改善は確認されませんでした。 急性傷害の分析には検出力の制約があります。",
+      "The study involved a combination of exercises supervised by physiotherapists. Effects of individual exercises, mechanisms and suitable personal doses are not established. A review of exercise interventions overall did not establish a clear preventive effect. A related 2026 analysis of 178 participants did not find clinically meaningful changes in running mechanics or strength. The acute injury analysis had limited statistical power."
     ],
     "sources": [
       "COND",
@@ -1921,9 +2075,119 @@ export const LESSON_CONTENT=freeze([
           "Personal prescription is a separate decision."
         ]
       ]
-    }
+    },
+    "headline": [
+      "体幹と股関節は走りをどう支える？",
+      "How do the trunk and hip region support running?"
+    ],
+    "lead": [
+      "体幹や股関節を支える働きと、補助運動の研究を知ります。",
+      "Explore how the trunk and hip region support movement and what conditioning research has examined."
+    ],
+    "boundarySummary": [
+      "研究結果は指導下で行った複数の運動の組み合わせに関するものです。個々の運動の予防効果や適切な回数は未確定です。",
+      "The findings concern supervised combinations of exercises. Individual preventive effects and suitable doses remain uncertain."
+    ]
+  },
+  {
+    "id": "activity-types",
+    "group": 1,
+    "title": [
+      "活動種目の違い",
+      "Activity types"
+    ],
+    "goal": [
+      "自分の動きに合う種目を選ぶ",
+      "Choose an activity that matches how you moved"
+    ],
+    "concept": [
+      "ウォーキングは歩く活動です。ジョギングはゆっくり走る活動として使われる言葉で、ランニングは走る活動を指します。歩行と走行の速度範囲は重なることがあり、ジョギングとランニングを分ける共通の速度境界もここでは設けません。",
+      "Walking is moving on foot with a walking gait. Jogging commonly describes easy running; running describes running activity. Walking and running speed ranges can overlap. This app sets no universal speed boundary between jogging and running."
+    ],
+    "example": [
+      "GazendamとHof（2007）は、10名の歩行（1.25〜2.25 m/s）と走行（1.25〜4.5 m/s）を調べました。速度の範囲が重なっています。歩きと走りが混ざった記録は、手入力の「歩数・走り方」で走歩混在を選べます。",
+      "Gazendam and Hof (2007) examined 10 people walking (1.25–2.25 m/s) and running (1.25–4.5 m/s). The ranges overlap. For a mixed walk/run, use the mixed option under Steps & Running Style in manual entry."
+    ],
+    "limit": [
+      "種目選択と文献参考値の適用条件は別です。種目を選んでも条件に合わない参考値は表示されない場合があります。",
+      "Activity choice is separate from the eligibility of literature reference values; choosing an activity does not ensure a reference value is available."
+    ],
+    "sources": [
+      "G",
+      "D"
+    ],
+    "topic": "body-posture",
+    "question": [
+      "平均速度だけで活動種目が分かる？",
+      "Can average speed alone identify your activity?"
+    ],
+    "practice": {
+      "prompt": [
+        "平均速度が同じ2つの記録で、活動種目は必ず同じ？",
+        "Must two records with the same average speed have the same activity type?"
+      ],
+      "choices": [
+        [
+          "必ず同じ",
+          "Always the same"
+        ],
+        [
+          "違うこともある",
+          "They may differ"
+        ]
+      ],
+      "correct": 1,
+      "reasons": [
+        [
+          "速度だけでは動き方を特定できません。",
+          "Speed alone cannot establish gait."
+        ],
+        [
+          "歩行と走行の速度条件は重なることがあります。",
+          "Walking and running speed ranges can overlap."
+        ]
+      ]
+    },
+    "review": {
+      "prompt": [
+        "文献参考値が出ない場合、種目を変えるべき？",
+        "Should you change the activity type just to obtain a reference value?"
+      ],
+      "choices": [
+        [
+          "実際の動きに合う種目のまま記録する",
+          "Keep the activity that matches what you did"
+        ],
+        [
+          "参考値が出る種目を選ぶ",
+          "Choose an activity that produces a value"
+        ]
+      ],
+      "correct": 0,
+      "reasons": [
+        [
+          "本人の記録と研究の適用条件は別です。",
+          "Your record and research eligibility are separate."
+        ],
+        [
+          "数値表示のために記録内容を変える必要はありません。",
+          "There is no need to change a record to obtain a value."
+        ]
+      ]
+    },
+    "relatedLessons": [
+      "running-motion-basics",
+      "pace-basics"
+    ],
+    "headline": [
+      "歩く・ゆっくり走る・走る",
+      "Walking, jogging and running"
+    ],
+    "lead": [
+      "当時の動きや本人が選んだ活動を確認し、記録の種類を決めましょう。",
+      "Recall how you moved and choose the activity that best describes your record."
+    ]
   }
-
 ]);
 export const LESSON_SOURCES=freeze({
 

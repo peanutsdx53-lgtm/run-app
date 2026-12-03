@@ -1,3 +1,4 @@
+import {activityDuration,averagePaceSeconds,paceClock} from './activityDisplay.js';
 const KEY = "running-app-v2-life-condition-v1";
 const FEELINGS = Object.freeze(["とても良い","良い","ふつう","疲れ気味","良くない"]);
 export const CONDITION_KEY = KEY;
@@ -204,20 +205,17 @@ function sevenBars(entries){
  }
  return '<div class="hx-bars" role="img" aria-label="直近7日間の睡眠・就床の記録時間。未入力日は棒を表示しません">'+pieces.join("")+'</div>';
 }
-export function latestCard(record=null,savedRuns=null){
+export function latestCard(record=null,savedRuns=null,{showEmptyAction=true}={}){
  const recent=record?.source==='manual'&&record?.type==='run'&&typeof record?.id==='string'&&Number.isFinite(record.distanceKm)&&Number.isInteger(record.durationSeconds)?record:null;
- const secs=recent?Math.round(recent.durationSeconds/recent.distanceKm):0;
- const pace=secs?Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0'):'—';
- // The manual editor accepts minutes (including decimals); preserve that unit on Home.
- // A rounded seconds store must not produce a misleading "35分00秒" label.
- const time=recent?String(Number((recent.durationSeconds/60).toFixed(2))):'—';
- const body=recent?'<div class="hx-latest-fig"><div><small>距離</small><strong>'+escape(recent.distanceKm.toFixed(2))+'</strong><em>km</em></div><div><small>時間</small><strong>'+escape(time)+'</strong><em>分</em></div><div><small>平均ペース</small><strong>'+escape(pace)+'</strong><em>/km</em></div></div><a class="hx-condition-explore" href="#/result?record='+encodeURIComponent(recent.id)+'">保存した走行の結果を見る <span aria-hidden="true">›</span></a>'
+ const pace=recent?paceClock(averagePaceSeconds(recent.durationSeconds,recent.distanceKm)):'—';
+ const time=recent?activityDuration(recent.durationSeconds):'—';
+ const body=recent?'<div class="hx-latest-fig"><div><small>距離</small><strong>'+escape(recent.distanceKm.toFixed(2))+'</strong><em>km</em></div><div><small>時間</small><strong>'+escape(time)+'</strong></div><div><small>平均ペース</small><strong>'+escape(pace)+'</strong><em>/km</em></div></div><a class="hx-condition-explore" href="#/result?record='+encodeURIComponent(recent.id)+'">保存した走行の結果を見る <span aria-hidden="true">›</span></a>'
   :savedRuns&&(!savedRuns.ok||!Array.isArray(savedRuns.records))?
    '<div class="hx-latest-empty" role="alert"><span class="hx-runmark">'+icon("run")+'</span><div><strong>走行記録を確認できません</strong><p>'+escape(savedRuns.reason||'保存済みの記録を読み取れません。端末の保存領域を確認してください。')+'</p><p>記録が0件という意味ではありません。元の記録は変更していません。</p></div></div>'
   : '<div class="hx-latest-empty"><div><strong>走行記録はまだありません</strong></div></div>';
  // Offer an optional record entry only in a readable empty state.
  // Do not override saved dashboard layout or show this when reads fail.
- const emptyRecordAction=!recent&&savedRuns?.ok===true&&Array.isArray(savedRuns.records)
+ const emptyRecordAction=showEmptyAction&&!recent&&savedRuns?.ok===true&&Array.isArray(savedRuns.records)
   ?'<div class="home-latest-action"><a href="#/record-start">走行を記録する <span aria-hidden="true">›</span></a></div>':'';
  return '<section class="hx-card hx-latest'+(emptyRecordAction?' hx-latest--start':'')+'">'+head("最新の走行","run")+body+emptyRecordAction+'<div class="hx-orbit" aria-hidden="true"></div></section>';
 }
@@ -255,8 +253,12 @@ export function achievementCard(savedRuns={ok:true,records:[]}){
  ).join('')+'</div>';
  return '<section class="hx-card hx-achievement"><button type="button" class="hx-title-button" data-achievement-open aria-label="実績の詳細を開く">'+head("実績","trophy",'<span class="hx-right">開く ›</span>')+'</button>'+track+'</section>';
 }
+export function homeStartActions(savedRuns,hasShortcuts){
+ const ready=savedRuns?.ok===true&&Array.isArray(savedRuns.records);
+ return '<section class="hx-start-actions" aria-label="走行を始める">'+(ready?'<a class="hx-start-primary" href="#/record">'+icon("run")+'<span>手入力で記録</span><span aria-hidden="true">›</span></a>':'')+'<a class="hx-start-secondary" href="#/record-start">記録方法 <span aria-hidden="true">›</span></a>'+(!hasShortcuts?'<a class="hx-start-secondary" href="#/learning">学習 <span aria-hidden="true">›</span></a>':'')+'</section>';
+}
 export function shortcutsCard(){
- const links=[["course","コース設計","map"],["learning","学習","learn"],["consultation","相談・共有","share"]];
+ const links=[["learning","学習","learn"],["course","コース設計","map"],["consultation","相談・共有","share"]];
  return '<section class="hx-card hx-shortcuts">'+head("クイックアクセス","bolt")+'<div class="hx-shortcut-grid">'+links.map(([url,label,ico])=>'<a href="#/'+url+'" class="hx-shortcut hx-shortcut-'+ico+'"><span>'+icon(ico)+'</span><strong>'+label+'</strong></a>').join("")+'</div></section>';
 }
 /** C F18: optional trend reads only confirmed, saved manual running records.

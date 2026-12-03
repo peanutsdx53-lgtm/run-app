@@ -1,4 +1,4 @@
-// First-use experience. Public copy intentionally avoids a provisional product name.
+// Initial setup and optional detailed guide.
 import {BODY_REGION_VIEWS} from "../assets/bodyRegionVisuals.js";
 import {LEGAL_VERSION,legalDocumentMarkup,escapeLegalHtml} from "./legalDocuments.js";
 import {englishLegalDocumentMarkup,englishLegalParity} from "./englishLegalDocuments.js?v=20261203.2";
@@ -80,24 +80,25 @@ function profile(state){
     +'</div><p class="fu-muted">入力したプロフィールはこの端末に保存します。共有資料への掲載内容は共有時に確認できます。</p>',"任意プロフィール");
 }
 const pages=[language,legal,intro,recording,results,history,explore,profile];
+const SETUP_STEPS=Object.freeze([0,1,2,7]);
+const GUIDE_STEPS=Object.freeze([2,3,4,5,6]);
+export function firstUseSequence(state){return state.reconsentOnly?[1]:state.replay?GUIDE_STEPS:SETUP_STEPS;}
+export function adjacentFirstUseStep(state,offset){const seq=firstUseSequence(state);const i=seq.indexOf(state.step);return seq[Math.max(0,Math.min(seq.length-1,(i<0?0:i)+offset))];}
+function compactIntro(){return shell("記録と振り返り","自分の走りを知る4つの操作",'<div class="fu-intro-cards fu-compact-guide">'+shortCard("01","手入力で記録する","距離・時間と走った感覚を残す。")+shortCard("02","結果を確認する","ペース・疲労感・文献参考値の意味を知る。")+shortCard("03","過去と比較する","同じ指標・方法で比較できる記録を見る。")+shortCard("04","任意で気づきを書く","気づきや次の疑問を残す。")+'</div><p class="fu-muted">比較や気づきの記入は任意です。詳しいガイドは設定から確認できます。</p>',"");}
 export function renderFirstUse(state){
-  const step=Math.max(0,Math.min(7,Number(state.step)||0));
-  const current=pages[step](state);
+  const sequence=firstUseSequence(state);
+  const step=sequence.includes(state.step)?state.step:sequence[0];
+  const index=sequence.indexOf(step),total=sequence.length;
+  const current=step===2&&!state.replay?compactIntro():pages[step](state);
   const canAdvance=step!==1 || (state.termsAccepted===true && state.privacyConfirmed===true);
-  const final=step===7;
-  const labels=step<=1?"":step===7?"プロフィール":("ガイド "+(step-1)+" / 5");
-  // Eight setup screens are distinct from the five skippable guide chapters.
-  // The desktop rail gives this context; mobile hides that rail. Keep a
-  // readable current step and total visible without changing any gate.
-  const currentStep='<span class="fu-step-indicator" data-onboard-step-indicator><span class="fu-step-name">'+h(FIRST_USE_STEPS[step])+'</span><span class="fu-step-count">'+(step+1)+' / '+FIRST_USE_STEPS.length+'</span></span>';
-  const progress='<div class="fu-progress" role="progressbar" aria-label="初回利用の進行状況" aria-valuenow="'+(step+1)+'" aria-valuemin="1" aria-valuemax="8">'+Array.from({length:8},function(_,i){return '<span class="'+(i<=step?'is-done':'')+'"></span>';}).join('')+'</div>';
+  const final=step===7,guideEnd=state.replay&&step===6;
+  const currentStep='<span class="fu-step-indicator" data-onboard-step-indicator><span class="fu-step-name">'+h(FIRST_USE_STEPS[step])+'</span><span class="fu-step-count">'+(index+1)+' / '+total+'</span></span>';
+  const progress='<div class="fu-progress" style="--fu-step-total:'+total+'" role="progressbar" aria-label="初回利用の進行状況" aria-valuenow="'+(index+1)+'" aria-valuemin="1" aria-valuemax="'+total+'">'+sequence.map((_,i)=>'<span class="'+(i<=index?'is-done':'')+'"></span>').join('')+'</div>';
   const sidebar='<aside class="fu-rail"><span class="fu-rail-mark" aria-hidden="true">◈</span><strong>走行記録</strong><ol>'
-    +FIRST_USE_STEPS.map(function(label,i){return '<li class="'+(i===step?'is-current':i<step?'is-done':'')+'"><span>'+String(i+1).padStart(2,"0")+'</span>'+h(label)+'</li>';}).join('')+'</ol></aside>';
-  const footer='<footer class="fu-footer" '+(final?'data-onboard-profile-footer':'')+'><button class="fu-button fu-secondary" type="button" data-onboard-back '+(step===0?'disabled':'')+'>戻る</button>'
-    +(labels?'<span>'+h(labels)+'</span>':'')+'<div class="fu-footer-actions">'
-    +(!state.replay&&step>=2&&step<=6?'<button class="fu-button fu-secondary" type="button" data-onboard-skip-guide>ガイドを後で見る</button>':'')
+    +sequence.map((id,i)=>'<li class="'+(i===index?'is-current':i<index?'is-done':'')+'"><span>'+String(i+1).padStart(2,"0")+'</span>'+h(FIRST_USE_STEPS[id])+'</li>').join('')+'</ol></aside>';
+  const footer='<footer class="fu-footer" '+(final?'data-onboard-profile-footer':'')+'><button class="fu-button fu-secondary" type="button" data-onboard-back '+(index===0?'disabled':'')+'>戻る</button><div class="fu-footer-actions">'
     +(final?'<button class="fu-button fu-secondary" type="button" data-onboard-skip-profile>設定せずに始める</button>':'')
-    +'<button class="fu-button fu-primary" type="button" data-onboard-next '+(canAdvance?'':'disabled')+'>'+(final?'保存して始める':step===1?'同意して次へ':'次へ')+'</button></div></footer>';
+    +'<button class="fu-button fu-primary" type="button" data-onboard-next '+(canAdvance?'':'disabled')+'>'+(guideEnd?'ガイドを終了':final?'保存して始める':step===1?'同意して次へ':'次へ')+'</button></div></footer>';
   const doc=state.documentOpen?renderLegalDocumentModal(state.documentOpen,{showEnglishReference:state.language==='en'}):'';
   return '<div class="onboard-overlay fu-overlay" data-onboard-overlay><section class="onboard-dialog fu-shell" '+(step===1?'data-onboard-legal-step lang="'+(state.language==='en'?'en':'ja')+'" ':'')+'role="dialog" aria-modal="true" aria-labelledby="onboard-title"><div class="fu-layout">'
     +sidebar+'<div class="fu-workspace"><div class="fu-topbar"><div class="fu-topbrand">走行記録</div>'+currentStep+(state.replay?'<button type="button" data-onboard-close aria-label="ガイドを閉じる">閉じる ×</button>':'')+'</div>'

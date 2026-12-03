@@ -1,3 +1,5 @@
+import {currentTopicId} from './inquiryTopics.js';
+import {activityDuration,averagePaceSeconds,paceClock} from './activityDisplay.js';
 // Read-only adapter for explicitly selected records. No store writes or calculations of research references.
 import {normalizeRecordRef,encodeTypedRecordQuery} from './recordRef.js';
 import {isComparableManualRun} from './runReflection.js';
@@ -15,8 +17,8 @@ const numeric=v=>(typeof v==='number'||typeof v==='string'&&v.trim()!=='')&&Numb
 const row=(label,value,userAuthored=false)=>({label,value,...(userAuthored?{userAuthored:true}:{})});
 const phase=v=>Number.isInteger(v)&&v>=0&&v<=10?String(v):null;
 const dateOK=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T12:00:00Z'))&&new Date(v+'T12:00:00Z').toISOString().slice(0,10)===v;
-const pace=(s,d)=>{const n=Math.round(s/d);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')+' /km'};
-const duration=s=>[Math.floor(s/3600),Math.floor(s%3600/60),Math.floor(s%60)].map((v,i)=>i?String(v).padStart(2,'0'):v).join(':');
+const pace=(s,d)=>paceClock(averagePaceSeconds(Math.round(s),d))+' /km';
+const duration=activityDuration;
 const SOURCE={MANUAL:pair('本人の手入力','Manual entry'),GPS_V2:pair('GPSの保存記録','Saved GPS record')};
 export function explicitRun(ref,reads={}){
  if(ref===null||ref===undefined)return {state:'none'};
@@ -48,7 +50,7 @@ function noteRows(ctx,topicId,run){
  if(!ctx.noteId)return {state:'none',rows:[]};
  if(ctx.notes?.ok!==true||!Array.isArray(ctx.notes.records))return {state:'error',rows:[]};
  const a=ctx.notes.records.filter(n=>n?.id===ctx.noteId);
- if(a.length!==1||!good(a[0].text)||a[0].topicId!==topicId)return {state:a.length?'invalid':'missing',rows:[]};
+ if(a.length!==1||!good(a[0].text)||currentTopicId(a[0].topicId)!==currentTopicId(topicId))return {state:a.length?'invalid':'missing',rows:[]};
  const note=a[0];
  if((note.recordId||null)!==(run.source==='MANUAL'?run.ref.recordId:null)||!['none','ready'].includes(run.state)||run.source==='GPS_V2')return {state:'invalid',rows:[]};
  return {state:'ready',rows:[row(pair('メモの日付','Note date'),good(note.createdAt)?note.createdAt.slice(0,10):null),row(pair('選んだ以前のメモ','Selected earlier note'),note.text,true)]};
@@ -63,6 +65,7 @@ export function selectedPurposeNote(id,snapshot,current,reads={}){
  return {id:n.id,date:n.createdAt.slice(0,10),text:n.text,topicId:n.topicId,runDate:origin?.record.date??null,updatedAt:n.updatedAt&&Number.isFinite(Date.parse(n.updatedAt))?n.updatedAt.slice(0,10):null};
 }
 export function projectEvidence(topicId,ctx={},regionId=null){
+ topicId=currentTopicId(topicId);
  const run=explicitRun(ctx.ref,ctx.reads); const r=run.record;const isManual=run.source==='MANUAL';const d=isManual?r?.draft||{}:{};
  const day=selectDay(ctx),rows=[];const actions=[];const put=(ja,en,v,userAuthored=false)=>rows.push(row(pair(ja,en),v,userAuthored));
  let distancePair=null;
@@ -103,18 +106,15 @@ export function projectEvidence(topicId,ctx={},regionId=null){
  case 'course-surface':if(runReady){if(isManual&&d.surfaceMode==='SINGLE')put('入力した路面','Entered surface',surfaceNames[d.primarySurface]||null);else if(isManual&&d.surfaceMode==='MIXED')for(const [key,label] of Object.entries(surfaceNames)){const v=numeric(d['surface'+key]);if(v!==null)rows.push(row(label,v+'%'));}else put('路面','Surface',!isManual?surfaceNames[r.experience?.surface]||null:null);conditions('surfaceBundle');}break;
  case 'course-weather':if(runReady){put('本人が入力した気温','Manually entered temperature',numeric(d.temperatureC)===null?null:numeric(d.temperatureC)+' °C');if(ctx.revealPersonal===true)put('環境メモ','Environment note',d.environmentNote||null,true);conditions('temperatureC');}break;
  case 'course-location':if(runReady){put('記録方法','Recording method',run.sourceLabel);put('場所','Location',pair('場所の分類は未確認','Location category not verified'));}break;
- case 'body-posture':case 'body-movement':case 'body-upper':case 'recovery-discomfort':bodyNote();break;
- case 'fatigue-reading':fatigue();break;
+ case 'body-posture':case 'body-movement':case 'recovery-discomfort':bodyNote();break;
  case 'sleep-recovery':fatigue();if(ctx.dayKind==='life'||ctx.dayKind==null)life();else put('選んだ生活の日付','Selected daily date',pair('日付は未選択','No date selected'));break;
  case 'recovery-context':fatigue();if(ctx.dayKind!=='rest'){life();break;} // fall through to rest record
- case 'life-daily':if(ctx.dayKind!=='rest'){life();break;}
  case 'recovery-rest':{
  if(!ctx.day)put('休養の日付','Rest date',null);else if(!dateOK(ctx.day)||ctx.rests?.ok!==true||!Array.isArray(ctx.rests.records))put('休養記録','Rest record',pair('読み取れません','Could not verify'));else{const a=ctx.rests.records.filter(x=>x.date===ctx.day);put('本人が選んだ日付','Chosen date',ctx.day);if(a.length===1&&validRestDay(a[0])){put('休養申告','Rest declaration',pair('本人による申告。走らなかったことの計測ではありません','Personal declaration, not a measurement of whether running occurred'));put('休養メモ','Rest note',a[0].memo||null,true);put('休養日の身体記述','Rest-day body note',a[0].bodyObservation||null,true);put('休養日の環境メモ','Rest-day environment note',a[0].environmentNote||null,true);}else put('休養申告','Rest declaration',a.length?pair('読み取れません','Could not verify'):pair('休養記録なし。休んだかは不明','No rest record; whether you rested is unknown'));}break;}
  case 'practice-during':if(runReady&&run.source==='GPS_V2'){const detail=ctx.gpsDetail;if(ctx.revealPersonal===true&&detail&&validGpsV2Pair(r,detail)){put('保存された目印','Saved markers',String(detail.flags.length));for(const f of detail.flags.slice().sort((a,b)=>a.t-b.t)){put('目印の距離','Marker distance',f.km.toFixed(2)+' km');if(good(f.note))put('目印のメモ','Marker note',f.note,true);}}else put('フラッグ','Flags',pair('詳細未確認。保存された詳細は結果で確認','Details not verified; review saved details in results'));}break;
  case 'goal-meaning':{
   facts();if(ctx.goalNoteId){const prior=selectedPurposeNote(ctx.goalNoteId,ctx.goalNotes,run,ctx.reads);if(prior){put('選んだ目的のメモの日付','Selected purpose note date',prior.date);if(prior.updatedAt)put('メモの修正日','Note edited on',prior.updatedAt);put('メモに関連する走行','Run linked to note',prior.runDate||pair('単独メモ','Standalone note'));put('選んだ目的のメモ','Selected purpose note',prior.text,true);}else put('選んだ目的のメモ','Selected purpose note',pair('確認できません。選び直してください。','Could not verify; choose again.'));}break;}
- case 'goal-choices':facts();if(runReady)put('目標','Target',pair('保存された目標はこの画面では未確認','A saved target is not verified here'));break;
- case 'personal-record-use':facts();fatigue();break;
+ case 'voluntary-reflection':facts();fatigue();break;
  }
  if(ctx.noteId){const n=noteRows(ctx,topicId,run);rows.push(...n.rows);if(ctx.noteId&&n.state!=='ready')put('選んだメモ','Selected note',stateLabel[n.state]);}
  if(runHref)actions.push({label:pair('選んだ走行の結果を確認','Review selected run'),href:runHref});

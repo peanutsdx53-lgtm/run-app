@@ -424,7 +424,7 @@ a:focus-visible,button:focus-visible{outline-offset:3px}
 
 /* All region pictograms are cropped views of the body SVG. */
 
-/* Result layout QA 2026-10-23: no overlapping text, explicit fatigue arrow, legible 6 axes.
+/* Result layout: no overlapping text, explicit fatigue arrow, legible 6 axes.
    Scoped to the mobile result only; scientific values and SVG geometry unchanged. */
 
 @media(max-width:800px){
