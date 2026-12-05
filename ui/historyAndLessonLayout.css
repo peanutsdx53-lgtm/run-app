@@ -62,13 +62,13 @@
 .gps-history-tools-content label{display:grid;gap:8px}
 .gps-history-tools-content label input{min-width:0;width:100%;font-size:.8rem}
 .gps-history-tools-content [role="alert"],.gps-history-origin-warning{color:#ffddaa!important}
-@media(max-width:470px){
+@media (max-width:800px), print{@media(max-width:470px){
  .gps-history-disclosure>summary{padding:15px 14px;gap:8px}
  .gps-history-heading{flex:1 1 165px;font-size:.96rem}
  .gps-history-content{padding:12px;gap:10px}
  .gps-history-tools-content{padding:0 9px 10px}
  .gps-history-tools>summary{padding:12px}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-history-disclosure>summary{padding:15px 14px;gap:8px}.gps-history-heading{flex:1 1 165px;font-size:.96rem}.gps-history-content{padding:12px;gap:10px}.gps-history-tools-content{padding:0 9px 10px}.gps-history-tools>summary{padding:12px}}}
 @media(prefers-reduced-motion:reduce){
  .gps-history-chevron{transition:none}
 }

@@ -78,7 +78,7 @@ export function fitTextareas(root){
  const page=root?.querySelector?.('[data-cx-page]')||root;
  if(!page)return;
  for(const field of page.querySelectorAll('#cx-bodyObservation,#cx-memo')){
-  const max=window.matchMedia('(max-width:800px)').matches?210:240;
+  const max=((document.querySelector('.main-frame')?.clientWidth||window.innerWidth)<=800)?210:240;
   field.style.height='auto';
   const desired=Math.max(96,field.scrollHeight);
   field.style.height=Math.min(max,desired)+'px';

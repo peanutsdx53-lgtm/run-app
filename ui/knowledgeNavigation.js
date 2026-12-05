@@ -10,10 +10,10 @@ export function regionKnowledge(bodyId){
  const lesson=lessonLinks('reference-reading',region,enabledLessons)[0]?.id;
  return lesson?{region,lesson}:null;
 }
-export const activityLesson='#/learning?lesson=activity-types';
+export const activityLesson='#/learning?lesson=activity-types&context=1';
 export function referenceKnowledge(ref,bodyId,kind){
  const k=regionKnowledge(bodyId);if(!k)return null;
- if(kind==='measure')return {href:'#/learning?lesson='+k.lesson,region:null};
+ if(kind==='measure')return {href:'#/learning?lesson='+k.lesson+'&context=1',region:null};
  if(kind==='reference'||kind==='body')return {href:inquiryHref(ref,kind==='reference'?'reference-reading':'body-movement'),region:k.region};
  return null;
 }

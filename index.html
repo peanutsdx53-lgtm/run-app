@@ -1,9 +1,22 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-app-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#061725">
+  <script id="rl-boot-theme">
+    // Read only; settingsExperience remains the authoritative persisted setting.
+    // Keep this early, before the stylesheets, to avoid a dark flash on restart.
+    (function(){
+      let theme="dark";
+      try{
+        const v=JSON.parse(localStorage.getItem("running-app-v2-display-preferences-v1")||"null");
+        if(v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).every(k=>["textSize","motion","language","theme"].includes(k))&&["standard","large"].includes(v.textSize)&&["system","reduce"].includes(v.motion)&&(!Object.hasOwn(v,"language")||["ja","en"].includes(v.language))&&v.theme==="light")theme="light";
+      }catch{}
+      document.documentElement.setAttribute("data-app-theme",theme);
+      document.querySelector('meta[name="theme-color"]').content=theme==="light"?"#f7f8f4":"#061725";
+    })();
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="走行記録">
@@ -12,33 +25,34 @@
   <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png">
   <meta name="description" content="走行記録を振り返り、自分のペースで探究する">
   <title>走行記録と振り返り</title>
-  <link rel="stylesheet" href="./styles.css?v=20261202.2.39">
-  <link rel="stylesheet" href="./ui/homeExperience.css?v=20261203.11">
-  <link rel="stylesheet" href="./ui/recordExperience.css?v=20261203.11">
-  <link rel="stylesheet" href="./ui/gaitExperience.css?v=20261202.2.06">
-  <link rel="stylesheet" href="./ui/environmentExperience.css?v=20261202.2.22">
-  <link rel="stylesheet" href="./ui/bodyContextExperience.css?v=20261202.2.30">
-  <link rel="stylesheet" href="./ui/recordReviewExperience.css?v=20261202.2.30">
-  <link rel="stylesheet" href="./ui/rofExperience.css?v=20261202.2.21">
-  <link rel="stylesheet" href="./ui/measurementExperience.css?v=20261202.2">
-  <link rel="stylesheet" href="./ui/saveReviewShared.css?v=20261202.2.12">
-  <link rel="stylesheet" href="./ui/gpsDynamicResult.css?v=20261202.2.32">
-  <link rel="stylesheet" href="./ui/settingsExperience.css?v=20261202.2.30">
-  <link rel="stylesheet" href="./ui/dataManagement.css?v=20261202.2.11">
-  <link rel="stylesheet" href="./ui/firstUseExperience.css?v=20261203.11">
-  <link rel="stylesheet" href="./ui/explorationContentView.css?v=20261203.11">
-  <link rel="stylesheet" href="./ui/learningContentView.css?v=20261203.11">
-  <link rel="stylesheet" href="./ui/conditionJourney.css?v=20261202.2.25">
-  <link rel="stylesheet" href="./ui/consultationExperience.css?v=20261202.2.30">
-  <link rel="stylesheet" href="./ui/unifiedLearningShell.css?v=20261202.2.18">
-  <link rel="stylesheet" href="./ui/screenHelpAndCards.css?v=20261202.2.07">
-  <link rel="stylesheet" href="./ui/historyAndLessonLayout.css?v=20261202.2.08">
-  <link rel="stylesheet" href="./ui/screenTypographyAndActions.css?v=20261203.11">
-  <link rel="stylesheet" href="./ui/screenHelpUnified.css?v=20261203.11">
-  <link rel="stylesheet" href="./ui/buttonContrastSystem.css?v=20261202.2">
-  <link rel="stylesheet" href="./ui/recordReturnActions.css?v=20261202.2.22">
-  <link rel="stylesheet" href="./ui/responsiveFeatureLayout.css?v=20261202.2.30">
-  <link rel="stylesheet" href="./ui/mobileInputFocus.css?v=20261202.2.01">
+  <link rel="stylesheet" href="./styles.css?v=20261205.review1">
+  <link rel="stylesheet" href="./ui/homeExperience.css?v=20261205.review1">
+  <link rel="stylesheet" href="./ui/recordExperience.css?v=20261205.review1">
+  <link rel="stylesheet" href="./ui/gaitExperience.css?v=20261205.layout1">
+  <link rel="stylesheet" href="./ui/environmentExperience.css?v=20261205.review3">
+  <link rel="stylesheet" href="./ui/bodyContextExperience.css?v=20261205.review1">
+  <link rel="stylesheet" href="./ui/recordReviewExperience.css?v=20261205.review3">
+  <link rel="stylesheet" href="./ui/rofExperience.css?v=20261205.review1">
+  <link rel="stylesheet" href="./ui/measurementExperience.css?v=20261205.review1">
+  <link rel="stylesheet" href="./ui/saveReviewShared.css?v=20261205.layout1">
+  <link rel="stylesheet" href="./ui/gpsDynamicResult.css?v=20261205.review1">
+  <link rel="stylesheet" href="./ui/settingsExperience.css?v=20261205.review1">
+  <link rel="stylesheet" href="./ui/dataManagement.css?v=20261205.review1">
+  <link rel="stylesheet" href="./ui/firstUseExperience.css?v=20261205.review1">
+  <link rel="stylesheet" href="./ui/explorationContentView.css?v=20261205.review2">
+  <link rel="stylesheet" href="./ui/learningContentView.css?v=20261205.review1">
+  <link rel="stylesheet" href="./ui/conditionJourney.css?v=20261205.review1">
+  <link rel="stylesheet" href="./ui/consultationExperience.css?v=20261205.review1">
+  <link rel="stylesheet" href="./ui/unifiedLearningShell.css?v=20261205.review1">
+  <link rel="stylesheet" href="./ui/screenHelpAndCards.css?v=20261205.layout1">
+  <link rel="stylesheet" href="./ui/historyAndLessonLayout.css?v=20261205.layout1">
+  <link rel="stylesheet" href="./ui/screenTypographyAndActions.css?v=20261205.review3">
+  <link rel="stylesheet" href="./ui/screenHelpUnified.css?v=20261205.review1">
+  <link rel="stylesheet" href="./ui/buttonContrastSystem.css?v=20261205.review3">
+  <link rel="stylesheet" href="./ui/recordReturnActions.css?v=20261205.layout1">
+  <link rel="stylesheet" href="./ui/responsiveFeatureLayout.css?v=20261205.layout1">
+  <link rel="stylesheet" href="./ui/mobileInputFocus.css?v=20261205.layout1">
+  <link rel="stylesheet" href="./ui/desktopContentLayout.css?v=20261205.review4">
 
   <style>
     .boot-screen{box-sizing:border-box;min-height:100vh;min-height:100dvh;padding:32px 20px calc(32px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;text-align:center;background:radial-gradient(ellipse at 50% 32%,#103951 0%,#061b2a 57%,#061725 100%);color:#f0fbfd;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif}
@@ -51,6 +65,15 @@
     .boot-help{max-width:350px;margin:0;color:#c8dfe5;font-size:.81rem;line-height:1.8}
     .boot-retry{border:1px solid #7be5e3;border-radius:12px;background:#72dfe3;color:#052234;padding:11px 21px;min-height:44px;font:750 .9rem system-ui,-apple-system,sans-serif;cursor:pointer}
     .boot-retry:focus-visible{outline:3px solid white;outline-offset:3px}
+    :root[data-app-theme="light"] .boot-screen{background:var(--rl-theme-canvas,#f7f8f4);color:var(--rl-theme-text,#17333b);color-scheme:light}
+    :root[data-app-theme="light"] .boot-emblem{background:var(--rl-theme-subsurface,#e8f2ec);color:var(--rl-theme-action,#14675e);border-color:var(--rl-theme-control-border,#617f73);box-shadow:none}
+    :root[data-app-theme="light"] .boot-name{color:var(--rl-theme-text,#17333b)}
+    :root[data-app-theme="light"] :is(.boot-description,.boot-help){color:var(--rl-theme-muted,#4c676b)}
+    :root[data-app-theme="light"] .boot-dots span{background:var(--rl-theme-action,#14675e);animation-name:boot-light-pulse}
+    @keyframes boot-light-pulse{from{opacity:.75}to{opacity:1}}
+    :root[data-app-theme="light"] .boot-retry{background:var(--rl-theme-action,#14675e);border-color:var(--rl-theme-action,#14675e);color:var(--rl-theme-on-action,#fff)}
+    :root[data-app-theme="light"] .boot-retry:focus-visible{outline-color:var(--rl-theme-focus,#14675e)}
+    @media(prefers-reduced-motion:reduce){:root[data-app-theme="light"] .boot-dots span{animation:none;background:var(--rl-theme-action,#14675e)}}
     .boot-screen [hidden]{display:none!important}
     .boot-screen[data-state="failed"] .boot-dots{display:none}
     @keyframes boot-pulse{from{background:#2c6273;opacity:.6}to{background:#73e2e1;opacity:1}}
@@ -88,7 +111,7 @@
       },true);
     })();
   </script>
-  <script type="module" src="./app.js?v=20261203.11"></script>
-  <script type="module" src="./pwa.js?v=20261203.11"></script>
+  <script type="module" src="./app.js?v=20261205.relationA1"></script>
+  <script type="module" src="./pwa.js?v=20261205.34"></script>
 </body>
 </html>

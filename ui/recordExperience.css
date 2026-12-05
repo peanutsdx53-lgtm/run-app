@@ -12,7 +12,7 @@
 .record-v3{color:#f0fafc;width:100%;min-width:0;max-width:1200px;margin:0 auto;padding:4px 4px 25px;--rv-line:#457183}
 .record-v3 *{box-sizing:border-box}
 .record-v3 .rv-head{display:flex;align-items:center;gap:12px;padding:3px 0 20px}
-.record-v3 h1{color:#f7fcfe;font-size:clamp(1.38rem,2.2vw,1.72rem);font-weight:880;letter-spacing:.005em}
+.record-v3 h1{color:#f7fcfe;font-size:clamp(1.38rem,calc(2.2 * var(--content-unit, 1vw)),1.72rem);font-weight:880;letter-spacing:.005em}
 .record-v3 h2{color:#f0f9fc;font-size:1rem;font-weight:840}
 .record-v3 .rv-back{width:40px;height:40px;border:1px solid #5c8492;background:#1b4152;border-radius:11px;display:grid;place-items:center;font-size:1.75rem;color:#ebfcff;flex-shrink:0;text-decoration:none}
 .record-v3 .rv-panel{position:relative;isolation:isolate;overflow:hidden;padding:20px;border-radius:19px;border:1px solid var(--rv-line);background:radial-gradient(ellipse at 93% -15%,#216f8045,transparent 55%),linear-gradient(125deg,#163b4e,#0f2a3a);box-shadow:0 12px 25px #0004,inset 0 1px #ffffff0d;min-width:0}
@@ -35,7 +35,7 @@
 .record-v3 .rv-date{margin-top:18px}
 .record-v3 .rv-numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:18px}
 .record-v3 .rv-unit-input{display:flex;align-items:center;min-width:0;gap:5px;min-height:61px;background:#082a3b;border:1px solid #6695a3;border-radius:12px;padding:5px 11px}
-.record-v3 .rv-unit-input input{width:100%;min-width:0;padding:4px 0;border:0;background:transparent;color:#fff;font-size:clamp(1.35rem,3vw,1.85rem);font-weight:850;font-variant-numeric:tabular-nums;outline:none}
+.record-v3 .rv-unit-input input{width:100%;min-width:0;padding:4px 0;border:0;background:transparent;color:#fff;font-size:clamp(1.35rem,calc(3 * var(--content-unit, 1vw)),1.85rem);font-weight:850;font-variant-numeric:tabular-nums;outline:none}
 .record-v3 .rv-unit-input input::-webkit-inner-spin-button{-webkit-appearance:none}
 .record-v3 .rv-unit-input em{font-size:.77rem;font-style:normal;color:#bfdae4;white-space:nowrap;flex-shrink:0}
 .record-v3 .rv-derived:not([hidden]){display:flex;flex-wrap:wrap;gap:4px 12px;min-width:0;overflow-wrap:anywhere}
@@ -120,15 +120,15 @@
 .record-v3 .rv-aux-wrap{max-width:870px;margin:0 auto}
 .record-v3 .rv-aux-wrap>.rv-panel{margin-bottom:13px}
 .record-v3 .rv-aux-wrap .record-extra-section{background:#f8fcff;border-radius:12px;margin-bottom:9px}
-@media(min-width:801px){
+@media (max-width:800px), print{@media(min-width:801px){
  .app-shell:has(.record-v3){grid-template-columns:96px minmax(0,1fr)}
  .app-shell:has(.record-v3) .sidebar{padding:20px 8px}
  .app-shell:has(.record-v3) .side-link{display:flex;flex-direction:column;gap:5px;text-align:center;padding:11px 2px;border-radius:12px;font-size:.72rem;justify-content:center}
  .app-shell:has(.record-v3) .side-link .nav-icon{width:auto}
  .record-v3 .rv-course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .record-v3 .rv-course-grid .rv-course-summary{grid-column:2}
-}
-@media(max-width:800px){
+}}@media screen and (min-width:801px){@media (min-width:801px){.app-shell:has(.record-v3){grid-template-columns:96px minmax(0,1fr)}.app-shell:has(.record-v3) .sidebar{padding:20px 8px}.app-shell:has(.record-v3) .side-link{display:flex;flex-direction:column;gap:5px;text-align:center;padding:11px 2px;border-radius:12px;font-size:.72rem;justify-content:center}.app-shell:has(.record-v3) .side-link .nav-icon{width:auto}}}
+@media (max-width:800px), print{@media(max-width:800px){
  .app-shell:has(.record-v3) .main-content{padding:14px 13px calc(92px + env(safe-area-inset-bottom))}
  .record-v3{padding:0 0 16px}
  .record-v3 .rv-head{padding:6px 0 17px}
@@ -136,8 +136,8 @@
  .record-v3 .rv-manual-grid,.record-v3 .rv-course-grid{grid-template-columns:minmax(0,1fr);gap:12px}
  .record-v3 .rv-unit-input input{font-size:1.45rem}
  .record-v3 .rv-method-card{min-height:151px}
-}
-@media(max-width:355px){
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.app-shell:has(.record-v3) .main-content{padding:14px 13px calc(92px + env(safe-area-inset-bottom))}.record-v3{padding:0 0 16px}.record-v3 .rv-head{padding:6px 0 17px}.record-v3 .rv-panel{padding:16px;border-radius:17px}.record-v3 .rv-manual-grid,.record-v3 .rv-course-grid{grid-template-columns:minmax(0,1fr);gap:12px}.record-v3 .rv-unit-input input{font-size:1.45rem}.record-v3 .rv-method-card{min-height:151px}}}
+@media (max-width:800px), print{@media(max-width:355px){
  .record-v3 .rv-panel{padding:13px}
  .record-v3 .rv-slopes{gap:5px}
  .record-v3 .rv-slope-tile{padding:12px 1px}
@@ -146,10 +146,10 @@
  .record-v3 .rv-surfaces{gap:6px}
  .record-v3 .rv-surface-tile{padding:7px 6px;font-size:.69rem}
  .record-v3 .rv-choice{font-size:.73rem}
-}
+}}
 @media(prefers-reduced-motion:reduce){.record-v3 *{transition-duration:.001ms!important}}
 
-@media(min-width:801px){.record-v3 .rv-phone-only{display:none}}
+@media (max-width:800px), print{@media(min-width:801px){.record-v3 .rv-phone-only{display:none}}}
 
 /* Compact, legible date and input controls for recording screens. */
 .record-v3 .rv-date{
@@ -186,10 +186,10 @@
   line-height:1.4;
 }
 .record-v3 .rv-link-content strong{font-size:.91rem}
-@media(max-width:355px){
+@media (max-width:800px), print{@media(max-width:355px){
   .record-v3 .rv-date{grid-template-columns:40px minmax(0,1fr);column-gap:9px}
   .record-v3 .rv-date>input{padding:9px 8px;font-size:1rem}
-}
+}}
 
 /* Unified date control used by manual records and the condition dialog.
    Its text and calendar indicator are our own layout, while the transparent
@@ -271,7 +271,7 @@
  outline-offset:2px;
  border-color:#6ce6e4;
 }
-@media(max-width:355px){
+@media (max-width:800px), print{@media(max-width:355px){
  #app .record-v3 .rv-date,#app .hx-dialog form label.hx-date-row{
   grid-template-columns:40px minmax(0,1fr);
   gap:8px;
@@ -281,7 +281,7 @@
   padding:0 9px;
  }
  #app .rl-date-value{font-size:16px}
-}
+}}
 
 /* One course editor for the Home shortcut and recording details. */
 .record-v3.rv-course{min-width:0;width:100%}
@@ -299,14 +299,14 @@
 .record-v3 .rv-preset-actions button:last-child,.record-v3 .rv-course-confirm button:first-of-type{background:#48313b;border-color:#af7786}
 .record-v3 .rv-course-confirm{flex:1 0 100%;padding:10px;border:1px solid #aa8590;border-radius:10px;background:#4a303c49;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .record-v3 .rv-course-confirm p{flex:1 0 100%;line-height:1.65;margin:0;font-size:.81rem;color:#fff0ef;overflow-wrap:anywhere}
-@media(max-width:420px){.record-v3 .rv-course-save-actions button{width:100%}.record-v3 .rv-preset-actions{width:100%}.record-v3 .rv-preset-actions button{flex:1}}
+@media (max-width:800px), print{@media(max-width:420px){.record-v3 .rv-course-save-actions button{width:100%}.record-v3 .rv-preset-actions{width:100%}.record-v3 .rv-preset-actions button{flex:1}}}
 
 /* Responsive record layout: single reading direction on phone and desktop. */
 .record-v3.rv-course{max-width:870px;margin-inline:auto;padding-bottom:64px}
 .record-v3.rv-course .rv-course-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:17px}
 .record-v3.rv-course .rv-course-grid .rv-course-summary{grid-column:auto}
 
-.record-v3.rv-course .rv-panel{padding:clamp(17px,2.8vw,27px);border-radius:19px}
+.record-v3.rv-course .rv-panel{padding:clamp(17px,calc(2.8 * var(--content-unit, 1vw)),27px);border-radius:19px}
 .record-v3.rv-course .rv-course-step{min-width:0}
 .record-v3.rv-course .rv-section-title{justify-content:flex-start;gap:12px;margin-bottom:17px;font-size:1.03rem;line-height:1.45}
 .record-v3.rv-course .rv-section-title small{margin-left:auto;white-space:nowrap}
@@ -319,9 +319,9 @@
 .record-v3.rv-course .rv-course-save-actions button:first-child{background:#174d60;border-color:#65b9c3}
 
 .record-v3.rv-course :is(.rv-preset-item,.rv-panel,.rv-section-title,.rv-summary-line)>*{min-width:0}
-@media(min-width:801px){.record-v3.rv-course .rv-course-grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:800px){.record-v3.rv-course{padding-bottom:22px}.record-v3.rv-course .rv-course-grid{gap:12px}.record-v3.rv-course .rv-panel{padding:17px}.record-v3.rv-course .rv-step-index{flex-basis:34px;height:32px}}
-@media(max-width:355px){.record-v3.rv-course .rv-panel{padding:14px}.record-v3.rv-course .rv-section-title{gap:8px;font-size:.94rem}}
+@media (max-width:800px), print{@media(min-width:801px){.record-v3.rv-course .rv-course-grid{grid-template-columns:minmax(0,1fr)}}}
+@media (max-width:800px), print{@media(max-width:800px){.record-v3.rv-course{padding-bottom:22px}.record-v3.rv-course .rv-course-grid{gap:12px}.record-v3.rv-course .rv-panel{padding:17px}.record-v3.rv-course .rv-step-index{flex-basis:34px;height:32px}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.record-v3.rv-course{padding-bottom:22px}.record-v3.rv-course .rv-course-grid{gap:12px}.record-v3.rv-course .rv-panel{padding:17px}.record-v3.rv-course .rv-step-index{flex-basis:34px;height:32px}}}
+@media (max-width:800px), print{@media(max-width:355px){.record-v3.rv-course .rv-panel{padding:14px}.record-v3.rv-course .rv-section-title{gap:8px;font-size:.94rem}}}
 
 /* Compact desktop layout uses the shared course controls. */
 .record-v3.rv-proposed-desk{max-width:980px;margin-inline:auto; padding-bottom:55px}
@@ -374,7 +374,7 @@
 .record-v3.rv-proposed-desk .rv-course-save-actions{flex:1;display:flex;gap:9px;margin:0;min-width:0}
 .record-v3.rv-proposed-desk .rv-course-save-actions button{flex:1;min-height:47px;padding:6px 10px;font-size:.78rem;line-height:1.35}
 
-@media (max-width:800px){
+@media (max-width:800px), print{@media (max-width:800px){
  .record-v3.rv-proposed-desk{max-width:100%;padding-bottom:20px}
  .record-v3.rv-proposed-desk .rv-flow-rail{font-size:.67rem;gap:7px;margin:0 0 9px}
  .record-v3.rv-proposed-desk .rv-flow-rail i{max-width:29px}
@@ -388,17 +388,17 @@
  .record-v3.rv-proposed-desk .rv-course-summary .rv-summary-line{min-height:auto;display:flex;justify-content:space-between;align-items:center;padding:8px 10px}
  .record-v3.rv-proposed-desk .rv-summary-actions{display:grid;gap:10px}
  .record-v3.rv-proposed-desk .rv-course-save-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}
-}
-@media(min-width:801px) and (max-width:980px){
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.record-v3.rv-proposed-desk{max-width:100%;padding-bottom:20px}.record-v3.rv-proposed-desk .rv-flow-rail{font-size:.67rem;gap:7px;margin:0 0 9px}.record-v3.rv-proposed-desk .rv-flow-rail i{max-width:29px}.record-v3.rv-proposed-desk .rv-course-flow > .rv-panel{padding:16px}.record-v3.rv-proposed-desk .rv-course-name-inline{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;padding-top:13px}.record-v3.rv-proposed-desk .rv-course-name-inline p{margin:0}.record-v3.rv-proposed-desk .rv-condition-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.record-v3.rv-proposed-desk .rv-condition-pair > .rv-panel{padding:0 0 13px;border:0;border-bottom:1px solid #366879}.record-v3.rv-proposed-desk .rv-condition-pair > .rv-step-surface{padding:0;border:0}.record-v3.rv-proposed-desk .rv-course-summary .rv-summary-facts{grid-template-columns:minmax(0,1fr);gap:6px}.record-v3.rv-proposed-desk .rv-course-summary .rv-summary-line{min-height:auto;display:flex;justify-content:space-between;align-items:center;padding:8px 10px}.record-v3.rv-proposed-desk .rv-summary-actions{display:grid;gap:10px}.record-v3.rv-proposed-desk .rv-course-save-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}}}
+@media (max-width:800px), print{@media(min-width:801px) and (max-width:980px){
  .record-v3.rv-proposed-desk .rv-condition-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .record-v3.rv-proposed-desk .rv-course-flow > .rv-panel{padding:19px}
  .record-v3.rv-proposed-desk .rv-condition-pair > .rv-panel{padding-right:12px}
  .record-v3.rv-proposed-desk .rv-condition-pair > .rv-step-surface{padding-right:0;padding-left:13px}
-}
+}}
 
 .record-v3.rv-proposed-desk .rv-condition-pair .rv-choice{font-size:.80rem}
 .record-v3.rv-proposed-desk .rv-condition-pair .rv-surface-tile{font-size:.79rem}
-@media(max-width:800px){.record-v3.rv-proposed-desk .rv-block-label{align-items:flex-start;flex-direction:column;gap:3px}}
+@media (max-width:800px), print{@media(max-width:800px){.record-v3.rv-proposed-desk .rv-block-label{align-items:flex-start;flex-direction:column;gap:3px}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.record-v3.rv-proposed-desk .rv-block-label{align-items:flex-start;flex-direction:column;gap:3px}}}
 
 /* Two outcome states and compact desktop step rail. */
 .record-v3.rv-proposed-desk .rv-flow-rail{
@@ -439,7 +439,7 @@
 .record-v3.rv-proposed-desk .rv-course-select-strip{padding:12px 14px}
 .record-v3.rv-proposed-desk .rv-preset-item{border-color:#4c7b89}
 
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .record-v3.rv-proposed-desk .rv-flow-rail{gap:5px;margin-bottom:12px}
  .record-v3.rv-proposed-desk .rv-flow-rail >span{padding:7px 5px;gap:4px;font-size:.66rem;justify-content:center;text-align:center;border-radius:8px}
  .record-v3.rv-proposed-desk .rv-flow-rail >span small{display:none}
@@ -447,17 +447,17 @@
  .record-v3.rv-proposed-desk .rv-course-summary .rv-summary-actions{grid-template-columns:minmax(0,1fr);gap:9px}
  .record-v3.rv-proposed-desk .rv-commit-group{padding:11px}
  .record-v3.rv-proposed-desk .rv-course-save-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:355px){
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.record-v3.rv-proposed-desk .rv-flow-rail{gap:5px;margin-bottom:12px}.record-v3.rv-proposed-desk .rv-flow-rail >span{padding:7px 5px;gap:4px;font-size:.66rem;justify-content:center;text-align:center;border-radius:8px}.record-v3.rv-proposed-desk .rv-flow-rail >span small{display:none}.record-v3.rv-proposed-desk .rv-flow-rail b{width:18px;height:18px;font-size:.64rem}.record-v3.rv-proposed-desk .rv-course-summary .rv-summary-actions{grid-template-columns:minmax(0,1fr);gap:9px}.record-v3.rv-proposed-desk .rv-commit-group{padding:11px}.record-v3.rv-proposed-desk .rv-course-save-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}}
+@media (max-width:800px), print{@media(max-width:355px){
  .record-v3.rv-proposed-desk .rv-flow-rail >span{font-size:.59rem}
  .record-v3.rv-proposed-desk .rv-flow-rail b{width:15px;height:15px;font-size:.58rem}
  .record-v3.rv-proposed-desk .rv-commit-group .rv-course-save-actions button{flex-basis:100%}
-}
+}}
 /* Keep long explanatory labels inside compact cards on 320px phones. */
-@media(max-width:355px){
+@media (max-width:800px), print{@media(max-width:355px){
  .record-v3.rv-proposed-desk .rv-block-heading{flex-wrap:wrap;gap:6px 9px}
  .record-v3.rv-proposed-desk .rv-block-heading small{flex:1 1 100%;margin:0;min-width:0;overflow-wrap:anywhere}
-}
+}}
 
 /* Explicit activity selection next to manual distance/time: the numerical
  * reference is conditional on user-classified gait, never inferred from pace. */
@@ -466,10 +466,10 @@
 .record-v3 .rv-gait-entry-title strong{font-size:14px;color:#edfcff}
 .record-v3 .rv-gait-entry-title small{font-size:11px;color:#b4d2db}
 .record-v3 .rv-gait-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.record-v3 .rv-gait-options button{min-width:0;min-height:45px;padding:7px 3px;background:#082535;border:1px solid #457589;border-radius:9px;color:#d3edf3;font-size:clamp(11px,1.65vw,13px);font-weight:750}
+.record-v3 .rv-gait-options button{min-width:0;min-height:45px;padding:7px 3px;background:#082535;border:1px solid #457589;border-radius:9px;color:#d3edf3;font-size:clamp(11px,calc(1.65 * var(--content-unit, 1vw)),13px);font-weight:750}
 .record-v3 .rv-gait-options button[aria-pressed="true"]{color:#fff;border-color:#43e4d8;background:linear-gradient(110deg,#14829a,#129eaa)}
 .record-v3 .rv-gait-options button:focus-visible{outline:2px solid #a9f9ed;outline-offset:3px}
-@media(max-width:375px){.record-v3 .rv-gait-entry{padding:10px 8px}.record-v3 .rv-gait-options{gap:4px}.record-v3 .rv-gait-options button{font-size:11px}}
+@media (max-width:800px), print{@media(max-width:375px){.record-v3 .rv-gait-entry{padding:10px 8px}.record-v3 .rv-gait-options{gap:4px}.record-v3 .rv-gait-options button{font-size:11px}}}
 
 /* Show required status beside Basic information, parallel to Optional on Added information. */
 .record-v3 .rv-section-title .rv-required-heading{color:#ffdfae;font-weight:750}
@@ -482,7 +482,7 @@
 .record-v3.rv-course .rv-course-name-inline .rv-field>span{flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0}
 .record-v3.rv-course .rv-course-name-inline .rv-field>span>small{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .record-v3 .rv-gait-entry-title strong{display:flex;align-items:center;gap:7px}
-@media(max-width:800px){.record-v3 .rv-required-progress{font-size:11px}.record-v3 .rv-gait-entry{margin-top:13px}}
+@media (max-width:800px), print{@media(max-width:800px){.record-v3 .rv-required-progress{font-size:11px}.record-v3 .rv-gait-entry{margin-top:13px}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.record-v3 .rv-required-progress{font-size:11px}.record-v3 .rv-gait-entry{margin-top:13px}}}
 
 /* copy density and same-card actions for an already selected course.
  * Record application and preset persistence are independent, not a 1→2 process. */
@@ -507,13 +507,13 @@
  min-width:0;min-height:47px;padding:8px;font-size:.78rem;
 }
 .record-v3.rv-proposed-desk .rv-commit-label{font-size:.82rem;line-height:1.45}
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .record-v3.rv-proposed-desk .rv-inline-preset-tools{grid-template-columns:minmax(0,1fr);gap:10px}
-}
-@media(max-width:355px){
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.record-v3.rv-proposed-desk .rv-inline-preset-tools{grid-template-columns:minmax(0,1fr);gap:10px}}}
+@media (max-width:800px), print{@media(max-width:355px){
  .record-v3.rv-proposed-desk .rv-inline-preset-tools{padding:11px}
  .record-v3.rv-proposed-desk .rv-inline-preset-tools .rv-course-save-actions{grid-template-columns:minmax(0,1fr)}
-}
+}}
 
 /* Course deletion: the two explicit delete decisions stay side-by-side inside the parent. */
 .record-v3.rv-course .rv-course-confirm{
@@ -523,17 +523,17 @@
 .record-v3.rv-course .rv-course-confirm p{grid-column:1/-1;min-width:0;flex:none}
 .record-v3.rv-course .rv-course-confirm button{
  display:block;min-width:0;max-width:100%;width:100%;min-height:44px;
- padding:8px 4px;font-size:clamp(11px,1.5vw,14px);
+ padding:8px 4px;font-size:clamp(11px,calc(1.5 * var(--content-unit, 1vw)),14px);
  white-space:normal;overflow-wrap:anywhere;
 }
 
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .record-v3.rv-course .rv-course-confirm{gap:7px;padding:8px}
- .record-v3.rv-course .rv-course-confirm button{font-size:clamp(11px,3.2vw,14px)}
-}
-@media(max-width:355px){
+ .record-v3.rv-course .rv-course-confirm button{font-size:clamp(11px,calc(3.2 * var(--content-unit, 1vw)),14px)}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.record-v3.rv-course .rv-course-confirm{gap:7px;padding:8px}.record-v3.rv-course .rv-course-confirm button{font-size:clamp(11px,calc(3.2 * var(--content-unit, 1vw)),14px)}}}
+@media (max-width:800px), print{@media(max-width:355px){
  .record-v3.rv-course .rv-course-confirm button{padding:7px 2px;font-size:11px}
-}
+}}
 
 /* Multi-surface view shares the slope editor's focused numeric/slider workflow. */
 .record-v3.rv-course .rv-surface-tile b{
@@ -567,12 +567,12 @@
 }
 .record-v3.rv-course .rv-surface-fine{margin-top:12px;min-width:0}
 .record-v3.rv-course .rv-surface-fine .rv-fine-top{flex-wrap:wrap}
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .record-v3.rv-course .rv-surface-pick{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:355px){
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.record-v3.rv-course .rv-surface-pick{grid-template-columns:repeat(2,minmax(0,1fr))}}}
+@media (max-width:800px), print{@media(max-width:355px){
  .record-v3.rv-course .rv-surface-pick{grid-template-columns:minmax(0,1fr)}
-}
+}}
 
 /* use the same recognizable SVGs for optional sections in entry/review. */
 .record-v3 .rv-link-icon svg{
@@ -585,11 +585,11 @@
 .record-v3 .rv-method-unavailable{flex:none;color:#a9c4d2;border:1px solid #587483;border-radius:8px;padding:6px 8px;font-size:.76rem;font-weight:780}
 
 /* Section mode needs the entire editor width on desktop. Keep the compact dual-column editor for non-section slopes. */
-@media(min-width:801px){
+@media (max-width:800px), print{@media(min-width:801px){
  .record-v3.rv-proposed-desk .rv-condition-pair:has(.rv-section-rows){grid-template-columns:minmax(0,1fr);gap:14px}
  .record-v3.rv-proposed-desk .rv-condition-pair:has(.rv-section-rows)>.rv-step-slope{padding:0}
  .record-v3.rv-proposed-desk .rv-condition-pair:has(.rv-section-rows)>.rv-step-surface{border-left:0;border-top:1px solid #366879;padding:14px 0 0}
-}
+}}
 
 /* five variable-length segments stay scannable without altering input rules. */
 .record-v3.rv-course .rv-section-progress{border:1px solid #547f91;border-radius:10px;background:#0b3344;padding:10px 12px;color:#e6f7fa;font-size:.85rem;line-height:1.6;font-variant-numeric:tabular-nums;margin:3px 0 12px;overflow-wrap:anywhere}
@@ -601,23 +601,23 @@
 .record-v3.rv-course .rv-section-row-head button{min-height:44px;min-width:66px;font-size:.85rem;flex:none}
 .record-v3.rv-course .rv-section-fields{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .record-v3.rv-course .rv-section-fields label{font-size:.85rem;line-height:1.45;min-width:0}
-@media(max-width:800px){.record-v3.rv-course .rv-section-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.record-v3.rv-course .rv-section-row{padding:11px}.record-v3.rv-course .rv-section-progress{font-size:.84rem}}
-@media(max-width:355px){.record-v3.rv-course .rv-section-fields{gap:8px}.record-v3.rv-course .rv-section-fields input,.record-v3.rv-course .rv-section-fields select{padding:9px 7px}}
+@media (max-width:800px), print{@media(max-width:800px){.record-v3.rv-course .rv-section-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.record-v3.rv-course .rv-section-row{padding:11px}.record-v3.rv-course .rv-section-progress{font-size:.84rem}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.record-v3.rv-course .rv-section-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.record-v3.rv-course .rv-section-row{padding:11px}.record-v3.rv-course .rv-section-progress{font-size:.84rem}}}
+@media (max-width:800px), print{@media(max-width:355px){.record-v3.rv-course .rv-section-fields{gap:8px}.record-v3.rv-course .rv-section-fields input,.record-v3.rv-course .rv-section-fields select{padding:9px 7px}}}
 
 /* Maintain readable labels at narrow widths.
    Enlarge navigation and explanatory copy without changing controls or values. */
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .record-v3.rv-proposed-desk .rv-flow-rail>span{font-size:13px;line-height:1.45;min-height:44px}
  .record-v3.rv-proposed-desk .rv-condition-pair .rv-hint{font-size:13px;line-height:1.65}
  
  .record-v3.rv-proposed-desk .rv-block-heading small{font-size:12.5px;white-space:normal;text-align:right}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.record-v3.rv-proposed-desk .rv-flow-rail>span{font-size:13px;line-height:1.45;min-height:44px}.record-v3.rv-proposed-desk .rv-condition-pair .rv-hint{font-size:13px;line-height:1.65}.record-v3.rv-proposed-desk .rv-block-heading small{font-size:12.5px;white-space:normal;text-align:right}}}
 
 /* 01/02/03 cards already label the reading order. The tiny repeat rail
    obscured labels on 320-390px phones, so retain it only when there is room. */
-@media(max-width:480px){
+@media (max-width:800px), print{@media(max-width:480px){
   .record-v3.rv-course.rv-proposed-desk .rv-flow-rail{display:none}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.record-v3.rv-course.rv-proposed-desk .rv-flow-rail{display:none}}}
 
 /* Record entry: concise vertical flow, shared visible guidance and accessible controls. */
 .record-v3 .rv-head{justify-content:space-between;gap:11px;padding-bottom:12px}
@@ -626,9 +626,9 @@
 .record-v3 .rv-screen-help summary{list-style:none;display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid #4e9aaa;background:#103e50;color:#c9f7f2;border-radius:11px;cursor:pointer;font-weight:860;font-size:19px;line-height:1}
 .record-v3 .rv-screen-help summary::-webkit-details-marker{display:none}
 .record-v3 .rv-screen-help[open] summary{border-color:#89e7e3;background:#155e6d}
-.record-v3 .rv-screen-help p{position:absolute;right:0;top:calc(100% + 7px);width:min(300px,calc(100vw - 34px));padding:13px 15px;border:1px solid #5c9dab;border-radius:12px;background:#113e50;color:#e1f8fb;box-shadow:0 12px 30px #001525ad;font-size:13px;line-height:1.7;z-index:18}
+.record-v3 .rv-screen-help p{position:absolute;right:0;top:calc(100% + 7px);width:min(300px,calc(calc(100 * var(--content-unit, 1vw)) - 34px));padding:13px 15px;border:1px solid #5c9dab;border-radius:12px;background:#113e50;color:#e1f8fb;box-shadow:0 12px 30px #001525ad;font-size:13px;line-height:1.7;z-index:18}
 .record-v3.rv-manual .rv-manual-grid{gap:12px}
-.record-v3.rv-manual .rv-panel{padding:clamp(14px,1.45vw,18px)}
+.record-v3.rv-manual .rv-panel{padding:clamp(14px,calc(1.45 * var(--content-unit, 1vw)),18px)}
 .record-v3.rv-manual .rv-links{gap:7px}
 .record-v3.rv-manual .rv-link{min-height:61px;padding:9px 12px;gap:10px}
 .record-v3.rv-manual .rv-link-content{gap:3px}
@@ -637,34 +637,34 @@
 .record-v3.rv-manual .rv-bottom-actions .rv-muted{margin-top:9px}
 .record-v3.rv-method .rv-method-cards{gap:11px}
 .record-v3.rv-method .rv-method-card{min-height:135px}
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .record-v3 .rv-head{padding:4px 0 11px}
  .record-v3.rv-manual .rv-link{min-height:62px}
  .record-v3.rv-manual .rv-link-content strong{font-size:.85rem}
  .record-v3.rv-method .rv-method-card{min-height:126px}
-}
-@media(max-width:355px){
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.record-v3 .rv-head{padding:4px 0 11px}.record-v3.rv-manual .rv-link{min-height:62px}.record-v3.rv-manual .rv-link-content strong{font-size:.85rem}.record-v3.rv-method .rv-method-card{min-height:126px}}}
+@media (max-width:800px), print{@media(max-width:355px){
  .record-v3 .rv-head h1{font-size:1.33rem}
  .record-v3.rv-manual .rv-panel{padding:13px 12px}
  .record-v3.rv-manual .rv-link{padding:8px 9px}
-}
+}}
 @media print{.record-v3 .rv-screen-help{display:none}}
 
 /* Mobile readability: do not compress two large numeric inputs into 320px. */
-@media(max-width:355px){
+@media (max-width:800px), print{@media(max-width:355px){
  .record-v3.rv-manual .rv-numbers{grid-template-columns:minmax(0,1fr);gap:10px}
  .record-v3.rv-manual .rv-unit-input{min-height:57px}
-}
+}}
 
 /* occurrence-date labels take natural width; number/unit columns reflow with text zoom. */
 #app .record-v3.rv-manual .rv-date{grid-template-columns:max-content minmax(0,1fr);width:min(100%,320px)}
-@media(max-width:430px){.record-v3.rv-manual .rv-numbers{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}}
+@media (max-width:800px), print{@media(max-width:430px){.record-v3.rv-manual .rv-numbers{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.record-v3.rv-manual .rv-numbers{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}}}
 
 /* Course entry: keep ordered course entry and stable 44px controls. */
 .record-v3.rv-course .rv-head{align-items:center;margin-bottom:9px}
 .record-v3.rv-proposed-desk .rv-flow-rail{margin-bottom:10px;padding:5px 0}
 .record-v3.rv-proposed-desk .rv-course-flow{gap:12px}
-.record-v3.rv-proposed-desk .rv-course-flow>.rv-panel{padding:clamp(15px,1.55vw,21px)}
+.record-v3.rv-proposed-desk .rv-course-flow>.rv-panel{padding:clamp(15px,calc(1.55 * var(--content-unit, 1vw)),21px)}
 .record-v3.rv-proposed-desk .rv-block-heading{margin-bottom:11px}
 .record-v3.rv-proposed-desk .rv-course-select-strip{padding:11px 13px}
 .record-v3.rv-proposed-desk .rv-condition-pair>.rv-panel{min-width:0}
@@ -673,17 +673,17 @@
 .record-v3.rv-proposed-desk .rv-preset-actions button{min-height:44px}
 .record-v3.rv-aux .rv-aux-wrap{max-width:980px}
 .record-v3.rv-aux .rv-head{margin-bottom:9px}
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .record-v3.rv-course .rv-head{margin-bottom:6px}
  .record-v3.rv-proposed-desk .rv-course-flow{gap:10px}
  .record-v3.rv-proposed-desk .rv-course-flow>.rv-panel{padding:14px}
  .record-v3.rv-course .rv-section-title small{white-space:normal;text-align:right}
-}
-@media(max-width:355px){
- .record-v3.rv-course .rv-head h1{font-size:clamp(17px,5.2vw,20px)}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.record-v3.rv-course .rv-head{margin-bottom:6px}.record-v3.rv-proposed-desk .rv-course-flow{gap:10px}.record-v3.rv-proposed-desk .rv-course-flow>.rv-panel{padding:14px}.record-v3.rv-course .rv-section-title small{white-space:normal;text-align:right}}}
+@media (max-width:800px), print{@media(max-width:355px){
+ .record-v3.rv-course .rv-head h1{font-size:clamp(17px,calc(5.2 * var(--content-unit, 1vw)),20px)}
  .record-v3.rv-course .rv-section-title{flex-wrap:wrap}
  .record-v3.rv-proposed-desk .rv-block-heading small{margin-left:0}
-}
+}}
 
 /* Optional editor uses the dark palette. */
 .record-v3.rv-aux .record-extra-section{background:linear-gradient(145deg,#173e50,#0b2c3c);border:1px solid #4a8496;color:#e8f9fb;border-radius:13px}
@@ -704,14 +704,14 @@
 
 /* U-20261115-03: long English choices wrap within their buttons on both PC and phones. */
 html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:normal;overflow-wrap:anywhere;line-height:1.24;min-height:54px;padding:7px 3px}
-@media(max-width:650px){
+@media (max-width:800px), print{@media(max-width:650px){
  html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{font-size:.69rem}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{font-size:.69rem}}}
 
 /* At 320–430px / 200% text: course, ROF-J and optional-entry
  * headers must give the title a full row, above the description and away
  * from the two 44px controls. Do not split or clip English words. */
-@media(max-width:430px){
+@media (max-width:800px), print{@media(max-width:430px){
  .app-shell:has(.record-v3) .main-content{
   grid-template-columns:minmax(0,1fr);
  }
@@ -733,7 +733,7 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
   /* Override the shared !important screen-title rule only at 320px.
    * Cap the long English Course & Conditions heading by available width,
    * keeping whole words and the full 200% root-font scaling path. */
-  font-size:min(1.3rem,10vw)!important;
+  font-size:min(1.3rem,calc(10 * var(--content-unit, 1vw)))!important;
   line-height:1.32;word-break:normal;overflow-wrap:normal;
   max-width:100%;
  }
@@ -743,29 +743,49 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
  .record-v3:is(.rv-aux,.rv4-page) .rv-head h1{
   font-size:1rem!important;
  }
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.app-shell:has(.record-v3) .main-content{
+  grid-template-columns:minmax(0,1fr);
+ }.record-v3:is(.rv-course,.rv-aux,.rv4-page) .rv-head{
+  display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
+  column-gap:7px;row-gap:7px;align-items:start;
+ }.record-v3:is(.rv-course,.rv-aux,.rv4-page) .rv-head>.rv-back{
+  grid-column:1;grid-row:1;justify-self:start;
+ }.record-v3:is(.rv-course,.rv-aux,.rv4-page) .rv-head>.rv-screen-help{
+  grid-column:3;grid-row:1;justify-self:end;margin-left:0;
+ }.record-v3:is(.rv-course,.rv-aux,.rv4-page) .rv-head>div,.record-v3:is(.rv-course,.rv-aux,.rv4-page) .rv-head>h1{
+  grid-column:1/-1;grid-row:2;min-width:0;width:100%;
+ }.record-v3:is(.rv-course,.rv-aux,.rv4-page) .rv-head h1{
+  /* Override the shared !important screen-title rule only at 320px.
+   * Cap the long English Course & Conditions heading by available width,
+   * keeping whole words and the full 200% root-font scaling path. */
+  font-size:min(1.3rem,calc(10 * var(--content-unit, 1vw)))!important;
+  line-height:1.32;word-break:normal;overflow-wrap:normal;
+  max-width:100%;
+ }.record-v3:is(.rv-aux,.rv4-page) .rv-head h1{
+  font-size:1rem!important;
+ }}}
 
 /* Record-entry readability: responsive cards preserve complete text at
    English/Japanese 320–430 CSS px with a 200% root font.
    Keep the card system and focus styling shared across both methods. */
-@media(max-width:430px){
+@media (max-width:800px), print{@media(max-width:430px){
  .record-v3.rv-method .rv-method-card{
-  gap:clamp(7px,2.7vw,12px);
-  padding:clamp(10px,3.5vw,15px);
+  gap:clamp(7px,calc(2.7 * var(--content-unit, 1vw)),12px);
+  padding:clamp(10px,calc(3.5 * var(--content-unit, 1vw)),15px);
  }
- .record-v3.rv-method .rv-method-mark{font-size:clamp(1.1rem,5vw,1.65rem)}
+ .record-v3.rv-method .rv-method-mark{font-size:clamp(1.1rem,calc(5 * var(--content-unit, 1vw)),1.65rem)}
  .record-v3.rv-method .rv-method-card>span:nth-child(2){
   min-width:0;overflow-wrap:anywhere;
  }
  .record-v3.rv-method .rv-method-card strong{
-  display:block;font-size:clamp(1.04rem,5vw,1.32rem);
+  display:block;font-size:clamp(1.04rem,calc(5 * var(--content-unit, 1vw)),1.32rem);
   line-height:1.3;white-space:normal;overflow-wrap:normal;word-break:normal;
  }
  .record-v3.rv-method .rv-method-card.is-unavailable strong{
-  font-size:clamp(.96rem,4.6vw,1.15rem);
+  font-size:clamp(.96rem,calc(4.6 * var(--content-unit, 1vw)),1.15rem);
  }
  .record-v3.rv-method .rv-method-card small{
-  display:block;font-size:clamp(.72rem,3.1vw,.83rem);
+  display:block;font-size:clamp(.72rem,calc(3.1 * var(--content-unit, 1vw)),.83rem);
   line-height:1.45;white-space:normal;overflow-wrap:anywhere;
  }
  .record-v3.rv-method .rv-method-card .rv-chevron{font-size:1.3rem}
@@ -790,12 +810,39 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
   white-space:normal;overflow:visible;text-overflow:clip;
   overflow-wrap:anywhere;
  }
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.record-v3.rv-method .rv-method-card{
+  gap:clamp(7px,calc(2.7 * var(--content-unit, 1vw)),12px);
+  padding:clamp(10px,calc(3.5 * var(--content-unit, 1vw)),15px);
+ }.record-v3.rv-method .rv-method-mark{font-size:clamp(1.1rem,calc(5 * var(--content-unit, 1vw)),1.65rem)}.record-v3.rv-method .rv-method-card>span:nth-child(2){
+  min-width:0;overflow-wrap:anywhere;
+ }.record-v3.rv-method .rv-method-card strong{
+  display:block;font-size:clamp(1.04rem,calc(5 * var(--content-unit, 1vw)),1.32rem);
+  line-height:1.3;white-space:normal;overflow-wrap:normal;word-break:normal;
+ }.record-v3.rv-method .rv-method-card.is-unavailable strong{
+  font-size:clamp(.96rem,calc(4.6 * var(--content-unit, 1vw)),1.15rem);
+ }.record-v3.rv-method .rv-method-card small{
+  display:block;font-size:clamp(.72rem,calc(3.1 * var(--content-unit, 1vw)),.83rem);
+  line-height:1.45;white-space:normal;overflow-wrap:anywhere;
+ }.record-v3.rv-method .rv-method-card .rv-chevron{font-size:1.3rem}.record-v3.rv-method .rv-method-card.is-unavailable{
+  display:grid;grid-template-columns:auto minmax(0,1fr);
+  column-gap:10px;row-gap:7px;
+ }.record-v3.rv-method .rv-method-card.is-unavailable .rv-method-mark{grid-column:1;grid-row:1}.record-v3.rv-method .rv-method-card.is-unavailable>span:nth-child(2){grid-column:2;grid-row:1}.record-v3.rv-method .rv-method-unavailable{
+  grid-column:2;grid-row:2;justify-self:start;
+  min-width:0;max-width:100%;white-space:normal;
+  font-size:.68rem;text-align:center;
+ }.record-v3.rv-manual .rv-section-title{
+  flex-wrap:wrap;align-items:baseline;line-height:1.36;
+ }.record-v3.rv-manual .rv-section-title small{
+  margin-left:auto;flex-shrink:0;white-space:normal;
+ }.record-v3.rv-manual .rv-link-content small{
+  white-space:normal;overflow:visible;text-overflow:clip;
+  overflow-wrap:anywhere;
+ }}}
 
 /* D28: English course-mode choices get full-word labels at phone widths,
    including 200% root-font user text preferences. Keep all four options,
    their values and aria-pressed state; only change the responsive grid. */
-@media(max-width:430px){
+@media (max-width:800px), print{@media(max-width:430px){
  html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice-row.rv-four{
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:7px;
@@ -810,11 +857,23 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
   font-size:.67rem;
   line-height:1.25;
  }
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice-row.rv-four{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;
+ }html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice-row.rv-four .rv-choice{
+  min-width:0;min-height:48px;
+  padding:9px 5px;
+  white-space:normal;
+  overflow-wrap:normal;
+  word-break:normal;
+  hyphens:none;
+  font-size:.67rem;
+  line-height:1.25;
+ }}}
 
 /* D28 high-density selection: keep long English surface names readable with
    full words and the chosen share. The local self-report & saved draft remain. */
-@media(max-width:430px){
+@media (max-width:800px), print{@media(max-width:430px){
  html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-surfaces,
  html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-surface-pick{
   grid-template-columns:minmax(0,1fr);
@@ -852,20 +911,48 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
  html[lang="en"] .record-v3.rv-course .rv-course-summary .rv-summary-line strong{
   text-align:left;min-width:0;
  }
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-surfaces,html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-surface-pick{
+  grid-template-columns:minmax(0,1fr);
+  gap:7px;
+ }html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-surface-tile{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  min-width:0;min-height:50px;
+  gap:8px;
+  font-size:.72rem;line-height:1.3;
+  padding:9px 10px;
+ }html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-surface-tile span:first-child{
+  min-width:0;white-space:normal;overflow-wrap:normal;word-break:normal;
+ }html[lang="en"] .record-v3.rv-course .rv-surface-fine .rv-fine-top{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:9px;
+ }html[lang="en"] .record-v3.rv-course .rv-surface-fine .rv-fine-top label{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 75px auto;
+  width:100%;gap:6px;align-items:center;
+  white-space:normal;min-width:0;
+  font-size:.66rem;
+ }html[lang="en"] .record-v3.rv-course .rv-surface-fine .rv-fine-top label input{
+  max-width:75px;width:100%;min-width:0;
+ }html[lang="en"] .record-v3.rv-course .rv-course-summary .rv-summary-line{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:4px;
+  justify-items:stretch;
+ }html[lang="en"] .record-v3.rv-course .rv-course-summary .rv-summary-line strong{
+  text-align:left;min-width:0;
+ }}}
 
 /* At 320px, 200% text makes the single word "Percentage" wider than a
    half-width mode button. One column preserves the full name and hit area. */
-@media(max-width:355px){
+@media (max-width:800px), print{@media(max-width:355px){
  html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice-row.rv-four{
   grid-template-columns:minmax(0,1fr);
  }
-}
+}}
 
 /* D28 surface mode: the three-way control includes the long action
    "Multiple Surfaces by Proportion"; show it in a full-width row and keep
    "Total 100%" below the surface chart heading when type is enlarged. */
-@media(max-width:430px){
+@media (max-width:800px), print{@media(max-width:430px){
  html[lang="en"] .record-v3.rv-course .rv-step-surface .rv-choice-row{
   grid-template-columns:minmax(0,1fr);
   gap:7px;
@@ -881,10 +968,21 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
  html[lang="en"] .record-v3.rv-course .rv-surface-head strong{
   white-space:normal;min-width:0;
  }
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){html[lang="en"] .record-v3.rv-course .rv-step-surface .rv-choice-row{
+  grid-template-columns:minmax(0,1fr);
+  gap:7px;
+ }html[lang="en"] .record-v3.rv-course .rv-step-surface .rv-choice-row .rv-choice{
+  font-size:.70rem;line-height:1.28;min-height:48px;
+  white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:none;
+  padding:8px 7px;
+ }html[lang="en"] .record-v3.rv-course .rv-surface-head{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:5px;
+ }html[lang="en"] .record-v3.rv-course .rv-surface-head strong{
+  white-space:normal;min-width:0;
+ }}}
 
 /* Course choices: normal English compact columns, zoom-responsive fallback. */
-@media(max-width:430px){
+@media (max-width:800px), print{@media(max-width:430px){
  html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice-row.rv-four{
   grid-template-columns:repeat(auto-fit,minmax(min(100%,3.6rem),1fr));gap:6px;
  }
@@ -904,7 +1002,20 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
  html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-surface-tile span:first-child{
   white-space:normal;overflow-wrap:normal;word-break:normal;
  }
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice-row.rv-four{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,3.6rem),1fr));gap:6px;
+ }html[lang="en"] .record-v3.rv-course .rv-step-surface .rv-choice-row{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,4.8rem),1fr));gap:6px;
+ }html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice-row .rv-choice{
+  min-width:0;min-height:48px;font-size:.71rem;line-height:1.26;padding:7px 2px;
+  overflow-wrap:normal;white-space:normal;word-break:normal;
+ }html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-surfaces{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));align-items:stretch;gap:7px;
+ }html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-surface-tile{
+  min-height:54px;height:100%;font-size:.74rem;line-height:1.28;padding:9px 7px;gap:6px;
+ }html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-surface-tile span:first-child{
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+ }}}
 /* Light selected fill -> dark ink; dark unselected fill -> light ink. */
 .record-v3.rv-course .rv-condition-pair .rv-choice.is-selected{
  background:#39cfd0!important;border-color:#7bf5eb!important;color:#052939!important;
@@ -916,4 +1027,96 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
 .record-v3.rv-course .rv-condition-pair .rv-choice:focus-visible,
 .record-v3.rv-course .rv-condition-pair .rv-surface-tile:focus-visible{
  outline:3px solid #b5fbf2;outline-offset:2px;
+}
+
+/* explicit light-mode roles; no changes to draft or calculation code. */
+:root[data-app-theme="light"] #app .app-shell:has(.record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux)) .main-frame{background:var(--rl-theme-canvas);color:var(--rl-theme-text)}
+:root[data-app-theme="light"] #app .app-shell:has(.record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux)) .main-content{color:var(--rl-theme-text)}
+:root[data-app-theme="light"] #app .app-shell:has(.record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux)) :is(.sidebar,.mobile-nav){background:var(--rl-theme-nav);border-color:var(--rl-theme-control-border);box-shadow:none}
+:root[data-app-theme="light"] #app .app-shell:has(.record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux)) :is(.side-link,.mobile-link){color:var(--rl-theme-nav-text)}
+:root[data-app-theme="light"] #app .app-shell:has(.record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux)) :is(.side-link,.mobile-link).is-active{color:var(--rl-theme-action);background:var(--rl-theme-selected)}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux){--rv-ink:var(--rl-theme-text);--rv-muted:var(--rl-theme-muted);--rv-cyan:var(--rl-theme-action);--rv-border:var(--rl-theme-control-border);--rv-line:var(--rl-theme-divider);color:var(--rl-theme-text);color-scheme:light;--rl-help-border:var(--rl-theme-control-border);--rl-help-bg:var(--rl-theme-surface);--rl-help-ink:var(--rl-theme-action);--rl-help-active-border:var(--rl-theme-selected-border);--rl-help-active-bg:var(--rl-theme-selected)}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-panel,.rv-primary,.rv-method-card,.rv-gait-entry,.rv-section-row,.rv-preset-item,.rv-course-select-strip,.rv-inline-preset-tools,.rv-commit-group,.rv-summary-line,.rv-fine,.rv-choice-row:has(>button:nth-child(2):last-child),.rv-flow-rail>span,.g4-runwalk,.e4-summary,.e4-selection-status,.e4-save-boundary,.e4-leave-warning){background:var(--rl-theme-surface)!important;color:var(--rl-theme-text);border-color:var(--rl-theme-control-border)!important;box-shadow:none!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-panel,.rv-method-card):before{display:none}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(h1,h2,h3,h4,strong,b,label,.rv-section-fields label,.rv-field,.rv-method-card,.rv-commit-label,.g4-field-title,.e4-label-text,.rv-flow-rail>span){color:var(--rl-theme-text)}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(p,small,em,.rv-muted,.rv-hint,.rv-derived,.rv-summary-line span,.rv-block-label span,.rv-inline-preset-status strong,.rv-empty-mini,.rv-surface-tile span:last-child,.g4-bar-title,.g4-bar-legend,.e4-label,.e4-label-text,.e4-help,[data-e4-notice]){color:var(--rl-theme-muted)}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-link,.rv-unit-input,.rl-date-control,.e4-temperature,.g4-step-input,.g4-number,.rv-back,.rv-method-unavailable,.rv-surface-mix){background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;border-color:var(--rl-theme-control-border)!important;box-shadow:none!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-link-icon,.rv-step-index,.rv-flow-rail b,.rv-commit-label b,.e4-stage-label){background:var(--rl-theme-subsurface)!important;color:var(--rl-theme-action)!important;border-color:var(--rl-theme-control-border)!important;box-shadow:none}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-chevron,.rv-method-mark,.rl-date-icon,.rv-surface-tile b,.rv-surface-tile span:last-child){color:var(--rl-theme-action)!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) .rv-method-manual .rv-method-mark{color:var(--rl-theme-warning-text)!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(button,select,textarea,input:not([type=range],[type=checkbox],[type=radio]),.rv-back,.activity-knowledge-link,.e4-leave-choices a,.rv-screen-help>summary){background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;-webkit-text-fill-color:currentColor!important;border-color:var(--rl-theme-control-border)!important;box-shadow:none!important;color-scheme:light}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-unit-input,.e4-temperature,.g4-step-input,.g4-number) input{background:transparent!important;border:0!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(input,textarea)::placeholder{color:var(--rl-theme-muted);-webkit-text-fill-color:var(--rl-theme-muted);opacity:1}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(input,textarea,select){accent-color:var(--rl-theme-action)}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(button[aria-pressed="true"],button.is-selected){background:var(--rl-theme-selected)!important;color:var(--rl-theme-selected-text)!important;-webkit-text-fill-color:currentColor!important;border-color:var(--rl-theme-selected-border)!important;box-shadow:inset 0 0 0 1px var(--rl-theme-selected-border)!important;text-decoration:underline;text-underline-offset:3px;font-weight:800}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(button[aria-pressed="true"],button.is-selected) :is(span,b,strong,small){color:inherit!important;-webkit-text-fill-color:inherit!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-main-button,.g4-apply,.e4-done,.e4-commit,.e4-leave-choices button,.rv-course-save-actions button:first-child):not(:disabled):not([aria-disabled="true"]){background:var(--rl-theme-action)!important;color:var(--rl-theme-on-action)!important;-webkit-text-fill-color:var(--rl-theme-on-action)!important;border-color:var(--rl-theme-action)!important;box-shadow:none!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-main-button,.g4-apply,.e4-done,.e4-commit) span{color:inherit!important;-webkit-text-fill-color:inherit!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(button:disabled,[aria-disabled="true"]){background:var(--rl-theme-disabled)!important;color:var(--rl-theme-disabled-text)!important;-webkit-text-fill-color:currentColor!important;border-color:var(--rl-theme-control-border)!important;box-shadow:none!important;opacity:1;cursor:not-allowed}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-error,.rv-course-confirm,.g4-issue,.e4-leave-warning,.e4-selection-status[data-state="pending"]){background:var(--rl-theme-warning)!important;color:var(--rl-theme-warning-text)!important;border-color:var(--rl-theme-warning-border)!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-error,.rv-course-confirm,.g4-issue,.e4-leave-warning,.e4-selection-status[data-state="pending"]) :is(p,span,strong){color:inherit!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-required-heading,.rv-invalid,.e4-error){color:var(--rl-theme-error-text)!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-ok,.e4-selection-status[data-state="applied"]){color:var(--rl-theme-success-text)!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) .e4-selection-status[data-state="applied"]{background:var(--rl-theme-success)!important;border-color:var(--rl-theme-success-border)!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is([data-required-ok="false"] .rv-unit-input,.rv-gait-entry[data-required-ok="false"],input[aria-invalid="true"]){border-color:var(--rl-theme-error-border)!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-slope-up,.rv-mix-up,.g4-bar [data-g4-run]){background:var(--rl-theme-series-a)!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-slope-down,.rv-mix-down,.g4-bar .g4-rest){background:var(--rl-theme-series-c)!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-slope-flat,.rv-mix-flat){background:var(--rl-theme-series-b)!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-mix,.g4-bar){background:var(--rl-theme-figure)!important;border:1px solid var(--rl-theme-control-border)}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) .rv-surface-mix{--surface-color-0:#14675e!important;--surface-color-1:#345d91!important;--surface-color-2:#99561c!important;--surface-color-3:#74458b!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(button,input,select,textarea,a,summary):focus-visible{outline:3px solid var(--rl-theme-focus)!important;outline-offset:2px}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rl-screen-help,.rv-screen-help)>p{background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;border-color:var(--rl-theme-control-border)!important;box-shadow:var(--rl-theme-shadow)!important}
+/* findings from the enlarged text and saved course review. */
+:root[data-app-theme="light"] #app .record-v3.rv-course .rv-section-progress{background:var(--rl-theme-subsurface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border)}
+:root[data-app-theme="light"] #app .record-v3.rv-course .rv-section-progress.is-complete{background:var(--rl-theme-success);color:var(--rl-theme-success-text);border-color:var(--rl-theme-success-border)}
+:root[data-app-theme="light"] #app .record-v3.rv-course .rv-inline-preset-status span{color:var(--rl-theme-text)}
+:root[data-app-theme="light"] #app .record-v3.rv-course input[type=range]{color:var(--rl-theme-text);-webkit-text-fill-color:var(--rl-theme-text);accent-color:var(--rl-theme-action);min-width:0;max-width:100%}
+@media (max-width:800px), print{@media(max-width:430px){
+ .record-v3.rv-course .rv-condition-pair .rv-fine-top{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;min-width:0}
+ .record-v3.rv-course .rv-condition-pair .rv-fine-top label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,75px) auto;align-items:center;white-space:normal;min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .record-v3.rv-course .rv-condition-pair .rv-fine-top label input{width:100%;min-width:0;max-width:75px}
+ .record-v3.rv-course .rv-condition-pair .rv-fine-control{grid-template-columns:39px minmax(0,1fr) 39px;min-width:0}
+ .record-v3.rv-course .rv-condition-pair .rv-fine-control input[type=range]{width:100%;min-width:0;max-width:100%;margin-inline:0}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.record-v3.rv-course .rv-condition-pair .rv-fine-top{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;min-width:0}.record-v3.rv-course .rv-condition-pair .rv-fine-top label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,75px) auto;align-items:center;white-space:normal;min-width:0;max-width:100%;overflow-wrap:anywhere}.record-v3.rv-course .rv-condition-pair .rv-fine-top label input{width:100%;min-width:0;max-width:75px}.record-v3.rv-course .rv-condition-pair .rv-fine-control{grid-template-columns:39px minmax(0,1fr) 39px;min-width:0}.record-v3.rv-course .rv-condition-pair .rv-fine-control input[type=range]{width:100%;min-width:0;max-width:100%;margin-inline:0}}}
+
+/* the compatibility optional-fields route is also a real screen. */
+:root[data-app-theme="light"] #app .record-v3.rv-aux .record-extra-section{background:var(--rl-theme-surface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border);box-shadow:none}
+:root[data-app-theme="light"] #app .record-v3.rv-aux .record-extra-section>summary{background:var(--rl-theme-surface);color:var(--rl-theme-text)}
+:root[data-app-theme="light"] #app .record-v3.rv-aux .record-extra-section[open]>summary{background:var(--rl-theme-selected);border-bottom-color:var(--rl-theme-control-border)}
+:root[data-app-theme="light"] #app .record-v3.rv-aux :is(.record-extra-section>summary strong,.record-extra-content,.record-extra-content h3,.record-extra-field){color:var(--rl-theme-text)}
+:root[data-app-theme="light"] #app .record-v3.rv-aux :is(.record-extra-section>summary small,.record-extra-help){color:var(--rl-theme-muted)}
+:root[data-app-theme="light"] #app .record-v3.rv-aux .record-extra-step{background:var(--rl-theme-subsurface);color:var(--rl-theme-action);border:1px solid var(--rl-theme-control-border)}
+:root[data-app-theme="light"] #app .record-v3.rv-aux .record-extra-chevron{color:var(--rl-theme-action)}
+:root[data-app-theme="light"] #app .record-v3.rv-aux .record-extra-field :is(input,select,textarea){color-scheme:light;min-height:44px;font-size:max(1rem,16px);overflow-wrap:anywhere}
+:root[data-app-theme="light"] #app .record-v3.rv-aux .record-runwalk-fields{background:var(--rl-theme-subsurface);border-color:var(--rl-theme-control-border);color:var(--rl-theme-text)}
+:root[data-app-theme="light"] #app .record-v3.rv-aux .record-extra-section>summary:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:-3px}
+/* cap the desktop method cards; preserve source order and equal widths. */
+@media (max-width:800px), print{@media(min-width:1024px){
+ #app .record-v3.rv-method{max-width:min(100%,52rem)}
+ #app .record-v3.rv-method .rv-method-card{min-height:112px}
+}}
+
+/* retain unavailable semantics without dimming readable content. */
+:root[data-app-theme="dark"] #app .record-v3 .rv-method-card.is-unavailable{opacity:1;border-style:dashed;border-color:var(--rl-theme-control-border);box-shadow:none}
+:root[data-app-theme="dark"] #app .record-v3 .rv-method-card.is-unavailable .rv-method-unavailable{color:var(--rl-theme-text);border-color:var(--rl-theme-control-border)}
+/* Surface depth only on top-level method cards, not nested input controls. */
+:root[data-app-theme="light"] #app .record-v3.rv-method .rv-method-cards > a.rv-method-card:not(.is-unavailable){box-shadow:0 2px 4px #17333b12,0 8px 20px #17333b12!important;background-image:linear-gradient(145deg,#fff 65%,#edf4f0)!important}
+
+/* Keep course adjustment controls readable at enlarged text sizes. */
+.record-v3.rv-course .rv-fine-control button{
+ display:grid;place-items:center;box-sizing:border-box;padding:0;min-width:0;
+ font-size:min(1.4rem,26px);line-height:1;
+}
+.record-v3.rv-course .rv-condition-pair .rv-choice-row .rv-choice{
+ min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;
+}
+.record-v3.rv-course .rv-condition-pair .rv-surface-tile{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;min-width:0;
+}
+.record-v3.rv-course .rv-condition-pair .rv-surface-tile span:first-child{
+ min-width:0;white-space:normal;overflow-wrap:anywhere;
+}
+.record-v3.rv-course .rv-slope-tile span{min-width:0;max-width:100%;flex-wrap:wrap;white-space:normal;justify-content:center}
+@media(max-width:430px){
+ .record-v3.rv-course .rv-slopes{grid-template-columns:repeat(auto-fit,minmax(min(100%,5rem),1fr))}
 }

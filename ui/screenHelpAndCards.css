@@ -17,11 +17,11 @@
  outline:3px solid #a4f7ed;outline-offset:3px
 }
 .home-v3 .home-head .dashboard-edit-trigger{min-height:44px;padding:8px 13px}
-@media(max-width:380px){
+@media (max-width:800px), print{@media(max-width:380px){
  .home-v3 .home-head{flex-wrap:nowrap}
  .home-v3 .home-head h1{min-width:0}
  .home-v3 .home-heading-actions{flex-wrap:nowrap!important;gap:6px}
-}
+}}
 
 /* Screen title and a single interactive help affordance. */
 

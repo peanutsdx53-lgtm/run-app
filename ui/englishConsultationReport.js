@@ -56,7 +56,7 @@ export function localizeConsultationAfterDraw(host,{mode,group,single,scienceRun
  setText(host,'[data-rof-heading]',hasRof?'Before/After Fatigue ('+date(rof.date)+')':'Before/After Fatigue');
  const rofMeaning='These 0–10 scores are self-reported; 0 is valid, and unanswered is —. Before/after are response categories. Neither entry timestamps nor recalled assessment times verify actual chronological order relative to activity. The application does not infer a within-activity temporal change or directly measured physical load.';
  const rofNote=hasRof?englishReportRecordContext(rof,mode)+'. '+rofMeaning:
-  period?'No manual record in this period contains valid responses for both categories. This is not a period average.':'The selected record does not contain valid responses for both before/after categories.';
+  period?'No manual record in this period contains a valid fatigue response.':'The selected record does not contain a valid fatigue response.';
  setText(host,'[data-source-note="rof"]',rofNote);
  const lifeValue=life?((period?'Latest daily-condition record in the period (not a period average) / ':'')+
   'Date: '+date(life.date)+' / Reported condition: '+(life.feeling||'Not Recorded')+' / '+

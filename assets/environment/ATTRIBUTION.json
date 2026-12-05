@@ -21,8 +21,15 @@
     "height": 600,
     "bytes": 181699,
     "sha256": "d5bdb99b32c98848490c693358bea41f800ab5cb7b8dc61ea21ad24985fc94b3",
-    "original_sha256": "a55eb8a51a9401d42b7fae9dc6a4707ea06118e789be86f949643ebb6e16652c",
-    "changes": "Resized, JPEG recompression; no cropping or other content edits."
+    "original_sha256": null,
+    "changes": "Resized, JPEG recompression; no cropping or other content edits.",
+    "source_title": "Asphalt road texture.jpg",
+    "received_sha256": "a55eb8a51a9401d42b7fae9dc6a4707ea06118e789be86f949643ebb6e16652c",
+    "received_dimensions": [
+      960,
+      720
+    ],
+    "received_kind": "960 px JPEG derivative; original file identity not verified"
   },
   {
     "name": "02_surface_packed_gravel.jpg",
@@ -46,8 +53,15 @@
     "height": 600,
     "bytes": 169762,
     "sha256": "536faa4d29e5996639b64cf10e9c725ca651f7b927869db829791a8946f934c3",
-    "original_sha256": "a64d3a9086da84af5d94d148112af5c5104c98eb42f7d9fd4c089223512c5e08",
-    "changes": "Resized, JPEG recompression; no cropping or other content edits."
+    "original_sha256": null,
+    "changes": "Resized, JPEG recompression; no cropping or other content edits.",
+    "source_title": "Gravel road with gravel beaten into dirt.jpg",
+    "received_sha256": "a64d3a9086da84af5d94d148112af5c5104c98eb42f7d9fd4c089223512c5e08",
+    "received_dimensions": [
+      960,
+      720
+    ],
+    "received_kind": "960 px JPEG derivative; original file identity not verified"
   },
   {
     "name": "03_surface_wet_cracks.jpg",
@@ -71,8 +85,15 @@
     "height": 450,
     "bytes": 153061,
     "sha256": "d9b2cd7b8bf4a5bf9c7fa5f8e5cbaf71559217863e6fae86a5e641b4d13f7937",
-    "original_sha256": "6f3419d2641a79fb4c4cf98b6d782b98f888320e4c349cf9f05050b34ed3a66e",
-    "changes": "Resized, JPEG recompression; no cropping or other content edits."
+    "original_sha256": null,
+    "changes": "Resized, JPEG recompression; no cropping or other content edits.",
+    "source_title": "Cracked asphalt after rain at blue hour.jpg",
+    "received_sha256": "6f3419d2641a79fb4c4cf98b6d782b98f888320e4c349cf9f05050b34ed3a66e",
+    "received_dimensions": [
+      960,
+      540
+    ],
+    "received_kind": "960 px JPEG derivative; original file identity not verified"
   },
   {
     "name": "04_weather_sun_and_shade.jpg",
@@ -96,7 +117,206 @@
     "height": 389,
     "bytes": 147203,
     "sha256": "2a4aca1aae9d79c3c74cc99053638efa3be9108dd159bf44a35392325984e2cb",
-    "original_sha256": "ec89292b131a6a4132173ba86b5254ebed4d206427f1ee045f61e7300b7eef70",
-    "changes": "Resized, JPEG recompression; no cropping or other content edits."
+    "original_sha256": null,
+    "changes": "Resized, JPEG recompression; no cropping or other content edits.",
+    "source_title": "Daylight through forest 001.jpg",
+    "received_sha256": "ec89292b131a6a4132173ba86b5254ebed4d206427f1ee045f61e7300b7eef70",
+    "received_dimensions": [
+      960,
+      467
+    ],
+    "received_kind": "960 px JPEG derivative; original file identity not verified"
+  },
+  {
+    "name": "05_surface_treadmill.webp",
+    "title": [
+      "トレッドミル",
+      "Treadmill"
+    ],
+    "description": [
+      "複数のトレッドミルが並ぶ屋内施設",
+      "Rows of treadmills in an indoor facility"
+    ],
+    "alt": [
+      "複数のトレッドミルが並ぶ屋内施設",
+      "Rows of treadmills in an indoor facility"
+    ],
+    "author": "Wikideas1",
+    "license": "CC0 1.0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Treadmills.webp",
+    "width": 800,
+    "height": 618,
+    "bytes": 82926,
+    "sha256": "47d1c7c159182dc34c988adcb516207de394898933bb7e63be8f0bdfb46243aa",
+    "original_sha256": null,
+    "received_sha256": "8a814ab1b97cc8de5c7265bbd1fdaa861c325f1b3290f2bdf76552aba2925a9f",
+    "received_width": 1536,
+    "received_height": 1186,
+    "received_bytes": 140460,
+    "license_checked": "2026-12-04",
+    "changes": "Received WebP derivative resized and WebP recompressed; no content alteration; metadata stripped; CSS object-fit cover in UI.",
+    "source_title": "Treadmills.webp",
+    "received_kind": "WebP derivative; original file identity not verified"
+  },
+  {
+    "name": "06_surface_trail.webp",
+    "title": [
+      "トレイル",
+      "Trail"
+    ],
+    "description": [
+      "森林の道に露出した木の根",
+      "Exposed tree roots on a forest trail"
+    ],
+    "alt": [
+      "森林の道に露出した木の根",
+      "Exposed tree roots on a forest trail"
+    ],
+    "author": "Mar Mkrtchyan",
+    "license": "CC0 1.0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Exposed_tree_roots_on_forest_trail.jpg",
+    "width": 800,
+    "height": 533,
+    "bytes": 90120,
+    "sha256": "d5a4ce75ab0f3a0d701b84bcef30dd18219e80dabb527d5fc504f1e923cb4d97",
+    "original_sha256": null,
+    "received_sha256": "47817b47e1f309700f707b9939a0429d51947ce698a985f04f72e6a22eb62045",
+    "received_width": 1536,
+    "received_height": 1024,
+    "received_bytes": 182974,
+    "license_checked": "2026-12-04",
+    "changes": "Received WebP derivative resized and WebP recompressed; no content alteration; metadata stripped; CSS object-fit cover in UI.",
+    "source_title": "Exposed tree roots on forest trail.jpg",
+    "received_kind": "WebP derivative; original file identity not verified"
+  },
+  {
+    "name": "07_surface_natural_grass.webp",
+    "title": [
+      "天然芝",
+      "Natural grass"
+    ],
+    "description": [
+      "朝露のついた天然の草",
+      "Natural grass with morning dew"
+    ],
+    "alt": [
+      "朝露のついた天然の草",
+      "Natural grass with morning dew"
+    ],
+    "author": "Leonhard Lenz (GPSLeo)",
+    "license": "CC0 1.0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Grass_at_a_lawn_with_morning_dew_01.jpg",
+    "width": 800,
+    "height": 600,
+    "bytes": 46530,
+    "sha256": "39e3dc99485ff8585d5fee6fffc8125b6eab43aecd1150417971768a671df2aa",
+    "original_sha256": null,
+    "received_sha256": "e86c8b69fd55a7a29fd4d553f0855b56382c0dc38fcd70d4a4466894c498e17c",
+    "received_width": 1536,
+    "received_height": 1152,
+    "received_bytes": 71040,
+    "license_checked": "2026-12-04",
+    "changes": "Received WebP derivative resized and WebP recompressed; no content alteration; metadata stripped; CSS object-fit cover in UI.",
+    "source_title": "Grass at a lawn with morning dew 01.jpg",
+    "received_kind": "WebP derivative; original file identity not verified"
+  },
+  {
+    "name": "08_surface_artificial_turf.webp",
+    "title": [
+      "人工芝",
+      "Artificial turf"
+    ],
+    "description": [
+      "人工芝の葉状の繊維の拡大",
+      "Close view of artificial turf blades"
+    ],
+    "alt": [
+      "人工芝の葉状の繊維の拡大",
+      "Close view of artificial turf blades"
+    ],
+    "author": "Roy Tanck",
+    "license": "CC0 1.0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Fake_grass_close-up_(17238464253).jpg",
+    "width": 800,
+    "height": 533,
+    "bytes": 73020,
+    "sha256": "6c524000dba8df3f79c9ef448374d43757123c772d7d811ac4df6625e15f5ce0",
+    "original_sha256": null,
+    "received_sha256": "f70e9e03212b3c041d82b1340945c86faedc9b0c36b6b0256a7dba6df7b67df7",
+    "received_width": 1536,
+    "received_height": 1024,
+    "received_bytes": 110250,
+    "license_checked": "2026-12-04",
+    "changes": "Received WebP derivative resized and WebP recompressed; no content alteration; metadata stripped; CSS object-fit cover in UI.",
+    "source_title": "Fake grass close-up (17238464253).jpg",
+    "received_kind": "WebP derivative; original file identity not verified"
+  },
+  {
+    "name": "09_surface_sand.webp",
+    "title": [
+      "砂",
+      "Sand"
+    ],
+    "description": [
+      "波状の凹凸がある砂のテクスチャ",
+      "Rippled sand texture"
+    ],
+    "alt": [
+      "波状の凹凸がある砂のテクスチャ",
+      "Rippled sand texture"
+    ],
+    "author": "Sisters.seamless",
+    "license": "CC0 1.0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Rippled_wavy_beach_sand_seamless_ground_texture.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 235272,
+    "sha256": "c0850d950de542788642d99ebcb3fe938659c769a9ba1f887dde91600baad6a3",
+    "original_sha256": null,
+    "received_sha256": "307086bf278d23923f23fdd8f7a41f0fb15c433306b0962a296049e3d08ef25a",
+    "received_width": 1536,
+    "received_height": 1536,
+    "received_bytes": 647276,
+    "license_checked": "2026-12-04",
+    "changes": "Received WebP derivative resized and WebP recompressed; no content alteration; metadata stripped; CSS object-fit cover in UI.",
+    "source_title": "Rippled wavy beach sand seamless ground texture.jpg",
+    "received_kind": "WebP derivative; original file identity not verified"
+  },
+  {
+    "name": "10_weather_winter_park.webp",
+    "title": [
+      "雪が積もった道",
+      "Snow-covered path"
+    ],
+    "description": [
+      "雪が降り積もる公園の道",
+      "Snow falling on a snow-covered park path"
+    ],
+    "alt": [
+      "雪が降り積もる公園の道",
+      "Snow falling on a snow-covered park path"
+    ],
+    "author": "iurie.ph",
+    "license": "CC0 1.0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Winter_%26_Park.jpg",
+    "width": 800,
+    "height": 533,
+    "bytes": 145456,
+    "sha256": "f80330d557333446a996a3de7cf02db02e7ad99a159610251d6da4c8eba4411c",
+    "original_sha256": null,
+    "received_sha256": "6b3f2b92396301ce9c6dbf82a3ffdb1441ff9966f134715e47f71e47e32e1a53",
+    "received_width": 1536,
+    "received_height": 1024,
+    "received_bytes": 374548,
+    "license_checked": "2026-12-04",
+    "changes": "Received WebP resized and recompressed; no content alteration; metadata stripped.",
+    "source_title": "Winter & Park.jpg",
+    "received_kind": "WebP derivative; original file identity not verified"
   }
 ]

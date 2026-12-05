@@ -5,6 +5,7 @@
  * The publisher-table discrepancy remains an explicitly documented limitation.
  * Every field is selected from the actual activity's approved evidence route. */
 import {RUNNING_REGION_BY_ID} from '../core/runningEvidence/runningEvidenceRegistry.js';
+import {getMobileWalkJogRoute,evaluateMobileWalkJogRegion} from '../core/internal/mobileWalkJogSpeedModel.js';
 import {bodyReferenceEngineId} from './bodyReferencePresentation.js';
 
 const RUNNING_CITATIONS=Object.freeze({
@@ -13,35 +14,10 @@ const RUNNING_CITATIONS=Object.freeze({
  'per_step_cumulative_load_running_injury_locations_speed_gradient_cadence.pdf':Object.freeze({label:'Van Hooren ほか（2024）',url:'https://doi.org/10.1111/sms.14570'}),
  'Li_2020_Load_Transference_Running_Speed_Plantar_Pressure.pdf':Object.freeze({label:'Li ほか（2020）',url:'https://doi.org/10.24264/lfj.20.2.7'})
 });
-const WALK_JOG_CITATIONS=Object.freeze({
- JIN_2018_UO:'Jin ほか（2018）',
- HOF_2002_CGA:'Hof ほか（2002）',
- WARD_2004:'Ward ほか（2004）',
- VOLOSHIN_2000:'Voloshin ほか（2000）',
- KEULER_2019:'Keuler ほか（2019）',
- LEYH_2022:'Leyh ほか（2022）',
- HAMNER_DELP_2013:'Hamner・Delp（2013）',
- HO_2021:'Ho ほか（2021）',
- KAWAMOTO_2002:'Kawamoto ほか（2002）',
- ARAMPATZIS_2023:'Arampatzis ほか（2023）',
- HO_2010:'Ho ほか（2010）'
-});
-function describeActivityMetric(id){
- const v=String(id||'');
- if(v.includes('EMG'))return '筋活動に関する文献指標（筋電図）';
- if(v.includes('PFJ'))return '膝蓋大腿関節の応力に関する文献指標';
- if(v.includes('TIBIAL_TORSIONAL'))return '脛骨のねじれモーメントに関する文献指標';
- if(v.includes('TIBIAL_PEAK_ACCEL'))return '脛骨の加速度に関する文献指標';
- if(v.includes('AT_MAX_FORCE'))return 'アキレス腱の最大張力に関する文献指標';
- if(v.includes('AT_PEAK_STRESS'))return 'アキレス腱の最大応力に関する文献指標';
- if(v.includes('WORK'))return '関節の仕事量に関する文献指標';
- if(v.includes('PRESSURE'))return '足底の圧力に関する文献指標';
- return '活動別の文献参考指標（測定量の詳細は確認できません）';
-}
 const kmh=mps=>typeof mps==='number'&&Number.isFinite(mps)?String(Number((mps*3.6).toFixed(3))):null;
 const incomplete=message=>Object.freeze({kind:'unavailable',message});
-export function describeRegionEvidence({row,bodyId,activity,source='saved-manual'}={}){
- if(source!=='saved-manual')return incomplete('GPSなど、別の計算経路の出典詳細はこの説明では表示しません。記録や参考値の表示は引き続き利用できます。');
+export function describeRegionEvidence({row,bodyId,activity,source='saved-manual',locale='ja'}={}){
+ if(source!=='saved-manual'&&!(source==='gps'&&['WALK','JOGGING'].includes(activity)))return incomplete('GPSなど、別の計算経路の出典詳細はこの説明では表示しません。記録や参考値の表示は引き続き利用できます。');
  const engineRegionId=bodyReferenceEngineId(bodyId);
  if(!row||!engineRegionId||row.regionId!==engineRegionId)return incomplete('選択した部位の科学的な出典情報を確認できません。');
  if(activity==='RUNNING'){
@@ -62,16 +38,17 @@ export function describeRegionEvidence({row,bodyId,activity,source='saved-manual
    note:'原著の観測またはモデル由来の文献参考値です。本人の身体負荷・傷害危険度の実測値ではなく、異なる部位の数値の大小比較はできません。路面・勾配などを個別補正していません。'+(series.sourceFile==='Li_2020_Load_Transference_Running_Speed_Plantar_Pressure.pdf'?' この足底参考値の原著は、自然な踵接地で走る健康な男性39人の記録（5〜12 km/h）です。ほかの足接地様式・性別・個人への直接的な当てはまりを検証した数値ではありません。':'')+(series.sourceFile==='Gazendam_Hof_2007_GaitPosture_EMG_Speed.pdf'?' この筋活動の文献参考値は、原著本文とTable 2注記に記された平均脚長0.99 mを優先し、Table 3の係数と式(4)を用いています。原著の速度の計算条件とTable 2の掲載値に一部不一致があり、原著の不一致が解決したと断定せず、個人の筋肉への実測負荷として解釈しないでください。':'')});
  }
  if(activity==='JOGGING'||activity==='WALK'){
-  const evidence=row.evidence;
-  if(!evidence||typeof evidence.sourceId!=='string'||typeof evidence.constructId!=='string')
-   return incomplete('この活動種別のモデルについて、部位別の出典情報を確認できません。');
-  const lo=kmh(evidence.sourceDomain?.minMps),hi=kmh(evidence.sourceDomain?.maxMps),ref=kmh(evidence.referenceSpeedMps);
-  return Object.freeze({kind:'walk-jog',domainLabel:'原著の速度範囲（出力可能範囲ではありません）',metric:describeActivityMetric(evidence.constructId),
-   unit:'部位内の基準100に対する比',citation:WALK_JOG_CITATIONS[evidence.sourceId]||'文献の書誌情報を確認できません',url:null,
-   sourceLocation:null,domain:lo&&hi?lo+'～'+hi+' km/h':'文献の速度条件を確認できません',
-   reference:ref?'基準速度 '+ref+' km/h を100とする活動別の指標':'参考値の基準となる速度を確認できません',
-   status:row.calculationState==='CALCULATED'?'算出対象':'この記録の条件では未算出',
-   note:'この範囲は元研究が扱った速度条件であり、実際に出力できる速度域は活動別モデルの条件によってさらに制限されます。ランニングと同じ原著・同じ測定量であるとは限らず、本人の身体測定値や安全性の判定には使用できません。'});
+  const en=locale==='en',e=row.evidence,route=getMobileWalkJogRoute(activity,engineRegionId);
+  const expected=e?evaluateMobileWalkJogRegion({gaitId:activity,regionId:engineRegionId,speedMps:e.inputSpeedMps}):null;
+  if(!expected||expected.index!==row.value||expected.reason!==e.reason||!e||!route||e.methodSignature!==route.methodSignature||e.sourceSha256!==route.sourceSha256||row.sourceSha256!==route.sourceSha256||e.gaitId!==activity||e.regionId!==engineRegionId||e.index!==row.value)
+   return incomplete(en?'The method of this saved reference cannot be verified. Source details are withheld.':'保存された参考値の計算方法を確認できないため、出典詳細を保留します。');
+  const lo=kmh(route.approvedDomain.minMps),hi=kmh(route.approvedDomain.maxMps),ref=kmh(route.referenceSpeedMps);
+  const baseline=route.referenceKind==='INTERPOLATED'?(en?' (interpolated)':'（補間）'):route.referenceKind==='SOURCE_MODEL'?(en?' (regression)':'（回帰式）'):'';
+  return Object.freeze({kind:'walk-jog',domainLabel:en?'Adopted speed range':'採用速度域',metric:en?route.metricEn:route.metricJa,
+   unit:route.sourceUnit,citation:en?route.citationEn:route.citationJa,url:route.sourceUrl,sourceLocation:route.sourceLocation,domain:lo+'–'+hi+' km/h',
+   reference:(en?'Reference speed ':'基準速度 ')+ref+' km/h = 100'+baseline,
+   status:row.calculationState==='CALCULATED'?(en?'Reference available':'算出対象'):(en?'Unavailable for this speed':'この速度では未算出'),
+   note:(en?route.noteEn:route.noteJa)+' '+(en?'Supplemental information outside the thesis evaluation. Speed-condition group reference, not individual measurement, safety or injury risk. No extrapolation, terrain, grade, fatigue or individual correction. Do not compare different regions or activities.':'卒論評価範囲外の補助情報。速度条件に対応する集団の文献参考値であり、本人の実測値・安全性・傷害リスクではありません。外挿、路面・勾配・疲労・個人補正は行いません。異なる部位や活動間で比較できません。')});
  }
  return incomplete('活動種別が未設定または対象外のため、部位別の原著情報を特定できません。');
 }

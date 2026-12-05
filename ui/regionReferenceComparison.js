@@ -1,3 +1,4 @@
+import {evaluateMobileWalkJogRegion,MOBILE_WALK_JOG_MODEL_VERSION,MOBILE_WALK_JOG_SEMANTIC_VERSION} from '../core/internal/mobileWalkJogSpeedModel.js';
 /** Same body region, same source and same scientific construct; never a risk comparison. */
 export function compareBodyReferenceRows(current,previous,currentRef,previousRef,regionId){
  const bad=(status,reason)=>({status,reason});
@@ -17,7 +18,7 @@ export function compareBodyReferenceRows(current,previous,currentRef,previousRef
  const b=previousRef.rows?.find(x=>x.regionId===regionId);
  const available=r=>r?.calculationState==='CALCULATED'&&typeof r.value==='number'&&Number.isFinite(r.value);
  if(!available(a)||!available(b))return bad('not-calculable','両方の記録でこの部位の参考値を算出できる必要があります');
- const signature=(snapshot,row)=>{
+ const signature=(snapshot,row,record)=>{
   const e=row.evidence;
   if(!e||e.regionId!==regionId||!snapshot.modelVersion||!snapshot.semanticVersion||!snapshot.source)return null;
   if(gait==='RUNNING'){
@@ -26,11 +27,15 @@ export function compareBodyReferenceRows(current,previous,currentRef,previousRef
       ![e.metricId,e.seriesId,e.referenceSignature,e.sourceSha256,e.unit].every(x=>typeof x==='string'&&x.length))return null;
    return JSON.stringify([snapshot.source,snapshot.modelVersion,snapshot.semanticVersion,e.metricId,e.seriesId,e.referenceSignature,e.sourceSha256,e.unit]);
   }
-  if(e.gaitId!==gait||![e.constructId,e.sourceId,e.interpolationRule].every(x=>typeof x==='string'&&x.length)||
-     !Number.isFinite(e.referenceSpeedMps)||!Number.isFinite(e.sourceDomain?.minMps)||!Number.isFinite(e.sourceDomain?.maxMps))return null;
-  return JSON.stringify([snapshot.source,snapshot.modelVersion,snapshot.semanticVersion,e.constructId,e.sourceId,e.interpolationRule,e.referenceSpeedMps,e.sourceDomain.minMps,e.sourceDomain.maxMps]);
+  const expected=evaluateMobileWalkJogRegion({gaitId:gait,regionId,speedMps:record.distanceKm*1000/record.durationSeconds});
+  if(!expected||expected.index!==row.value||expected.methodSignature!==e.methodSignature||expected.sourceSha256!==e.sourceSha256||expected.inputSpeedMps!==e.inputSpeedMps||
+     e.gaitId!==gait||snapshot.modelVersion!==MOBILE_WALK_JOG_MODEL_VERSION||snapshot.semanticVersion!==MOBILE_WALK_JOG_SEMANTIC_VERSION||snapshot.source!=='activity-reference/mobileWalkJogSpeedModel/v2'||
+     ![e.constructId,e.sourceId,e.interpolationRule,e.sourceSha256,e.methodSignature].every(x=>typeof x==='string'&&x.length)||
+     !/^[a-f0-9]{64}$/.test(e.methodSignature)||e.sourceSha256!==row.sourceSha256||e.index!==row.value||e.outputStatus!=='OK'||
+     !Number.isFinite(e.referenceSpeedMps)||!Number.isFinite(e.approvedDomain?.minMps)||!Number.isFinite(e.approvedDomain?.maxMps))return null;
+  return JSON.stringify([snapshot.source,snapshot.modelVersion,snapshot.semanticVersion,e.constructId,e.sourceId,e.sourceSha256,e.methodSignature,e.referenceSpeedMps,e.approvedDomain.minMps,e.approvedDomain.maxMps]);
  };
- const sa=signature(currentRef,a),sb=signature(previousRef,b);
+ const sa=signature(currentRef,a,current),sb=signature(previousRef,b,previous);
  if(!sa||!sb)return bad('unverified','科学的な出所と計算方法を確認できないため比較しません');
  if(sa!==sb)return bad('different-method','科学的指標・モデル・参照基準が異なるため比較しません');
  const display=x=>Math.round(x*10)/10;

@@ -1,5 +1,5 @@
 import {activityDuration,averagePaceSeconds,paceClock} from './activityDisplay.js';
-import {HISTORY_STYLES} from "./historyInlineStyles.js?v=20261203.4";
+import {HISTORY_STYLES,HISTORY_LIGHT_STYLES} from "./historyInlineStyles.js?v=20261205.layout1";
 import {linkedReflectionNotes} from "./noteRunLink.js";
 /* History interface
  * Presentation only: receives saved records explicitly from an authorised source.
@@ -103,7 +103,7 @@ export function renderHistory(ui,rawRecords=[],options={}){const records=normali
 export function mountHistory(host,{records=[],connected=false,gpsReadFailed=false,onOpen=null,onAnnotate=null,onDeleteGps=null,onOpenReflection=null,reflectionData=null,ui=createHistoryUi()}={}){
  if(!host)return;
  const root=host.shadowRoot||host.attachShadow({mode:'open'});
- root.innerHTML='<style data-history-inline-styles>'+HISTORY_STYLES+'\n/* Selected record card: maintain readable metadata over elevated teal fill. */\n.entry.selected .entry-caption{color:#e5f8fc}\n.entry.selected .entry-number small{color:#d1e8ef}\n'+"/* History shadow-root help shares Settings dimensions and appearance. */\n.hx-title-line .rl-screen-help{position:relative;flex:0 0 auto;margin-left:auto;z-index:40}\n.hx-title-line .rl-screen-help>summary{list-style:none;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid #579eab;border-radius:11px;background:#12485b;color:#cff8f5;font-size:20px;line-height:1;font-weight:850;cursor:pointer}\n.hx-title-line .rl-screen-help[open]>summary{border-color:#89e8e7;background:#176276}\n.hx-title-line .rl-screen-help>summary:focus-visible{outline:3px solid #a4f7ed;outline-offset:3px}\n.hx-title-line .rl-screen-help>p{position:absolute;top:calc(100% + 8px);right:0;width:min(320px,calc(100vw - 38px));padding:13px 15px;margin:0;border:1px solid #5399aa;border-radius:12px;background:#0b3447;color:#e9fbff;box-shadow:0 15px 32px #001522c4;font-size:13px;line-height:1.75;z-index:41;overflow-wrap:anywhere;font-weight:450;letter-spacing:normal;text-align:left}\n"+'\n.selected-footer{scroll-margin-bottom:calc(110px + env(safe-area-inset-bottom))}.selected-footer.with-annotation{flex-wrap:wrap;gap:10px}.selected-footer.with-annotation>div{flex:1 1 180px;min-width:0}.selected-footer.with-annotation button{white-space:normal;min-height:44px;max-width:100%}@media(max-width:750px){.selected-footer.with-annotation{flex-direction:column;align-items:stretch}.selected-footer.with-annotation>div{flex:1 1 auto;width:100%}.selected-footer.with-annotation button{width:100%}}.hx-source-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 16px}.hx-source-controls button{min-height:44px;min-width:72px;padding:9px 14px;border:1px solid #427c8d;border-radius:11px;color:#d1ebf2;background:#12394b;font-weight:750}.hx-source-controls button.active{border-color:#5bd9dc;background:#155f70;color:#fff}.hx-record-source{display:inline-block;border:1px solid #428699;background:#164052;padding:2px 7px;border-radius:7px;font-size:11px;font-weight:700;line-height:1.55;vertical-align:middle}.hx-focus-source{font-size:12px;color:#b9dfe4;line-height:1.55}.hx-gps-delete{border:1px solid #c49a81;background:#392b31;color:#ffddc9;border-radius:11px;min-height:44px;padding:10px 13px;white-space:normal}.hx-gps-delete:focus-visible{outline:3px solid #ffe5bd;outline-offset:3px}.hx-focus-reflection{margin-top:12px;padding-top:10px;border-top:1px solid #356779;display:flex;flex-wrap:wrap;align-items:center;gap:8px;line-height:1.6;font-size:12px;color:#cdeef0}\n.hx-focus-reflection button{min-height:44px;padding:8px 12px;border-radius:9px;background:#155469;color:#eff;border:1px solid #65a8b4;cursor:pointer}\n.hx-focus-reflection button:focus-visible{outline:3px solid #a4f7ed;outline-offset:3px}\n@media print{.hx-focus-reflection{display:none!important}}\n@media(max-width:420px){.hx-source-controls button{flex:1 1 0;min-width:0;padding:9px 6px}}</style><div id="hx-view"></div>';
+ root.innerHTML='<style data-history-inline-styles>'+HISTORY_STYLES+'\n/* Selected record card: maintain readable metadata over elevated teal fill. */\n.entry.selected .entry-caption{color:#e5f8fc}\n.entry.selected .entry-number small{color:#d1e8ef}\n'+"/* History shadow-root help shares Settings dimensions and appearance. */\n.hx-title-line .rl-screen-help{position:relative;flex:0 0 auto;margin-left:auto;z-index:40}\n.hx-title-line .rl-screen-help>summary{list-style:none;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid #579eab;border-radius:11px;background:#12485b;color:#cff8f5;font-size:20px;line-height:1;font-weight:850;cursor:pointer}\n.hx-title-line .rl-screen-help[open]>summary{border-color:#89e8e7;background:#176276}\n.hx-title-line .rl-screen-help>summary:focus-visible{outline:3px solid #a4f7ed;outline-offset:3px}\n.hx-title-line .rl-screen-help>p{position:absolute;top:calc(100% + 8px);right:0;width:min(320px,calc(calc(100 * var(--content-unit, 1vw)) - 38px));padding:13px 15px;margin:0;border:1px solid #5399aa;border-radius:12px;background:#0b3447;color:#e9fbff;box-shadow:0 15px 32px #001522c4;font-size:13px;line-height:1.75;z-index:41;overflow-wrap:anywhere;font-weight:450;letter-spacing:normal;text-align:left}\n"+'\n.selected-footer{scroll-margin-bottom:calc(110px + env(safe-area-inset-bottom))}.selected-footer.with-annotation{flex-wrap:wrap;gap:10px}.selected-footer.with-annotation>div{flex:1 1 180px;min-width:0}.selected-footer.with-annotation button{white-space:normal;min-height:44px;max-width:100%}@media (max-width:800px), print{@media(max-width:750px){.selected-footer.with-annotation{flex-direction:column;align-items:stretch}.selected-footer.with-annotation>div{flex:1 1 auto;width:100%}.selected-footer.with-annotation button{width:100%}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.selected-footer.with-annotation{flex-direction:column;align-items:stretch}.selected-footer.with-annotation>div{flex:1 1 auto;width:100%}.selected-footer.with-annotation button{width:100%}}}.hx-source-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 16px}.hx-source-controls button{min-height:44px;min-width:72px;padding:9px 14px;border:1px solid #427c8d;border-radius:11px;color:#d1ebf2;background:#12394b;font-weight:750}.hx-source-controls button.active{border-color:#5bd9dc;background:#155f70;color:#fff}.hx-record-source{display:inline-block;border:1px solid #428699;background:#164052;padding:2px 7px;border-radius:7px;font-size:11px;font-weight:700;line-height:1.55;vertical-align:middle}.hx-focus-source{font-size:12px;color:#b9dfe4;line-height:1.55}.hx-gps-delete{border:1px solid #c49a81;background:#392b31;color:#ffddc9;border-radius:11px;min-height:44px;padding:10px 13px;white-space:normal}.hx-gps-delete:focus-visible{outline:3px solid #ffe5bd;outline-offset:3px}.hx-focus-reflection{margin-top:12px;padding-top:10px;border-top:1px solid #356779;display:flex;flex-wrap:wrap;align-items:center;gap:8px;line-height:1.6;font-size:12px;color:#cdeef0}\n.hx-focus-reflection button{min-height:44px;padding:8px 12px;border-radius:9px;background:#155469;color:#eff;border:1px solid #65a8b4;cursor:pointer}\n.hx-focus-reflection button:focus-visible{outline:3px solid #a4f7ed;outline-offset:3px}\n@media print{.hx-focus-reflection{display:none!important}}\n@media (max-width:800px), print{@media(max-width:420px){.hx-source-controls button{flex:1 1 0;min-width:0;padding:9px 6px}}}</style><div id="hx-view"></div>';
  // History is in a shadow root: page-level theme CSS cannot style its controls.
  // Preserve dark/secondary labels and only brighten the selected filter roles.
  root.querySelector('style[data-history-inline-styles]').textContent+=`
@@ -114,7 +114,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  .hx-scope button:focus-visible,.hx-source-controls button:focus-visible,
  .segmented button:focus-visible{outline:3px solid #a4faf1;outline-offset:2px}
  `;
- if(ui.calendarOpen===null||ui.calendarOpen===undefined)ui.calendarOpen=!window.matchMedia('(max-width:870px)').matches;
+ if(ui.calendarOpen===null||ui.calendarOpen===undefined)ui.calendarOpen=!((document.querySelector('.main-frame')?.clientWidth||window.innerWidth)<=870);
  root.querySelector('style[data-history-inline-styles]').textContent+=String.raw`
 .hx-calendar-fold{min-width:0}
 .hx-calendar-fold>summary{display:none}
@@ -124,7 +124,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
 .hx-active-conditions b{font-weight:700;overflow-wrap:anywhere}
 .hx-recent-shortcut{min-height:44px;padding:8px 10px;border:1px solid #5babb5;border-radius:10px;background:#145269;color:#f0ffff;font-size:12px;font-weight:750;line-height:1.4;cursor:pointer}
 .hx-recent-shortcut:focus-visible,.hx-calendar-fold>summary:focus-visible{outline:3px solid #a4f7ed;outline-offset:3px}
-@media(max-width:870px){
+@media (max-width:800px), print{@media(max-width:870px){
  .hx-calendar-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:11px 15px;border:1px solid #46899a;border-radius:11px;background:#104353;color:#edffff;cursor:pointer;font-size:clamp(13px,0.8125rem,19px);font-weight:750;line-height:1.55}
  .hx-calendar-fold>summary::after{content:'⌄';font-size:18px}
  .hx-calendar-fold[open]>summary::after{content:'⌃'}
@@ -132,8 +132,31 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  .focus-panel[data-history-selected="false"]{display:none}
  .list-head{align-items:center;flex-wrap:wrap}
  .hx-recent-shortcut{flex:0 1 auto;white-space:normal}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){
+ .hx-calendar-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:11px 15px;border:1px solid #46899a;border-radius:11px;background:#104353;color:#edffff;cursor:pointer;font-size:clamp(13px,0.8125rem,19px);font-weight:750;line-height:1.55}
+ .hx-calendar-fold>summary::after{content:'⌄';font-size:18px}
+ .hx-calendar-fold[open]>summary::after{content:'⌃'}
+ .hx-calendar-fold .calendar-panel{margin-top:9px}
+ .focus-panel[data-history-selected="false"]{display:none}
+ .list-head{align-items:center;flex-wrap:wrap}
+ .hx-recent-shortcut{flex:0 1 auto;white-space:normal}
+}}
 `;
+ root.querySelector('style[data-history-inline-styles]').textContent+=HISTORY_LIGHT_STYLES;
+ root.querySelector('style[data-history-inline-styles]').textContent+=String.raw`
+ .hx-title-line .rl-screen-help>p{font-size:.875rem!important;line-height:1.55!important;max-height:min(55vh,25rem);overflow-y:auto;overscroll-behavior:contain;overflow-wrap:break-word}
+ :host([data-history-theme="light"]) .stage .hx-title-line .rl-screen-help>summary{background:var(--rl-theme-surface)!important;color:var(--rl-theme-action)!important;-webkit-text-fill-color:currentColor!important;border-color:var(--rl-theme-control-border)!important}
+ :host([data-history-theme="light"]) .stage .hx-title-line .rl-screen-help[open]>summary{background:var(--rl-theme-selected)!important;border-color:var(--rl-theme-selected-border)!important}
+ :host([data-history-theme="light"]) .stage .hx-title-line .rl-screen-help>p{background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;border-color:var(--rl-theme-control-border)!important;box-shadow:var(--rl-theme-shadow)!important}
+ `;
+
+ const themeRoot=host.ownerDocument.documentElement;
+ host._historyThemeObserver?.disconnect();
+ const syncTheme=()=>{host.dataset.historyTheme=themeRoot.dataset.appTheme==='light'?'light':'dark';};
+ syncTheme();
+ const themeObserver=new MutationObserver(()=>{if(!host.isConnected){themeObserver.disconnect();return;}syncTheme();});
+ themeObserver.observe(themeRoot,{attributes:true,attributeFilter:['data-app-theme']});
+ host._historyThemeObserver=themeObserver;
  const safeRecords=connected===true?normalizeRecords(records):[];
  const context={connected:connected===true,gpsReadFailed,onOpen,onAnnotate,onDeleteGps,onOpenReflection,reflectionData};
  const draw=()=>root.querySelector('#hx-view').innerHTML=renderHistory(ui,safeRecords,context);
@@ -158,7 +181,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
   else if('deleteGpsRecord'in d){const choice=lookupRecord(filterRecords(safeRecords,ui),ui.selectedId);if(choice?.type==='run'&&choice.sourceType==='GPS_V2'&&typeof onDeleteGps==='function')onDeleteGps(choice.id);return;}
   else return;
   const y=window.scrollY;draw();window.scrollTo(0,y);
-  if('selectId' in d&&ui.selectedId&&window.matchMedia('(max-width:800px)').matches){
+  if('selectId' in d&&ui.selectedId&&((document.querySelector('.main-frame')?.clientWidth||window.innerWidth)<=800)){
    const footer=root.querySelector('.selected-footer');
    footer?.scrollIntoView({block:'end',behavior:'instant'});
    // A fixed bottom navigation lives outside this shadow root. Scroll-margin
@@ -186,6 +209,10 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
    if(previous&&replacement)previous.replaceWith(replacement);
   }
   panel.querySelector('.selected-footer')?.remove();
+  // Search clears selectedId; clear the detached record's details too,
+  // without replacing the focused search input.
+  const focus=root.querySelector('.focus-panel');
+  if(focus){const t=document.createElement('template');t.innerHTML=focusCard(ui,safeRecords,context.connected,context);const next=t.content.querySelector('.focus-panel');if(next)focus.replaceWith(next);}
  });
  draw();
 }

@@ -424,7 +424,7 @@ export function startEnglishUi(doc,{language='ja'}={}){
     // Legal consent bodies and user-authored notes must not be translated.
     if(element.closest('[data-legal-backdrop],.fu-doc-scroll'))return;
     // The new bilingual modules own their text and accessible labels.
-    if(element.closest('.xc-root,.lc-root,[data-inquiry-dialog],[data-inquiry-localized]'))return;
+    if(element.closest('.xc-root,.lc-root,[data-inquiry-dialog],[data-inquiry-localized],[data-onboard-localized]'))return;
     // Labels and placeholders are UI copy, but input/textarea values are user data.
     if(element.matches('input,textarea')){
      for(const attr of ['placeholder','aria-label','title']){

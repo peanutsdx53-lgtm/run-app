@@ -1,6 +1,7 @@
+import {createPracticeIntegration} from './ui/practiceExperience.js';
 import {activityLesson,referenceKnowledge,createKnowledgeReturn} from './ui/knowledgeNavigation.js';
 import {eraseCurrentRecords} from "./ui/sessionReceiptCleanup.js";
-import {createInquiryIntegration,inquiryTopicId} from './ui/inquiryIntegration.js';
+import {createInquiryIntegration,inquiryTopicId,inquiryHref} from './ui/inquiryIntegration.js';
 import * as restDayStore from './ui/restDayStore.js';
 import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261202.2.13';
 import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261203.11';
@@ -61,17 +62,17 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
     import("./ui/coursePresetStore.js?v=20261202.2"),
     import("./ui/gaitExperience.js?v=20261202.2.30"),
     import("./ui/environmentExperience.js?v=20261203.11"),
-    import("./ui/bodyContextExperience.js?v=20261202.2.33"),
+    import("./ui/bodyContextExperience.js?v=20261205.layout1"),
     import("./ui/gpsPlatform.js?v=20261202.2.03"),
     import("./ui/measurementExperience.js?v=20261203.11"),
     import("./ui/gpsMeasurementCore.js?v=20261202.2"),
     import("./ui/gpsReplayIndexedDbStore.js?v=20261202.2"),
     import("./ui/gpsDynamicResult.js?v=20261202.2.30"),
     import("./ui/gpsStorageHealth.js?v=20261202.2.02"),
-    import("./ui/resultExperience.js?v=20261203.11"),
+    import("./ui/resultExperience.js?v=20261205.review1"),
     import("./ui/runQuestionContinuation.js"),
-    import("./ui/historyExperience.js?v=20261203.11"),
-    import("./ui/settingsExperience.js?v=20261203.11"),
+    import("./ui/historyExperience.js?v=20261205.review1"),
+    import("./ui/settingsExperience.js?v=20261205.review1"),
     import("./ui/portableDataV2.js?v=20261202.2.30"),
     import("./ui/recordRef.js"),
     import("./ui/explorationLinkPolicy.js?v=20261202.2.05"),
@@ -79,7 +80,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
     import("./ui/dataManagementUi.js?v=20261202.2"),
     import("./ui/firstUseExperience.js?v=20261203.11"),
     import("./ui/legalDocuments.js?v=20261203.2"),
-    import("./ui/consultationExperience.js?v=20261202.2.37"),
+    import("./ui/consultationExperience.js?v=20261205.layout1"),
     import("./ui/inquiryNotes.js"),
     import("./ui/interpretationRules.js?v=20261202.2.30"),
     import("./ui/actionIntentStore.js?v=20261202.2"),
@@ -296,8 +297,9 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
   const introStored=loadIntro();
   if(!canonicalStartup.ok)state.toast='手入力の保存済み記録を確認できません。保存は停止しました。';
   const readSettingsSnapshot=key=>{try{return onboardStorage?.getItem(key)??null}catch{return undefined}};
-  const settingsUi={profile:settingsExperience.loadProfile(onboardStorage,introStored||{}),display:settingsExperience.loadDisplay(onboardStorage),notice:"",
-   profileSnapshot:readSettingsSnapshot(settingsExperience.PROFILE_KEY),displaySnapshot:readSettingsSnapshot(settingsExperience.DISPLAY_KEY)};
+  const displayAtStartup=settingsExperience.readDisplaySnapshot(onboardStorage);
+  const settingsUi={profile:settingsExperience.loadProfile(onboardStorage,introStored||{}),display:displayAtStartup.value,notice:"",
+   profileSnapshot:readSettingsSnapshot(settingsExperience.PROFILE_KEY),displaySnapshot:displayAtStartup.raw};
   const dataUi=dataManagementUi.makeDataUi();
   const gpsNotesUi={recordId:null,loaded:null,selectedId:null,draft:null,busy:false,notice:""};
   const gpsNoteScreen=await import("./ui/gpsReflectionScreen.js");
@@ -308,8 +310,8 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
   const hasPriorLegalRecord=(()=>{try{return !!onboardStorage?.getItem(legalDocuments.LEGAL_CONSENT_KEY)}catch{return false}})();
   const needsLegalReconfirmation=!!introStored?.completed&&hasPriorLegalRecord&&!legalDocuments.readLegalConsent(onboardStorage);
   const onboardingState={open:!introStored?.completed||needsLegalReconfirmation,step:needsLegalReconfirmation?1:0,reconsentOnly:needsLegalReconfirmation,replay:false,language:settingsUi.display.language,termsAccepted:false,privacyConfirmed:false,error:"",nickname:settingsUi.profile.nickname,purpose:settingsUi.profile.purpose,heightCm:String(settingsUi.profile.heightCm??""),weightKg:String(settingsUi.profile.weightKg??""),ageBand:settingsUi.profile.ageBand};
-  const pageLabels={condition:"コンディションの歩み",home:"ホーム",record:"記録","record-start":"記録を始める","record-review":"記録内容の確認","record-course":"コース・走行条件","record-rof":"運動前後の疲労感","record-more":"追加情報","record-compare":"歩数・走り方","record-reflection":"身体・使用品・メモ","record-environment":"環境",result:"結果","dynamic-result":"動的結果",history:"履歴",annotation:"記録の後日補完","exploration-tree":"探究",learning:"学習",settings:"設定",measurement:"測定","gps-review":"GPS記録内容の確認","gps-rof":"GPSの疲労感",course:"コース設計",consultation:"相談・共有","body-part-detail":"部位詳細"};
-  const desktopNav=[["home","ホーム"],["record","記録"],["result","結果"],["history","履歴"],["exploration-tree","探究"],["learning","学習"],["settings","設定"]];
+  const pageLabels={practice:"実践",condition:"コンディションの歩み",home:"ホーム",record:"記録","record-start":"記録を始める","record-review":"記録内容の確認","record-course":"コース・走行条件","record-rof":"運動前後の疲労感","record-more":"追加情報","record-compare":"歩数・走り方","record-reflection":"身体・使用品・メモ","record-environment":"環境",result:"結果","dynamic-result":"動的結果",history:"履歴",annotation:"記録の後日補完","exploration-tree":"探究",learning:"補足説明",settings:"設定",measurement:"測定","gps-review":"GPS記録内容の確認","gps-rof":"GPSの疲労感",course:"コース設計",consultation:"相談・共有","body-part-detail":"部位詳細"};
+  const desktopNav=[["home","ホーム"],["record","記録"],["result","結果"],["history","履歴"],["exploration-tree","探究"],["practice","実践"],["settings","設定"]];
   const mobileNav=[["home","ホーム"],["record-start","記録"],["history","履歴"],["exploration-tree","探究"],["settings","設定"]];
   const currentPage=()=>{const raw=location.hash.replace(/^#\/?/,"");const path=raw.split("?")[0];return path==="history"&&raw.includes("life=1")?"condition":pageLabels[path]?path:"home"};
   const navIcon=function navIcon(name){
@@ -318,13 +320,14 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
    record:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3"/>',
    result:'<path d="M3 21h18"/><rect x="4" y="12" width="4" height="6" rx="1"/><rect x="10" y="5" width="4" height="13" rx="1"/><rect x="16" y="9" width="4" height="9" rx="1"/>',
    history:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>',
+   practice:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/>',
    learning:'<path d="M12 6C9 3 5 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-2-1-6-2-9 1Zm0 0v14"/>',
    "exploration-tree":'<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M10.5 7v7M7 10.5h7"/>',
    settings:'<circle cx="12" cy="12" r="3"/><path d="m10 3 4 0 .8 3 2 .9 2.7-1.5 2 3.5-2 2.2v2l2 2.2-2 3.5-2.7-1.5-2 .9-.8 3h-4l-.8-3-2-.9-2.7 1.5-2-3.5 2-2.2v-2l-2-2.2 2-3.5 2.7 1.5 2-.9Z"/>'
   };
   return `<svg class="nav-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name==="record-start"?"record":name]||shapes.home}</svg>`;
 };
-  const navHtml=(items,page,mobile)=>items.map(([path,label])=>`<a class="${mobile?"mobile-link":"side-link"} ${page===path?"is-active":""}" href="#/${path}" data-ui-copy-key="nav.${path}" data-ui-action-kind="navigate" ${page===path?'aria-current="page"':""}><span class="nav-icon">${navIcon(path)}</span>${label}</a>`).join("");
+  const navHtml=(items,page,mobile)=>items.map(([path,label])=>`<a class="${mobile?"mobile-link":"side-link"} ${page===path?"is-active":""}" href="#/${path}" data-ui-copy-key="nav.${path}" data-ui-action-kind="navigate" ${page===path?'aria-current="page"':""}><span class="nav-icon">${navIcon(path)}</span>${path==="practice"&&settingsUi.display.language==="en"?"Practice":label}</a>`).join("");
   // Optional screen-specific guidance. Does not write user data.
   function homeScreenGuide(){
     if(!homeUi.guideOpen)return '<section id="home-screen-guide" hidden aria-label="ホーム画面の使い方"></section>';
@@ -350,7 +353,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
   latest:homeExperience.latestCard(savedRunState.ok?savedRunState.records.slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||'').localeCompare(a.createdAt||''))[0]||null:null,savedRunState,{showEmptyAction:editing}),
   condition:homeExperience.conditionCard(homePreferenceStorage),
   topics:homeExperience.achievementCard(savedRunState),
-  shortcuts:homeExperience.shortcutsCard(),
+  shortcuts:homeExperience.shortcutsCard(settingsUi.display.language),
   trend:homeExperience.trendCard(savedRunState),
   discovery:homeExperience.discoveryCard(visibleNotes)
  };
@@ -390,7 +393,8 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
  ${!homePreferenceState.canSave?`<p class="dashboard-storage-warning" role="alert">${esc(homePreferenceState.reason)}</p>`:""}
  ${controls}
  ${homeScreenGuide()}
- ${editing?"":homeExperience.homeStartActions(savedRunState,current.visible.includes("shortcuts"))}
+
+ ${editing?"":homeExperience.homeStartActions(savedRunState,current.visible.includes("shortcuts"),settingsUi.display.language)}
  <div class="dashboard-custom-grid ${editing?"dashboard-custom-grid--editing":""}" aria-label="ホームの表示">${widgets}</div>
   ${(()=>{const r=actionIntentStore.loadIntent(onboardStorage);const conditions=homeExperience.readConditions(onboardStorage);const insights=conditionInsights.loadConditionInsights(onboardStorage);return conditionJourney.renderHomeConditionFollowup(r.intent,conditions,insights,r.ok?"":r.reason,conditionUi.notice);})()}
  ${homeUi.conditionOpen?homeExperience.conditionPanel(homePreferenceStorage,homeUi.conditionDate,homeUi.deletePendingDate):""}
@@ -453,7 +457,7 @@ function recordExtras(){
     }
     function settings(){return settingsExperience.renderSettings({...settingsUi,dataUi});}
     function secondary(page){
- const title=pageLabels[page]||"その他";
+ const title=page==="practice"&&settingsUi.display.language==="en"?"Practice":pageLabels[page]||"その他";
  const top=`<section class="home-head"><div><h1>${esc(title)}</h1><p class="lead">${esc({measurement:"走る時間とルートを確かめる。",course:"走りたいコースを、自分で組み立てる。",consultation:"記録を振り返り、必要な情報を整理する。","body-part-detail":"気になる部位を、過去の記録と照らし合わせる。"}[page]||"自分の記録を大切に扱う。")}</p></div></section>`;
 
  if(['measurement','gps-review','gps-rof'].includes(page)&&!gpsPlatform.currentGpsSmartphone())
@@ -484,7 +488,8 @@ function recordExtras(){
     function focusInputSnapshot(){
       // Learning reads no canonical run data. Do not detach a tapped lesson or
       // reset its local chapter/quiz state merely because window focus returns.
-      if(currentPage()==='learning')return JSON.stringify(['learning',settingsUi.display.language,settingsUi.display.textSize,settingsUi.display.motion]);
+      if(currentPage()==='practice')return JSON.stringify(['practice',settingsUi.display.language,settingsUi.display.textSize,settingsUi.display.theme]);
+      if(currentPage()==='learning')return JSON.stringify(['learning',settingsUi.display.language,settingsUi.display.textSize,settingsUi.display.motion,settingsUi.display.theme]);
       if(!['consultation','exploration-tree'].includes(currentPage()))return null;
       try{
         if(!nativeStorage)return null;
@@ -497,6 +502,7 @@ function recordExtras(){
         return JSON.stringify([new Date().toDateString(),manualRunStore.readManualRuns(onboardStorage),gpsV2Cache,local]);
       }catch{return null;}
     }
+    const practiceIntegration=createPracticeIntegration({storage:onboardStorage,withWriteLock:manualRunLock.withManualRunWriteLock,readHistory:async source=>{if(source==='MANUAL'){const read=await canonical.readCanonical();return read.ok?read.read:{ok:false};}if(source==='GPS_V2')return gpsV2.readGpsV2Summaries();return {ok:false};}});
     const inquiryIntegration=createInquiryIntegration({
       storage:onboardStorage,language:()=>settingsUi.display.language,
       reads:()=>({MANUAL:manualRunStore.readManualRuns(onboardStorage),GPS_V2:gpsV2Cache}),
@@ -531,7 +537,7 @@ function recordExtras(){
   // Never retain an opened GPS private text panel after leaving that exact run.
   if(page!=='result'||!location.hash.includes('?gps=')||new URLSearchParams(location.hash.split('?')[1]||'').get('gps')!==gpsNotesUi.recordId)
    Object.assign(gpsNotesUi,{recordId:null,loaded:null,selectedId:null,draft:null,busy:false,notice:''});
- const content={home,condition,record,"record-review":recordReview,result:()=>'<section id="activity-result" aria-label="走行結果"></section>',"dynamic-result":()=>`<section data-gps-dynamic aria-label="GPS動的結果"><p class="gd-empty" role="status">${settingsUi.display.language==='en'?'Loading dynamic results…':'動的結果を読み込んでいます…'}</p></section>`,annotation:()=>'<section id="annotation-editor-root" aria-label="保存済み走行の後日補完"></section>',history,"exploration-tree":()=>'<section id="inquiry-root" class="inquiry-page" aria-label="探究"></section>',learning:()=>'<section id="learning-root" aria-label="学習"></section>',settings,"record-start":recordStart,"record-course":recordCourse,course:()=>recordCourse(true),"record-rof":recordRof,"record-more":recordMore,"record-compare":recordCompare,"record-reflection":recordReflection,"record-environment":recordEnvironment}[page]?.()||secondary(page);
+ const content={practice:()=>`<section id="practice-root" aria-label="${settingsUi.display.language==='en'?'Practice':'実践'}"></section>`,home,condition,record,"record-review":recordReview,result:()=>'<section id="activity-result" aria-label="走行結果"></section>',"dynamic-result":()=>`<section data-gps-dynamic aria-label="GPS動的結果"><p class="gd-empty" role="status">${settingsUi.display.language==='en'?'Loading dynamic results…':'動的結果を読み込んでいます…'}</p></section>`,annotation:()=>'<section id="annotation-editor-root" aria-label="保存済み走行の後日補完"></section>',history,"exploration-tree":()=>'<section id="inquiry-root" class="inquiry-page" aria-label="探究"></section>',learning:()=>`<section id="learning-root" aria-label="${settingsUi.display.language==='en'?'Reference help':'補足説明'}"></section>`,settings,"record-start":recordStart,"record-course":recordCourse,course:()=>recordCourse(true),"record-rof":recordRof,"record-more":recordMore,"record-compare":recordCompare,"record-reflection":recordReflection,"record-environment":recordEnvironment}[page]?.()||secondary(page);
  const navPage=page==="condition"?"home":page==="result"||page==="dynamic-result"?"result":["measurement","gps-review"].includes(page)?"record":["record-review","record-course","record-rof","record-more","record-compare","record-reflection","record-environment","gps-rof"].includes(page)?"record":page;
  // Return links to the common confirmation when a detail was opened from that screen.
  const detailPages=["record-course","record-rof","record-more","record-compare","record-environment","record-reflection"];
@@ -541,8 +547,11 @@ function recordExtras(){
    ?`<div class="gps-consent-backdrop" data-gps-consent-overlay><section class="gps-consent-dialog" role="dialog" aria-modal="true" aria-labelledby="gps-consent-title" aria-describedby="gps-consent-description gps-consent-interruption"><div class="gps-consent-symbol" aria-hidden="true">⌖</div><h2 id="gps-consent-title">${gpsConsentAction==="resume"?"位置情報の取得を再開しますか？":"位置情報を使用しますか？"}</h2><p id="gps-consent-description">現在地・経路・取得可能な標高を計測に使います。地図の表示範囲はOpenStreetMapへ伝わります。経路の保存は終了後に選択します。</p><div class="gps-consent-interruption" id="gps-consent-interruption" role="note"><strong>画面ロック・アプリ切り替え時の動作</strong><p>ロック・アプリ切り替えで<b>タイマーとGPSは自動で一時停止</b>します。戻っても自動再開せず、再開時に再確認が必要です。停止中の時間・距離は加算しません。</p></div><div class="gps-consent-actions"><button type="button" data-gps-consent-cancel class="gps-v2-button gps-v2-secondary">使用しない</button><button type="button" data-gps-consent-confirm class="gps-v2-button gps-v2-primary">${gpsConsentAction==="resume"?"許可して再開":"許可して開始"}</button></div></section></div>` : "";
  const languageNotice='';
  app.innerHTML=`<div class="app-shell ${page==="consultation"?"cp-app":""}" data-mobile-view="edit" data-mode-preview="single"><aside class="sidebar"><nav class="side-nav" aria-label="メニュー">${navHtml(desktopNav,navPage,false)}</nav></aside><div class="main-frame"><header class="topbar" hidden aria-hidden="true"></header><main class="main-content">${languageNotice}${state.toast?`<div class="toast-notice">${esc(state.toast)}</div>`:""}${detailContent}</main></div><nav class="mobile-nav" aria-label="スマートフォンのメニュー">${navHtml(mobileNav,page==="condition"?"home":["record","record-start","record-review","record-course","record-rof","record-more","record-compare","record-reflection","record-environment","measurement","gps-review","gps-rof"].includes(page)?"record-start":page,true)}</nav></div>${onboardingState.open?onboardingView():""}${gpsConsentMarkup}`;
+ if(page!=="practice")practiceIntegration.clearHistory();
+ if(page==="practice")practiceIntegration.mount(app.querySelector("#practice-root"),{...settingsUi.display,weightKg:settingsUi.profile.weightKg,ageBand:settingsUi.profile.ageBand});
  if(page==="learning")inquiryIntegration.mountLearn(app.querySelector('#learning-root'),location.hash);
  if(page==="exploration-tree")inquiryIntegration.mountExplore(app.querySelector('#inquiry-root'),location.hash,knowledgeReturn.takeRegion(location.hash));
+ inquiryIntegration.paintNavigation();
  if(['learning','exploration-tree'].includes(page)){
    const journey=knowledgeReturn.active(location.hash);
    if(journey){const back=document.createElement('button');back.type='button';back.className='inquiry-return knowledge-return';back.dataset.inquiryLocalized='';back.textContent=settingsUi.display.language==='en'?'← Return to '+(journey.result?'results':journey.origin.startsWith('#/measurement')?'GPS setup':'entry'):'← '+(journey.result?'結果':journey.origin.startsWith('#/measurement')?'GPS測定の準備':'入力画面')+'に戻る';back.addEventListener('click',()=>{location.hash=journey.origin;});app.querySelector(page==='learning'?'#learning-root':'#inquiry-root')?.before(back);}
@@ -1235,7 +1244,7 @@ function recordExtras(){
             const cleared=await canonical.portableMutation(nativeStorage,s=>dataManagement.removeAllPortableBase(s));
             return cleared.ok?dataManagement.removeAllPortableAnnotations(cleared):cleared;
           },{confirmed:true}));
-          if(removed.ok){location.reload();return;}
+          if(removed.ok){practiceIntegration.reset();location.reload();return;}
           dataUi.notice=removed.reason;
         }
       }catch{dataUi.notice="操作を完了できませんでした。記録の状態を確認してください。";}
@@ -1300,6 +1309,7 @@ function recordExtras(){
           render();return;
         }
       }
+      inquiryIntegration.acceptSavedRest(saved.record.date);
       manualSaveNotice='';state.recordReviewReturn=false;
       historyUi.month=saved.record.date.slice(0,7);historyUi.day=Number(saved.record.date.slice(-2));
       historyUi.type='rest';historyUi.query='';historyUi.selectedId=saved.record.id;
@@ -1323,6 +1333,7 @@ function recordExtras(){
           const read=await canonical.refresh();
           const found=read.ok?read.read.records.find(r=>r.id===stableId):null;
           if(found&&saved.code!=='REQUEST_CONFLICT'){
+            inquiryIntegration.acceptSavedRun({sourceType:'MANUAL',recordId:stableId});
             clearManualSaveIdentity();selectedRunId=stableId;
             state.toast='保存後の照合で原本を確認しました。';
             location.hash='#/result?record='+encodeURIComponent(stableId);return;
@@ -1331,6 +1342,7 @@ function recordExtras(){
           const y=window.scrollY;render();window.scrollTo(0,y);return;
         }
         clearManualSaveIdentity();
+        inquiryIntegration.acceptSavedRun({sourceType:'MANUAL',recordId:saved.record.id});
         selectedRunId=saved.record.id;manualSaveNotice="";state.recordReviewReturn=false;
         state.toast=saved.duplicate?'既存の走行記録を照合しました。重複して保存していません。':'手入力の走行記録を保存しました';
         location.hash="#/result?record="+encodeURIComponent(saved.record.id);
@@ -1339,7 +1351,8 @@ function recordExtras(){
         const read=await canonical.refresh();
         const existing=read.ok?read.read.records.find(r=>r.id===stableId):null;
         if(existing){
-          clearManualSaveIdentity();selectedRunId=stableId;
+          inquiryIntegration.acceptSavedRun({sourceType:'MANUAL',recordId:stableId});
+            clearManualSaveIdentity();selectedRunId=stableId;
           state.toast='不明だった保存結果を再照合し、原本を確認しました。';
           location.hash='#/result?record='+encodeURIComponent(stableId);return;
         }
@@ -1392,13 +1405,12 @@ function recordExtras(){
       lifeCompareUi.notice=result.ok?"確認事項を更新しました":result.reason;
       const y=window.scrollY;render();window.scrollTo(0,y);return;
     }
-    const setting=event.target.closest('[data-settings-text],[data-settings-motion],[data-settings-language]');
+    const setting=event.target.closest('[data-settings-text],[data-settings-motion],[data-settings-language],[data-settings-theme]');
     if(setting){
       const key=setting.hasAttribute('data-settings-text')?'textSize':
-       setting.hasAttribute('data-settings-motion')?'motion':'language';
-      const value=setting.dataset[key==='textSize'?'settingsText':key==='motion'?'settingsMotion':'settingsLanguage'];
-      const updated={...settingsUi.display,[key]:value};
-      const saved=settingsExperience.saveDisplay(onboardStorage,updated,settingsUi.displaySnapshot);
+       setting.hasAttribute('data-settings-motion')?'motion':setting.hasAttribute('data-settings-theme')?'theme':'language';
+      const value=setting.dataset[key==='textSize'?'settingsText':key==='motion'?'settingsMotion':key==='theme'?'settingsTheme':'settingsLanguage'];
+      const saved=settingsExperience.changeDisplayPreference(onboardStorage,settingsUi.display,settingsUi.displaySnapshot,key,value);
       if(saved.ok){
         settingsUi.display=saved.value;settingsUi.displaySnapshot=saved.raw;
         settingsExperience.applyDisplay(settingsUi.display,document.documentElement);
@@ -1410,7 +1422,12 @@ function recordExtras(){
            :'日本語表示に切り替えました。');
         }else{
           setting.parentElement?.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===setting)));
-          reportSettingsNotice('表示設定を保存しました。');
+          if(key==='theme'){
+            setting.parentElement?.querySelectorAll('[data-settings-theme]').forEach(el=>{const check=el.querySelector('[data-settings-theme-check]');if(check)check.hidden=el!==setting;});
+            const hint=setting.closest('.s2-item')?.querySelector('.s2-indicator');
+            if(hint)hint.textContent=saved.value.language==='en'?(value==='light'?'Light':'Dark'):(value==='light'?'ライト':'ダーク');
+          }
+          reportSettingsNotice(saved.value.language==='en'?'Display preferences saved.':'表示設定を保存しました。');
         }
       }else reportSettingsNotice(saved.message);
       return;
@@ -1522,6 +1539,7 @@ function recordExtras(){
             const latest=await gpsV2.readGpsV2Summaries();
             if(latest.ok&&latest.records.some(x=>x.id===read.summary.id)){
               gpsV2Cache=latest;
+              inquiryIntegration.acceptSavedRun({sourceType:'GPS_V2',recordId:read.summary.id});
               clearGpsSaveOperation();
               state.toast='以前のGPS保存結果を照合しました。';
               location.hash='#/result?gps='+encodeURIComponent(read.summary.id);return;
@@ -1566,6 +1584,7 @@ function recordExtras(){
             return false;
           }
           gpsV2Cache=listing;
+          inquiryIntegration.acceptSavedRun({sourceType:'GPS_V2',recordId:saved.summary.id});
           clearGpsSaveOperation();
           state.toast=saved.duplicate?'同じGPS記録を再照合しました。重複保存はしていません。':'GPS実走の記録と本人申告を保存しました';
           gpsController=null;gpsSelfReport=emptyGpsReport();
@@ -1733,7 +1752,12 @@ function recordExtras(){
     if(surface){const k=surface.dataset.rvSurface;
       if(d.surfaceMode==="SINGLE")d.primarySurface=k;
       else if(d.surfaceMode==="MIXED"){
-        ui.surfaceSelected=ui.surfaceSelected.includes(k)?ui.surfaceSelected.filter(x=>x!==k):[...ui.surfaceSelected,k];
+        if(ui.surfaceSelected.includes(k)){
+          ui.surfaceSelected=ui.surfaceSelected.filter(x=>x!==k);
+          // A deselected surface is no longer part of this draft's mixed course.
+          // Keep the displayed selection and the saved percentage fields aligned.
+          d['surface'+k]='';
+        }else ui.surfaceSelected=[...ui.surfaceSelected,k];
         if(!ui.surfaceSelected.includes(ui.surfaceFocus))ui.surfaceFocus=ui.surfaceSelected[0]||null;
         else if(ui.surfaceSelected.includes(k))ui.surfaceFocus=k;
       }
@@ -1786,12 +1810,12 @@ function recordExtras(){
       if(trigger)app.querySelector(trigger)?.focus({preventScroll:true});
       return;
     }
-    if(event.target.closest("[data-onboard-open]")){onboardingState.open=true;onboardingState.replay=true;onboardingState.step=2;onboardingState.error="";render();return;}
+    if(event.target.closest("[data-onboard-open]")){onboardingState.open=true;onboardingState.replay=true;onboardingState.language=settingsUi.display.language;onboardingState.step=2;onboardingState.error="";render();return;}
     if(event.target.closest("[data-onboard-close]")){if(onboardingState.replay){onboardingState.open=false;onboardingState.replay=false;render();}return;}
     const onboardLang=event.target.closest('[data-onboard-language]');
     if(onboardLang&&onboardingState.open&&onboardingState.step===0){
       const lang=onboardLang.dataset.onboardLanguage==='en'?'en':'ja';
-      const saved=settingsExperience.saveDisplay(onboardStorage,{...settingsUi.display,language:lang},settingsUi.displaySnapshot);
+      const saved=settingsExperience.changeDisplayPreference(onboardStorage,settingsUi.display,settingsUi.displaySnapshot,'language',lang);
       if(saved.ok){
         settingsUi.display=saved.value;settingsUi.displaySnapshot=saved.raw;
         onboardingState.language=lang;
@@ -1843,7 +1867,9 @@ function recordExtras(){
     if(consultationLink&&currentPage()==='exploration-tree'){
       if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
       event.preventDefault();
-      exploreConsultation=explorationLinkPolicy.captureConsultationFromExplore(location.hash,{},{manual:manualRunStore.readManualRuns(onboardStorage),gpsV2:gpsV2Cache});
+      const selected=inquiryIntegration.selectedRef();
+      exploreConsultation=explorationLinkPolicy.captureConsultationFromExplore(selected?inquiryHref(selected,null):location.hash,{},{manual:manualRunStore.readManualRuns(onboardStorage),gpsV2:gpsV2Cache});
+      exploreConsultation.route=location.hash;
       location.hash=exploreConsultationRoute;return;
     }
     const rofTab=event.target.closest("[data-rof-v4-phase]");
@@ -2002,6 +2028,8 @@ function recordExtras(){
     returnedKnowledge=knowledgeReturn.take(destination);
     render();state.toast='';
     if(returnedKnowledge){const saved=returnedKnowledge;returnedKnowledge=null;requestAnimationFrame(()=>{if(location.hash!==destination)return;const focus=saved.result?app.querySelector('#activity-result')?.shadowRoot?.querySelector('[data-result-knowledge="'+saved.focus+'"]'):app.querySelector('[data-activity-knowledge]');focus?.focus({preventScroll:true});window.scrollTo(0,saved.scroll);});return;}
+    const inquiryPosition=inquiryIntegration.takeReturnPosition(destination);
+    if(inquiryPosition){requestAnimationFrame(()=>{if(location.hash!==destination)return;const links=[...app.querySelectorAll('#inquiry-root [data-xc-lesson]')].filter(el=>el.dataset.xcLesson===inquiryPosition.lesson);const link=links[inquiryPosition.linkIndex]??links[0];window.scrollTo(0,inquiryPosition.scroll);if(link&&link.getClientRects().length&&!link.closest('[hidden]')){link.focus({preventScroll:true});if(Number.isFinite(inquiryPosition.anchorTop))window.scrollTo(0,window.scrollY+link.getBoundingClientRect().top-inquiryPosition.anchorTop);}});return;}
     if(returningFromConsultation){exploreConsultation=null;const link=app.querySelector('[data-ex-consultation]');link?.focus({preventScroll:true});link?.scrollIntoView({block:'center',behavior:'instant'});return;}if(location.hash.includes("life=1"))app.querySelector("#interpret-life")?.scrollIntoView({block:"start",behavior:"instant"});else window.scrollTo(0,0)});
   render();
   window.appBoot?.ready();

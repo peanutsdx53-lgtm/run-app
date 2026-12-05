@@ -616,8 +616,8 @@ export const LESSON_CONTENT=freeze([
       "Gazendam and Hof examined 14 right-leg muscles in 10 active men, modelling component coefficients across speeds. For gluteus maximus, the selected component is FF6."
     ],
     "limit": [
-      "一成分は筋全体の活動量・筋力・損傷ではありません。採用式では本文の脚長0.99mを優先し、掲載正規化速度の一部と丸めの不一致が残ります。",
-      "A component is not total activation, muscle force or damage. The adopted equation follows the stated 0.99 m leg length; some printed normalised speeds differ from its rounded values."
+      "一成分は筋全体の活動量・筋力・損傷ではありません。採用式では原著の表2注記にある脚長0.99mを用います。方法欄には単位の不整合があり、表2の正規化速度の一部もこの値からの丸めと一致しません。",
+      "A component is not total activation, muscle force or damage. The adopted equation uses the 0.99 m leg length specified in the Table 2 note. The Methods section has an inconsistent unit, and some Table 2 normalised speeds differ from rounding based on that length."
     ],
     "sources": [
       "G",
@@ -1078,12 +1078,12 @@ export const LESSON_CONTENT=freeze([
       "Read gradient conditions within the same region and measure"
     ],
     "concept": [
-      "Van Hoorenらは19人のランナーを対象に、約6分/kmで傾斜を変えたトレッドミル走のモデル指標を比較しました。膝の前側、すねの骨、アキレス腱では変化の方向が異なります。",
-      "Van Hooren and colleagues compared model-based measures for 19 runners on a treadmill at about 6 min/km across gradients. The front of the knee, tibia and Achilles tendon do not all change in the same direction."
+      "Van Hoorenらは19人のランナーを対象に、約6分/kmで傾斜を変えたトレッドミル走のモデル指標を比較しました。膝蓋大腿関節部、脛骨部、アキレス腱部では変化の方向が異なります。",
+      "Van Hooren and colleagues compared model-based measures for 19 runners on a treadmill at about 6 min/km across gradients. The Patellofemoral Region, Tibial Region and Achilles Tendon Region do not all change in the same direction."
     ],
     "example": [
-      "膝の前側の重み付き指標は、平坦に比べて下り3度で約15%大きい値でした。すねの骨は下り3度と6度で平坦との差の方向が異なります。研究の平均値と単位は下の詳細で確認できます。",
-      "The weighted knee measure was about 15% higher at −3° than on level ground. For tibia, −3° and −6° differ in direction relative to level ground. See study means and units in the details below."
+      "膝蓋大腿関節部の重み付き指標は、平坦に比べて下り3度で約15%大きい値でした。脛骨部は下り3度と6度で平坦との差の方向が異なります。研究の平均値と単位は下の詳細で確認できます。",
+      "The weighted Patellofemoral Region measure was about 15% higher at −3° than on level ground. For the Tibial Region, −3° and −6° differ in direction relative to level ground. See study means and units in the details below."
     ],
     "limit": [
       "通常と重み付きは別の指標です。掲載平均からの概算で、個人の変化や有意差・怪我の確率を示しません。",
@@ -1095,7 +1095,7 @@ export const LESSON_CONTENT=freeze([
     "topic": "slope-running",
     "practice": {
       "prompt": [
-        "膝の重み付き指標13.2と平坦11.5の概算差は？",
+        "膝蓋大腿関節部の重み付き指標13.2と平坦11.5の概算差は？",
         "Approximate relative difference between 13.2 and baseline 11.5?"
       ],
       "choices": [
@@ -1176,12 +1176,12 @@ export const LESSON_CONTENT=freeze([
       "Peak tibial acceleration was lower on softer surfaces. No clear differences were detected in standardized ground reaction force/plantar pressure measures, loading rate or contact time. Mitchell’s review included 25 studies (492 people), with 22 studies (392 people) in the quantitative synthesis."
     ],
     "example": [
-      "加速度は動く速さが急に変わる程度。地面からの力は身体を押し返す力、荷重率はその力の増え方、接地時間は足が地面に触れている時間です。",
+      "加速度は単位時間あたりの速度の変化（向きの変化も含む）です。地面からの力は身体を押し返す力、荷重率はその力の増え方、接地時間は足が地面に触れている時間です。",
       "Acceleration is how rapidly velocity changes; ground reaction force is the ground pushing on the body; loading rate describes how quickly force increases; contact time is the time the foot touches the ground."
     ],
     "limit": [
-      "対象は走歴1年以上の健康な成人です。硬さの測定法や靴は研究ごとに異なり、床反力と足底圧を標準化して統合しています。荷重率と接地時間の結果にも研究間のばらつきがあります。路面の安全順位や個人の傷害を示す結果ではありません。",
-      "Participants were healthy adults with at least one year of running experience. Surface hardness measurements and shoes varied; the synthesis standardized and pooled ground reaction force and plantar pressure. Loading rate and contact time findings also varied across studies. These findings do not rank surface safety or predict individual injury."
+      "対象は走歴1年以上の健康な成人です。硬さの測定法や靴は研究ごとに異なり、床反力と足底圧を標準化して統合しています。荷重率と接地時間の結果にも研究間のばらつきがあります。明確な差が確認されないことは、同等である証明ではありません。路面の安全順位や個人の傷害を示す結果ではありません。",
+      "Participants were healthy adults with at least one year of running experience. Surface hardness measurements and shoes varied; the synthesis standardized and pooled ground reaction force and plantar pressure. Loading rate and contact time findings also varied across studies. A lack of clear differences does not establish equivalence. These findings do not rank surface safety or predict individual injury."
     ],
     "sources": [
       "M"
@@ -1205,8 +1205,8 @@ export const LESSON_CONTENT=freeze([
       "correct": 1,
       "reasons": [
         [
-          "一方は速度の変化、もう一方は力です。",
-          "One is velocity change, the other force."
+          "一方は単位時間あたりの速度の変化、もう一方は力です。",
+          "One is the rate of change of velocity, the other is force."
         ],
         [
           "単位と意味が異なります。",
@@ -1997,8 +1997,8 @@ export const LESSON_CONTENT=freeze([
       "A 24-week study of 325 novice runners compared hip/core, ankle/foot and static stretching programmes alongside a shared running programme under physiotherapist supervision. Lower-limb injury hazard was lower in the hip/core group than in the control group; the ankle/foot group showed no clear reduction in overuse injuries and a higher acute injury hazard."
     ],
     "limit": [
-      "理学療法士が指導した複数の運動を組み合わせた研究です。個々の種目の効果、予防の仕組み、個人に適した強度・回数は確定していません。運動介入全般のレビューでも明確な予防効果は確認されていません。2026年の関連研究（178人の分析）では、走行動作・筋力の臨床的に意味のある改善は確認されませんでした。 急性傷害の分析には検出力の制約があります。",
-      "The study involved a combination of exercises supervised by physiotherapists. Effects of individual exercises, mechanisms and suitable personal doses are not established. A review of exercise interventions overall did not establish a clear preventive effect. A related 2026 analysis of 178 participants did not find clinically meaningful changes in running mechanics or strength. The acute injury analysis had limited statistical power."
+      "理学療法士が指導した複数の運動を組み合わせた研究です。個々の種目の効果、予防の仕組み、個人に適した強度・回数は確定していません。持久系ランナーを対象とした運動介入のレビューでは、全研究を統合した結果に明確な予防効果は確認されませんでした。指導を含む研究に限った事後分析では傷害リスクの低下が示されましたが、指導の効果そのものを確定する結果ではありません。2026年の関連研究（178人の分析）では、走行動作・筋力の臨床的に意味のある改善は確認されませんでした。急性傷害の分析には検出力の制約があります。",
+      "The study involved a combination of exercises supervised by physiotherapists. Effects of individual exercises, mechanisms and suitable personal doses are not established. In a review of exercise interventions in endurance runners, the overall pooled results did not show a clear preventive effect. A post hoc analysis restricted to supervised programmes showed lower injury risk, but did not establish the effect of supervision itself. A related 2026 analysis of 178 participants did not find clinically meaningful changes in running mechanics or strength. The acute injury analysis had limited statistical power."
     ],
     "sources": [
       "COND",

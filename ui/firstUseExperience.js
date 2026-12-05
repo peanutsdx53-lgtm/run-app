@@ -9,10 +9,14 @@ const panel=(heading,body)=>'<section class="fu-panel"><h3>'+heading+'</h3>'+bod
 const shortCard=(number,heading,description)=>'<div class="fu-number-card"><span>'+number+'</span><div><strong>'+heading+'</strong><p>'+description+'</p></div></div>';
 const shell=(title,lead,body,kicker)=>'<header class="fu-screen-title">'+(kicker?'<span class="fu-eyebrow">'+kicker+'</span>':'')+'<h1 id="onboard-title">'+title+'</h1>'+(lead?'<p>'+lead+'</p>':'')+'</header>'+body;
 
+const localized=(state,ja,en)=>state.language==='en'?en:ja;
+const notice=()=>'<section class="fu-panel fu-publication" data-onboard-localized aria-label="本アプリについて / About this application">'
+ +'<div lang="ja"><h3>本アプリについて</h3><p>本アプリは、卒業研究の成果物の評価を目的として、期間を限定して公開しています。</p><p>公開期間の終了後は利用できなくなる場合があります。必要な記録は設定からバックアップできます。</p></div>'
+ +'<div lang="en"><h3>About this application</h3><p>This web application is made available for a limited period to support the evaluation of a graduation research project.</p><p>It may no longer be available after the publication period ends. You can back up your records in Settings.</p></div></section>';
 function language(state){
   const en=state.language==='en';
   return shell("表示言語","",
-    '<div class="fu-language-list" aria-label="表示言語">'
+    notice()+'<div class="fu-language-list" aria-label="表示言語">'
     +'<button type="button" data-onboard-language="ja" class="fu-language-option '+(!en?'fu-chosen':'')+'" aria-pressed="'+String(!en)+'"><span class="fu-language-mark" aria-hidden="true">あ</span><div><strong>日本語</strong></div><span class="fu-language-status">'+(!en?'✓ 使用中':'選択する')+'</span></button>'
     +'<button type="button" data-onboard-language="en" lang="en" class="fu-language-option '+(en?'fu-chosen':'')+'" aria-pressed="'+String(en)+'"><span class="fu-language-mark" aria-hidden="true">A</span><div><strong>English</strong></div><span class="fu-language-status">'+(en?'✓ Selected':'Select')+'</span></button>'
     +'</div>','');
@@ -61,9 +65,20 @@ function history(){
     +shortCard("02","変化を確認","保存した情報を日付に沿って確認します。"))+'</div>'
     +'<p class="fu-muted">記録のない日や入力しなかった項目は、測定結果があるものとして補完されません。</p>',"初回ガイド 4 / 5");
 }
-function explore(){
+function relationGuide(state){
+ const t=(ja,en)=>localized(state,ja,en),lang=state.language==='en'?'en':'ja';
+ const items=[
+ ['record',t('保存した記録から調べる','Explore from a saved record'),t('保存直後は今回の記録が選ばれます。比較できる以前の記録が一つに定まる場合は自動選択されます。記録や比較対象は変更・解除できます。','After saving, your current record is selected. An eligible previous record is selected when the closest eligible run can be identified uniquely. You can change or clear either selection.'),t('架空の6 km・33分の走行が選ばれた記録欄','Example record selection: a fictional 6 km run in 33 minutes')],
+ ['marks',t('関連するテーマを見つける','Find related topics'),t('二重円は今回の記録に関連する未確認のテーマ、チェックは自分で確認済みにしたテーマです。探究の入口や分野にも目印が付きます。関連テーマだけに絞ることもできます。','A double circle marks a related topic not yet reviewed; a check marks a topic you have marked as reviewed. Marks also appear at the Explore entry and its categories. You can filter to related topics.'),t('関連あり・未確認の二重円、確認済みのチェック、関連絞り込みボタン','Double circle for a related topic, check for a reviewed topic, and the related-topics filter')],
+ ['review',t('必要な情報を任意で確認する','Review information when you wish'),t('記事では関連理由を確認できます。必要なら「確認済みにする」を押します。解除も可能です。「気になったことから調べる」で任意の関心を追加できます。すべてを確認する必要はありません。','Check why a topic is related and optionally mark it as reviewed. You can undo this. Add optional interests under Explore what interests you. You do not need to review every topic.'),t('坂道の割合が記録されたため関連するという説明と、確認済みの解除ボタン','Example reason: hill shares were entered, with the button to undo the reviewed mark')]
+ ];
+ return '<section class="fu-panel fu-relation-guide" data-onboard-localized lang="'+lang+'"><h3>'+t('記録から探究へ','From recording to exploration')+'</h3><p class="fu-guide-example">'+t('架空の記録を使用した実際の画面例です。画像は操作できません。','Actual screen examples with a fictional record. Images are not interactive.')+'</p><div class="fu-guide-steps">'+items.map(([id,title,desc,alt],i)=>'<figure><figcaption><strong>'+String(i+1)+'. '+title+'</strong><p>'+desc+'</p></figcaption>'+['light','dark'].map(theme=>'<img class="fu-guide-shot fu-guide-'+theme+'" src="./assets/guide/'+lang+'-'+theme+'-'+id+'.png" alt="'+h(alt)+'" width="672" decoding="async">').join('')+'</figure>').join('')+'</div><p class="fu-guide-boundary">'+t('目印は原因・危険性・理解度を示しません。未確認の関連記事がなくなると探究ナビの目印は消えます。新しい記録の保存やページの新規起動で一時状態はリセットされます。画面ロックや他のアプリへの切替だけでは通常リセットされませんが、端末がページを破棄した場合はリセットされます。保存済み記録は残ります。','Marks do not indicate causes, risk or understanding. The Explore navigation mark disappears when no related topics remain unreviewed. A new save or a new page session resets the temporary state. Locking the screen or switching apps normally does not reset it unless the device discards the page. Saved records remain.')+'</p></section>';
+}
+function explore(state){
+  const guide=relationGuide(state);
+  if(!state.replay)return shell("探究","",guide,"");
   return shell("情報を確認・共有する","運動記録に関連する情報を調べたり、必要な内容を整理して共有したりできます。",
-    '<div class="fu-two-col">'+panel("関連情報を調べる",'<div class="fu-icon-graphic">✧</div><p>運動、身体、環境、疲労等の分野から情報を選び、記録と照らし合わせて確認できます。</p>')
+    guide+'<div class="fu-two-col">'+panel("関連情報を調べる",'<div class="fu-icon-graphic">✧</div><p>運動、身体、環境、疲労等の分野から情報を選び、記録と照らし合わせて確認できます。</p>')
     +panel("相談・共有",'<div class="fu-icon-graphic">▤</div><p>共有する項目を選択して、記録の内容を印刷又はPDFに保存できます。指導者等に提供する前に内容を確認してください。</p>')+'</div>'
     +panel("設定の変更",'<p>表示名、表示設定及び利用ガイドは、利用開始後も設定画面から確認できます。</p>'),"初回ガイド 5 / 5");
 }
@@ -80,7 +95,7 @@ function profile(state){
     +'</div><p class="fu-muted">入力したプロフィールはこの端末に保存します。共有資料への掲載内容は共有時に確認できます。</p>',"任意プロフィール");
 }
 const pages=[language,legal,intro,recording,results,history,explore,profile];
-const SETUP_STEPS=Object.freeze([0,1,2,7]);
+const SETUP_STEPS=Object.freeze([0,1,2,6,7]);
 const GUIDE_STEPS=Object.freeze([2,3,4,5,6]);
 export function firstUseSequence(state){return state.reconsentOnly?[1]:state.replay?GUIDE_STEPS:SETUP_STEPS;}
 export function adjacentFirstUseStep(state,offset){const seq=firstUseSequence(state);const i=seq.indexOf(state.step);return seq[Math.max(0,Math.min(seq.length-1,(i<0?0:i)+offset))];}
@@ -92,10 +107,11 @@ export function renderFirstUse(state){
   const current=step===2&&!state.replay?compactIntro():pages[step](state);
   const canAdvance=step!==1 || (state.termsAccepted===true && state.privacyConfirmed===true);
   const final=step===7,guideEnd=state.replay&&step===6;
-  const currentStep='<span class="fu-step-indicator" data-onboard-step-indicator><span class="fu-step-name">'+h(FIRST_USE_STEPS[step])+'</span><span class="fu-step-count">'+(index+1)+' / '+total+'</span></span>';
+  const stepName=id=>id===6&&!state.replay?"探究":FIRST_USE_STEPS[id];
+  const currentStep='<span class="fu-step-indicator" data-onboard-step-indicator><span class="fu-step-name">'+h(stepName(step))+'</span><span class="fu-step-count">'+(index+1)+' / '+total+'</span></span>';
   const progress='<div class="fu-progress" style="--fu-step-total:'+total+'" role="progressbar" aria-label="初回利用の進行状況" aria-valuenow="'+(index+1)+'" aria-valuemin="1" aria-valuemax="'+total+'">'+sequence.map((_,i)=>'<span class="'+(i<=index?'is-done':'')+'"></span>').join('')+'</div>';
   const sidebar='<aside class="fu-rail"><span class="fu-rail-mark" aria-hidden="true">◈</span><strong>走行記録</strong><ol>'
-    +sequence.map((id,i)=>'<li class="'+(i===index?'is-current':i<index?'is-done':'')+'"><span>'+String(i+1).padStart(2,"0")+'</span>'+h(FIRST_USE_STEPS[id])+'</li>').join('')+'</ol></aside>';
+    +sequence.map((id,i)=>'<li class="'+(i===index?'is-current':i<index?'is-done':'')+'"><span>'+String(i+1).padStart(2,"0")+'</span>'+h(stepName(id))+'</li>').join('')+'</ol></aside>';
   const footer='<footer class="fu-footer" '+(final?'data-onboard-profile-footer':'')+'><button class="fu-button fu-secondary" type="button" data-onboard-back '+(index===0?'disabled':'')+'>戻る</button><div class="fu-footer-actions">'
     +(final?'<button class="fu-button fu-secondary" type="button" data-onboard-skip-profile>設定せずに始める</button>':'')
     +'<button class="fu-button fu-primary" type="button" data-onboard-next '+(canAdvance?'':'disabled')+'>'+(guideEnd?'ガイドを終了':final?'保存して始める':step===1?'同意して次へ':'次へ')+'</button></div></footer>';

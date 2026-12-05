@@ -152,6 +152,7 @@ export const ENGLISH_HOME_DATA_COPY=Object.freeze({
  "記録した時間": "Recorded duration",
  "疲労を多面的に捉える研究を参考にした独自の記録項目です。": "These original logging options are informed by multidimensional fatigue research.",
  "疲労の研究（参考）": "Fatigue research (reference)",
+ "産業疲労研究会「自覚症しらべ」（調査ツール）": "Working Group for Occupational Fatigue — Jikakusho Shirabe (subjective symptoms questionnaire).",
  "疲労に関する調査票（参考）": "Fatigue questionnaire (reference)",
  "この日の生活記録はありません。": "No daily record for this date.",
  "グラフの見方": "How to read the chart",

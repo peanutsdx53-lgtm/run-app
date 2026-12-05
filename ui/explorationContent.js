@@ -2,11 +2,12 @@ const freeze=x=>{if(x&&typeof x==='object'&&!Object.isFrozen(x)){Object.values(x
 export const CONTENT=freeze({
   "running-effort": {
     "title": [
-      "走っている間のきつさ",
-      "How hard a run felt"
+      "走行中の運動強度",
+      "Exercise intensity during a run"
     ],
     "sources": [
       "INTENSITY",
+      "TALKTEST",
       "D"
     ],
     "links": [
@@ -32,15 +33,19 @@ export const CONTENT=freeze({
     "choices": [
       [
         "会話する余裕があった",
-        "I could talk comfortably"
+        "I could keep talking"
       ],
       [
-        "数語話すだけでも息継ぎが必要だった",
+        "数語話すと息継ぎが必要だった",
         "I needed a breath after a few words"
       ],
       [
-        "覚えていない・その他",
-        "I do not remember / other"
+        "走っている途中で変化した",
+        "It changed during the run"
+      ],
+      [
+        "覚えていない",
+        "I don’t remember"
       ]
     ],
     "next": [
@@ -50,16 +55,14 @@ export const CONTENT=freeze({
     "visual": "pace",
     "theme": "A1",
     "headline": [
-      "同じペースなのに、今日はきつかった？",
-      "Why did the same pace feel harder today?"
+      "走行中の運動強度",
+      "Exercise intensity during a run"
     ],
     "lead": [
       "走っている間の呼吸や会話の余裕を、ペースや坂道と照らし合わせてみましょう。",
       "Review your breathing and ease of conversation alongside your pace and any hills you ran."
     ],
-    "photoIds": [
-      "track-day"
-    ],
+    "photoIds": [],
     "sections": []
   },
   "distance-time-pace": {
@@ -112,16 +115,14 @@ export const CONTENT=freeze({
     "visual": "pace",
     "theme": "A1",
     "headline": [
-      "平均ペースから、どこまで走り方が分かる？",
-      "What does your average pace tell you?"
+      "距離・時間・ペース",
+      "Distance, time and pace"
     ],
     "lead": [
       "全体の時間と距離から平均ペースを読み、途中の走りを思い出してみましょう。",
       "Read your average pace from total distance and time, then think back to how you ran along the way."
     ],
-    "photoIds": [
-      "track-day"
-    ],
+    "photoIds": [],
     "sections": []
   },
   "felt-fatigue": {
@@ -131,7 +132,8 @@ export const CONTENT=freeze({
     ],
     "sources": [
       "D",
-      "R"
+      "R",
+      "FATIGUE2017"
     ],
     "links": [
       "effort-fatigue-recovery",
@@ -175,8 +177,8 @@ export const CONTENT=freeze({
     "visual": "fatigue",
     "theme": "B1",
     "headline": [
-      "走る前と後、どんな疲れを感じた？",
-      "How did you feel before and after running?"
+      "自分が感じた疲れ",
+      "My perceived fatigue"
     ],
     "lead": [
       "疲労感の回答と、そのときの身体の感覚を見直してみましょう。",
@@ -276,16 +278,14 @@ export const CONTENT=freeze({
     "visual": "compare",
     "theme": "A2",
     "headline": [
-      "前の走りと、今回は何が違った？",
-      "What changed between your runs?"
+      "過去の走りとの比較",
+      "Compare past runs"
     ],
     "lead": [
       "距離やペースに加えて、走った条件や感じ方を比べてみましょう。",
       "Compare distance and pace alongside the conditions and how each run felt."
     ],
-    "photoIds": [
-      "track-day"
-    ],
+    "photoIds": [],
     "sections": []
   },
   "voluntary-reflection": {
@@ -627,7 +627,9 @@ export const CONTENT=freeze({
     ],
     "sources": [
       "V",
-      "D"
+      "D",
+      "Q",
+      "HILLREVIEW"
     ],
     "links": [
       "slope-body",
@@ -638,8 +640,8 @@ export const CONTENT=freeze({
       "What do you remember about hill direction or angle?"
     ],
     "insight": [
-      "坂道がコースに占める割合と傾斜角度は別です。研究では一定速度で傾斜を変え、部位ごとの指標を調べています。",
-      "The share of a route on hills is different from its slope angle. Researchers changed gradient at a fixed speed and examined separate body-region measures."
+      "同じ距離でも、坂の向きや急さが違えば走った印象は変わり得ます。坂道の割合と勾配を区別して、自分の感覚を振り返ってみましょう。",
+      "Even over the same distance, direction and steepness may change how a run feels. Distinguish route shares from gradient as you reflect."
     ],
     "limit": [
       "平坦との比較結果は研究参加者の平均です。坂道の割合から角度や本人の負荷、怪我の可能性は求めません。",
@@ -689,7 +691,10 @@ export const CONTENT=freeze({
     ],
     "sources": [
       "M",
-      "L"
+      "SAND98",
+      "ROUGH23",
+      "GRIP",
+      "Q"
     ],
     "links": [
       "surface-measures",
@@ -752,6 +757,15 @@ export const CONTENT=freeze({
     ],
     "sources": [
       "H",
+      "WEATHER_JSPO",
+      "WEATHER_WBGT",
+      "WEATHER_HOT",
+      "WEATHER_COLD",
+      "WEATHER_CDC",
+      "WEATHER_HEAT",
+      "WEATHER_EVAPORATION",
+      "WEATHER_WIND",
+      "Q",
       "D"
     ],
     "links": [

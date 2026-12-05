@@ -175,7 +175,9 @@ export function saveLegalConsent(storage){
   const record={termsVersion:LEGAL_VERSION,privacyVersion:LEGAL_VERSION,termsAccepted:true,privacyConfirmed:true,acceptedAt:new Date().toISOString()};
   try{
     if(!storage)throw Error("storage unavailable");
-    storage.setItem(LEGAL_CONSENT_KEY,JSON.stringify(record));
+    const serialized=JSON.stringify(record);
+    storage.setItem(LEGAL_CONSENT_KEY,serialized);
+    if(storage.getItem(LEGAL_CONSENT_KEY)!==serialized||!readLegalConsent(storage))throw Error("consent not persisted");
     return {ok:true,record:record};
   }catch{return {ok:false,message:"同意の記録を保存できませんでした。ブラウザの保存設定を確認してください。"};}
 }

@@ -10,7 +10,7 @@
 .gait-v4 .g4-label{display:grid;gap:10px;font-size:.88rem;color:#cae3eb;font-weight:750;min-width:0}
 .gait-v4 .g4-step-input,.gait-v4 .g4-number{display:flex;align-items:center;min-width:0;background:#082738;border:1px solid #6692a2;border-radius:12px;gap:8px;padding:0 12px}
 .gait-v4 .g4-step-input{min-height:64px}
-.gait-v4 .g4-step-input input,.gait-v4 .g4-number input{appearance:textfield;min-width:0;width:100%;border:0;background:transparent;color:#fff;font-size:clamp(20px,3vw,32px);padding:10px 0;font-weight:820;font-variant-numeric:tabular-nums;color-scheme:dark}
+.gait-v4 .g4-step-input input,.gait-v4 .g4-number input{appearance:textfield;min-width:0;width:100%;border:0;background:transparent;color:#fff;font-size:clamp(20px,calc(3 * var(--content-unit, 1vw)),32px);padding:10px 0;font-weight:820;font-variant-numeric:tabular-nums;color-scheme:dark}
 .gait-v4 .g4-step-input b{white-space:nowrap;font-size:1rem;color:#d3e9f0}
 .gait-v4 input::placeholder{color:#7295a1;opacity:1}
 .gait-v4 input:focus-visible,.gait-v4 button:focus-visible{outline:3px solid #a5f9ef;outline-offset:3px}
@@ -42,26 +42,26 @@
 .gait-v4 .g4-footer p{font-size:.77rem;color:#accdda;line-height:1.5;margin:0;max-width:520px}
 .gait-v4 .g4-apply{border-radius:11px;background:linear-gradient(105deg,#128fa3,#087c93);border:1px solid #61dce0;color:#fff;min-height:52px;padding:11px 21px;white-space:nowrap;font-size:.9rem;font-weight:850;cursor:pointer}
 .gait-v4 .g4-apply:disabled{opacity:.4;cursor:not-allowed}
-@media(max-width:800px){.gait-v4{padding:16px 15px 120px}.gait-v4 .g4-grid{grid-template-columns:minmax(0,1fr);gap:15px}.gait-v4 .g4-footer{display:grid}.gait-v4 .g4-apply{width:100%}}
-@media(max-width:355px){.gait-v4{padding:12px 11px 115px}.gait-v4 .g4-panel{padding:13px}.gait-v4 .g4-choice{gap:5px}.gait-v4 .g4-choice button{font-size:.74rem;padding:8px 1px}.gait-v4 .g4-number{padding:0 6px}.gait-v4 .g4-number input{font-size:17px}.gait-v4 .g4-numbers{gap:7px}}
+@media (max-width:800px), print{@media(max-width:800px){.gait-v4{padding:16px 15px 120px}.gait-v4 .g4-grid{grid-template-columns:minmax(0,1fr);gap:15px}.gait-v4 .g4-footer{display:grid}.gait-v4 .g4-apply{width:100%}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gait-v4{padding:16px 15px 120px}.gait-v4 .g4-grid{grid-template-columns:minmax(0,1fr);gap:15px}.gait-v4 .g4-footer{display:grid}.gait-v4 .g4-apply{width:100%}}}
+@media (max-width:800px), print{@media(max-width:355px){.gait-v4{padding:12px 11px 115px}.gait-v4 .g4-panel{padding:13px}.gait-v4 .g4-choice{gap:5px}.gait-v4 .g4-choice button{font-size:.74rem;padding:8px 1px}.gait-v4 .g4-number{padding:0 6px}.gait-v4 .g4-number input{font-size:17px}.gait-v4 .g4-numbers{gap:7px}}}
 
 /* optional gait data and explicit run/walk constraint remain readable. */
 .gait-v4 .rv-head{margin-bottom:11px}
 .gait-v4 .g4-grid{gap:12px}
-.gait-v4 .g4-panel{padding:clamp(14px,1.4vw,19px)}
+.gait-v4 .g4-panel{padding:clamp(14px,calc(1.4 * var(--content-unit, 1vw)),19px)}
 .gait-v4 .g4-panel-top{margin-bottom:12px}
 .gait-v4 .g4-choice button{min-height:48px}
 .gait-v4 .g4-runwalk{margin-top:12px;padding:12px}
 .gait-v4 .g4-summary{margin-top:14px}
 .gait-v4 .g4-footer{justify-content:flex-end;margin-top:12px}
 .gait-v4 .g4-footer .g4-apply{min-width:min(100%,220px)}
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .gait-v4{padding:0 0 20px}
  .gait-v4 .g4-grid{gap:10px}
  .gait-v4 .g4-footer .g4-apply{min-width:0;width:100%}
-}
-@media(max-width:355px){
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gait-v4{padding:0 0 20px}.gait-v4 .g4-grid{gap:10px}.gait-v4 .g4-footer .g4-apply{min-width:0;width:100%}}}
+@media (max-width:800px), print{@media(max-width:355px){
  .gait-v4 .g4-numbers{grid-template-columns:minmax(0,1fr)}
- .gait-v4 .g4-choice button{font-size:clamp(11px,3.3vw,13px);padding:8px 3px;white-space:normal;overflow-wrap:anywhere}
+ .gait-v4 .g4-choice button{font-size:clamp(11px,calc(3.3 * var(--content-unit, 1vw)),13px);padding:8px 3px;white-space:normal;overflow-wrap:anywhere}
  .gait-v4 .g4-panel{padding:12px}
-}
+}}

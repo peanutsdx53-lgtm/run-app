@@ -1,5 +1,6 @@
 /* English copy for GPS measurement, saved routes and dynamic results. */
 export const ENGLISH_GPS_COPY=Object.freeze({
+ "測定開始時に位置情報の許可を確認します。未保存の測定はアプリ終了・再読み込みで失われます。測定中に別画面へ移動すると一時停止します。測位には誤差があり、軌跡は本人が選んだ場合だけ端末に保存します。 GPS測定は年齢を問わず利用でき、体重登録も任意です。推定消費カロリーは走行・ジョギングの平均速度と登録体重（25〜180kg）を使う概算です。原典は19〜59歳の成人の平坦な走行を対象とするため、他の年齢や条件では参考としての適用が限られます。安静時の消費分を含み、掲載速度の間は最も近い掲載区分を使います。個人の実測値や減量目標には使用しません。": "Location permission is requested when GPS measurement starts. Unsaved sessions are lost if the app closes or reloads. Leaving the screen pauses measurement. GPS has measurement errors; detailed routes are saved locally only when selected. GPS measurement is available at any age, and entering weight is optional. Estimated energy expenditure uses average running or jogging speed and recorded weight (25–180 kg). The source model uses level-running categories for adults aged 19–59; its applicability is limited for other ages or conditions. The estimate includes resting energy expenditure and uses the nearest listed band between listed speeds. It is not an individual measurement or a weight-loss target.",
   "分/km": "min/km",
  "準備": "Prepare",
  "GPSを受信できません。屋外などで確認してください": "GPS signal unavailable. Try outdoors or in an open area.",

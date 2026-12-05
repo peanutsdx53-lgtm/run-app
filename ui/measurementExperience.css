@@ -2,7 +2,7 @@
 .app-shell:has(.gps-v2) .topbar{display:none}
 .app-shell:has(.gps-v2) .main-content{
  background:radial-gradient(circle at 90% 0%,#174f61 0%,transparent 46%),linear-gradient(145deg,#0b2939,#071a27);
- max-width:none;min-height:100vh;color:#e9f8fc;padding:20px clamp(12px,3vw,32px) 90px;
+ max-width:none;min-height:100vh;color:#e9f8fc;padding:20px clamp(12px,calc(3 * var(--content-unit, 1vw)),32px) 90px;
 }
 .app-shell:has(.gps-v2) .sidebar{background:linear-gradient(180deg,#0c2533,#071923);border-color:#254655}
 .app-shell:has(.gps-v2) .side-link{color:#b8d5df}
@@ -10,7 +10,7 @@
 .gps-v2{width:100%;max-width:1120px;margin-inline:auto;min-width:0;box-sizing:border-box;color:#e9f8fc}
 .gps-v2 *{box-sizing:border-box}
 .gps-v2-header{display:flex;align-items:center;gap:14px;margin:0 0 20px;min-width:0}
-.gps-v2-header h1{margin:0;min-width:0;font-size:clamp(1.38rem,5vw,1.75rem);font-weight:850;color:#f6fdff}
+.gps-v2-header h1{margin:0;min-width:0;font-size:clamp(1.38rem,calc(5 * var(--content-unit, 1vw)),1.75rem);font-weight:850;color:#f6fdff}
 .gps-v2-back{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;text-decoration:none;
  border:1px solid #74a4b2;border-radius:14px;background:#1b4557;color:#f2faff;font-size:2rem;line-height:1}
 .gps-v2-back:focus-visible,.gps-v2 button:focus-visible{outline:3px solid #85e7eb;outline-offset:3px}
@@ -22,25 +22,25 @@
 .gps-v2-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .gps-v2-metrics>div{min-width:0;border:1px solid #488292;background:#072838bc;border-radius:14px;padding:13px}
 .gps-v2-metrics span{display:block;font-size:.8rem;color:#b7d9e3;margin-bottom:7px}
-.gps-v2-metrics strong{font-size:clamp(1.45rem,4vw,2rem);font-weight:900;color:#fbffff;font-variant-numeric:tabular-nums}
+.gps-v2-metrics strong{font-size:clamp(1.45rem,calc(4 * var(--content-unit, 1vw)),2rem);font-weight:900;color:#fbffff;font-variant-numeric:tabular-nums}
 .gps-v2-metrics small{font-size:.79rem;margin-left:5px;color:#c8e1e9;white-space:nowrap}
 
 .gps-v2-button{min-height:59px;border-radius:14px;border:1px solid #60dbe5;color:white;font-size:1rem;font-weight:800;padding:12px 8px;cursor:pointer}
 .gps-v2-primary{background:linear-gradient(125deg,#119bac,#087c95)}
 .gps-v2-secondary{background:#214a5b;border-color:#83a6b1}
 .gps-v2-button:disabled{opacity:.56;cursor:not-allowed}
-@media(max-width:600px){
+@media (max-width:800px), print{@media(max-width:600px){
  .app-shell:has(.gps-v2) .main-content{padding:19px 13px calc(94px + env(safe-area-inset-bottom))}
  .gps-v2-header{margin-bottom:17px}
- .gps-v2-metrics strong{font-size:clamp(1.47rem,6vw,1.86rem)}
+ .gps-v2-metrics strong{font-size:clamp(1.47rem,calc(6 * var(--content-unit, 1vw)),1.86rem)}
  
-}
-@media(max-width:350px){
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.app-shell:has(.gps-v2) .main-content{padding:19px 13px calc(94px + env(safe-area-inset-bottom))}.gps-v2-header{margin-bottom:17px}.gps-v2-metrics strong{font-size:clamp(1.47rem,calc(6 * var(--content-unit, 1vw)),1.86rem)}}}
+@media (max-width:800px), print{@media(max-width:350px){
  .gps-v2-header{gap:9px}.gps-v2-back{width:45px;flex-basis:45px;height:45px}
  .gps-v2-metrics{gap:7px}.gps-v2-metrics>div{padding:11px 8px}
  
  .gps-v2-metrics strong{font-size:1.45rem}.gps-v2-button{font-size:.88rem}
-}
+}}
 /* Keep the GPS readiness route's mobile navigation consistent with Home. */
 @media(max-width:800px){
  .app-shell:has(.gps-v2) .mobile-nav{
@@ -82,13 +82,13 @@
 
 .gps-live-prep>.gps-v2-primary{width:100%}.gps-v35 .gps-live-prep>[data-gps-action="start"]:disabled{opacity:1;background:#294651;color:#d0e3e9;-webkit-text-fill-color:currentColor;border-color:#66828e;box-shadow:none}
 .gps-live-status{display:flex;align-items:center;flex-wrap:wrap;gap:9px;font-size:.78rem;color:#b2d5df}.gps-live-status>span{margin-left:auto;font-size:.74rem}.gps-live-status strong{color:#f1fffe}
-.gps-live-time{text-align:center;margin:16px 0}.gps-live-time small{font-size:.76rem;color:#b4d8e4}.gps-live-time strong{display:block;font-size:clamp(2.6rem,7vw,4.3rem);font-weight:900;letter-spacing:-.055em;color:white;font-variant-numeric:tabular-nums}
+.gps-live-time{text-align:center;margin:16px 0}.gps-live-time small{font-size:.76rem;color:#b4d8e4}.gps-live-time strong{display:block;font-size:clamp(2.6rem,calc(7 * var(--content-unit, 1vw)),4.3rem);font-weight:900;letter-spacing:-.055em;color:white;font-variant-numeric:tabular-nums}
 .gps-live-notice{font-size:.77rem;line-height:1.7;color:#d1e8ed;margin:14px 0}
 .gps-live-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}
 .gps-live-finish>p{font-size:.82rem;line-height:1.7;color:#cee8ee}.gps-live-checkbox{display:flex;gap:11px;align-items:flex-start;margin-top:14px;padding:14px;border:1px solid #568794;border-radius:12px;background:#143e4e}.gps-live-checkbox input{accent-color:#55e1de;width:20px;height:20px;flex-shrink:0;margin-top:2px}.gps-live-checkbox span{display:grid;gap:5px}.gps-live-checkbox b{font-size:.8rem}.gps-live-checkbox small{font-size:.73rem;color:#b0ccd5;line-height:1.5}
 .gps-live-info{border:1px solid #3b6b79;border-radius:15px;padding:16px;background:#0c2a39}.gps-live-info strong{font-size:.82rem}.gps-live-info p{font-size:.75rem;line-height:1.75;color:#b5d1da;margin-top:7px}
-@media(max-width:800px){.gps-v35 .gps-v2-header{padding-top:0}.gps-v35-panel{padding:16px}.gps-v35 .gps-v2-metrics strong{font-size:1.55rem}.gps-live-time strong{font-size:3.1rem}}
-@media(max-width:350px){.gps-live-steps span{font-size:.62rem;padding:9px 3px}.gps-live-status>span{margin-left:0}.gps-live-actions .gps-v2-button{font-size:.86rem;min-width:0}}
+@media (max-width:800px), print{@media(max-width:800px){.gps-v35 .gps-v2-header{padding-top:0}.gps-v35-panel{padding:16px}.gps-v35 .gps-v2-metrics strong{font-size:1.55rem}.gps-live-time strong{font-size:3.1rem}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-v35 .gps-v2-header{padding-top:0}.gps-v35-panel{padding:16px}.gps-v35 .gps-v2-metrics strong{font-size:1.55rem}.gps-live-time strong{font-size:3.1rem}}}
+@media (max-width:800px), print{@media(max-width:350px){.gps-live-steps span{font-size:.62rem;padding:9px 3px}.gps-live-status>span{margin-left:0}.gps-live-actions .gps-v2-button{font-size:.86rem;min-width:0}}}
 /* GPS records are visually separated from legacy manual/scientific history */
 .gps-history-section{margin:0 0 16px;padding:18px;border-radius:19px;background:linear-gradient(135deg,#143847,#102d3d);border:1px solid #3b7182;color:#e9f8fc;display:grid;gap:10px}
 .gps-history-section h2{color:#f8fcfe;font-size:1.07rem;margin:0}.gps-history-section>p{font-size:.76rem;line-height:1.65;color:#b7d0d9}
@@ -116,13 +116,13 @@
 .gps-live-map-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#b5d3dc;font-size:.68rem;padding-top:9px}
 .gps-live-map-foot a{color:#93eced;text-decoration:underline}
 
-@media(max-width:500px){.gps-live-map-canvas{height:245px}.gps-live-map-heading strong{font-size:.82rem}}
+@media (max-width:800px), print{@media(max-width:500px){.gps-live-map-canvas{height:245px}.gps-live-map-heading strong{font-size:.82rem}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-live-map-canvas{height:245px}.gps-live-map-heading strong{font-size:.82rem}}}
 
 /* Location consent is a fresh, deliberate choice for each GPS watcher start. */
 .gps-consent-backdrop{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:16px;background:rgba(3,17,26,.83);backdrop-filter:blur(7px)}
-.gps-consent-dialog{width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#123747;border:1px solid #5893a4;border-radius:21px;padding:clamp(20px,5vw,28px);box-shadow:0 18px 55px #0008;color:#f2fcff}
+.gps-consent-dialog{width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#123747;border:1px solid #5893a4;border-radius:21px;padding:clamp(20px,calc(5 * var(--content-unit, 1vw)),28px);box-shadow:0 18px 55px #0008;color:#f2fcff}
 .gps-consent-symbol{font-size:1.8rem;color:#55e2d1;margin-bottom:8px}
-.gps-consent-dialog h2{font-size:clamp(1.13rem,4vw,1.35rem);line-height:1.45;margin:0 0 12px}
+.gps-consent-dialog h2{font-size:clamp(1.13rem,calc(4 * var(--content-unit, 1vw)),1.35rem);line-height:1.45;margin:0 0 12px}
 .gps-consent-dialog p{font-size:.86rem;line-height:1.8;color:#c4e0e8;margin:0 0 22px}
 .gps-consent-interruption{background:#092c3a;border:1px solid #518494;border-left:4px solid #e0b378;border-radius:12px;padding:13px 14px;margin:0 0 19px}
 .gps-consent-interruption>strong{display:block;color:#ffe0aa;font-size:.85rem;line-height:1.5;margin-bottom:8px}
@@ -134,7 +134,7 @@
 .gps-consent-actions button{min-width:0;white-space:normal}
 .gps-consent-dialog button:focus-visible{outline:3px solid #96f4e2;outline-offset:3px}
 .gps-map-network-status:not([hidden]){position:absolute;left:10px;right:10px;top:12px;z-index:4;padding:10px;border-radius:9px;border:1px solid #d3b584;background:#263f4deb;color:#fff5da;font-size:.74rem;line-height:1.5;pointer-events:none}
-@media(max-width:360px){.gps-consent-actions{grid-template-columns:1fr}}
+@media (max-width:800px), print{@media(max-width:360px){.gps-consent-actions{grid-template-columns:1fr}}}
 
 /* Long measurements retain a bounded, explicitly simplified visual route. */
 
@@ -150,7 +150,7 @@
 .gps-history-backup-confirm p{flex-basis:100%}
 .gps-history-backup-confirm button:first-of-type{background:#197266}
 .gps-history-backup-notice{border-left:3px solid #59c6c2;padding-left:10px}
-@media(max-width:490px){.gps-history-backup-actions{flex-direction:column;align-items:stretch}.gps-history-backup-confirm button{flex:1}}
+@media (max-width:800px), print{@media(max-width:490px){.gps-history-backup-actions{flex-direction:column;align-items:stretch}.gps-history-backup-confirm button{flex:1}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-history-backup-actions{flex-direction:column;align-items:stretch}.gps-history-backup-confirm button{flex:1}}}
 
 .gps-history-capacity{border-top:1px solid #3b7182;padding-top:14px;display:grid;gap:10px}
 .gps-history-capacity h3{margin:0;font-size:.87rem;color:#e8f9fc}
@@ -166,7 +166,7 @@
 .gps-v35-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 .gps-v35-metrics>div{display:block;min-width:0}
 .gps-v35-metrics span{font-size:.72rem;letter-spacing:-.015em}
-.gps-v35-metrics strong{font-size:clamp(1.2rem,2.2vw,1.8rem)}
+.gps-v35-metrics strong{font-size:clamp(1.2rem,calc(2.2 * var(--content-unit, 1vw)),1.8rem)}
 .gps-v35-metrics .gps-v35-energy em{display:block;font-size:.65rem;font-style:normal;color:#9fcad3;line-height:1.4;margin-top:5px}
 .gps-live-map-flags{font-size:.72rem;color:#b8dfe3;padding:10px 4px 0;line-height:1.5}
 .gps-map-flag-bubble{fill:#154d66;stroke:#ffdfad;stroke-width:2.5}
@@ -180,7 +180,7 @@
 .gps-flag-review summary{display:flex;align-items:center;gap:8px;padding:13px 15px;cursor:pointer;font-weight:850;color:#e8ffff;background:#144253;list-style:none}
 .gps-flag-review summary::-webkit-details-marker{display:none}
  .gps-flag-review summary:after{content:"⌄";margin-left:auto;color:#9fd7df;flex:0 0 auto}
-.gps-flag-review summary strong{flex:0 1 auto;white-space:nowrap;font-size:clamp(.75rem,3.3vw,.9rem)}
+.gps-flag-review summary strong{flex:0 1 auto;white-space:nowrap;font-size:clamp(.75rem,calc(3.3 * var(--content-unit, 1vw)),.9rem)}
 .gps-flag-review summary span{margin-left:auto;font-size:.72rem;color:#b6d5dc;font-weight:650;white-space:nowrap;flex:0 0 auto}
 .gps-flag-review-body{display:grid;gap:10px;padding:13px}
 .gps-flag-review-body>p{margin:0 0 2px;font-size:.72rem;color:#aacad3;line-height:1.65}
@@ -197,21 +197,21 @@
 .gps-finish-unavailable p{color:#f1ddc3;line-height:1.65;font-size:.81rem;margin:9px 0 0}
 .gps-finish-back{width:100%;margin-top:8px}
 .gps-finish-success{color:#d4ebed;font-size:.83rem;line-height:1.7}
-@media(max-width:640px){
+@media (max-width:800px), print{@media(max-width:640px){
  .gps-v35-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .gps-v35-metrics>div:first-child{grid-column:1/-1}
  .gps-v35-metrics>div{padding:11px 12px}
  .gps-v35-metrics strong{font-size:1.35rem}
  .gps-v35-metrics span{font-size:.72rem}
  .gps-v35-metrics small{font-size:.68rem;margin-left:2px}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-v35-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gps-v35-metrics>div:first-child{grid-column:1/-1}.gps-v35-metrics>div{padding:11px 12px}.gps-v35-metrics strong{font-size:1.35rem}.gps-v35-metrics span{font-size:.72rem}.gps-v35-metrics small{font-size:.68rem;margin-left:2px}}}
 
 /* C09: responsive text-only zoom at 390px. Keep the existing layout and
  * palette; avoid the 3.1rem clock and no-wrap stage labels exceeding the
  * available mobile column when root font is scaled to 200%. */
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .gps-v35 .gps-live-time strong{
-  font-size:clamp(1.35rem,12vw,3.1rem);
+  font-size:clamp(1.35rem,calc(12 * var(--content-unit, 1vw)),3.1rem);
   min-width:0;
   max-width:100%;
  }
@@ -220,7 +220,15 @@
   white-space:normal;
   overflow-wrap:anywhere;
  }
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-v35 .gps-live-time strong{
+  font-size:clamp(1.35rem,calc(12 * var(--content-unit, 1vw)),3.1rem);
+  min-width:0;
+  max-width:100%;
+ }.gps-v35 .gps-live-steps span{
+  min-width:0;
+  white-space:normal;
+  overflow-wrap:anywhere;
+ }}}
 
 /* C09: container-width guard for CSS zoom:2. Ordinary mobile layouts
  * remain unchanged; the research measurement and save contracts remain intact. */
@@ -239,14 +247,14 @@
 
 /* C09 cross-engine fallback: intrinsic minmax tracks and the container
  * relative clock size cope with zoom without changing the GPS data model. */
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .gps-v35 .gps-live-steps{grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr))}
  .gps-v35 .gps-live-actions:not(.gps-live-actions--measuring){grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
  .gps-v35 .gps-v35-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr))}
  .gps-v35 .gps-live-time strong{font-size:clamp(1.15rem,15cqi,3rem);max-width:100%;overflow-wrap:anywhere}
  .gps-v35 .gps-live-status,.gps-v35 .gps-live-section-head{flex-wrap:wrap}
  .gps-v35 .gps-live-actions button{min-width:0;max-width:100%}.gps-v35 .gps-live-prep-grid select{min-width:0;max-width:100%}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-v35 .gps-live-steps{grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr))}.gps-v35 .gps-live-actions:not(.gps-live-actions--measuring){grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}.gps-v35 .gps-v35-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr))}.gps-v35 .gps-live-time strong{font-size:clamp(1.15rem,15cqi,3rem);max-width:100%;overflow-wrap:anywhere}.gps-v35 .gps-live-status,.gps-v35 .gps-live-section-head{flex-wrap:wrap}.gps-v35 .gps-live-actions button{min-width:0;max-width:100%}.gps-v35 .gps-live-prep-grid select{min-width:0;max-width:100%}}}
 
 /* GPS before/after: accessible input order and provenance */
 
@@ -273,7 +281,7 @@
 .gps-review-note textarea{display:block;min-width:0;max-width:100%;width:100%;box-sizing:border-box;border:1px solid #659eac;border-radius:10px;background:#082d3e;color:#f4ffff;font:inherit;font-size:16px;padding:12px;line-height:1.6}
 .gps-review .gps-live-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .gps-review .gps-live-actions>*{text-align:center;min-width:0;display:flex;align-items:center;justify-content:center;white-space:normal;text-decoration:none;line-height:1.4}
-@media(max-width:450px){.gps-review-facts dl{grid-template-columns:minmax(0,1fr)}.gps-review .gps-live-actions{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:800px), print{@media(max-width:450px){.gps-review-facts dl{grid-template-columns:minmax(0,1fr)}.gps-review .gps-live-actions{grid-template-columns:minmax(0,1fr)}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-review-facts dl{grid-template-columns:minmax(0,1fr)}.gps-review .gps-live-actions{grid-template-columns:minmax(0,1fr)}}}
 
 /* GPS mobile editorial pass: always a three-step rail; only the current phase
    panel is shown. No changes to timer, watcher, or scientific calculations. */
@@ -281,7 +289,7 @@
 .gps-v35 .gps-live-steps span{
  min-width:0;min-height:48px;padding:10px 5px;display:flex;align-items:center;
  justify-content:center;gap:7px;white-space:nowrap;overflow-wrap:normal;
- font-size:clamp(11px,1.4vw,14px);border-radius:11px;
+ font-size:clamp(11px,calc(1.4 * var(--content-unit, 1vw)),14px);border-radius:11px;
 }
 .gps-v35 .gps-live-steps span b{color:#8ed8e2;font-size:1em;letter-spacing:.01em}
 .gps-v35 .gps-live-steps span.is-current{
@@ -323,33 +331,33 @@
  flex:none;color:#b8cdd7;border:1px solid #587483;border-radius:8px;
  padding:5px 8px;font-size:.77rem;font-weight:760;
 }
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .gps-v35 .gps-live-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
- .gps-v35 .gps-live-steps span{min-height:44px;padding:8px 3px;gap:4px;font-size:clamp(10px,2.8vw,13px)}
+ .gps-v35 .gps-live-steps span{min-height:44px;padding:8px 3px;gap:4px;font-size:clamp(10px,calc(2.8 * var(--content-unit, 1vw)),13px)}
  .gps-v35 .gps-live-steps span b{font-size:.9em}
  .gps-v35 .gps-live-actions--finished,
  .gps-review .gps-live-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .gps-review .gps-live-actions>*{min-height:52px;font-size:clamp(.8rem,3vw,.92rem);padding:.65rem .55rem;line-height:1.45;white-space:normal;overflow-wrap:normal;word-break:normal}
+ .gps-review .gps-live-actions>*{min-height:52px;font-size:clamp(.8rem,calc(3 * var(--content-unit, 1vw)),.92rem);padding:.65rem .55rem;line-height:1.45;white-space:normal;overflow-wrap:normal;word-break:normal}
  .gps-v2 .gps-rof-link{padding:13px 12px}
-}
-@media(max-width:355px){
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-v35 .gps-live-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.gps-v35 .gps-live-steps span{min-height:44px;padding:8px 3px;gap:4px;font-size:clamp(10px,calc(2.8 * var(--content-unit, 1vw)),13px)}.gps-v35 .gps-live-steps span b{font-size:.9em}.gps-v35 .gps-live-actions--finished,.gps-review .gps-live-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gps-review .gps-live-actions>*{min-height:52px;font-size:clamp(.8rem,calc(3 * var(--content-unit, 1vw)),.92rem);padding:.65rem .55rem;line-height:1.45;white-space:normal;overflow-wrap:normal;word-break:normal}.gps-v2 .gps-rof-link{padding:13px 12px}}}
+@media (max-width:800px), print{@media(max-width:355px){
  .gps-v35 .gps-live-steps span{font-size:10px}
  .gps-v35 .gps-live-actions--finished,
  .gps-review .gps-live-actions{grid-template-columns:minmax(0,1fr)}
-}
+}}
 
 /* preserve GPS errors, consent, run state and privacy selection. */
 .gps-v2-header{gap:11px;margin-bottom:12px;min-width:0}
 .gps-v2-header>div{flex:1;min-width:0}
 .gps-v2-header .rl-screen-help{margin-left:auto}
-.gps-v2-header h1{font-size:clamp(20px,2.4vw,28px)}
+.gps-v2-header h1{font-size:clamp(20px,calc(2.4 * var(--content-unit, 1vw)),28px)}
 .gps-v2 .gps-live-steps{margin-bottom:12px}
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .gps-v2-header{gap:9px}
- .gps-v2-header h1{font-size:clamp(18px,5vw,23px)}
+ .gps-v2-header h1{font-size:clamp(18px,calc(5 * var(--content-unit, 1vw)),23px)}
  .gps-v2-header .gps-v2-back{width:44px;height:44px;flex-basis:44px}
-}
-@media(max-width:355px){.gps-v2-header{gap:7px}.gps-v2-header h1{font-size:18px}}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-v2-header{gap:9px}.gps-v2-header h1{font-size:clamp(18px,calc(5 * var(--content-unit, 1vw)),23px)}.gps-v2-header .gps-v2-back{width:44px;height:44px;flex-basis:44px}}}
+@media (max-width:800px), print{@media(max-width:355px){.gps-v2-header{gap:7px}.gps-v2-header h1{font-size:18px}}}
 
 /* GPS operation — visible, protected operation controls.
  * While measuring, navigation is hidden: the fixed bar therefore never
@@ -392,19 +400,83 @@
  white-space:normal;overflow-wrap:anywhere
 }
 .gps-finish-dialog .gps-v2-button:focus-visible{outline:3px solid #a5f9ed;outline-offset:2px}
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .gps-v35 .gps-live-actions--measuring{padding:8px;gap:6px}
-}
-@media(max-width:350px){
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-v35 .gps-live-actions--measuring{padding:8px;gap:6px}}}
+@media (max-width:800px), print{@media(max-width:350px){
  .gps-finish-dialog-actions{grid-template-columns:minmax(0,1fr)}
-}
+}}
 
 /* An active timer alone does not establish GPS reception. */
 .gps-v35 .gps-v2-dot--waiting{background:#efcf89;box-shadow:0 0 0 4px #efcf8933}
 .gps-v35 .gps-v2-dot--error{background:#ff9f92;box-shadow:0 0 0 4px #ff9f9238}
 
 /* Narrow GPS review: long JA/EN action labels must stay within each button at 200% text. */
-@media(max-width:480px){.gps-review .gps-live-actions{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:800px), print{@media(max-width:480px){.gps-review .gps-live-actions{grid-template-columns:minmax(0,1fr)}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-review .gps-live-actions{grid-template-columns:minmax(0,1fr)}}}
 
 /* The start action follows the form and its privacy notice in the page flow. */
 .gps-v35[data-phase="ready"] .gps-live-prep > [data-gps-action="start"]{display:block;width:100%;min-height:54px;margin:16px 0 0}
+
+/* GPS measurement, consent and review. No sensor or storage changes. */
+:root[data-app-theme="light"] #app .app-shell:has(.gps-v2) :is(.main-frame,.main-content){background:var(--rl-theme-canvas);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border);box-shadow:none}
+:root[data-app-theme="light"] #app .app-shell:has(.gps-v2) :is(.sidebar,.mobile-nav){background:var(--rl-theme-nav);color:var(--rl-theme-nav-text);border-color:var(--rl-theme-control-border);box-shadow:none}
+:root[data-app-theme="light"] #app .app-shell:has(.gps-v2) :is(.side-link,.mobile-link){color:var(--rl-theme-nav-text)}
+:root[data-app-theme="light"] #app .app-shell:has(.gps-v2) :is(.side-link,.mobile-link).is-active{background:var(--rl-theme-selected);color:var(--rl-theme-action);border-color:var(--rl-theme-selected-border);box-shadow:none}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog){color:var(--rl-theme-text);color-scheme:light}
+:root[data-app-theme="light"] #app :is(.gps-v35-panel,.gps-live-info,.gps-review-surface,.gps-v2-metrics>div,.gps-review-facts dl>div,.gps-live-map-box,.gps-flag-review,.gps-flag-note-card,.gps-platform-unavailable,.gps-consent-dialog,.gps-finish-dialog,.gps-v2 .sv4-review){background:var(--rl-theme-surface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border);box-shadow:none}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) :is(h1,h2,h3,strong,b,dd,output,label,summary){color:var(--rl-theme-text)}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) :is(p,small,em,dt,.gps-live-status,.gps-live-status>span,.gps-v2-metrics span,.gps-live-map-foot,.gps-live-map-flags,.sv4-review-head span,.sv4-review-help,.sv4-save-busy,.gps-flag-note-label,.gps-flag-review summary span){color:var(--rl-theme-muted)}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) :is(.gps-live-section-head>b,.gps-activity-icon,.gps-activity-surface,.gps-live-checkbox,.gps-live-steps span,.gps-prestart-scope,.gps-live-goal,.gps-rof-link,.gps-flag-review summary){background:var(--rl-theme-subsurface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border);box-shadow:none}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) :is(.gps-live-steps span b,.gps-activity-arrow,.gps-rof-link>span:last-child,.gps-rof-link output,.gps-consent-symbol){color:var(--rl-theme-action)}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-live-steps span.is-current{background:var(--rl-theme-selected);color:var(--rl-theme-selected-text);border-color:var(--rl-theme-selected-border);box-shadow:none}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-live-steps span.is-current{box-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);text-decoration:underline;text-underline-offset:.18em}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) :is(button,select,textarea,input:not([type=checkbox]),.gps-goal-input,.gps-v2-back,.gps-v2-secondary,.rl-screen-help>summary){background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;border-color:var(--rl-theme-control-border)!important;box-shadow:none!important}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) :is(button,select,textarea,input:not([type=checkbox]),.gps-goal-input,.gps-v2-back,.gps-v2-secondary,.rl-screen-help>summary){min-width:0;color-scheme:light;-webkit-text-fill-color:currentColor!important}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) :is(.gps-goal-input input,.gps-activity-surface select){background:transparent!important}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) select option{background:var(--rl-theme-surface);color:var(--rl-theme-text)}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) :is(textarea,input)::placeholder{color:var(--rl-theme-muted);opacity:1;-webkit-text-fill-color:currentColor}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-v2-primary:not(:disabled){background:var(--rl-theme-action)!important;color:var(--rl-theme-on-action)!important;border-color:var(--rl-theme-action)!important;box-shadow:none!important}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-v2-button:disabled{background:var(--rl-theme-disabled)!important;color:var(--rl-theme-disabled-text)!important;border-color:var(--rl-theme-control-border)!important;box-shadow:none!important}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-v2-button:disabled{opacity:1}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-action-finish{background:var(--rl-theme-error)!important;color:var(--rl-theme-error-text)!important;border-color:var(--rl-theme-error-border)!important;box-shadow:none!important}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-action-flag span{color:inherit}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) :is(button,a,summary,input,select,textarea):focus-visible{outline:3px solid var(--rl-theme-focus)!important;outline-offset:2px}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-live-checkbox input{accent-color:var(--rl-theme-action)}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-live-checkbox:has(input:checked){background:var(--rl-theme-selected);color:var(--rl-theme-selected-text);border-color:var(--rl-theme-selected-border);box-shadow:none}
+:root[data-app-theme="light"] #app :is(.gps-v2 .gps-finish-unavailable,.gps-v2 .gps-recovery,.gps-v2 .sv4-save-notice,.gps-consent-interruption){background:var(--rl-theme-warning);color:var(--rl-theme-warning-text);border-color:var(--rl-theme-warning-border);box-shadow:none}
+:root[data-app-theme="light"] #app :is(.gps-finish-unavailable,.gps-recovery,.sv4-save-notice,.gps-consent-interruption) :is(p,strong,b){color:var(--rl-theme-warning-text)}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) :is([data-gps-goal-hint],[role=alert]){color:var(--rl-theme-error-text)}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-goal-input:has([aria-invalid=true]){border-color:var(--rl-theme-error-border)!important}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-finish-success{color:var(--rl-theme-success-text)}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) :is(.gps-live-actions--measuring,.rl-screen-help>p){background:var(--rl-theme-surface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border);box-shadow:none}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) :is(.gps-live-actions--measuring,.rl-screen-help>p){box-shadow:var(--rl-theme-shadow)}
+:root[data-app-theme="light"] #app .gps-consent-backdrop,:root[data-app-theme="light"] #app .gps-finish-dialog::backdrop{background:var(--rl-theme-scrim)}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-live-map-canvas{background-color:var(--rl-theme-figure);background-image:linear-gradient(25deg,transparent 48%,#c4d6cf 49%,#c4d6cf 51%,transparent 52%),linear-gradient(-25deg,transparent 48%,#c4d6cf 49%,#c4d6cf 51%,transparent 52%);border-color:var(--rl-theme-control-border)}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-map-waiting{color:var(--rl-theme-text)}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-map-network-status:not([hidden]){background:var(--rl-theme-warning);color:var(--rl-theme-warning-text);border-color:var(--rl-theme-warning-border);box-shadow:none}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-map-location{background:var(--rl-theme-surface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border);box-shadow:none}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-live-map-foot a,:root[data-app-theme="light"] #app .gps-v2.gps-review>a,:root[data-app-theme="light"] #app .gps-platform-unavailable>a:not(.gps-v2-button){color:var(--rl-theme-action);text-decoration:underline}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-map-track-under{stroke:#ffffff;stroke-width:10}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-map-track-line{stroke:#14675e;stroke-width:5}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-map-marker-halo{fill:#14675e22;stroke:#14675e}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-map-marker{fill:#14675e;stroke:#ffffff}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-flag-note-heading b{background:var(--rl-theme-warning);color:var(--rl-theme-warning-text);border-color:var(--rl-theme-warning-border);box-shadow:none}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-v2-dot{background:var(--rl-theme-success-border);box-shadow:none}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-v2-dot--pause{background:var(--rl-theme-muted);box-shadow:none}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-v2-dot--waiting{background:var(--rl-theme-warning-border);box-shadow:none}
+:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) .gps-v2-dot--error{background:var(--rl-theme-error-border);box-shadow:none}
+/* Preserve long labels and reachability in both themes. */
+.gps-v2 .gps-v2-header h1,.gps-v2 .gps-live-steps span,.gps-v2 .gps-flag-review summary strong,.gps-v2 .gps-flag-review summary span{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.gps-v2 .gps-flag-review summary,.gps-v2 .gps-rof-link{flex-wrap:wrap}
+.gps-v2 .gps-live-actions--measuring .gps-v2-button{overflow-wrap:anywhere}
+.gps-v2 .gps-live-prep-grid select{min-width:0;max-width:100%}
+/* Match the cascade for anchor primary actions and distinguish irreversible finish. */
+:root[data-app-theme="light"] #app .gps-v2 a.gps-v2-primary:not(:disabled),:root[data-app-theme="light"] #app :is(.gps-v2,.gps-consent-dialog) button.gps-v2-primary:not(:disabled){background:var(--rl-theme-action)!important;color:var(--rl-theme-on-action)!important;-webkit-text-fill-color:var(--rl-theme-on-action)!important;border-color:var(--rl-theme-action)!important}
+:root[data-app-theme="light"] #app .gps-v2 button.gps-action-finish{background:var(--rl-theme-error)!important;color:var(--rl-theme-error-text)!important;-webkit-text-fill-color:var(--rl-theme-error-text)!important;border-color:var(--rl-theme-error-border)!important}
+/* The disclosure arrow is a meaningful control affordance; the waiting label
+   needs an opaque background for consistent contrast on the map placeholder. */
+:root[data-app-theme="light"] #app .gps-v2 .gps-flag-review summary:after{color:var(--rl-theme-action)}
+:root[data-app-theme="light"] #app .gps-v2 .gps-map-waiting{background:var(--rl-theme-figure);color:var(--rl-theme-figure-text)}
+/* Failed map tiles are presentation-only: keep route, current position, flags,
+   network warning and attribution visible. Successful tiles remain unchanged. */
+.gps-v2 .gps-map-tiles img[data-gps-tile-failed]{visibility:hidden}

@@ -1,3 +1,4 @@
+import {PRACTICE_KEY,readStore as readPracticeStore} from './practiceStore.js';
 /* Portable on-device data: no network requests, no legal consent or first-use completion in backups. */
 import {MANUAL_RUN_KEY,readManualRuns} from "./manualRunStore.js";
 import {REST_DAY_KEY,readRestDays} from "./restDayStore.js";
@@ -18,17 +19,17 @@ export const PORTABLE_MAX_BYTES=80_000_000;
 export const portableUtf8Bytes=text=>new Blob([text]).size;
 export const RECORD_KEYS=Object.freeze([MANUAL_RUN_KEY,REST_DAY_KEY,CONDITION_KEY,COURSE_PRESET_KEY,CONDITION_INSIGHTS_KEY,EXPLORATION_NOTE_KEY]);
 export const OPTION_KEYS=Object.freeze([ACTION_INTENT_KEY,HOME_DASHBOARD_KEY,PROFILE_KEY,DISPLAY_KEY]);
-export const DATA_KEYS=Object.freeze([...RECORD_KEYS,...OPTION_KEYS]);
+export const DATA_KEYS=Object.freeze([...RECORD_KEYS,...OPTION_KEYS,PRACTICE_KEY]);
 // Wire names are independent of the existing on-device storage namespaces.
 // Current portable wire names do not depend on the active browser storage names.
 export const PORTABLE_LOCAL_FIELDS=Object.freeze({
  [MANUAL_RUN_KEY]:"manualRuns",[REST_DAY_KEY]:"restDays",[CONDITION_KEY]:"dailyConditions",
  [COURSE_PRESET_KEY]:"savedCourses",[CONDITION_INSIGHTS_KEY]:"conditionReflections",
  [EXPLORATION_NOTE_KEY]:"explorationNotes",[ACTION_INTENT_KEY]:"actionIntents",
- [HOME_DASHBOARD_KEY]:"homeLayout",[PROFILE_KEY]:"profile",[DISPLAY_KEY]:"displayPreferences"
+ [PRACTICE_KEY]:"practiceWeeks",[HOME_DASHBOARD_KEY]:"homeLayout",[PROFILE_KEY]:"profile",[DISPLAY_KEY]:"displayPreferences"
 });
 function encodeLocalFields(local){
- return Object.fromEntries(DATA_KEYS.map(key=>[PORTABLE_LOCAL_FIELDS[key],local[key]]));
+ return Object.fromEntries(DATA_KEYS.filter(key=>key!==PRACTICE_KEY||local[key]!==null).map(key=>[PORTABLE_LOCAL_FIELDS[key],local[key]]));
 }
 // Accept exactly one complete namespace, except the historically optional rest-day field.
 // A mixture, duplicate alias, or unknown field must not silently replace a record.
@@ -38,24 +39,30 @@ function decodeLocalFields(local){
  const allPublic=keys.every(key=>Object.values(PORTABLE_LOCAL_FIELDS).includes(key));
  if(!allLegacy&&!allPublic)return null;
  const names=DATA_KEYS.map(key=>allLegacy?key:PORTABLE_LOCAL_FIELDS[key]);
- if(![names.length,names.length-1].includes(keys.length)||
-  DATA_KEYS.some((key,i)=>key!==REST_DAY_KEY&&!Object.hasOwn(local,names[i])))return null;
+ if(DATA_KEYS.some((key,i)=>key!==REST_DAY_KEY&&key!==PRACTICE_KEY&&!Object.hasOwn(local,names[i])))return null;
  return Object.fromEntries(DATA_KEYS.map((key,i)=>[key,Object.hasOwn(local,names[i])?local[names[i]]:null]));
 }
 export const RESET_KEYS=Object.freeze([...DATA_KEYS,LEGAL_CONSENT_KEY,"running-app-v2-introduction-preview-v1"]);
 const countKey=Object.freeze({
- [MANUAL_RUN_KEY]:"records",[REST_DAY_KEY]:"records",[CONDITION_KEY]:null,[COURSE_PRESET_KEY]:"records",
+ [PRACTICE_KEY]:"weeks",[MANUAL_RUN_KEY]:"records",[REST_DAY_KEY]:"records",[CONDITION_KEY]:null,[COURSE_PRESET_KEY]:"records",
  [CONDITION_INSIGHTS_KEY]:"entries",[EXPLORATION_NOTE_KEY]:null
 });
 const uidKey=Object.freeze({
- [MANUAL_RUN_KEY]:"id",[REST_DAY_KEY]:"date",[CONDITION_KEY]:"date",[COURSE_PRESET_KEY]:"id",
+ [PRACTICE_KEY]:"start",[MANUAL_RUN_KEY]:"id",[REST_DAY_KEY]:"date",[CONDITION_KEY]:"date",[COURSE_PRESET_KEY]:"id",
  [CONDITION_INSIGHTS_KEY]:"id",[EXPLORATION_NOTE_KEY]:"id"
 });
 const limits=Object.freeze({
- [MANUAL_RUN_KEY]:500,[REST_DAY_KEY]:500,[CONDITION_KEY]:366,[COURSE_PRESET_KEY]:50,
+ [PRACTICE_KEY]:104,[MANUAL_RUN_KEY]:500,[REST_DAY_KEY]:500,[CONDITION_KEY]:366,[COURSE_PRESET_KEY]:50,
  [CONDITION_INSIGHTS_KEY]:80,[EXPLORATION_NOTE_KEY]:50
 });
 const strictObject=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+// Single schema for local preferences and portable backups. Missing legacy fields
+// have their previous effective defaults; unknown or malformed fields are rejected.
+export const validDisplayPreferences=x=>strictObject(x)&&Object.keys(x).every(k=>["textSize","motion","language","theme"].includes(k))&&
+ ["standard","large"].includes(x.textSize)&&["system","reduce"].includes(x.motion)&&
+ (!Object.hasOwn(x,"language")||["ja","en"].includes(x.language))&&
+ (!Object.hasOwn(x,"theme")||["dark","light"].includes(x.theme));
+export const normalizeDisplayPreferences=(x={})=>({textSize:x.textSize==='large'?'large':'standard',motion:x.motion==='reduce'?'reduce':'system',language:x.language==='en'?'en':'ja',theme:x.theme==='light'?'light':'dark'});
 const encoded=x=>JSON.stringify(x);
 const same=(a,b)=>encoded(a)===encoded(b);
 const storeFor=(key,raw)=>({getItem:k=>k===key?raw:null,setItem() {},removeItem() {}});
@@ -66,7 +73,8 @@ function checkLocal(key,raw){
  if(typeof raw!=="string"||portableUtf8Bytes(raw)>PORTABLE_MAX_BYTES)return {ok:false,reason:"保存データが大きすぎるか、形式が正しくありません"};
  let data;try{data=JSON.parse(raw);}catch{return {ok:false,reason:"保存データを読み取れません"};}
  const storage=storeFor(key,raw);
- if(key===MANUAL_RUN_KEY){if(!readManualRuns(storage).ok)return {ok:false,reason:"手入力の記録形式が正しくありません"};}
+ if(key===PRACTICE_KEY){if(!readPracticeStore(storage).ok)return {ok:false,reason:"週間予定の形式が正しくありません"};}
+ else if(key===MANUAL_RUN_KEY){if(!readManualRuns(storage).ok)return {ok:false,reason:"手入力の記録形式が正しくありません"};}
  else if(key===REST_DAY_KEY){if(!readRestDays(storage).ok)return {ok:false,reason:"休養日の記録形式が正しくありません"};}
  else if(key===CONDITION_KEY){if(!readConditions(storage).canSave)return {ok:false,reason:"体調記録の形式が正しくありません"};}
  else if(key===COURSE_PRESET_KEY){if(!readCoursePresets(storage).ok)return {ok:false,reason:"保存コースの形式が正しくありません"};}
@@ -86,9 +94,7 @@ function checkLocal(key,raw){
    return {ok:false,reason:"プロフィールの形式が正しくありません"};
  }
  else if(key===DISPLAY_KEY){
-  if(!strictObject(data)||Object.keys(data).some(k=>!["textSize","motion","language"].includes(k))||
-   !["standard","large"].includes(data.textSize)||!["system","reduce"].includes(data.motion)||
-   (Object.hasOwn(data,"language")&&!["ja","en"].includes(data.language)))
+  if(!validDisplayPreferences(data))
    return {ok:false,reason:"表示設定の形式が正しくありません"};
  }else return {ok:false,reason:"対象外の保存情報です"};
  const field=countKey[key];
@@ -160,7 +166,8 @@ function mergeLocal(key,oldRaw,incomingRaw){
  const a=checkLocal(key,oldRaw),b=checkLocal(key,incomingRaw);
  if(!a.ok||!b.ok)return {ok:false,reason:"既存データと復元データを確認できません"};
  if(!Object.hasOwn(uidKey,key)){
-  if(!same(a.data,b.data))return {ok:false,reason:"既存の設定内容が異なります。現在の情報を変更せずに中止しました"};
+  const equivalent=key===DISPLAY_KEY?same(normalizeDisplayPreferences(a.data),normalizeDisplayPreferences(b.data)):same(a.data,b.data);
+  if(!equivalent)return {ok:false,reason:"既存の設定内容が異なります。現在の情報を変更せずに中止しました"};
   return {ok:true,raw:oldRaw,added:0};
  }
  const field=countKey[key],id=uidKey[key];

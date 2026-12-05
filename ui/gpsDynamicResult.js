@@ -4,6 +4,7 @@
  */
 import {BODY_REGION_VIEWS} from '../assets/bodyRegionVisuals.js';
 import {deriveReplaySpeeds,evaluateGpsReplayReference} from './gpsReplayReference.js';
+import {describeRegionEvidence} from './referenceEvidenceInfo.js';
 import {bodyReferenceRow,bodyReferenceColor,BODY_REFERENCE_GRADIENT,renderBodyReferenceLabels,referenceReliefDefs,referenceReliefOverlays,bodyReferenceSilhouetteClipDef} from './bodyReferencePresentation.js';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 export const GPS_REPLAY_BODY_NAMES={
@@ -154,6 +155,10 @@ export function mountGpsDynamicResult(host,summary,detail){
   const speedText=Number.isFinite(frame.speedMps)?(frame.speedMps*3.6).toFixed(1):'—';
   const note=activeFlagIndex===null?labels.find(f=>Math.abs(f.t-frame.t)<=1500):labels[activeFlagIndex];
   const evidence=gpsReplayEvidenceState(frame,ref);
+  const supplemental=['WALK','JOGGING'].includes(summary.activity);
+  const provenance=supplemental&&v?describeRegionEvidence({row:v,bodyId:selected,activity:summary.activity,source:'gps',locale:document.documentElement.lang}):null;
+  const currentMethodNote=supplemental?(document.documentElement.lang==='en'?'Replay uses the current supplemental reference model; saved summary values may use an older version.':'再生は現行の補助参考値モデルを使用します。保存時の概要値は旧版の場合があります。'):'';
+  const provenanceHtml=provenance&&provenance.kind!=='unavailable'?'<p>'+esc(provenance.metric)+' · '+esc(provenance.citation)+' · '+esc(provenance.sourceLocation)+'</p><p>'+esc(provenance.domain)+' · '+esc(provenance.reference)+'</p><p>'+esc(provenance.note)+'</p>':'';
   const flagActions=labels.length?'<div class="gd-flag-actions" aria-label="保存したフラッグへ移動">'
    +'<button type="button" data-flag-step="-1" '+(activeFlagIndex===null||activeFlagIndex===0?'disabled':'')+'>前のフラッグ</button>'
    +'<span class="gd-flag-step-status">'+(activeFlagIndex===null?'0':activeFlagIndex+1)+' / '+labels.length+'</span>'
@@ -176,7 +181,7 @@ export function mountGpsDynamicResult(host,summary,detail){
    +speedSvg()+'<p class="gd-time-axis-note">横軸：運動中の経過時間。シークバー：採用GPS点の順番。GPS欠損・中断区間の速度はつなぎません。</p><div class="gd-controls"><button data-play class="gd-play">'+(playing?'一時停止':'▶ 再生')+'</button>'
    +'<input class="gd-scrub" data-seek type="range" min="0" max="'+(speed.length-1)+'" value="'+index+'" aria-label="再生位置"/>'
    +'<span class="gd-duration">'+time(elapsed(frame))+' / '+time(duration)+'</span></div>'
-   +'<details class="gd-note-disclosure"><summary>数値の出所と限界</summary><p class="gd-note">人体図は速度条件に対応する文献参考値です。個人の身体負荷や損傷リスクの実測値ではありません。灰色は計算不能です。GPS欠損中の参考値は補完しません。</p></details></section></section>';
+   +'<details class="gd-note-disclosure"><summary>数値の出所と限界</summary><p class="gd-note">人体図は速度条件に対応する文献参考値です。個人の身体負荷や損傷リスクの実測値ではありません。灰色は計算不能です。GPS欠損中の参考値は補完しません。</p>'+(currentMethodNote?'<p>'+esc(currentMethodNote)+'</p>':'')+provenanceHtml+'</details></section></section>';
   host.querySelector('[data-body-label-toggle]')?.addEventListener('click',()=>{showBodyNumbers=!showBodyNumbers;render();});
   host.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;selected=(BODY_REGION_VIEWS.find(v=>v.key===view)?.paths[0]||['BA-DISP-014'])[0];render();}));
   host.querySelectorAll('[data-body-region]').forEach(b=>{

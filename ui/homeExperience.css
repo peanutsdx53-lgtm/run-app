@@ -127,7 +127,7 @@
 
 .app-shell:has(.home-v3) .hx-ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}
 .app-shell:has(.home-v3) .hx-ach-grid span{border-radius:10px;padding:15px 8px;border:1px solid #c69c6073;background:#b38d4a21;font-size:.83rem}
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .app-shell:has(.home-v3) .main-content{padding:11px 12px calc(86px + env(safe-area-inset-bottom))}
  .app-shell:has(.home-v3) .topbar{height:12px;overflow:hidden;padding:0;border:0}
  .app-shell:has(.home-v3) .topbar>*{display:none}
@@ -170,20 +170,20 @@
  .home-v3 .hx-icon{width:20px;height:20px}
  .home-v3 .dashboard-custom-grid--editing .dashboard-widget-content{padding:5px}
  .app-shell:has(.home-v3) .mobile-nav{box-shadow:0 -10px 20px #020e18aa}
-}
-@media(max-width:365px){
+}}@media screen and (min-width:801px){@media (max-width:800px){.app-shell:has(.home-v3) .topbar{height:12px;overflow:hidden;padding:0;border:0}.app-shell:has(.home-v3) .topbar>*{display:none}.app-shell:has(.home-v3) .mobile-nav{box-shadow:0 -10px 20px #020e18aa}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.app-shell:has(.home-v3) .main-content{padding:11px 12px calc(86px + env(safe-area-inset-bottom))}.home-v3{padding:0 0 22px}.home-v3 .home-head{display:flex;align-items:center;padding:4px 1px 15px}.home-v3 .home-head h1{font-size:1.45rem}.home-v3 .home-heading-actions{gap:5px}.home-v3 .home-heading-actions .btn{font-size:.75rem;min-height:36px;padding:7px 11px}.home-v3 .dashboard-custom-grid{grid-template-columns:minmax(0,1fr);gap:12px}.home-v3 .dashboard-widget--half,.home-v3 .dashboard-widget--wide{grid-column:1/-1}.home-v3 .hx-card{padding:16px 15px;border-radius:19px}.home-v3 .hx-latest{min-height:176px}.home-v3 .hx-latest-empty{gap:13px;margin-top:22px}.home-v3 .hx-runmark{width:60px;height:60px;border-radius:15px}.home-v3 .hx-runmark .hx-icon{width:35px;height:35px}.home-v3 .hx-latest-empty strong{font-size:1.06rem}.home-v3 .hx-latest-empty p{font-size:.72rem}.home-v3 .hx-latest-fig{gap:6px;margin-top:19px}.home-v3 .hx-latest-fig>div{padding:12px 7px}.home-v3 .hx-latest-fig strong{font-size:1.17rem}.home-v3 .hx-latest-fig em{font-size:.68rem}.home-v3 .hx-condition{min-height:264px}.home-v3 .hx-condition-stats{gap:5px;margin-top:15px}.home-v3 .hx-condition-stats>div{padding:11px 7px}.home-v3 .hx-condition-stats small{font-size:.65rem}.home-v3 .hx-condition-stats strong{font-size:.98rem}.home-v3 .hx-bars{gap:7px;height:76px}.home-v3 .hx-achievement{min-height:220px}.home-v3 .hx-medal{width:67px;height:67px;flex-basis:67px;font-size:2.15rem}.home-v3 .hx-ach-data strong{font-size:1.23rem}.home-v3 .hx-ach-data strong em{font-size:.7rem}.home-v3 .hx-shortcuts{min-height:151px}.home-v3 .hx-shortcut-grid{gap:7px}.home-v3 .hx-shortcut{padding:9px 3px;min-height:83px;flex-direction:column;text-align:center;gap:5px}.home-v3 .hx-shortcut span{width:35px;height:35px}.home-v3 .hx-shortcut strong{font-size:.68rem;white-space:nowrap}.home-v3 .hx-head h2{font-size:.95rem}.home-v3 .hx-symbol{width:31px;height:31px}.home-v3 .hx-icon{width:20px;height:20px}.home-v3 .dashboard-custom-grid--editing .dashboard-widget-content{padding:5px}}}
+@media (max-width:800px), print{@media(max-width:365px){
  .home-v3 .hx-shortcut strong{font-size:.6rem}
  .home-v3 .hx-condition-stats strong{font-size:.84rem}
  
  .home-v3 .home-heading-actions .btn{font-size:.66rem;padding:7px 8px}
-}
+}}
 @media(prefers-reduced-motion:reduce){.home-v3 *{transition-duration:.001ms!important}}
 
 /* Narrow phones: preserve Japanese value and shortcut readability. */
-@media(max-width:400px){
- .home-v3 .hx-condition-stats strong{font-size:clamp(.7rem,3.2vw,.88rem);letter-spacing:-.055em}
+@media (max-width:800px), print{@media(max-width:400px){
+ .home-v3 .hx-condition-stats strong{font-size:clamp(.7rem,calc(3.2 * var(--content-unit, 1vw)),.88rem);letter-spacing:-.055em}
  .home-v3 .hx-shortcut strong{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
-}
+}}
 
 /* Home dialogs and achievements: typography and compact date.
    Achievement data remains read-only until the real achievements engine is wired. */
@@ -204,10 +204,10 @@
 .app-shell:has(.home-v3) .hx-ach-grid span{font-size:.95rem;line-height:1.5;padding:15px 12px}
 .home-v3 .hx-ach-data>small{font-size:.86rem;line-height:1.55}
 .home-v3 .hx-ach-data strong em{font-size:.89rem}
-@media(max-width:400px){
+@media (max-width:800px), print{@media(max-width:400px){
  .app-shell:has(.home-v3) .hx-ach-dialog .hx-ach-grid{grid-template-columns:minmax(0,1fr)}
  .app-shell:has(.home-v3) .hx-dialog{padding:18px}
-}
+}}
 
 /* Condition / achievement dialogs: share the dark record form language.
    Safari iOS date controls have intrinsic min-content sizes; explicitly bound
@@ -221,11 +221,11 @@
 }
 #app .hx-dialog{
  box-sizing:border-box;
- width:min(530px,calc(100vw - 24px));
+ width:min(530px,calc(calc(100 * var(--content-unit, 1vw)) - 24px));
  max-width:100%;
  max-height:calc(100dvh - 24px);
  min-width:0;
- padding:clamp(15px,4vw,23px);
+ padding:clamp(15px,calc(4 * var(--content-unit, 1vw)),23px);
  overflow-x:hidden;
  overflow-y:auto;
  overscroll-behavior:contain;
@@ -305,13 +305,13 @@
 #app .hx-dialog .hx-dialog-head h2{font-size:1.28rem;min-width:0}
 #app .hx-dialog .hx-dialog-foot{flex-wrap:wrap}
 body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
-@media(max-width:360px){
+@media (max-width:800px), print{@media(max-width:360px){
  #app .hx-dialog{padding:14px}
  #app .hx-dialog .hx-date-row{gap:9px}
  #app .hx-dialog form .hx-date-row>input[type="date"]{
    max-width:calc(100% - 43px);padding:9px 4px;font-size:16px
  }
-}
+}}
 
 /* Touch dragging is exclusive to the dashboard edit handle. Regular scrolling remains
    possible anywhere else, including inside the condition form. */
@@ -331,7 +331,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 #app .hx-sleep-modes>button{
  min-width:0;min-height:48px;padding:9px 5px;border:1px solid transparent;
  background:transparent;border-radius:9px;color:#b7d3dd;line-height:1.25;
- font-size:clamp(.76rem,3.2vw,.94rem);font-weight:800;cursor:pointer;
+ font-size:clamp(.76rem,calc(3.2 * var(--content-unit, 1vw)),.94rem);font-weight:800;cursor:pointer;
 }
 #app .hx-sleep-modes>button.is-selected{
  color:#f4feff;background:linear-gradient(120deg,#0990a5,#08758f);
@@ -352,7 +352,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
  display:block;box-sizing:border-box;min-width:0;max-width:100%;width:100%;
  min-height:50px;padding:9px 5px;border:1px solid #6096a4;border-radius:10px;
  background:#082839;color:#f5fcff;color-scheme:dark;
- font-size:clamp(16px,4vw,19px);font-weight:800;
+ font-size:clamp(16px,calc(4 * var(--content-unit, 1vw)),19px);font-weight:800;
  font-variant-numeric:tabular-nums;
 }
 #app .hx-time-card small{color:#b2d0d9;font-size:.68rem;line-height:1.45;min-height:2em}
@@ -383,17 +383,17 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
  border:1px solid #307e8c;border-radius:14px;color:#f1fcff;
 }
 #app .hx-sleep-result>div{font-size:.77rem;color:#c5e6eb;font-weight:700}
-#app .hx-sleep-result>strong{color:#85eee8;font-size:clamp(1.45rem,5vw,1.8rem);line-height:1.35;font-variant-numeric:tabular-nums}
+#app .hx-sleep-result>strong{color:#85eee8;font-size:clamp(1.45rem,calc(5 * var(--content-unit, 1vw)),1.8rem);line-height:1.35;font-variant-numeric:tabular-nums}
 #app .hx-sleep-result>p{margin:0;font-size:.79rem;color:#c6e5e8;line-height:1.4}
 #app .hx-sleep-result>small{font-size:.73rem;color:#9bc5d2;line-height:1.4}
 #app .hx-form-error:not([hidden]){display:block;margin:0;color:#ffcfb8;
  padding:9px 11px;border:1px solid #b77a65;background:#462e33;border-radius:8px;font-size:.9rem}
 .home-v3 .hx-condition-stats .hx-wake-time{display:block;margin-top:4px;color:#a8d7df;font-size:.7rem;white-space:nowrap}
-@media(max-width:370px){
+@media (max-width:800px), print{@media(max-width:370px){
  #app .hx-dialog form label.hx-time-card{padding:10px 6px}
  #app .hx-dialog .hx-time-card input[type=time]{padding:7px 3px;font-size:16px}
  #app .hx-time-card small{font-size:.63rem}
-}
+}}
 
 /* Platform-neutral clock readout: keep native time input interactive but
    show a consistent HH:MM value rather than device-specific AM/PM formatting. */
@@ -405,7 +405,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 }
 #app .hx-time-control>span{
  display:block;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;
- font-size:clamp(14px,3.9vw,19px);font-weight:800;font-variant-numeric:tabular-nums;
+ font-size:clamp(14px,calc(3.9 * var(--content-unit, 1vw)),19px);font-weight:800;font-variant-numeric:tabular-nums;
 }
 #app .hx-time-clock{width:17px;height:17px;flex:0 0 17px;color:#9adbe8;pointer-events:none}
 #app .hx-dialog .hx-time-card .hx-time-control>input[type=time]{
@@ -415,11 +415,11 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 }
 #app .hx-time-control:focus-within{outline:2px solid #7aedeb;outline-offset:2px}
 #app .hx-dialog-trend{margin-top:22px;margin-bottom:0}
-@media(max-width:355px){
+@media (max-width:800px), print{@media(max-width:355px){
  #app .hx-time-control{padding:0 5px;gap:2px}
  #app .hx-time-control>span{font-size:14px}
  #app .hx-time-clock{width:15px;height:15px;flex-basis:15px}
-}
+}}
 
 /* Use the iPhone's native wheel, Android's familiar
    picker, and a visible keyboard-editable native control on pointer-fine PCs.
@@ -452,16 +452,16 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
   font-size:17px;line-height:1.3;font-variant-numeric:tabular-nums;
  }
 }
-@media(max-width:350px){
+@media (max-width:800px), print{@media(max-width:350px){
  #app .hx-duration-picks{gap:5px}
  #app .hx-duration-picks>button{font-size:.76rem;min-height:44px}
-}
+}}
 
 /* Achievement presentation uses saved-run data. */
 .home-v3 .hx-achievement,.home-v3 .hx-ach-main,.home-v3 .hx-ach-data{min-width:0}
 .home-v3 .hx-ach-data strong,.home-v3 .hx-ach-data small{overflow-wrap:anywhere}
 .home-v3 .hx-ach-grid span.is-unearned{opacity:.69;border-color:#71818c6c;background:#51606a22}
-@media(max-width:420px){.home-v3 .hx-ach-main{gap:12px}.home-v3 .hx-medal{width:64px;height:64px;flex-basis:64px;font-size:2.3rem}.home-v3 .hx-ach-data strong{font-size:1.32rem}}
+@media (max-width:800px), print{@media(max-width:420px){.home-v3 .hx-ach-main{gap:12px}.home-v3 .hx-medal{width:64px;height:64px;flex-basis:64px;font-size:2.3rem}.home-v3 .hx-ach-data strong{font-size:1.32rem}}}
 
 /* B-F09: an explicitly selected dated record can be removed without wiping
    unrelated days, questions or reflections. Destructive action stays separate. */
@@ -479,7 +479,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 .home-v3 .hx-run-trend-bar>span{display:block;height:100%;background:#39bcc8;border-radius:8px}
 .home-v3 .hx-run-trend-point strong{text-align:right;font-variant-numeric:tabular-nums}
 .home-v3 .hx-run-trend-source{font-size:.76rem;line-height:1.65;color:#bddee5;overflow-wrap:anywhere}
-@media(max-width:390px){.home-v3 .hx-run-trend-point{grid-template-columns:minmax(0,83px) minmax(24px,1fr) 65px;gap:6px;font-size:.69rem}}
+@media (max-width:800px), print{@media(max-width:390px){.home-v3 .hx-run-trend-point{grid-template-columns:minmax(0,83px) minmax(24px,1fr) 65px;gap:6px;font-size:.69rem}}}
 
 /* contextual action appears only in a readable empty running-record state.
    Home widget editing, ordering and global navigation are unchanged. */
@@ -487,20 +487,20 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 .home-v3 .hx-latest--start .hx-latest-empty{max-width:56%;margin-top:27px}
 .home-v3 .home-latest-action{position:absolute;z-index:4;right:24px;top:72px;width:38%;display:grid;padding:12px;border-radius:14px;border:1px solid #5295a3;background:#0c3443dd}
 .home-v3 .home-latest-action a{min-height:49px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;background:#168f99;border:1px solid #61cfd2;color:#fff;font-weight:850;font-size:.89rem;text-decoration:none}
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .home-v3 .hx-latest--start{min-height:0}
  .home-v3 .hx-latest--start .hx-latest-empty{max-width:none;min-height:68px;margin-top:15px}
  .home-v3 .home-latest-action{position:relative;inset:auto;width:100%;margin-top:13px;padding:11px 12px}
  .home-v3 .home-latest-action a{min-height:49px}
-}
-@media(max-width:360px){
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.home-v3 .hx-latest--start{min-height:0}.home-v3 .hx-latest--start .hx-latest-empty{max-width:none;min-height:68px;margin-top:15px}.home-v3 .home-latest-action{position:relative;inset:auto;width:100%;margin-top:13px;padding:11px 12px}.home-v3 .home-latest-action a{min-height:49px}}}
+@media (max-width:800px), print{@media(max-width:360px){
  .home-v3 .hx-latest--start .hx-latest-empty{gap:10px}
  .home-v3 .hx-latest--start .hx-latest-empty strong{font-size:1rem;line-height:1.4}
  .home-v3 .hx-shortcut-grid{grid-template-columns:1fr;gap:7px}
  .home-v3 .hx-shortcut{display:flex;flex-direction:row;min-height:53px;text-align:left;justify-content:flex-start;padding:8px 12px}
  .home-v3 .hx-shortcut strong{font-size:.76rem;white-space:nowrap}
  .home-v3 .home-latest-action a{font-size:.82rem}
-}
+}}
 
 /* Optional screen help: no automatic display or persisted state. */
 .home-v3 .hx-help-toggle{border:1px solid #5493a4;background:#123d4e;color:#e9f9fb;border-radius:11px;font-weight:800;font-size:.79rem;padding:10px 12px;min-height:44px;white-space:nowrap;cursor:pointer}
@@ -518,7 +518,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 .home-v3 .hx-guide-steps strong{display:block;font-size:.89rem}
 .home-v3 .hx-guide-steps p{font-size:.75rem;line-height:1.65;color:#bfdae1;margin:7px 0 0;overflow-wrap:break-word}
 .home-v3 .hx-guide-note{font-size:.74rem;color:#b8d6dc;line-height:1.6;margin:14px 0 0}
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .home-v3 .hx-help-toggle{font-size:.7rem;padding:8px;min-height:44px}
  .home-v3 .hx-screen-guide{padding:16px 14px;margin-bottom:12px}
  .home-v3 .hx-guide-bar h2{font-size:1.05rem}
@@ -527,13 +527,13 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
  .home-v3 .hx-guide-steps p{font-size:.75rem;margin-top:3px}
  .home-v3 .hx-guide-steps strong{font-size:.84rem}
  .home-v3 .hx-guide-note{font-size:.73rem}
-}
-@media(max-width:350px){
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.home-v3 .hx-help-toggle{font-size:.7rem;padding:8px;min-height:44px}.home-v3 .hx-screen-guide{padding:16px 14px;margin-bottom:12px}.home-v3 .hx-guide-bar h2{font-size:1.05rem}.home-v3 .hx-guide-steps{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px}.home-v3 .hx-guide-steps>li{padding:11px 10px;gap:10px}.home-v3 .hx-guide-steps p{font-size:.75rem;margin-top:3px}.home-v3 .hx-guide-steps strong{font-size:.84rem}.home-v3 .hx-guide-note{font-size:.73rem}}}
+@media (max-width:800px), print{@media(max-width:350px){
  .home-v3 .home-heading-actions{gap:4px}
  .home-v3 .hx-help-toggle{font-size:.62rem;padding:7px}
  .home-v3 .hx-guide-bar{flex-wrap:wrap}
  .home-v3 .hx-guide-close{min-height:44px}
-}
+}}
 
 /* Header controls: make Edit and screen-help equally tappable.
    Do not change the navigation, guide contents or dashboard preferences. */
@@ -548,16 +548,16 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 .home-v3 .home-head .home-heading-actions > .dashboard-edit-trigger[aria-pressed="true"]{background:#185363;border-color:#8de1e3}
 .home-v3 .home-head .home-heading-actions > .dashboard-edit-trigger:disabled{opacity:.6;cursor:not-allowed}
 .home-v3 .home-head .home-heading-actions > .dashboard-edit-trigger:focus-visible{outline:3px solid #8dece9;outline-offset:3px}
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .home-v3 .home-head .home-heading-actions > .hx-help-toggle,
  .home-v3 .home-head .home-heading-actions > .dashboard-edit-trigger{min-height:44px;font-size:.72rem;padding:9px 10px}
  .home-v3 .home-head .home-heading-actions > .dashboard-edit-trigger{min-width:80px}
-}
-@media(max-width:350px){
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.home-v3 .home-head .home-heading-actions > .hx-help-toggle,.home-v3 .home-head .home-heading-actions > .dashboard-edit-trigger{min-height:44px;font-size:.72rem;padding:9px 10px}.home-v3 .home-head .home-heading-actions > .dashboard-edit-trigger{min-width:80px}}}
+@media (max-width:800px), print{@media(max-width:350px){
  .home-v3 .home-head .home-heading-actions > .hx-help-toggle,
  .home-v3 .home-head .home-heading-actions > .dashboard-edit-trigger{min-height:44px;font-size:.67rem;padding:8px 7px}
  .home-v3 .home-head .home-heading-actions > .dashboard-edit-trigger{min-width:70px}
-}
+}}
 
 /* Condition and achievement: semantic empty state and 4 named milestones */
 .home-v3 .hx-condition .hx-title-button,.home-v3 .hx-achievement .hx-title-button{min-height:44px;display:flex;align-items:center}
@@ -579,20 +579,20 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 .home-v3 .hx-awards .hx-award-copy small{font-size:.67rem;line-height:1.35;color:#cfbfae}
 .home-v3 .hx-awards .hx-award-item.won .hx-award-copy small{color:#ffe0a4}
 
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .home-v3 .hx-condition-empty{min-height:76px;padding:12px 13px}
  .home-v3 .hx-awards{gap:7px;margin-top:14px}
  .home-v3 .hx-awards .hx-award-item{gap:7px;padding:8px;min-height:49px}
  .home-v3 .hx-awards .hx-award-copy strong{font-size:.73rem}
-}
-@media(max-width:360px){
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.home-v3 .hx-condition-empty{min-height:76px;padding:12px 13px}.home-v3 .hx-awards{gap:7px;margin-top:14px}.home-v3 .hx-awards .hx-award-item{gap:7px;padding:8px;min-height:49px}.home-v3 .hx-awards .hx-award-copy strong{font-size:.73rem}}}
+@media (max-width:800px), print{@media(max-width:360px){
  .home-v3 .hx-awards .hx-award-item{gap:6px;padding:7px 5px}
  .home-v3 .hx-awards .hx-award-item .hx-award-symbol{flex-basis:26px;width:26px;height:26px}
  .home-v3 .hx-awards .hx-award-copy strong{font-size:.67rem}
  .home-v3 .hx-awards .hx-award-copy small{font-size:.62rem}
  .home-v3 .hx-ach-main{gap:10px}
  .home-v3 .hx-ach-data>small{font-size:.68rem}
-}
+}}
 
 /* Condition: restful violet/indigo, distinct from orange Achievement and teal navigation.
    Accent is decorative/operational, not a wellness indicator or scientific rating. */
@@ -648,14 +648,14 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 #app .hx-ach-dialog .hx-ach-milestone-status{grid-column:2;grid-row:2;justify-self:start;display:inline-flex;align-items:center;min-width:0;color:#ffe3ad;font-weight:800;font-size:.72rem;line-height:1.35}
 #app .hx-ach-dialog .hx-ach-milestone.is-unearned .hx-ach-milestone-status{color:#cfc3b5}
 
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  #app .hx-ach-dialog .hx-ach-grid.hx-ach-milestones{grid-template-columns:minmax(0,1fr);gap:8px}
  #app .hx-ach-dialog .hx-ach-milestone{grid-template-columns:32px minmax(0,1fr) auto;grid-template-rows:auto;min-height:55px;padding:11px 12px}
  #app .hx-ach-dialog .hx-ach-milestone-symbol{grid-row:1;grid-column:1;width:32px;height:32px}
  #app .hx-ach-dialog .hx-ach-milestone-label{grid-row:1;grid-column:2;font-size:.875rem;overflow-wrap:anywhere}
  #app .hx-ach-dialog .hx-ach-milestone-status{grid-row:1;grid-column:3;justify-self:end;font-size:.74rem;white-space:nowrap}
-}
-@media(max-width:360px){
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){#app .hx-ach-dialog .hx-ach-grid.hx-ach-milestones{grid-template-columns:minmax(0,1fr);gap:8px}#app .hx-ach-dialog .hx-ach-milestone{grid-template-columns:32px minmax(0,1fr) auto;grid-template-rows:auto;min-height:55px;padding:11px 12px}#app .hx-ach-dialog .hx-ach-milestone-symbol{grid-row:1;grid-column:1;width:32px;height:32px}#app .hx-ach-dialog .hx-ach-milestone-label{grid-row:1;grid-column:2;font-size:.875rem;overflow-wrap:anywhere}#app .hx-ach-dialog .hx-ach-milestone-status{grid-row:1;grid-column:3;justify-self:end;font-size:.74rem;white-space:nowrap}}}
+@media (max-width:800px), print{@media(max-width:360px){
  #app .hx-ach-dialog .hx-ach-summary>div{padding:10px 9px}
  #app .hx-ach-dialog .hx-ach-summary strong{font-size:1.07rem}
  #app .hx-ach-dialog .hx-ach-milestone{grid-template-columns:28px minmax(0,1fr) auto;column-gap:6px;padding:9px 8px}
@@ -663,7 +663,7 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
  #app .hx-ach-dialog .hx-ach-milestone-label{font-size:.875rem}
  #app .hx-ach-dialog .hx-ach-milestone-status{font-size:.69rem}
  
-}
+}}
 
 /* Native date-picker: keep native date-picker behavior; recolor only
    the Condition's custom date surface to match its indigo theme. */
@@ -704,10 +704,10 @@ body.app-dialog-open{overflow:hidden;overscroll-behavior:none}
 
 /* Text zoom: wrap home heading actions only when their actual width is insufficient.
    Preserve current one-line desktop and normal mobile layout. */
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .home-v3 .home-head{flex-wrap:wrap}
  .home-v3 .home-heading-actions{min-width:0;max-width:100%;flex-wrap:wrap}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.home-v3 .home-head{flex-wrap:wrap}.home-v3 .home-heading-actions{min-width:0;max-width:100%;flex-wrap:wrap}}}
 
 /* English dashboard: long translated captions may wrap inside their own cards.
    The Japanese three-column compact layout is unchanged. Never hide clipped text. */
@@ -715,10 +715,10 @@ html[lang="en"] .home-v3 .hx-condition-stats > div{min-width:0;}
 html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
  white-space:normal;overflow-wrap:anywhere;line-height:1.4;
 }
-@media(max-width:700px){
+@media (max-width:800px), print{@media(max-width:700px){
  html[lang="en"] .home-v3 .hx-condition-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
  html[lang="en"] .home-v3 .hx-condition-stats > div:last-child{grid-column:1/-1;}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){html[lang="en"] .home-v3 .hx-condition-stats{grid-template-columns:repeat(2,minmax(0,1fr));}html[lang="en"] .home-v3 .hx-condition-stats > div:last-child{grid-column:1/-1;}}}
 
 /* Touch behavior: iOS Safari may retain :hover after touch.
    Override the generic pale widget hover without losing foreground contrast. */
@@ -748,13 +748,13 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
  display:flex;align-items:center;justify-content:space-between;gap:12px;
 }
 #app .home-v3 .hx-dialog .hx-dialog-head h2{
- min-width:0;margin:0;font-size:clamp(16px,2.5vw,18px);
+ min-width:0;margin:0;font-size:clamp(16px,calc(2.5 * var(--content-unit, 1vw)),18px);
  line-height:1.4;overflow-wrap:anywhere;color:#f4ffff;
 }
 #app .home-v3 .hx-dialog .hx-dialog-scroll{
  min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;
  overscroll-behavior:contain;scrollbar-gutter:stable;
- padding:clamp(15px,4vw,23px);
+ padding:clamp(15px,calc(4 * var(--content-unit, 1vw)),23px);
 }
 #app .home-v3 .hx-dialog.hx-condition-dialog .hx-dialog-head .hx-dialog-close,
 #app .home-v3 .hx-dialog.hx-ach-dialog .hx-dialog-head .hx-dialog-close{
@@ -771,22 +771,24 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 #app .home-v3 .hx-dialog .hx-dialog-foot button:is(:hover,:active,:focus):not(:disabled){
  color:#fff;-webkit-text-fill-color:#fff;
 }
-@media(max-width:520px){
+@media (max-width:800px), print{@media(max-width:520px){
  #app .home-v3 .hx-dialog .hx-dialog-head{padding:8px 14px}
  #app .home-v3 .hx-dialog .hx-dialog-scroll{padding:16px 14px}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){#app .home-v3 .hx-dialog .hx-dialog-head{padding:8px 14px}#app .home-v3 .hx-dialog .hx-dialog-scroll{padding:16px 14px}}}
 
 /* Auto-save toolbar has only one action; the obsolete three-column
    mobile grid must not shrink Restore Defaults on 320px. */
 #app .home-v3 .dashboard-edit-buttons [data-home-reset]{
  min-height:44px;padding:9px 13px;font-size:.77rem;line-height:1.35;
 }
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  #app .home-v3 .dashboard-edit-buttons{
   width:100%;grid-template-columns:minmax(0,1fr);
  }
  #app .home-v3 .dashboard-edit-buttons [data-home-reset]{width:100%;font-size:.76rem}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){#app .home-v3 .dashboard-edit-buttons{
+  width:100%;grid-template-columns:minmax(0,1fr);
+ }#app .home-v3 .dashboard-edit-buttons [data-home-reset]{width:100%;font-size:.76rem}}}
 
 /* U-20261115-03: reserve iOS top-chrome space; keep the title and close button crisp. */
 #app .home-v3 .hx-dialog.hx-condition-dialog .hx-dialog-head{background:var(--condition-surface);border-bottom-color:var(--condition-line)}
@@ -794,10 +796,10 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 #app .home-v3 .hx-dialog .hx-ach-help{position:static;margin-left:auto}
 #app .home-v3 .hx-dialog .hx-ach-help>p span{display:block}
 #app .home-v3 .hx-dialog .hx-ach-help>p span+span{margin-top:8px}
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  #app .home-v3 .hx-overlay{padding-top:max(84px,calc(env(safe-area-inset-top,0px) + 24px));padding-bottom:max(16px,env(safe-area-inset-bottom,0px));align-items:start}
  #app .home-v3 .hx-dialog{max-height:calc(100dvh - max(84px,calc(env(safe-area-inset-top,0px) + 24px)) - max(16px,env(safe-area-inset-bottom,0px)))}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){#app .home-v3 .hx-overlay{padding-top:max(84px,calc(env(safe-area-inset-top,0px) + 24px));padding-bottom:max(16px,env(safe-area-inset-bottom,0px));align-items:start}#app .home-v3 .hx-dialog{max-height:calc(100dvh - max(84px,calc(env(safe-area-inset-top,0px) + 24px)) - max(16px,env(safe-area-inset-bottom,0px)))}}}
 
 /* Place optional milestone help inside the clipped mobile dialog. */
 #app .home-v3 .hx-dialog .hx-ach-help>p{right:14px;width:min(320px,calc(100% - 28px));max-height:min(62dvh,400px);overflow-y:auto;overscroll-behavior:contain}
@@ -806,7 +808,7 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
  * condition heading broke in the middle of Japanese words because adjacent
  * Edit/Help/Open controls consumed their flex width. Allow the controls to
  * wrap onto another line when necessary; NEVER shrink or truncate headings. */
-@media(max-width:390px){
+@media (max-width:800px), print{@media(max-width:390px){
  #app .home-v3 .home-head h1{white-space:nowrap;flex:0 0 auto}
  #app .home-v3 .hx-condition .hx-title-button .hx-head{flex-wrap:wrap;row-gap:7px}
  #app .home-v3 .hx-condition .hx-title-button .hx-head h2{
@@ -815,20 +817,20 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
  #app .home-v3 .hx-condition .hx-title-button .hx-head .hx-right{
   flex:0 0 auto;margin-left:auto;
  }
-}
+}}
 
 /* Narrow layout for condition metrics:
  * Japanese 320px / 200% labels for Sleep, Waking Condition and Days Logged
  * collided across the narrow three-column condition metric row. Use the
  * same two-column/last-row pattern already present for English, and allow
  * full-size text to wrap. No zero or missing-value treatment is changed. */
-@media(max-width:390px){
+@media (max-width:800px), print{@media(max-width:390px){
  #app .home-v3 .hx-condition-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
  #app .home-v3 .hx-condition-stats > div:last-child{grid-column:1/-1}
  #app .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
   white-space:normal;overflow-wrap:anywhere;line-height:1.4;
  }
-}
+}}
 
 /* Card surface styling. */
 .home-v3 .hx-card{--surface-accent:#83d5df;background-image:linear-gradient(135deg,#ffffff0b,transparent 45%,#06101825),repeating-radial-gradient(ellipse at 115% 5%,transparent 0 19px,#ffffff08 20px 21px,transparent 22px 37px);border-color:#68818c;box-shadow:inset 0 1px 0 #ffffff2b,inset 0 -1px 0 #0003,0 8px 22px #0003;}
@@ -842,7 +844,7 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 #app .home-v3 .hx-achievement .hx-title-button .hx-right{background:linear-gradient(125deg,#494138,#302e2c);border:1px solid #a78d65;color:#f3dfbb;box-shadow:inset 0 1px 0 #ffffff1a}
 .home-v3 .hx-medal,.home-v3 .hx-medal.hx-unearned{background:none;clip-path:none;filter:none;opacity:1;width:76px;height:76px;flex-basis:76px;}
 .home-v3 .hx-medal svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 4px #0005)}
-.home-v3 .hx-ach-data strong{font-size:clamp(1.35rem,6vw,2rem);font-variant-numeric:tabular-nums;line-height:1.2}
+.home-v3 .hx-ach-data strong{font-size:clamp(1.35rem,calc(6 * var(--content-unit, 1vw)),2rem);font-variant-numeric:tabular-nums;line-height:1.2}
 .home-v3 .hx-ach-data strong em{font-size:.83rem;white-space:normal}
 .home-v3 .hx-progress{background:#11191e;border:1px solid #796e594d;box-shadow:inset 0 2px 3px #0007;height:10px}
 .home-v3 .hx-progress span{background:linear-gradient(180deg,#eed49b,#c59d56);box-shadow:inset 0 1px 0 #fff5}
@@ -859,11 +861,11 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 #app .hx-condition-dialog .hx-sleep-modes>button:last-child{grid-column:1/-1}
 #app .hx-condition-dialog .hx-sleep-modes>button.is-selected{background:var(--condition-accent);color:var(--condition-on-accent);border-color:var(--condition-accent);box-shadow:inset 0 1px 0 #ffffff45,0 2px 5px #0003}
 #app .hx-condition-dialog .hx-sleep-modes>button svg{width:18px;height:18px;flex:none}
-@media(max-width:360px){.home-v3 .hx-medal,.home-v3 .hx-medal.hx-unearned{width:60px;height:60px;flex-basis:60px}}
+@media (max-width:800px), print{@media(max-width:360px){.home-v3 .hx-medal,.home-v3 .hx-medal.hx-unearned{width:60px;height:60px;flex-basis:60px}}}
 :root[data-theme="light"] .home-v3 .hx-condition{background-color:var(--condition-surface);background-image:linear-gradient(130deg,#fff5,transparent),repeating-radial-gradient(ellipse at 115% 5%,transparent 0 19px,#5d4d8910 20px 21px,transparent 22px 37px)}
 
 /* Keep individual sleep controls legible at enlarged text; no layout lock. */
-@media(max-width:360px){#app .hx-condition-dialog .hx-sleep-modes>button{padding-inline:5px;overflow-wrap:anywhere}}
+@media (max-width:800px), print{@media(max-width:360px){#app .hx-condition-dialog .hx-sleep-modes>button{padding-inline:5px;overflow-wrap:anywhere}}}
 
 /* Match the latest-run three-metric row when readable; retain reflow for enlarged text. */
 .home-v3 .hx-condition{container:condition-metrics / inline-size}
@@ -871,7 +873,7 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 #app .home-v3 .hx-condition-stats > div:last-child{grid-column:1/-1}
 #app .home-v3 .hx-condition-stats > div{min-width:0;text-align:center}
 #app .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){white-space:normal;overflow-wrap:anywhere;line-height:1.4}
-@media(max-width:640px){#app .home-v3 .hx-condition-stats{gap:6px}}
+@media (max-width:800px), print{@media(max-width:640px){#app .home-v3 .hx-condition-stats{gap:6px}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){#app .home-v3 .hx-condition-stats{gap:6px}}}
 @container condition-metrics (min-width:15rem){
  #app .home-v3 .hx-condition-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
  #app .home-v3 .hx-condition-stats > div:last-child{grid-column:auto}
@@ -883,20 +885,102 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 .home-v3 .hx-start-primary{background:linear-gradient(135deg,#50e4d9,#1eb7cb);color:#07303e;box-shadow:0 4px 12px #0003}
 .home-v3 .hx-start-secondary{background:#284c5d;color:#e5f9ff}
 .home-v3 .hx-start-actions .hx-icon{flex:none;width:21px;height:21px}
-@media(max-width:520px){.home-v3 .hx-start-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.home-v3 .hx-start-primary{grid-column:1/-1}.home-v3 .hx-start-secondary:only-child{grid-column:1/-1}}
+@media (max-width:800px), print{@media(max-width:520px){.home-v3 .hx-start-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.home-v3 .hx-start-primary{grid-column:1/-1}.home-v3 .hx-start-secondary:only-child{grid-column:1/-1}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.home-v3 .hx-start-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.home-v3 .hx-start-primary{grid-column:1/-1}.home-v3 .hx-start-secondary:only-child{grid-column:1/-1}}}
 /* Long labels must fit within their card, including enlarged text. */
 #app .home-v3 .hx-shortcut-grid{min-width:0;grid-template-columns:repeat(3,minmax(0,1fr))}
 #app .home-v3 .hx-shortcut strong,#app .home-v3 .hx-award-copy strong,#app .home-v3 .hx-award-copy small{min-width:0;white-space:normal;overflow-wrap:anywhere}
 #app .home-v3 .hx-awards .hx-award-item{min-width:0}
 #app .home-v3 .hx-head{flex-wrap:wrap;min-width:0}
 #app .home-v3 .hx-head h2,#app .home-v3 .hx-right{min-width:0;white-space:normal;overflow-wrap:anywhere}
-@media(max-width:520px){#app .home-v3 .hx-start-secondary:nth-child(2):last-child{grid-column:1/-1}#app .home-v3 .hx-shortcut{flex-direction:column;justify-content:center;text-align:center;padding:9px 4px}}
-@media(max-width:350px){#app .home-v3 .hx-shortcut-grid,#app .home-v3 .hx-awards{grid-template-columns:minmax(0,1fr)}#app .home-v3 .hx-shortcut{flex-direction:row;justify-content:flex-start;text-align:left;padding:8px 12px}}
+@media (max-width:800px), print{@media(max-width:520px){#app .home-v3 .hx-start-secondary:nth-child(2):last-child{grid-column:1/-1}#app .home-v3 .hx-shortcut{flex-direction:column;justify-content:center;text-align:center;padding:9px 4px}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){#app .home-v3 .hx-start-secondary:nth-child(2):last-child{grid-column:1/-1}#app .home-v3 .hx-shortcut{flex-direction:column;justify-content:center;text-align:center;padding:9px 4px}}}
+@media (max-width:800px), print{@media(max-width:350px){#app .home-v3 .hx-shortcut-grid,#app .home-v3 .hx-awards{grid-template-columns:minmax(0,1fr)}#app .home-v3 .hx-shortcut{flex-direction:row;justify-content:flex-start;text-align:left;padding:8px 12px}}}
 
 /* Final visual audit: allow the home title and action group to reflow instead of exceeding a narrow viewport. */
-@media(max-width:430px){
+@media (max-width:800px), print{@media(max-width:430px){
  #app .home-v3 .home-head:has(.home-heading-actions){display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%}
  #app .home-v3 .home-head:has(.home-heading-actions)>div:first-child{flex:1 1 auto;min-width:0;max-width:100%}
  #app .home-v3 .home-head h1{white-space:normal;overflow-wrap:anywhere;max-width:100%}
  #app .home-v3 .home-head:has(.home-heading-actions) .home-heading-actions{flex:0 1 auto;flex-wrap:wrap;max-width:100%;margin-left:auto}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){#app .home-v3 .home-head:has(.home-heading-actions){display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%}#app .home-v3 .home-head:has(.home-heading-actions)>div:first-child{flex:1 1 auto;min-width:0;max-width:100%}#app .home-v3 .home-head h1{white-space:normal;overflow-wrap:anywhere;max-width:100%}#app .home-v3 .home-head:has(.home-heading-actions) .home-heading-actions{flex:0 1 auto;flex-wrap:wrap;max-width:100%;margin-left:auto}}}
+
+/* scoped light appearance. Retain dark mode and all data semantics. */
+:root[data-app-theme="light"]{
+ --condition-bg:#f7f8f4;--condition-surface:#fff;--condition-raised:#f1edf8;--condition-text:#17333b;--condition-secondary:#4c676b;--condition-line:#76678e;--condition-accent:#6246a6;--condition-on-accent:#fff;--condition-selected:#e9dff8;
 }
+:root[data-app-theme="light"] #app .app-shell:has(.home-v3){--hx-txt:var(--rl-theme-text);--hx-muted:var(--rl-theme-muted)}
+:root[data-app-theme="light"] #app .app-shell:has(.home-v3) .main-frame{background:var(--rl-theme-canvas)}
+:root[data-app-theme="light"] #app .app-shell:has(.home-v3) :is(.sidebar,.mobile-nav){background:var(--rl-theme-nav);border-color:var(--rl-theme-divider);box-shadow:none}
+:root[data-app-theme="light"] #app .app-shell:has(.home-v3) :is(.side-link,.mobile-link){color:var(--rl-theme-nav-text)}
+:root[data-app-theme="light"] #app .app-shell:has(.home-v3) :is(.side-link,.mobile-link):is(.is-active,:hover){background:var(--rl-theme-selected);color:var(--rl-theme-action)}
+:root[data-app-theme="light"] #app .home-v3{color:var(--rl-theme-text);color-scheme:light;--rl-help-bg:var(--rl-theme-surface);--rl-help-ink:var(--rl-theme-action);--rl-help-border:var(--rl-theme-control-border);--rl-help-active-bg:var(--rl-theme-selected);--rl-help-active-border:var(--rl-theme-action)}
+:root[data-app-theme="light"] #app .home-v3 .home-head h1{color:var(--rl-theme-text)}
+:root[data-app-theme="light"] #app .home-v3 :is(.hx-card,.hx-screen-guide,.dashboard-edit-toolbar){color:var(--rl-theme-text);background:var(--rl-theme-surface);border-color:var(--rl-theme-divider);box-shadow:var(--rl-theme-shadow);--surface-accent:var(--rl-theme-action)}
+:root[data-app-theme="light"] #app .home-v3 :is(.hx-latest-fig>div,.hx-guide-steps>li,.hx-runmark,.hx-symbol,.hx-shortcut span){background:var(--rl-theme-subsurface);color:var(--rl-theme-action);border-color:var(--rl-theme-control-border);box-shadow:none}
+:root[data-app-theme="light"] #app .home-v3 :is(.hx-card strong,.hx-card h2,.hx-guide-steps strong,.dashboard-edit-toolbar strong,.widget-edit-label,.hx-shortcut strong,.hx-chart-label){color:var(--rl-theme-text)}
+:root[data-app-theme="light"] #app .home-v3 :is(.hx-card small,.hx-card em,.hx-card p,.hx-chart-label span,.hx-run-trend-date,.hx-run-trend-source,.hx-guide-note,.hx-guide-steps p,.dashboard-edit-toolbar p){color:var(--rl-theme-muted)}
+:root[data-app-theme="light"] #app .home-v3 :is(.hx-guide-steps>li>span,.hx-run-trend-point){color:var(--rl-theme-action)}
+:root[data-app-theme="light"] #app .home-v3 :is(.hx-right,.hx-shortcut,.hx-start-secondary,.dashboard-edit-trigger,.dashboard-edit-toolbar .btn,.widget-edit-actions button,.widget-drag-handle,.hx-guide-close){background:var(--rl-theme-surface);color:var(--rl-theme-text);-webkit-text-fill-color:currentColor;border-color:var(--rl-theme-control-border);box-shadow:none}
+:root[data-app-theme="light"] #app .home-v3 :is(.hx-start-primary,.hx-condition-explore){background:var(--rl-theme-action);color:var(--rl-theme-on-action);-webkit-text-fill-color:currentColor;border-color:var(--rl-theme-action);box-shadow:none}
+:root[data-app-theme="light"] #app .home-v3 .hx-shortcut:hover{background:var(--rl-theme-selected)}
+:root[data-app-theme="light"] #app .home-v3 :is(.dashboard-edit-trigger[aria-pressed=true],.widget-drag-handle:active,.widget-drag-handle.is-long-pressed){background:var(--rl-theme-selected);color:var(--rl-theme-text);border-color:var(--rl-theme-action);box-shadow:inset 0 0 0 1px var(--rl-theme-action)}
+:root[data-app-theme="light"] #app .home-v3 :is(.dashboard-custom-grid--editing .dashboard-widget,.dashboard-widget-controls){background:var(--rl-theme-subsurface);border-color:var(--rl-theme-control-border)}
+:root[data-app-theme="light"] #app .home-v3 .dashboard-widget--hidden .dashboard-widget-content{opacity:1;filter:none;border:2px dashed var(--rl-theme-control-border)}
+:root[data-app-theme="light"] #app .home-v3 :is(.dashboard-edit-notice){color:var(--rl-theme-success-text);background:var(--rl-theme-success);border-color:var(--rl-theme-success-border)}
+:root[data-app-theme="light"] #app .home-v3 :is(.dashboard-storage-warning,.hx-card .hx-warning){color:var(--rl-theme-warning-text);background:var(--rl-theme-warning);border-color:var(--rl-theme-warning-border)}
+:root[data-app-theme="light"] #app .home-v3 button:disabled{opacity:1;background:var(--rl-theme-disabled);color:var(--rl-theme-disabled-text);-webkit-text-fill-color:currentColor;border-color:var(--rl-theme-control-border)}
+:root[data-app-theme="light"] #app .home-v3 .hx-run-trend-bar{background:var(--rl-theme-figure);border-color:var(--rl-theme-figure-stroke)}
+:root[data-app-theme="light"] #app .home-v3 .hx-run-trend-bar>span{background:var(--rl-theme-series-a)}
+:root[data-app-theme="light"] #app .home-v3 .hx-condition{--surface-accent:var(--condition-accent);background:var(--condition-surface);border-color:var(--condition-line)}
+:root[data-app-theme="light"] #app .home-v3 .hx-condition :is(.hx-symbol,.hx-condition-stats>div,.hx-condition-empty){background:var(--condition-raised);border-color:var(--condition-line)}
+:root[data-app-theme="light"] #app .home-v3 .hx-condition .hx-symbol{color:var(--condition-accent)}
+:root[data-app-theme="light"] #app .home-v3 .hx-condition :is(.hx-title-button .hx-right,.hx-condition-explore){background:var(--condition-accent);color:var(--condition-on-accent);border-color:var(--condition-accent)}
+:root[data-app-theme="light"] #app .home-v3 .hx-condition .hx-bar{background:var(--condition-accent);box-shadow:none}
+:root[data-app-theme="light"] #app .home-v3 .hx-condition .hx-bar.hx-missing{background:transparent}
+:root[data-app-theme="light"] #app .home-v3 .hx-condition .hx-bar-col{border-bottom-color:var(--condition-line)}
+:root[data-app-theme="light"] #app .home-v3 .hx-achievement{--surface-accent:#80561e;background:#fff9ee;border-color:#a38353}
+:root[data-app-theme="light"] #app .home-v3 .hx-achievement :is(.hx-symbol,.hx-title-button .hx-right,.hx-award-symbol){background:#f5e7ce;color:#70451b;border-color:#936027;box-shadow:none}
+:root[data-app-theme="light"] #app .home-v3 .hx-achievement .hx-progress{background:#f2e4c9;border-color:#936027;box-shadow:none}
+:root[data-app-theme="light"] #app .home-v3 .hx-achievement .hx-progress span{background:#936027;box-shadow:none}
+:root[data-app-theme="light"] #app .home-v3 .hx-awards .hx-award-item{background:#fff;border-color:#a38353;box-shadow:none}
+:root[data-app-theme="light"] #app .home-v3 .hx-awards .hx-award-item.won{background:#f5e7ce;border-color:#936027}
+:root[data-app-theme="light"] #app .home-v3 .hx-awards .hx-award-item.locked .hx-award-symbol{background:#eeefeb;color:#4c676b;border-color:#617f73}
+:root[data-app-theme="light"] #app .app-shell:has(.home-v3) .hx-overlay{background:var(--rl-theme-scrim)}
+:root[data-app-theme="light"] #app .home-v3 .hx-dialog{background:var(--rl-theme-surface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border);box-shadow:var(--rl-theme-shadow)}
+:root[data-app-theme="light"] #app .home-v3 .hx-dialog .hx-dialog-head{background:var(--rl-theme-surface);color:var(--rl-theme-text);border-color:var(--rl-theme-divider)}
+:root[data-app-theme="light"] #app .home-v3 .hx-dialog :is(h2,h3,strong,legend,label,.hx-time-label,.hx-ach-milestone-label){color:var(--rl-theme-text)}
+:root[data-app-theme="light"] #app .home-v3 .hx-dialog :is(p,small,.hx-bar-col small){color:var(--rl-theme-muted)}
+:root[data-app-theme="light"] #app .home-v3 .hx-dialog :is(button,input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea,.rl-date-control,.hx-time-control){background:var(--rl-theme-surface);color:var(--rl-theme-text);-webkit-text-fill-color:currentColor;border-color:var(--rl-theme-control-border);color-scheme:light;box-shadow:none}
+:root[data-app-theme="light"] #app .home-v3 .hx-dialog :is(input,textarea)::placeholder{color:var(--rl-theme-muted);-webkit-text-fill-color:currentColor;opacity:1}
+:root[data-app-theme="light"] #app .home-v3 .hx-condition-dialog :is(.hx-time-card,.hx-duration-entry,.hx-sleep-result,.hx-dialog-trend,.hx-sleep-modes,.hx-day-options,.hx-delete-record,.hx-daily-choices label){background:var(--condition-raised);color:var(--condition-text);border-color:var(--condition-line);box-shadow:none}
+:root[data-app-theme="light"] #app .home-v3 .hx-condition-dialog :is(.hx-day-radio:has(input:checked),.hx-daily-choices label:has(input:checked)){background:var(--condition-selected);border-color:var(--condition-accent);box-shadow:inset 0 0 0 1px var(--condition-accent)}
+:root[data-app-theme="light"] #app .home-v3 .hx-condition-dialog :is(button[aria-pressed=true],.hx-save:not(:disabled)){background:var(--condition-accent);color:var(--condition-on-accent);-webkit-text-fill-color:currentColor;border-color:var(--condition-accent)}
+:root[data-app-theme="light"] #app .home-v3 .hx-condition-dialog :is(.hx-time-clock,.hx-time-card .hx-icon,.rl-date-icon,.hx-sleep-result>strong,.hx-day-details summary,.hx-daily-state summary,.hx-daily-state a){color:var(--condition-accent)}
+:root[data-app-theme="light"] #app .home-v3 .hx-condition-dialog :is(.hx-bar,.hx-bar-col){background-color:transparent;box-shadow:none;border-bottom-color:var(--condition-line)}
+:root[data-app-theme="light"] #app .home-v3 .hx-condition-dialog .hx-bar:not(.hx-missing){background:var(--condition-accent)}
+:root[data-app-theme="light"] #app .home-v3 .hx-condition-dialog .hx-bar.hx-missing{background:transparent}
+:root[data-app-theme="light"] #app .home-v3 .hx-condition-dialog :is(.hx-form-error,.hx-warning,[data-condition-delete-confirm]){background:var(--rl-theme-error);color:var(--rl-theme-error-text);border-color:var(--rl-theme-error-border);-webkit-text-fill-color:currentColor}
+:root[data-app-theme="light"] #app .home-v3 .hx-dialog button:disabled{background:var(--rl-theme-disabled);color:var(--rl-theme-disabled-text);opacity:1;border-color:var(--rl-theme-control-border)}
+:root[data-app-theme="light"] #app .home-v3 .hx-dialog.hx-ach-dialog{background:#fff9ee;border-color:#936027}
+:root[data-app-theme="light"] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-dialog-head{background:#fff9ee;border-color:#a38353}
+:root[data-app-theme="light"] #app .home-v3 .hx-ach-dialog :is(.hx-ach-summary>div,.hx-ach-milestone){background:#fff;border-color:#a38353;box-shadow:none}
+:root[data-app-theme="light"] #app .home-v3 .hx-ach-dialog .hx-ach-milestone.is-earned{background:#f5e7ce;border-color:#936027}
+:root[data-app-theme="light"] #app .home-v3 .hx-ach-dialog :is(.hx-ach-milestone-symbol,.hx-ach-milestone-status,.hx-ach-section-title){background:none;color:#70451b;border-color:#936027;box-shadow:none}
+:root[data-app-theme="light"] #app .home-v3 .hx-ach-dialog .is-unearned :is(.hx-ach-milestone-symbol,.hx-ach-milestone-status){color:var(--rl-theme-muted);background:none}
+:root[data-app-theme="light"] #app .home-v3 :is(button,a,summary,input,select,textarea):focus-visible{outline:3px solid var(--rl-theme-focus)!important;outline-offset:2px}
+/* A distinct check mark supplements selected fill and aria-pressed. */
+:root[data-app-theme="light"] #app .home-v3 .hx-condition-dialog :is(.hx-sleep-modes,.hx-duration-picks)>button[aria-pressed=true]::after{content:"✓";font-weight:800;margin-inline-start:.25em;flex:none}
+:root[data-app-theme="light"] #app .home-v3 .hx-dialog .hx-ach-help>p{background:var(--rl-theme-surface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border);box-shadow:var(--rl-theme-shadow)}
+:root[data-app-theme="light"] #app .home-v3 .hx-dialog :is(.hx-source-note,.hx-daily-state p){overflow-wrap:anywhere}
+/* Dark editor controls only: existing borders were below the interaction target. */
+:root:not([data-app-theme="light"]) #app .home-v3 :is(.dashboard-edit-toolbar .btn,.widget-edit-actions button,.widget-drag-handle){border-color:var(--rl-theme-control-border)}
+/* desktop start actions should follow their content, not stretch across a dashboard row. */
+@media (max-width:800px), print{@media(min-width:1024px){
+ #app .home-v3 .hx-start-actions{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px}
+ #app .home-v3 .hx-start-actions a{width:auto;min-width:min(100%,10rem);max-width:100%;padding-inline:1.2rem;justify-content:center}
+ #app .home-v3 .hx-start-actions .hx-start-primary{min-width:min(100%,14rem)}
+}}
+
+/* restrained light surface texture and depth, never on chart or input layers. */
+:root[data-app-theme="light"] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-card:not(.hx-condition,.hx-achievement){background-image:linear-gradient(145deg,#fff 48%,#f1f6f3);box-shadow:0 2px 4px #17333b12,0 8px 20px #17333b15}
+:root[data-app-theme="light"] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-condition{background-image:linear-gradient(145deg,#fff 62%,#f5f1fa);box-shadow:0 2px 4px #17333b12,0 8px 20px #17333b15}
+:root[data-app-theme="light"] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-achievement{background-image:linear-gradient(145deg,#fff9ee 62%,#f5e7ce);box-shadow:0 2px 4px #17333b12,0 8px 20px #17333b15}
