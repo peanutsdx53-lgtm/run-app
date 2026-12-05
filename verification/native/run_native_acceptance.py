@@ -1,0 +1,48 @@
+"""Run in a permitted local environment only. No policy changes, real user data or deployment."""
+import argparse, functools, hashlib, http.server, json, pathlib, shutil, tempfile, threading
+from playwright.sync_api import sync_playwright
+P=argparse.ArgumentParser();P.add_argument('candidate',type=pathlib.Path);P.add_argument('manifest',type=pathlib.Path);P.add_argument('--engine',choices=['chromium','webkit'],required=True);P.add_argument('--out',type=pathlib.Path,required=True);P.add_argument('--executable',type=pathlib.Path,help='Optional normal authorized Chromium installation; do not use to circumvent policy');a=P.parse_args()
+root=a.candidate.resolve();here=pathlib.Path(__file__).resolve().parent;manifest=json.loads(a.manifest.read_text());digest=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();actual={p.relative_to(root).as_posix():digest(p) for p in root.rglob('*') if p.is_file()};assert actual==manifest and len(actual)==299, 'Candidate hash mismatch';assert not any(p.is_symlink() for p in root.rglob('*'))
+rows=[];errors=[];meta={'engine':a.engine,'candidate_manifest_sha256':digest(a.manifest),'files':len(actual),'scope':'native browser; fresh disposable localhost origin; synthetic records, no policy override; not physical GPS or OS tests'}
+def ck(name,passed,detail=None):
+ rows.append({'name':name,'passed':bool(passed),'detail':detail});print(name,passed,flush=True)
+class Handler(http.server.SimpleHTTPRequestHandler):
+ def end_headers(self):
+  self.send_header('Cache-Control','no-store');super().end_headers()
+read="async()=>{const m=await import('./ui/manualRunCanonical.js');return m.readCanonical()}"
+save="""async ({id,distance})=>{const c=await import('./ui/manualRunCanonical.js'),m=await import('./ui/manualRunStore.js');await c.initialize();return c.mutate(s=>m.saveManualRun(s,{date:'2026-12-01',distance,minutes:'30',activityGait:'WALK',runningFormat:'CONTINUOUS_RUN',gradeMode:'UNKNOWN',surfaceMode:'UNKNOWN'},{requestId:id}));}"""
+handshake="""async()=>new Promise((resolve,reject)=>{let c=new MessageChannel();let t=setTimeout(()=>reject(Error('SW handshake timeout')),5000);c.port1.onmessage=e=>{clearTimeout(t);resolve(e.data)};navigator.serviceWorker.controller.postMessage({type:'RUNNING_APP_GET_RELEASE'},[c.port2])})"""
+try:
+ with tempfile.TemporaryDirectory(prefix='acceptance-local-') as tmp:
+  # Nested base matches project-site relative-path behavior. Evidence scripts are not served.
+  trial=pathlib.Path(tmp)/'trial';shutil.copytree(root,trial)
+  server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=tmp));threading.Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}/trial/index.html';meta['url']=url
+  try:
+   with sync_playwright() as pw:
+    launch={} if not a.executable else {'executable_path':str(a.executable.resolve())};browser=getattr(pw,a.engine).launch(**launch);meta['browser_version']=browser.version
+    def attach(ctx):
+     p=ctx.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.goto(url,wait_until='load');p.wait_for_function('!!navigator.serviceWorker?.controller',timeout=60000);return p
+    ctx=browser.new_context();p=attach(ctx);release=p.evaluate(handshake);ck('real SW controller release',release.get('release')=='20261205.34',release)
+    ck('page version matches worker',p.evaluate("new URL(document.querySelector('script[src*=\"pwa.js?v=\"]').src).searchParams.get('v')")==release.get('release'))
+    ck('nested base worker scope',p.evaluate("async()=> (await navigator.serviceWorker.getRegistration()).scope.endsWith('/trial/')"))
+    ck('real CacheStorage nonempty',p.evaluate('async()=> (await caches.keys()).length>0'))
+    ck('no false update notice',p.locator('#app-update-notice').count()==0)
+    q=attach(ctx);initial=p.evaluate(read);ck('fresh native DB empty',initial.get('ok') and initial['read']['records']==[])
+    if not initial.get('ok') or initial['read']['records']:raise RuntimeError('refuse nonempty or unreadable origin')
+    ids=['run-v1-12345678-1234-1234-1234-123456789ab1','run-v1-12345678-1234-1234-1234-123456789ab2']
+    # Start both operations without awaiting the first operation before starting the second.
+    for page,id in zip([p,q],ids):page.evaluate('arg=>{window.nativeTestPending=('+save+')(arg);return true}',{'id':id,'distance':'3'})
+    res=[page.evaluate('()=>window.nativeTestPending') for page in [p,q]];ck('both distinct two-page saves commit',all(x.get('ok') for x in res),res)
+    baseline=p.evaluate(read);ck('both record ids retained',baseline.get('ok') and {x['id'] for x in baseline['read']['records']}==set(ids))
+    dupe=q.evaluate(save,{'id':ids[0],'distance':'3'});ck('replay idempotent',dupe.get('ok') and dupe.get('duplicate'))
+    bad=q.evaluate(save,{'id':ids[0],'distance':'4'});ck('different payload refused and original bytes preserved',not bad.get('ok') and p.evaluate(read)['raw']==baseline['raw'])
+    ctx.set_offline(True);p.reload(wait_until='load');ck('offline controlled document',p.evaluate('!!navigator.serviceWorker.controller'));ck('offline native records retained',p.evaluate(read).get('raw')==baseline['raw']);ctx.set_offline(False);p.reload(wait_until='load');ck('online reload records retained',p.evaluate(read).get('raw')==baseline['raw']);ctx.close()
+    # A fresh isolated context for the 33 transaction scenarios; no mocked browser storage.
+    ctx=browser.new_context();p=attach(ctx);src=(here/'native_transactions.mjs').read_text().replace('export async function runNativeTransactions','async function runNativeTransactions',1)
+    expr='async legacy=>{'+src+';return runNativeTransactions(n=>import("./ui/"+n+".js"),localStorage,legacy)}'
+    r=p.evaluate(expr,json.loads((here/'legacy_fixture.json').read_text()));rows.extend(r);ck('all 33 native transaction checks reported',len(r)==33);ck('no page errors',not errors,errors);ctx.close();browser.close()
+  finally:server.shutdown();server.server_close()
+except Exception as e:ck('environment or execution failure',False,str(e))
+finally:
+ a.out.parent.mkdir(parents=True,exist_ok=True);a.out.write_text(json.dumps({'meta':meta,'rows':rows,'errors':errors},ensure_ascii=False,indent=2))
+raise SystemExit(0 if rows and all(x['passed'] for x in rows) else 1)
