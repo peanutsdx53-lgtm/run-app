@@ -240,6 +240,7 @@ export const ENGLISH_UI_TEXT=Object.freeze({
  "前の問": "Previous Question",
  "Suzuki & Arai（2026）": "Suzuki and Arai (2026)",
  "きつさ・疲労感・休養": "Exertion, Fatigue and Rest",
+ "運動中の努力・疲労感・休養": "Exertion, Fatigue and Rest",
  "平均ペースと区間ペース": "Average Pace and Split Pace",
  "一定の配分": "Even Pacing",
  "体験": "Try It",

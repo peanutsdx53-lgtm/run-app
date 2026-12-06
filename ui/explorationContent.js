@@ -19,11 +19,11 @@ export const CONTENT=freeze({
       "How demanding did running feel?"
     ],
     "insight": [
-      "同じペースでも、坂道や暑さ、その日の調子で感じるきつさは変わり得ます。",
+      "同じペースでも、坂道や暑さ、その日の調子によって運動中に感じる努力の程度は変わり得ます。",
       "The same pace can feel different depending on hills, heat and how you feel that day."
     ],
     "limit": [
-      "運動中のきつさは運動前後の疲労感の回答とは別の情報です。会話の余裕を思い出せないときは、記録だけを確認できます。",
+      "運動中に感じる努力の程度は運動前後の疲労感の回答とは別の情報です。会話の余裕を思い出せないときは、記録だけを確認できます。",
       "Effort during exercise is separate from fatigue responses before and after exercise. If you do not remember how easily you could talk, you can review the record alone."
     ],
     "prompt": [
@@ -193,7 +193,7 @@ export const CONTENT=freeze({
           "Understanding fatigue"
         ],
         "insight": [
-          "運動のきつさと疲れている感覚は、研究では異なる問いとして扱われることがあります。本人がいつも明確に区別できるとは限りません。",
+          "運動中に感じる努力の程度と疲労感は、研究では異なる問いとして扱われることがあります。本人がいつも明確に区別できるとは限りません。",
           "Research may ask different questions about exertion and fatigue. People do not always distinguish them clearly."
         ],
         "limit": [
@@ -206,7 +206,7 @@ export const CONTENT=freeze({
         ],
         "choices": [
           [
-            "運動中のきつさ",
+            "運動中に感じる努力の程度",
             "Effort during exercise"
           ],
           [

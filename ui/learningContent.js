@@ -319,7 +319,7 @@ export const LESSON_CONTENT=freeze([
     ],
     "goal": [
       "関節の位置、接地から次の接地まで、測る量を区別する",
-      "Identify joints, phases of a step and different measurements"
+      "Identify joints, phases of a gait cycle and different measurements"
     ],
     "concept": [
       "股関節は骨盤と脚のつなぎ目、膝は太ももの骨とすねの骨の間、足首はすねと足のつなぎ目です。同じ脚で接地から離地までが支持期、離地から次の接地までが遊脚期です。",
@@ -399,7 +399,7 @@ export const LESSON_CONTENT=freeze([
       "How does the leg move, and what can be measured?"
     ],
     "headline": [
-      "足が地面に着いてから、次の一歩まで",
+      "同じ足の接地から次の接地まで",
       "From one foot contact to the next"
     ],
     "lead": [
@@ -612,7 +612,7 @@ export const LESSON_CONTENT=freeze([
       "Electrodes on the skin record electrical signals associated with muscle activity. Researchers may separate time patterns into basic components."
     ],
     "example": [
-      "GazendamとHofは活動的な男性10人の右脚14筋を調べ、走行速度と成分係数の関係を式で表しました。臀部の大殿筋ではFF6という一成分を扱います。",
+      "GazendamとHofは活動的な男性10人の右脚14筋を調べ、走行速度と成分係数の関係を式で表しました。殿部の大殿筋ではFF6という一成分を扱います。",
       "Gazendam and Hof examined 14 right-leg muscles in 10 active men, modelling component coefficients across speeds. For gluteus maximus, the selected component is FF6."
     ],
     "limit": [
@@ -1274,7 +1274,7 @@ export const LESSON_CONTENT=freeze([
       "Two hypothetical places at 30°C may differ in sun, shade, humidity and wind. Air temperature alone cannot determine WBGT."
     ],
     "limit": [
-      "現地の暑さ指数や警報は環境省などの公式情報で確認します。この教材はリアルタイム情報・個人の安全判定・補給量の処方を行いません。",
+      "現地の暑さ指数や警報は環境省などの公式情報で確認します。この補足説明はリアルタイム情報・個人の安全判定・補給量の処方を行いません。",
       "Check official local WBGT and alerts. This lesson does not provide live data, personal safety clearance or hydration prescriptions."
     ],
     "sources": [
@@ -1352,19 +1352,19 @@ export const LESSON_CONTENT=freeze([
     "id": "effort-fatigue-recovery",
     "group": 4,
     "title": [
-      "きつさ・疲労感・休養",
+      "運動中の努力・疲労感・休養",
       "Effort, fatigue and rest"
     ],
     "goal": [
-      "運動のきつさと疲れている感覚、回答区分を区別する",
+      "運動中に感じる努力の程度と疲労感、回答区分を区別する",
       "Distinguish perceived exertion, fatigue and response phases"
     ],
     "concept": [
-      "運動がきついと感じることと、疲れていると感じることは、調べようとしている感覚が違います。ただし、いつも明確に区別できるとは限りません。",
+      "運動中に感じる努力の程度と疲労感は、調べようとしている感覚が異なります。ただし、いつも明確に区別できるとは限りません。",
       "Exertion and fatigue refer to different intended feelings, although they may not always be easy to distinguish."
     ],
     "example": [
-      "Micklewrightらの自転車運動から30分の安静回復までの研究では、きつさと疲労感の関係が場面によって異なりました。日本語の疲労感尺度（ROF-J）は大学生85名と運動部員35名の調査です。同じ3km・18分の仮想の2人でも感覚は決まりません。",
+      "Micklewrightらの自転車運動から30分の安静回復までの研究では、運動中に感じる努力の程度と疲労感の関係が場面によって異なりました。日本語の疲労感尺度（ROF-J）は大学生85名と運動部員35名の調査です。同じ3km・18分の仮想の2人でも感覚は決まりません。",
       "Micklewright’s cycling experiment with 30 minutes of resting recovery found different relationships between exertion and fatigue across phases. The Japanese ROF-J was studied in 85 university students and 35 student athletes. Two hypothetical people running 3 km in 18 minutes need not feel the same."
     ],
     "limit": [
@@ -1433,15 +1433,15 @@ export const LESSON_CONTENT=freeze([
       ]
     },
     "question": [
-      "きつさと疲れは同じ感覚？",
+      "運動中の努力の程度と疲労感は同じ感覚？",
       "Are exertion and fatigue the same feeling?"
     ],
     "headline": [
-      "運動のきつさと疲労感はどう違う？",
+      "運動中の努力の程度と疲労感の違い",
       "How do exertion and fatigue differ?"
     ],
     "lead": [
-      "運動中のきつさと、疲れているという感覚を別の手掛かりとして知ります。",
+      "運動中に感じる努力の程度と疲労感を別の手掛かりとして知ります。",
       "Understand effort during exercise and perceived fatigue as separate clues."
     ]
   },
@@ -1759,11 +1759,11 @@ export const LESSON_CONTENT=freeze([
       "Pace and exercise intensity"
     ],
     "goal": [
-      "相対的な運動のきつさを理解する",
+      "相対的な運動強度を理解する",
       "Understand relative exercise intensity"
     ],
     "question": [
-      "同じペースでも、きつさは違う？",
+      "同じペースでも、運動強度は異なる？",
       "Can the same pace feel different?"
     ],
     "concept": [
@@ -1808,7 +1808,7 @@ export const LESSON_CONTENT=freeze([
           "Pace is the same."
         ],
         [
-          "運動のきつさを考える手掛かりです。",
+          "相対的な運動強度を考える手掛かりです。",
           "This is a clue to exertion."
         ],
         [
@@ -1824,7 +1824,7 @@ export const LESSON_CONTENT=freeze([
       ],
       "choices": [
         [
-          "きつさを考える手掛かり",
+          "運動強度を考える手掛かり",
           "A clue to exertion"
         ],
         [
@@ -1853,7 +1853,7 @@ export const LESSON_CONTENT=freeze([
       ]
     },
     "headline": [
-      "同じペースでも、きつさが違う理由",
+      "同じペース、異なる運動強度",
       "Why the same pace can feel different"
     ],
     "lead": [

@@ -1,3 +1,4 @@
+import {findLinkableRun} from './noteRunLink.js';
 import {activityDuration,averagePaceSeconds,paceClock} from './activityDisplay.js';
 const KEY = "running-app-v2-life-condition-v1";
 const FEELINGS = Object.freeze(["とても良い","良い","ふつう","疲れ気味","良くない"]);
@@ -283,6 +284,23 @@ export function trendCard(savedRuns={ok:true,records:[]}){
   '<p class="hx-run-trend-source">保存済み手入力走行の直近'+actual.length+'件。過去から今回の順に並べています。</p>'+
   '<ol class="hx-run-trend-list" aria-label="保存済み手入力走行の距離（活動1件ごと）">'+items+'</ol>'+
   '</section>';
+}
+export function reflectionCard(savedRuns,noteState,language='ja'){
+ const t=(ja,en)=>language==='en'?en:ja;
+ const shell=head(t('走行の振り返り','Run reflections'),'learn');
+ const wrap=body=>'<section class="hx-card hx-reflection-card">'+shell+body+'</section>';
+ if(!savedRuns?.ok||!Array.isArray(savedRuns.records)||!noteState?.canSave||!Array.isArray(noteState.notes))return wrap('<p role="alert">'+t('振り返りを読み取れません。保存済みの記録は変更していません。','Reflections cannot be read. Saved records have not been changed.')+'</p>');
+ const runs=savedRuns.records.filter(r=>findLinkableRun(savedRuns,r?.id)).slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||'').localeCompare(a.createdAt||'')||a.id.localeCompare(b.id));
+ if(!runs.length)return wrap('<p>'+t('走行を記録すると、ここから振り返りを読み返せます。','Record a run to revisit its reflection here.')+'</p><a class="hx-condition-explore" href="#/record-start">'+t('走行を記録する','Record a run')+' ›</a>');
+ const byId=new Map();for(const n of noteState.notes){if(!n?.recordId)continue;const group=byId.get(n.recordId)||[];group.push(n);byId.set(n.recordId,group);}
+ const count=r=>(byId.get(r.id)||[]).length;
+ const countText=r=>t('探究メモ '+count(r)+'件',count(r)+' exploration '+(count(r)===1?'note':'notes'));
+ const date=r=>language==='en'?r.date:`${Number(r.date.slice(0,4))}年${Number(r.date.slice(5,7))}月${Number(r.date.slice(8,10))}日`;
+ const href=r=>'#/result?record='+encodeURIComponent(r.id)+'&amp;report=1';
+ const recent=runs[0],last=(byId.get(recent.id)||[]).slice().sort((a,b)=>(b.updatedAt||b.createdAt).localeCompare(a.updatedAt||a.createdAt))[0];
+ const preview=last?Array.from(last.text).slice(0,100).join(''):'';
+ const item=r=>`<li><a class="hx-reflection-row" href="${href(r)}"><span><strong>${escape(date(r))}</strong><small>${escape(r.distanceKm.toFixed(2))} km · ${escape(activityDuration(r.durationSeconds))}</small><small>${escape(countText(r))}</small></span><span aria-hidden="true">›</span></a></li>`;
+ return wrap(`<p class="hx-reflection-intro">${t('走行記録と探究で残したメモをまとめて読み返せます。','Revisit your saved runs and exploration notes together.')}</p><div class="hx-reflection-latest"><small>${t('最新の走行','Latest run')}</small><strong>${escape(date(recent))}</strong><div class="hx-reflection-facts"><b>${escape(recent.distanceKm.toFixed(2))} km</b><span>${escape(paceClock(averagePaceSeconds(recent.durationSeconds,recent.distanceKm)))} /km</span></div>${last?`<p data-user-authored class="hx-reflection-preview">${escape(preview)}${Array.from(last.text).length>100?'…':''}</p>`:''}<small>${escape(countText(recent))}</small><a class="hx-condition-explore" href="${href(recent)}">${t('振り返りを読む','Read run reflection')} ›</a></div>${runs.length>1?`<details class="hx-reflection-archive"><summary>${t('これまでの振り返り','Previous reflections')} <span>(${runs.length-1})</span></summary><ul>${runs.slice(1).map(item).join('')}</ul></details>`:''}<small class="hx-reflection-source">${t('手入力の走行が対象です。','Includes manually recorded runs.')}</small>`);
 }
 export function discoveryCard(notes=[]){
  const latest=Array.isArray(notes)?notes.filter(x=>x&&typeof x.text==='string'&&x.text.trim()&&typeof x.createdAt==='string').slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0]:null;

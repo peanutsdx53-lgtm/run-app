@@ -355,7 +355,8 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
   topics:homeExperience.achievementCard(savedRunState),
   shortcuts:homeExperience.shortcutsCard(settingsUi.display.language),
   trend:homeExperience.trendCard(savedRunState),
-  discovery:homeExperience.discoveryCard(visibleNotes)
+  discovery:homeExperience.discoveryCard(visibleNotes),
+  reflection:homeExperience.reflectionCard(savedRunState,homeNotes,settingsUi.display.language)
  };
  const storedLayout=pref||dashboardPrefs.defaultHomeDashboardLayout();
  // Only for the uncustomized default: a voluntary reflection makes the
@@ -370,7 +371,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
   if(!w||(!visible&&!editing))return "";
   const idx=current.order.indexOf(id);
   const editorIsEnglish=settingsUi.display.language==="en";
-  const englishWidgetNames={latest:"Latest Activity",condition:"Condition",topics:"Milestones",shortcuts:"Quick Access",trend:"Changes in Activity Records",discovery:"Continue Exploring"};
+  const englishWidgetNames={latest:"Latest Activity",condition:"Condition",topics:"Milestones",shortcuts:"Quick Access",trend:"Changes in Activity Records",discovery:"Continue Exploring",reflection:"Run reflections"};
   const widgetEditName=editorIsEnglish?(englishWidgetNames[id]||translateUiText(w.title)):w.title;
   const hiddenLabel=visible?"":(editorIsEnglish?" (Hidden)":" （非表示）");
   const editingControls=editing?`<div class="dashboard-widget-controls" role="group" aria-label="${esc(widgetEditName)}${editorIsEnglish?" editing controls":"の編集"}">
@@ -594,7 +595,7 @@ function recordExtras(){
      ...resultPostHocOptions({sourceType:'MANUAL',recordId:record.id},resultHost),
      ...resultKnowledgeOptions({sourceType:'MANUAL',recordId:record.id},params.has('record')?location.hash:'#/result?record='+encodeURIComponent(record.id)),
      annotationLink:annotationEditor.editorLink({sourceType:'MANUAL',recordId:record.id}),showFatigue:params.get('view')==='fatigue',
-     saved:true,recordId:record.id,record,compareRecords:stored,questionNotes:reflectionState.notes,reflectionData:{readable:reflectionState.canSave,notes:reflectionState.notes,manualRuns:stored},compareId:params.has('compare')?params.get('compare'):undefined,showCompare:params.get('view')==='compare',
+     saved:true,recordId:record.id,record,reportLanguage:settingsUi.display.language,openRunArticle:params.get("report")==="1",compareRecords:stored,questionNotes:reflectionState.notes,reflectionData:{readable:reflectionState.canSave,notes:reflectionState.notes,manualRuns:stored},compareId:params.has('compare')?params.get('compare'):undefined,showCompare:params.get('view')==='compare',
      onContinueQuestion:async (sourceNoteId,text,fromRunId)=>{
       const saved=await manualRunLock.withManualRunWriteLock(()=>
        questionContinuation.saveRunQuestionContinuation(onboardStorage,manualRunStore.readManualRuns(onboardStorage),
@@ -702,7 +703,7 @@ function recordExtras(){
    app.querySelector('#activity-history')?.after(gpsPanel);
    const historyNoteState=inquiryNotes.makeUi(onboardStorage);
    historyExperience.mountHistory(app.querySelector("#activity-history"),{
-    reflectionData:{readable:historyNoteState.canSave,notes:historyNoteState.notes,manualRuns:saved},
+    reflectionData:{readable:historyNoteState.canSave,notes:historyNoteState.notes,manualRuns:saved},reportLanguage:settingsUi.display.language,
     onOpenReflection:(id,sourceType)=>{if(sourceType==='MANUAL'&&manualRunStore.findManualRun(onboardStorage,id).record?.id===id){
       location.hash=explorationLinkPolicy.explorationHref({sourceType:'MANUAL',recordId:id},'01','気付きと次の確認')+'&memories=1';
     }},

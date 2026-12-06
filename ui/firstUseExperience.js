@@ -75,10 +75,11 @@ function relationGuide(state){
  return '<section class="fu-panel fu-relation-guide" data-onboard-localized lang="'+lang+'"><h3>'+t('記録から探究へ','From recording to exploration')+'</h3><p class="fu-guide-example">'+t('架空の記録を使用した実際の画面例です。画像は操作できません。','Actual screen examples with a fictional record. Images are not interactive.')+'</p><div class="fu-guide-steps">'+items.map(([id,title,desc,alt],i)=>'<figure><figcaption><strong>'+String(i+1)+'. '+title+'</strong><p>'+desc+'</p></figcaption>'+['light','dark'].map(theme=>'<img class="fu-guide-shot fu-guide-'+theme+'" src="./assets/guide/'+lang+'-'+theme+'-'+id+'.png" alt="'+h(alt)+'" width="672" decoding="async">').join('')+'</figure>').join('')+'</div><p class="fu-guide-boundary">'+t('目印は原因・危険性・理解度を示しません。未確認の関連記事がなくなると探究ナビの目印は消えます。新しい記録の保存やページの新規起動で一時状態はリセットされます。画面ロックや他のアプリへの切替だけでは通常リセットされませんが、端末がページを破棄した場合はリセットされます。保存済み記録は残ります。','Marks do not indicate causes, risk or understanding. The Explore navigation mark disappears when no related topics remain unreviewed. A new save or a new page session resets the temporary state. Locking the screen or switching apps normally does not reset it unless the device discards the page. Saved records remain.')+'</p></section>';
 }
 function explore(state){
-  const guide=relationGuide(state);
-  if(!state.replay)return shell("探究","",guide,"");
+  const guide=relationGuide(state)+'<section class="fu-panel" data-onboard-localized lang="'+(state.language==='en'?'en':'ja')+'"><h3>'+localized(state,'メモを残す（任意）','Write a note (optional)')+'</h3><p>'+localized(state,'「メモに追加」は入力欄に文章を入れる操作です。「メモを書くヒント」で書き出しや次の問いの候補も選べます。必要に応じて編集し、「メモを保存」で保存します。','Add to note inserts text into the note field. Help writing a note offers a beginning or a next question. Edit as needed, then use Save note.')+'</p></section>';
+  const reportGuide='<section class="fu-panel" data-onboard-localized lang="'+(state.language==='en'?'en':'ja')+'"><h3>'+localized(state,'走行の振り返り','Run reflection')+'</h3><p>'+localized(state,'同じ手入力の走行に関連づけて探究メモを保存すると、走行情報と一緒にまとまります。ホームの「走行の振り返り」や履歴の「振り返りを読む」から、いつでも読み返せます。','Notes linked to the same manual run are collected with your run details. Revisit them from Run reflections on Home or Read run reflection in History.')+'</p></section>';
+  if(!state.replay)return shell("探究","",guide+reportGuide,"");
   return shell("情報を確認・共有する","運動記録に関連する情報を調べたり、必要な内容を整理して共有したりできます。",
-    guide+'<div class="fu-two-col">'+panel("関連情報を調べる",'<div class="fu-icon-graphic">✧</div><p>運動、身体、環境、疲労等の分野から情報を選び、記録と照らし合わせて確認できます。</p>')
+    guide+reportGuide+'<div class="fu-two-col">'+panel("関連情報を調べる",'<div class="fu-icon-graphic">✧</div><p>運動、身体、環境、疲労等の分野から情報を選び、記録と照らし合わせて確認できます。</p>')
     +panel("相談・共有",'<div class="fu-icon-graphic">▤</div><p>共有する項目を選択して、記録の内容を印刷又はPDFに保存できます。指導者等に提供する前に内容を確認してください。</p>')+'</div>'
     +panel("設定の変更",'<p>表示名、表示設定及び利用ガイドは、利用開始後も設定画面から確認できます。</p>'),"初回ガイド 5 / 5");
 }

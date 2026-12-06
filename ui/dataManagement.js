@@ -6,8 +6,8 @@ import {CONDITION_KEY,readConditions} from "./homeExperience.js";
 import {COURSE_PRESET_KEY,readCoursePresets} from "./coursePresetStore.js";
 import {CONDITION_INSIGHTS_KEY,loadConditionInsights} from "./conditionInsights.js";
 import {ACTION_INTENT_KEY,loadIntent} from "./actionIntentStore.js";
-import {EXPLORATION_NOTE_KEY,makeUi as makeExplorationUi} from "./inquiryNotes.js";
-import {HOME_DASHBOARD_KEY,loadHomeDashboardLayout} from "./homeDashboardLayout.js";
+import {EXPLORATION_NOTE_KEY,EXPLORATION_NOTE_LIMIT,makeUi as makeExplorationUi} from "./inquiryNotes.js";
+import {HOME_DASHBOARD_KEY,loadHomeDashboardLayout,normalizeHomeDashboardLayout} from "./homeDashboardLayout.js";
 const PROFILE_KEY="running-app-v2-user-profile-v1",DISPLAY_KEY="running-app-v2-display-preferences-v1";
 import {LEGAL_CONSENT_KEY} from "./legalDocuments.js";
 import * as gpsV2 from "./gpsReplayIndexedDbStore.js?v=20261202.2";
@@ -53,7 +53,7 @@ const uidKey=Object.freeze({
 });
 const limits=Object.freeze({
  [PRACTICE_KEY]:104,[MANUAL_RUN_KEY]:500,[REST_DAY_KEY]:500,[CONDITION_KEY]:366,[COURSE_PRESET_KEY]:50,
- [CONDITION_INSIGHTS_KEY]:80,[EXPLORATION_NOTE_KEY]:50
+ [CONDITION_INSIGHTS_KEY]:80,[EXPLORATION_NOTE_KEY]:EXPLORATION_NOTE_LIMIT
 });
 const strictObject=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
 // Single schema for local preferences and portable backups. Missing legacy fields
@@ -166,7 +166,7 @@ function mergeLocal(key,oldRaw,incomingRaw){
  const a=checkLocal(key,oldRaw),b=checkLocal(key,incomingRaw);
  if(!a.ok||!b.ok)return {ok:false,reason:"既存データと復元データを確認できません"};
  if(!Object.hasOwn(uidKey,key)){
-  const equivalent=key===DISPLAY_KEY?same(normalizeDisplayPreferences(a.data),normalizeDisplayPreferences(b.data)):same(a.data,b.data);
+  const equivalent=key===DISPLAY_KEY?same(normalizeDisplayPreferences(a.data),normalizeDisplayPreferences(b.data)):key===HOME_DASHBOARD_KEY?same(normalizeHomeDashboardLayout(a.data),normalizeHomeDashboardLayout(b.data)):same(a.data,b.data);
   if(!equivalent)return {ok:false,reason:"既存の設定内容が異なります。現在の情報を変更せずに中止しました"};
   return {ok:true,raw:oldRaw,added:0};
  }

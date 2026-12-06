@@ -1,3 +1,4 @@
+import {reportDisclosure} from './runArticle.js';
 import {restoreResultSelection,regionKnowledge} from './knowledgeNavigation.js';
 import {activityDuration,averagePaceSeconds,paceClock,comparisonDifference,comparisonRecordDetails,comparisonRecordLabels} from './activityDisplay.js';
 import {BODY_REGION_VIEWS} from '../assets/bodyRegionVisuals.js';
@@ -207,7 +208,7 @@ export function mountResult(host,inputDraft={},options={}){
   '.rv4-region-evidence','.rv4-fatigue-method','.rv4-rof-time-help','.rv4-rof-revisions','.rv4-rof-correction',
   '.rv4-region-compare-method','.rv4-comparison-caution',
   '.rv4-gps-compare-method','.rv4-question-continuation',
-  '.rv4-run-details','.rv4-method-disclosure'
+  '.rv4-run-details','.rv4-method-disclosure','[data-run-article]'
  ]);
  const draftSelectors=Object.freeze([
   '[data-rof-correct-phase]','[data-rof-correct-score]',
@@ -468,7 +469,7 @@ export function mountResult(host,inputDraft={},options={}){
     if(control)draftState.set(selector,control.value);
    }
   }
-  app.innerHTML='<div class="rv4-frame"><header class="rv4-header"><div class="rv4-header-left"><h1>結果</h1></div>'+resultActions()+reflectionPath()+'</header>'+hero()+(hasInput?'':resultNotice())+missingActivityPanel()+nav()+'<div class="rv4-grid" data-tab-state="'+tab+'">'+body()+'<div class="rv4-side">'+fatigue()+radar()+'</div></div>'+(options.getPostHocHtml?'<section class="rv4-posthoc-summary" data-posthoc-summary aria-label="記録時と後日申告の区別">'+options.getPostHocHtml()+'</section>':'')+conditionLink()+reflectionInvite()+'</div>';
+  app.innerHTML='<div class="rv4-frame"><header class="rv4-header"><div class="rv4-header-left"><h1>結果</h1></div>'+resultActions()+reflectionPath()+'</header>'+hero()+(hasInput?'':resultNotice())+missingActivityPanel()+nav()+'<div class="rv4-grid" data-tab-state="'+tab+'">'+body()+'<div class="rv4-side">'+fatigue()+radar()+'</div></div>'+(options.getPostHocHtml?'<section class="rv4-posthoc-summary" data-posthoc-summary aria-label="記録時と後日申告の区別">'+options.getPostHocHtml()+'</section>':'')+conditionLink()+reflectionInvite()+(fromSaved&&options.reflectionData?reportDisclosure(options.reflectionData,options.recordId,options.reportLanguage,options.openRunArticle===true,resultReflectionHref?resultReflectionHref+'&memories=1':null):'')+'</div>';
   if(!rendered&&options.knowledgeState?.recordKey===recordKey&&options.knowledgeState?.openEvidence===true){const detail=app.querySelector('.rv4-region-evidence');if(detail)detail.open=true;}
   for(const [selector,open] of openState){
    const el=app.querySelector(selector);
@@ -482,6 +483,8 @@ export function mountResult(host,inputDraft={},options={}){
    el.value=value;
   }
   if(focusedDisclosure)app.querySelector(focusedDisclosure)?.querySelector(':scope > summary')?.focus({preventScroll:true});
+  const reportEl=app.querySelector("[data-run-article]");
+  if(!rendered&&options.openRunArticle===true&&reportEl)requestAnimationFrame(()=>reportEl.scrollIntoView({block:"start"}));
   rendered=true;
   syncReferenceLabelFont();
   root.querySelector('.rv4-app').dataset.printRof=exportRof?'true':'false';
