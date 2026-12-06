@@ -137,7 +137,22 @@ def verify(base,browser,report,server,thread):
    page.close();page=ctx.new_page();page.set_default_timeout(18000);page.on('pageerror',lambda e:errors.append(str(e)));page.goto(urls[1],wait_until='load',timeout=30000);visible('.rv4-distance strong');assert '5.00' in page.locator('.rv4-distance strong').inner_text();assert_origin_closed(base);go('#/history');visible('#app')
   check('B14_offline_close_and_reopen_browser_tab',reopen)
   def articles():
-   go('#/learning');expect(page.locator('.lc-catalog [data-lc-open]')).to_have_count(21);page.locator('[data-lc-open="activity-types"]').first.click();visible('.lc-article');img=page.locator('.atlas-photo-frame img').first;expect(img).to_be_visible();img.scroll_into_view_if_needed();page.wait_for_function('document.querySelector(".atlas-photo-frame img")?.naturalWidth > 0');assert urlsplit(img.evaluate('e=>e.src')).netloc==urlsplit(base).netloc;page.locator('[data-lc-chapter="1"]').first.click();page.locator('[data-lc-set="movement"][data-value="1"]').click();page.locator('[data-lc-answer="practice"][data-value="1"]').click();visible('[data-feedback="practice"]');go('#/exploration-tree');expect(page.locator('.xc-groups [data-xc-topic]')).to_have_count(20);snap('inquiry')
+   go('#/learning')
+   lessons=page.evaluate("async()=>[...(await import('./ui/learningContentView.js')).CONTEXT_LESSON_IDS]")
+   assert_eq(len(set(lessons)),21)
+   for id in lessons:
+    go('#/learning?lesson='+id)
+    visible('#learning-root [data-context-help="'+id+'"] .lc-article')
+   go('#/learning?lesson=activity-types')
+   control=page.locator('[data-lc-set="movement"][data-value="1"]')
+   control.locator('xpath=ancestor::details[1]/summary').click();control.click();expect(control).to_have_attribute('aria-pressed','true')
+   visible('[data-context-reasons] > summary');page.locator('[data-context-reasons] > summary').click()
+   expect(page.locator('[data-context-reasons] .context-explanation').first).to_be_visible()
+   go('#/learning?lesson=surface-measures')
+   img=page.locator('[data-context-help="surface-measures"] .lc-article img').first
+   expect(img).to_be_visible();img.scroll_into_view_if_needed()
+   img.evaluate("e=>e.decode()");assert urlsplit(img.evaluate('e=>e.src')).netloc==urlsplit(base).netloc
+   go('#/exploration-tree');expect(page.locator('.xc-groups [data-xc-topic]')).to_have_count(20);snap('inquiry')
   check('B07_B08_B15_offline_articles_and_photo',articles)
   def language():
    go('#/settings');page.locator('[data-settings-language="en"]').locator('xpath=ancestor::details').evaluate('e=>e.open=true');page.locator('[data-settings-language="en"]').click();page.wait_for_function('document.documentElement.lang === "en"');go('#/learning?lesson=activity-types');visible('.lc-article');assert_eq(page.locator('.lc-root').get_attribute('lang'),'en');assert_origin_closed(base)

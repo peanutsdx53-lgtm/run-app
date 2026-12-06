@@ -26,14 +26,14 @@ try:
    page.goto(target,wait_until='load',timeout=30000)
    if old.startswith(base) and old!=target:page.wait_for_function('!window.__visualOldMain || !window.__visualOldMain.isConnected',timeout=10000)
    expect(page.locator('main.main-content')).to_be_visible();page.wait_for_function('''()=>{const m=document.querySelector('main.main-content');if(!m)return false;const read=r=>Boolean((r.innerText||r.textContent||'').trim())||[...r.querySelectorAll('*')].some(e=>e.shadowRoot&&read(e.shadowRoot));return read(m)}''');page.wait_for_timeout(70);assert page.url==target,(page.url,target)
-  page.goto(base+'#/home',wait_until='load');expect(page.locator('.onboard-dialog')).to_be_visible();page.locator('[data-onboard-language="'+a.lang+'"]').click();page.locator('[data-onboard-next]').click();page.locator('[data-onboard-terms]').check();page.locator('[data-onboard-privacy]').check();page.locator('[data-onboard-next]').click();page.locator('[data-onboard-next]').click();page.locator('[data-onboard-skip-profile]').click();expect(page.locator('.onboard-dialog')).to_have_count(0);page.wait_for_function('document.documentElement.lang === '+json.dumps(a.lang));page.wait_for_function('navigator.serviceWorker.controller?.state === "activated"',timeout=60000)
+  page.goto(base+'#/home',wait_until='load');expect(page.locator('.onboard-dialog')).to_be_visible();page.locator('[data-onboard-language="'+a.lang+'"]').click();page.locator('[data-onboard-next]').click();page.locator('[data-onboard-terms]').check();page.locator('[data-onboard-privacy]').check();page.locator('[data-onboard-next]').click();page.locator('[data-onboard-next]').click();page.locator('[data-onboard-next]').click();page.locator('[data-onboard-skip-profile]').click();expect(page.locator('.onboard-dialog')).to_have_count(0);page.wait_for_function('document.documentElement.lang === '+json.dumps(a.lang));page.wait_for_function('navigator.serviceWorker.controller?.state === "activated"',timeout=60000)
   # Actual saved records via UI, never inject a fake stored object.
   ids=[]
   for mins in ['32.5','30']:
    go('record');page.locator('[data-draft="date"]').fill('2026-12-01');page.locator('[data-draft="distance"]').fill('5');page.locator('[data-draft="minutes"]').fill(mins);page.locator('[data-manual-gait="RUNNING"]').click();page.locator('[data-open-record-review]').click();page.locator('[data-manual-run-save]').click();page.wait_for_url(re.compile(r'#/result\?record=run-v1-'));expect(page.locator('.rv4-distance strong')).to_be_visible();ids.append(page.url.split('record=')[1])
   go('result?record='+ids[-1]);annotation=page.locator('a[href^="#/annotation?"]').first.get_attribute('href');report['fixture']={'records':len(ids),'annotation':bool(annotation)}
   go('exploration-tree');topics=page.locator('.xc-groups [data-xc-topic]').evaluate_all('es=>[...new Set(es.map(e=>e.dataset.xcTopic))]');assert len(topics)==20,topics
-  go('learning');lessons=page.locator('.lc-catalog [data-lc-open]').evaluate_all('es=>[...new Set(es.map(e=>e.dataset.lcOpen))]');assert len(lessons)==21,lessons
+  go('learning');lessons=page.evaluate("async()=>[...(await import('./ui/learningContentView.js')).CONTEXT_LESSON_IDS]");assert len(lessons)==len(set(lessons))==21,lessons
   report['topics']=topics;report['lessons']=lessons
   def scan(name,condition,phase='default'):
    w,h,scale=condition;page.set_viewport_size({'width':w,'height':h});page.evaluate('(s)=>{document.documentElement.style.fontSize=s+"%";window.scrollTo(0,0)}',scale);page.wait_for_timeout(45)
@@ -52,14 +52,9 @@ try:
     if topic:
      page.locator('.xc-groups [data-xc-topic="'+topic+'"]').first.click();expect(page.locator('[data-xc-article="'+topic+'"]')).to_be_visible()
     if lesson:
-     expect(page.locator('#learning-root .lc-root.atlas-index')).to_be_visible(timeout=10000)
-     item=page.locator('.lc-catalog [data-lc-open="'+lesson+'"]').first
-     expect(item).to_be_visible()
-     item.evaluate("e=>e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})")
-     page.wait_for_function('''id=>{const e=document.querySelector('.lc-catalog [data-lc-open="'+id+'"]');if(!e)return false;const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return e.contains(document.elementFromPoint(x,y))}''',arg=lesson,timeout=5000)
-     item.click()
-     page.wait_for_function('''id=>new URLSearchParams(location.hash.split('?')[1]||'').get('lesson')===id && !!document.querySelector('#learning-root .lc-article')''',arg=lesson,timeout=10000)
-     expect(page.locator('.lc-article')).to_be_visible(timeout=10000);assert 'lesson='+lesson in page.url,page.url
+     help_view=page.locator(f'#learning-root [data-context-help="{lesson}"]')
+     expect(help_view.locator('.lc-article')).to_be_visible(timeout=10000)
+     assert page.url.endswith('lesson='+lesson),page.url
     for cond in conds:scan(name,cond)
     if help_test:
      help=page.locator('main details[class*="screen-help"] > summary,main details[class*="screenHelp"] > summary').first
@@ -77,7 +72,7 @@ try:
   for tab in ['body','fatigue','radar']:run('result-'+tab,targets['result'],conditions,False,tab)
   # Actual application article routes, all topics and lessons, at normal and stress widths.
   for topic in topics:run('inquiry-'+topic,'exploration-tree',[(390,844,100),(320,844,200)],topic=topic)
-  for lesson in lessons:run('lesson-'+lesson,'learning',[(390,844,100),(320,844,200)],lesson=lesson)
+  for lesson in lessons:run('lesson-'+lesson,'learning?lesson='+lesson,[(390,844,100),(320,844,200)],lesson=lesson)
   ctx.close();browser.close()
 except Exception as e:report['fatal']={'error':str(e),'traceback':traceback.format_exc()};print('FATAL',str(e),flush=True)
 finally:
