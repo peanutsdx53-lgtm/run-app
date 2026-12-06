@@ -3,7 +3,7 @@ import argparse, functools, hashlib, http.server, json, pathlib, shutil, tempfil
 from playwright.sync_api import sync_playwright
 P=argparse.ArgumentParser();P.add_argument('candidate',type=pathlib.Path);P.add_argument('manifest',type=pathlib.Path);P.add_argument('--engine',choices=['chromium','webkit'],required=True);P.add_argument('--out',type=pathlib.Path,required=True);P.add_argument('--executable',type=pathlib.Path,help='Optional normal authorized Chromium installation; do not use to circumvent policy');P.add_argument('--file-count',type=int,required=True);P.add_argument('--release',required=True);a=P.parse_args()
 root=a.candidate.resolve();here=pathlib.Path(__file__).resolve().parent;manifest=json.loads(a.manifest.read_text());digest=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();actual={p.relative_to(root).as_posix():digest(p) for p in root.rglob('*') if p.is_file()};assert actual==manifest and len(actual)==a.file_count, 'Candidate hash mismatch';assert not any(p.is_symlink() for p in root.rglob('*'))
-rows=[];errors=[];meta={'engine':a.engine,'candidate_manifest_sha256':digest(a.manifest),'files':len(actual),'scope':'native browser; fresh disposable localhost origin; synthetic records, no policy override; not physical GPS or OS tests'}
+rows=[];errors=[];phase={'name':'initial startup'};meta={'engine':a.engine,'candidate_manifest_sha256':digest(a.manifest),'files':len(actual),'scope':'native browser; fresh disposable localhost origin; synthetic records, no policy override; not physical GPS or OS tests'}
 def ck(name,passed,detail=None):
  rows.append({'name':name,'passed':bool(passed),'detail':detail});print(name,passed,flush=True)
 origin_unavailable=threading.Event()
@@ -36,7 +36,7 @@ self.addEventListener('fetch',e=>{if(new URL(e.request.url).pathname==='/sw-prob
    with sync_playwright() as pw:
     launch={} if not a.executable else {'executable_path':str(a.executable.resolve())};browser=getattr(pw,a.engine).launch(**launch);meta['browser_version']=browser.version
     def attach(ctx):
-     p=ctx.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.goto(url,wait_until='load');p.wait_for_function('!!navigator.serviceWorker?.controller',timeout=60000);return p
+     p=ctx.new_page();p.on('pageerror',lambda e:errors.append({'phase':phase['name'],'url':p.url,'error':str(e)}));p.goto(url,wait_until='load');p.wait_for_function('!!navigator.serviceWorker?.controller',timeout=60000);return p
     ctx=browser.new_context();p=attach(ctx);release=p.evaluate(handshake);ck('real SW controller release',release.get('release')==a.release,release)
     ck('page version matches worker',p.evaluate("new URL(document.querySelector('script[src*=\"pwa.js?v=\"]').src).searchParams.get('v')")==release.get('release'))
     ck('nested base worker scope',p.evaluate("async()=> (await navigator.serviceWorker.getRegistration()).scope.endsWith('/trial/')"))
@@ -55,11 +55,20 @@ self.addEventListener('fetch',e=>{if(new URL(e.request.url).pathname==='/sw-prob
     # Keep the original failure visible; continue independent transactions even if reload fails.
     entry=p.evaluate("""async()=>{const u=new URL('index.html',location.href).href;const c=await caches.match(u);return {url:u,found:!!c,status:c?.status??null,type:c?.type??null,body:c?await c.text():null}}""")
     ck('cached entry bytes match candidate',entry['found'] and entry['status']==200 and entry['body']==(root/'index.html').read_text(),{k:v for k,v in entry.items() if k!='body'})
+    # The second tab has served the race/replay scenario. Let startup traffic
+    # settle before the next, single-document offline scenario.
+    phase['name']='settle two-tab online work'
+    q.wait_for_load_state('networkidle')
+    q.close()
+    p.wait_for_load_state('networkidle')
+    p.wait_for_function('''async()=>{const r=await navigator.serviceWorker.getRegistration();return navigator.onLine && !!r?.active && !r.installing}''')
     traffic=[]
     p.on('requestfailed',lambda r:traffic.append({'url':r.url,'failure':r.failure,'navigation':r.is_navigation_request()}))
     p.on('response',lambda r:traffic.append({'url':r.url,'status':r.status,'from_service_worker':r.from_service_worker}) if r.request.is_navigation_request() else None)
     try:
+     phase['name']='offline entry and reload'
      ctx.set_offline(True)
+     p.wait_for_function('navigator.onLine === false')
      try:
       cached=p.evaluate("""async()=>{try{const r=await fetch(new URL('index.html',location.href));return {ok:r.ok,status:r.status,body:await r.text()}}catch(e){return {ok:false,error:String(e)}}}""")
       ck('offline entry fetch diagnostic',cached.get('ok') and cached.get('body')==(root/'index.html').read_text(),{k:v for k,v in cached.items() if k!='body'})
@@ -71,19 +80,23 @@ self.addEventListener('fetch',e=>{if(new URL(e.request.url).pathname==='/sw-prob
      except Exception as e:
       ck('offline document reload',False,{'error':str(e),'traffic':traffic[-30:]})
     finally:
+     phase['name']='restore network and reload'
      ctx.set_offline(False)
      try:
+      p.wait_for_function('navigator.onLine === true')
       p.reload(wait_until='load')
       ck('online reload records retained',p.evaluate(read).get('raw')==baseline['raw'])
      except Exception as e:ck('online reload records retained',False,{'error':str(e),'traffic':traffic[-30:]})
      meta['navigation_diagnostics']=traffic[-60:]
      ctx.close()
     # A fresh isolated context for the 33 transaction scenarios; no mocked browser storage.
+    phase['name']='native transactions'
     ctx=browser.new_context();p=attach(ctx);src=(here/'native_transactions.mjs').read_text().replace('export async function runNativeTransactions','async function runNativeTransactions',1)
     expr='async legacy=>{'+src+';return runNativeTransactions(n=>import("./ui/"+n+".js"),localStorage,legacy)}'
-    r=p.evaluate(expr,json.loads((here/'legacy_fixture.json').read_text()));rows.extend(r);ck('all 33 native transaction checks reported',len(r)==33);ck('no page errors',not errors,errors);ctx.close()
+    r=p.evaluate(expr,json.loads((here/'legacy_fixture.json').read_text()));rows.extend(r);ck('all 33 native transaction checks reported',len(r)==33);ck('no page errors',not errors,errors);print('PAGE_ERROR_DIAGNOSTICS',json.dumps(errors),flush=True);ctx.close()
     # Independent diagnostic: origin connection fails while the browser itself is online.
     # Never substitutes for or cancels the context offline failure above.
+    phase['name']='origin connection loss'
     ctx=browser.new_context();p=attach(ctx)
     baseline_id='run-v1-12345678-1234-1234-1234-123456789ab1'
     saved=p.evaluate(save,{'id':baseline_id,'distance':'3'});expected=p.evaluate(read)
