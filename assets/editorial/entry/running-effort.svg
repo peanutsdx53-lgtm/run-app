@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" aria-hidden="true"><rect width="120" height="90" rx="8" fill="#E8F0ED"/><g stroke="#355B59" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="19" y="23" width="55" height="34" rx="10" fill="#fff"/><path d="M32 57l-5 12 17-12" fill="#fff"/><path d="M29 36h9m8 0h18M29 45h28"/><path d="M78 36q13-9 22 1m-22 10q13-9 22 1m-22 10q13-9 22 1" stroke="#447F79"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" aria-hidden="true">
+  <rect width="120" height="90" rx="8" fill="#E7F2EE"/>
+  <g fill="none" stroke="#224C50" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 52a37 37 0 0 1 74 0" stroke="#fff" stroke-width="13"/>
+    <path d="M16 52a37 37 0 0 1 15-30M39 18a37 37 0 0 1 28 0M75 22a37 37 0 0 1 15 30" stroke="#34877E" stroke-width="8"/>
+    <path d="M53 52l15-21" stroke-width="5"/><circle cx="53" cy="52" r="6" fill="#F4BB61"/>
+    <path d="M20 65h33m-25 9h16" stroke="#34877E"/>
+    <path d="M72 45h28q7 0 7 7v11q0 7-7 7H85l-12 8 2-8h-3q-7 0-7-7V52q0-7 7-7Z" fill="#FFFEFA"/>
+    <path d="M77 58h.1m9 0h.1m9 0h.1" stroke-width="5"/>
+  </g>
+</svg>
