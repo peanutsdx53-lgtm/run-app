@@ -2,7 +2,7 @@
 import argparse, functools, hashlib, http.server, json, pathlib, shutil, tempfile, threading, socket, urllib.request
 from playwright.sync_api import sync_playwright
 P=argparse.ArgumentParser();P.add_argument('candidate',type=pathlib.Path);P.add_argument('manifest',type=pathlib.Path);P.add_argument('--engine',choices=['chromium','webkit'],required=True);P.add_argument('--out',type=pathlib.Path,required=True);P.add_argument('--executable',type=pathlib.Path,help='Optional normal authorized Chromium installation; do not use to circumvent policy');a=P.parse_args()
-root=a.candidate.resolve();here=pathlib.Path(__file__).resolve().parent;manifest=json.loads(a.manifest.read_text());digest=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();actual={p.relative_to(root).as_posix():digest(p) for p in root.rglob('*') if p.is_file()};assert actual==manifest and len(actual)==299, 'Candidate hash mismatch';assert not any(p.is_symlink() for p in root.rglob('*'))
+root=a.candidate.resolve();here=pathlib.Path(__file__).resolve().parent;manifest=json.loads(a.manifest.read_text());digest=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();actual={p.relative_to(root).as_posix():digest(p) for p in root.rglob('*') if p.is_file()};assert actual==manifest and len(actual)==301, 'Candidate hash mismatch';assert not any(p.is_symlink() for p in root.rglob('*'))
 rows=[];errors=[];meta={'engine':a.engine,'candidate_manifest_sha256':digest(a.manifest),'files':len(actual),'scope':'native browser; fresh disposable localhost origin; synthetic records, no policy override; not physical GPS or OS tests'}
 def ck(name,passed,detail=None):
  rows.append({'name':name,'passed':bool(passed),'detail':detail});print(name,passed,flush=True)
@@ -37,7 +37,7 @@ self.addEventListener('fetch',e=>{if(new URL(e.request.url).pathname==='/sw-prob
     launch={} if not a.executable else {'executable_path':str(a.executable.resolve())};browser=getattr(pw,a.engine).launch(**launch);meta['browser_version']=browser.version
     def attach(ctx):
      p=ctx.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.goto(url,wait_until='load');p.wait_for_function('!!navigator.serviceWorker?.controller',timeout=60000);return p
-    ctx=browser.new_context();p=attach(ctx);release=p.evaluate(handshake);ck('real SW controller release',release.get('release')=='20261205.34',release)
+    ctx=browser.new_context();p=attach(ctx);release=p.evaluate(handshake);ck('real SW controller release',release.get('release')=='20261206.integration1',release)
     ck('page version matches worker',p.evaluate("new URL(document.querySelector('script[src*=\"pwa.js?v=\"]').src).searchParams.get('v')")==release.get('release'))
     ck('nested base worker scope',p.evaluate("async()=> (await navigator.serviceWorker.getRegistration()).scope.endsWith('/trial/')"))
     ck('real CacheStorage nonempty',p.evaluate('async()=> (await caches.keys()).length>0'))
@@ -97,7 +97,7 @@ self.addEventListener('fetch',e=>{if(new URL(e.request.url).pathname==='/sw-prob
      try:
       p.reload(wait_until='load',timeout=15000)
       ck('origin outage document controlled',p.evaluate('!!navigator.serviceWorker.controller'))
-      ck('origin outage worker release unchanged',p.evaluate(handshake).get('release')=='20261205.34')
+      ck('origin outage worker release unchanged',p.evaluate(handshake).get('release')=='20261206.integration1')
       ck('origin outage native data retained',p.evaluate(read).get('raw')==expected['raw'])
      except Exception as e:ck('origin outage document reload',False,str(e))
     finally:
