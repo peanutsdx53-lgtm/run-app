@@ -2,7 +2,27 @@
 import {GPS_V2_DB,GPS_V2_DB_VERSION,GPS_V2_SUMMARIES,GPS_V2_DETAILS,
  GPS_V2_REFLECTION_CONTENT,GPS_V2_REFLECTION_EVENTS,
  readGpsV2Summaries,validGpsV2Summary,validGpsV2Pair} from './gpsReplayIndexedDbStore.js';
+import {EXPLORE_LEGACY,currentTopicId} from './inquiryTopics.js';
+import {normalizeRecordRef} from './recordRef.js';
+import {commitGpsV2ReflectionChange} from './gpsReplayIndexedDbStore.js';
 import {inspectGpsPrivateBackupSnapshot} from './gpsReflectionBackupScope.js';
+const inquiryTopics=new Set(Object.values(EXPLORE_LEGACY).map(x=>currentTopicId(x.id)));
+// Explicit origin namespace within the already supported private note ID format.
+// No user text is encoded. The topic remains metadata; previous text is never retained.
+export function gpsInquiryTopic(noteId){
+ const m=typeof noteId==='string'&&/^gps-refnote-x-([a-z0-9-]+)-([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/.exec(noteId);
+ return m&&inquiryTopics.has(m[1])?m[1]:null;
+}
+export async function changeGpsInquiryNote({ref,topicId,text,note=null,action='CREATE'},{commit=commitGpsV2ReflectionChange,uuid=()=>globalThis.crypto?.randomUUID?.()}={}){
+ const checked=normalizeRecordRef(ref),bad=(reason)=>({ok:false,reason});
+ if(!checked.ok||checked.value.sourceType!=='GPS_V2'||!inquiryTopics.has(topicId)||!['CREATE','EDIT','DELETE'].includes(action))return bad('対象のGPS記録または記事を確認できません');
+ if(action==='CREATE'?note!==null:!note||note.topicId!==topicId||gpsInquiryTopic(note.noteId)!==topicId||note.recordRef?.sourceType!=='GPS_V2'||note.recordRef?.recordId!==ref.recordId)return bad('対象のメモを確認できません');
+ if(action!=='DELETE'&&(typeof text!=='string'||!text.trim()||text.trim().length>500))return bad('1〜500文字で入力してください');
+ const guid=uuid(),request=uuid();if(!guid||!request)return bad('保存の準備ができません');
+ const id=note?.noteId||'gps-refnote-x-'+topicId+'-'+guid;
+ if(gpsInquiryTopic(id)!==topicId||id.length>76)return bad('対象の記事を確認できません');
+ return commit({action,recordRef:checked.value,noteId:id,requestId:'gps-refrequest-'+request,expectedRevision:note?.revision??0,expectedLastEventId:note?.lastEventId??null,...(action==='DELETE'?{}:{text})});
+}
 const escapeHtml=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const validId=x=>typeof x==='string'&&/^gps-v2-[a-z0-9-]{8,64}$/.test(x);
 const promiseRequest=req=>new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('READ'));});
@@ -38,9 +58,9 @@ export async function readPrivateGpsRunNotes(recordId){
    parents:[recordRef],contents,events
   });
   if(!v.ok)return {ok:false,code:v.code,reason:'自由記述の改訂履歴に不整合があります'};
-  const last=new Map();
-  for(const e of v.bundle.events)last.set(e.noteId,e);
-  const notes=v.bundle.contents.map(x=>({noteId:x.noteId,text:x.text,
+  const last=new Map(),first=new Map();
+  for(const e of v.bundle.events){last.set(e.noteId,e);if(e.action==='CREATE')first.set(e.noteId,e.savedAt);}
+  const notes=v.bundle.contents.map(x=>({noteId:x.noteId,text:x.text,recordRef,topicId:gpsInquiryTopic(x.noteId),createdAt:first.get(x.noteId),
    revision:last.get(x.noteId).revision,lastEventId:last.get(x.noteId).eventId}));
   return {ok:true,notes,deletedCount:last.size-notes.length};
  }catch{return {ok:false,code:'READ_UNKNOWN',reason:'自由記述を読み取れません'};}
@@ -51,14 +71,14 @@ const css='<style>.gps-reflect{margin:20px 0;padding:17px;border:1px solid #589e
 export function renderGpsNotes(ui){
  if(!validId(ui?.recordId))return '';
  const loaded=ui.loaded,busy=ui.busy===true;
- const selected=loaded?.ok?loaded.notes.find(n=>n.noteId===ui.selectedId):null;
+ const selected=loaded?.ok?loaded.notes.find(n=>n.noteId===ui.selectedId&&!n.topicId):null;
  const button=(attr,title)=>'<button type="button" '+attr+(busy?' disabled':'')+'>'+title+'</button>';
  let body='';
  if(!loaded)body=button('data-gps-n-open','この走行の記述を開く');
  else if(!loaded.ok)body='<p role="alert">'+escapeHtml(loaded.reason)+'</p>'+button('data-gps-n-open','再読み取り');
  else{
-  body='<p>現在の記述：'+loaded.notes.length+'件／削除済み：'+loaded.deletedCount+'件（本文なし）</p>';
-  for(const n of loaded.notes)body+='<div class="gps-n-row"><span data-user-authored>'+escapeHtml(n.text.slice(0,80))+'</span>'+button('data-gps-n-select="'+escapeHtml(n.noteId)+'"','編集')+'</div>';
+  body='<p>現在の結果メモ：'+loaded.notes.filter(n=>!n.topicId).length+'件</p>';
+  for(const n of loaded.notes.filter(n=>!n.topicId))body+='<div class="gps-n-row"><span data-user-authored>'+escapeHtml(n.text.slice(0,80))+'</span>'+button('data-gps-n-select="'+escapeHtml(n.noteId)+'"','編集')+'</div>';
   body+=button('data-gps-n-new','新しい気づきを書く')+
    '<label for="gps-private-note-text">気づきや次回の問い（1〜500文字）</label>'+
    '<textarea id="gps-private-note-text" data-gps-n-text maxlength="500"'+(busy?' disabled':'')+'>'+escapeHtml(ui.draft??selected?.text??'')+'</textarea>'+

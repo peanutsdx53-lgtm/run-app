@@ -1089,3 +1089,12 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
  :root #app .home-v3 .hc-day .hc-fallback-label{display:none}
  :root #app .home-v3 .hc-day .hc-plan-kind{white-space:nowrap}
 }
+
+
+:root #app .home-v3 .hc-help{margin-inline-start:auto;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border:1px solid var(--rl-theme-control-border);border-radius:10px;color:var(--rl-theme-text);background:var(--rl-theme-surface)}
+:root #app .home-v3 .hx-practice-calendar .hc-day{box-sizing:border-box;width:100%;margin:0;justify-content:stretch;justify-items:center;align-items:center;padding:.4rem 0;border-width:1px;grid-template-columns:minmax(0,1fr)}
+:root #app .home-v3 .hx-practice-calendar .hc-day>span,:root #app .home-v3 .hx-practice-calendar .hc-day>strong,:root #app .home-v3 .hx-practice-calendar .hc-day>small,:root #app .home-v3 .hx-practice-calendar .hc-day>b{margin-inline:0;justify-self:center;text-align:center;min-width:0}
+:root #app .home-v3 .hc-track-labels{border-block:1px solid transparent}
+:root #app .home-v3 .hx-reflection-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;text-align:center}
+:root #app .home-v3 .hx-reflection-facts>div{display:grid;gap:.2rem;min-width:0;align-content:center}
+:root #app .home-v3 .hx-reflection-facts b{white-space:normal;overflow-wrap:normal;text-wrap:balance}

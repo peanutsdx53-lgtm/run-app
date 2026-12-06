@@ -93,7 +93,7 @@ self.addEventListener('fetch',e=>{if(new URL(e.request.url).pathname==='/sw-prob
     phase['name']='native transactions'
     ctx=browser.new_context();p=attach(ctx);src=(here/'native_transactions.mjs').read_text().replace('export async function runNativeTransactions','async function runNativeTransactions',1)
     expr='async legacy=>{'+src+';return runNativeTransactions(n=>import("./ui/"+n+".js"),localStorage,legacy)}'
-    r=p.evaluate(expr,json.loads((here/'legacy_fixture.json').read_text()));rows.extend(r);ck('all 33 native transaction checks reported',len(r)==33);ck('no page errors',not errors,errors);print('PAGE_ERROR_DIAGNOSTICS',json.dumps(errors),flush=True);ctx.close()
+    r=p.evaluate(expr,json.loads((here/'legacy_fixture.json').read_text()));rows.extend(r);ck('all 45 native transaction checks reported',len(r)==45);ck('no page errors',not errors,errors);print('PAGE_ERROR_DIAGNOSTICS',json.dumps(errors),flush=True);ctx.close()
     # Independent diagnostic: origin connection fails while the browser itself is online.
     # Never substitutes for or cancels the context offline failure above.
     phase['name']='origin connection loss'

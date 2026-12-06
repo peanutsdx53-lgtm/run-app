@@ -188,5 +188,5 @@ export function projectEvidence(topicId,ctx={},regionId=null){
  if(articleContext){if(isManual&&good(d.courseName))put('コース名（元の記録）','Course name (original record)',d.courseName,true);actions.push({label:pair('後日追記を確認・編集','Review or edit later reports'),href:'#/annotation?'+encodeTypedRecordQuery(run.ref)});}
  const comparison=topicId==='saved-comparison'?eligibleArticleComparison(ctx.ref,ctx.previousRef,ctx.reads):null;
  const previous= comparison?recordArticleContext(explicitRun(ctx.previousRef,ctx.reads)):null;
- return {state:run.state,sourceLabel:runLabel,rows,actions,articleContext,previous,verifiedReferenceSpeedMps,comparisonRows:comparison?.comparison.rows??null,...(distancePair?{distancePair}:{}),...(hillShares?{hillShares}:{}),...(surfaceContext?{surfaceContext}:{}),...(weatherContext?{weatherContext}:{}),canWrite:run.state==='none'||runReady&&isManual,recordRef:run.ref||null};
+ return {state:run.state,sourceLabel:runLabel,rows,actions,articleContext,previous,verifiedReferenceSpeedMps,comparisonRows:comparison?.comparison.rows??null,...(distancePair?{distancePair}:{}),...(hillShares?{hillShares}:{}),...(surfaceContext?{surfaceContext}:{}),...(weatherContext?{weatherContext}:{}),canWrite:run.state==='none'||runReady,recordRef:run.ref||null};
 }

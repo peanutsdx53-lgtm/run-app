@@ -57,6 +57,40 @@ export async function runNativeTransactions(load, storage, legacyFixture) {
     const resurrection=await atomic.restoreGpsPrivateV3Atomic(v3b.text,confirm);ck('deleted private note cannot be restored over current',!resurrection.ok&&good(await snap.readGpsPrivateBackupSnapshot(choice)).reflections.contents.length===0);
     good(await g.deleteGpsV2Run(gr.recordId));const end=good(await snap.readGpsPrivateBackupSnapshot(choice));ck('GPS individual delete dependent records',end.gps.summaries.length===0&&end.gps.details.length===0&&end.reflections.events.length===0);ck('GPS deletion preserves manual and annotations',(await read()).raw===raw&&good(await b.snapshotAnnotationStore(db)).value.events.length===2);
     if(legacyFixture){const text=JSON.stringify(legacyFixture);const r=await g.importGpsV2Backup(text);ck('old GPS fixture real import',r.ok&&r.added===2);const ex=good(await g.exportGpsV2Backup());const out=JSON.parse(ex.text);ck('old GPS scientific bytes unchanged',legacyFixture.summaries.every(s=>JSON.stringify(s)===JSON.stringify(out.summaries.find(x=>x.id===s.id)))&&legacyFixture.details.every(s=>JSON.stringify(s)===JSON.stringify(out.details.find(x=>x.id===s.id))));const r2=await g.importGpsV2Backup(text);ck('legacy import idempotent',r2.ok&&r2.added===0&&r2.skipped===2);const bad=structuredClone(legacyFixture);bad.summaries[0].date='2026-12-02';const conflict=await g.importGpsV2Backup(JSON.stringify(bad));ck('legacy conflict preserves stored records',!conflict.ok&&JSON.stringify(JSON.parse(good(await g.exportGpsV2Backup()).text))===JSON.stringify(out));}
+
+    // Real IndexedDB regression for exploration notes; two existing synthetic GPS parents.
+    const iq=await load('gpsReflectionScreen');
+    const refs=good(await g.readGpsV2Summaries()).records.map(x=>({sourceType:'GPS_V2',recordId:x.id}));
+    if(refs.length!==2)throw Error('Expected two GPS parents for inquiry regression');
+    const [aRef,bRef]=refs,topicId='running-effort',createText='GPS_INQUIRY_TEST_ORIGINAL',editText='GPS_INQUIRY_TEST_REVISED';
+    const create=await iq.changeGpsInquiryNote({ref:aRef,topicId,text:createText});
+    ck('inquiry native create',create.ok);
+    const aRead=good(await iq.readPrivateGpsRunNotes(aRef.recordId)),bRead=good(await iq.readPrivateGpsRunNotes(bRef.recordId)),iNote=aRead.notes.find(x=>x.topicId===topicId);
+    ck('inquiry typed parent and topic retained',iNote?.text===createText&&iNote?.recordRef.recordId===aRef.recordId&&iNote?.recordRef.sourceType==='GPS_V2');
+    ck('inquiry no cross record leakage',bRead.notes.length===0);
+    if(!iNote)throw Error('Inquiry native note missing');
+    const wrong=await iq.changeGpsInquiryNote({ref:bRef,topicId,note:iNote,text:'WRONG',action:'EDIT'});
+    ck('inquiry rejects wrong parent',!wrong.ok);
+    const missing=await iq.changeGpsInquiryNote({ref:{sourceType:'GPS_V2',recordId:'gps-v2-ffffffff-ffff-4fff-8fff-ffffffffffff'},topicId,text:'WRONG'});
+    ck('inquiry rejects missing parent',!missing.ok);
+    const modified=await iq.changeGpsInquiryNote({ref:aRef,topicId,note:iNote,text:editText,action:'EDIT'});
+    const editedNote=good(await iq.readPrivateGpsRunNotes(aRef.recordId)).notes.find(x=>x.noteId===iNote.noteId);
+    ck('inquiry edit keeps exact link',modified.ok&&editedNote?.text===editText&&editedNote?.topicId===topicId&&editedNote?.revision===2);
+    const stale=await iq.changeGpsInquiryNote({ref:aRef,topicId,note:iNote,text:'WRONG',action:'EDIT'});
+    ck('inquiry stale edit refused',!stale.ok&&good(await iq.readPrivateGpsRunNotes(aRef.recordId)).notes.find(x=>x.noteId===iNote.noteId)?.text===editText);
+    const ordinary=good(await c.snapshotTask(storage,st=>v2.exportPortableBackup(st,{includeGps:true})));
+    ck('inquiry private excluded ordinary backup',!ordinary.text.includes('GPS_INQUIRY_TEST')&&!ordinary.text.includes(iNote.noteId));
+    const privateBundle=good(await c.snapshotTask(storage,st=>u.exportPrivatePortableV3(st)));
+    ck('inquiry private backup current text only',privateBundle.text.includes(editText)&&privateBundle.text.includes(iNote.noteId)&&!privateBundle.text.includes(createText));
+    good(await g.clearGpsV2Runs());
+    const restoredIq=await atomic.restoreGpsPrivateV3Atomic(privateBundle.text,confirm);
+    const restoredNote=good(await iq.readPrivateGpsRunNotes(aRef.recordId)).notes.find(x=>x.noteId===iNote.noteId);
+    ck('inquiry consented restore exact parent and topic',restoredIq.ok&&restoredNote?.text===editText&&restoredNote?.topicId===topicId&&restoredNote?.recordRef.recordId===aRef.recordId);
+    const deletedIq=await iq.changeGpsInquiryNote({ref:aRef,topicId,note:restoredNote,action:'DELETE'});
+    const afterDelete=good(await snap.readGpsPrivateBackupSnapshot(choice));
+    ck('inquiry deletion erases text and keeps metadata',deletedIq.ok&&!afterDelete.reflections.contents.some(x=>x.noteId===iNote.noteId)&&!JSON.stringify(afterDelete.reflections).includes(editText)&&afterDelete.reflections.events.filter(x=>x.noteId===iNote.noteId).length===3);
+    const reCreate=await atomic.restoreGpsPrivateV3Atomic(privateBundle.text,confirm);
+    ck('inquiry deleted note cannot resurrect over existing metadata',!reCreate.ok&&good(await iq.readPrivateGpsRunNotes(aRef.recordId)).notes.length===0);
     good(await clear());ck('final cleanup only isolated origin',(await read()).read.records.length===0&&good(await snap.readGpsPrivateBackupSnapshot(choice)).gps.summaries.length===0&&storage.getItem('acceptance-unrelated-fixture')==='keep');storage.removeItem('acceptance-unrelated-fixture');
   }catch(e){ck('unexpected fixture or implementation failure',false,String(e.stack||e));}
   return rows;
