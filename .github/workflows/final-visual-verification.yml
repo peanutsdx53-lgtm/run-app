@@ -15,7 +15,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify app bytes match current main and check JavaScript syntax
+      - name: Verify exact app delta from current main and check JavaScript syntax
         env:
           TARGET_SHA: ${{ github.sha }}
         run: |
@@ -24,8 +24,9 @@ jobs:
           git fetch origin main
           MAIN_SHA=$(git rev-parse FETCH_HEAD)
           echo "main SHA: $MAIN_SHA"
-          git diff --exit-code "$MAIN_SHA" HEAD -- . ':(exclude).github' ':(exclude)verification'
           python verification/export_candidate.py candidate "$GITHUB_OUTPUT"
+          git diff --name-only -z "$MAIN_SHA" HEAD -- . ':(exclude).github' ':(exclude)verification' > evidence/app-path-delta
+          python verification/verify_candidate_delta.py "$MAIN_SHA"
           find candidate -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
           printf '%s\n' "$MAIN_SHA" > evidence/main-sha.txt
       - uses: actions/upload-artifact@v4

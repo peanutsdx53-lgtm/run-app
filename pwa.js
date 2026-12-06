@@ -115,9 +115,16 @@ if("serviceWorker" in navigator&&window.isSecureContext&&/^https?:$/.test(locati
   if(started)return;
   started=true;
   try{
-   priorRegistration=Boolean(await navigator.serviceWorker.getRegistration("./"))||
-    Boolean(navigator.serviceWorker.controller);
-   registration=await navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"});
+   const existing=await navigator.serviceWorker.getRegistration("./");
+   priorRegistration=Boolean(existing||navigator.serviceWorker.controller);
+   // Reuse an installed worker while offline; do not trigger a network
+   // registration request from a page that has just loaded from its cache.
+   if(navigator.onLine===false){
+    if(!existing){started=false;return}
+    registration=existing;
+   }else{
+    registration=await navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"});
+   }
    registration.addEventListener("updatefound",()=>observeInstalling(registration.installing));
    observeInstalling(registration.installing);
    if(registration.waiting&&priorRegistration)await inspectWorkerRelease(registration.waiting);
@@ -137,4 +144,8 @@ if("serviceWorker" in navigator&&window.isSecureContext&&/^https?:$/.test(locati
  });
  window.addEventListener("pageshow",()=>void checkForUpdates());
  window.addEventListener("focus",()=>void checkForUpdates());
+ window.addEventListener("online",()=>{
+  if(registration)void checkForUpdates(true);
+  else void registerAfterReady();
+ });
 }

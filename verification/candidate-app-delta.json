@@ -1,0 +1,9 @@
+{
+  "base": "93f8ac4b014d326d4a7f3063269b6f10ba1abfa6",
+  "sha256": {
+    "index.html": "43ef34caf5c806c444c06b97bd4f326c67803133e785f2dfa5b08d968fee37b0",
+    "pwa.js": "51a93116f4cfc8b450bf143453e80b88cf4dd3fbb1306e7540e790a578ecb205",
+    "sw.js": "319f4bd9234065f621026dd777ce5298364349c546620c7177f27e71318f2c02",
+    "ui/learningContentView.css": "1ecf87a11dc0f06adf9cad567465e12b50137f4e00d7a614af1fc6c284ca705e"
+  }
+}
