@@ -5,7 +5,7 @@ P=argparse.ArgumentParser();P.add_argument('candidate',type=pathlib.Path);P.add_
 root=a.candidate.resolve();here=pathlib.Path(__file__).resolve().parent;manifest=json.loads(a.manifest.read_text());digest=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();actual={p.relative_to(root).as_posix():digest(p) for p in root.rglob('*') if p.is_file()};assert actual==manifest and len(actual)==a.file_count, 'Candidate hash mismatch';assert not any(p.is_symlink() for p in root.rglob('*'))
 rows=[];errors=[];phase={'name':'initial startup'};meta={'engine':a.engine,'candidate_manifest_sha256':digest(a.manifest),'files':len(actual),'scope':'native browser; fresh disposable localhost origin; synthetic records, no policy override; not physical GPS or OS tests'}
 def ck(name,passed,detail=None):
- rows.append({'name':name,'passed':bool(passed),'detail':detail});print(name,passed,flush=True)
+ rows.append({'name':name,'passed':bool(passed),'detail':detail});print(name,passed,repr(detail)[:3000] if not passed else '',flush=True)
 origin_unavailable=threading.Event()
 class Handler(http.server.SimpleHTTPRequestHandler):
  def do_GET(self):

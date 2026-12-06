@@ -76,8 +76,8 @@ export async function runNativeTransactions(load, storage, legacyFixture) {
     const modified=await iq.changeGpsInquiryNote({ref:aRef,topicId,note:iNote,text:editText,action:'EDIT'});
     const editedNote=good(await iq.readPrivateGpsRunNotes(aRef.recordId)).notes.find(x=>x.noteId===iNote.noteId);
     ck('inquiry edit keeps exact link',modified.ok&&editedNote?.text===editText&&editedNote?.topicId===topicId&&editedNote?.revision===2);
-    const stale=await iq.changeGpsInquiryNote({ref:aRef,topicId,note:iNote,text:'WRONG',action:'EDIT'});
-    ck('inquiry stale edit refused',!stale.ok&&good(await iq.readPrivateGpsRunNotes(aRef.recordId)).notes.find(x=>x.noteId===iNote.noteId)?.text===editText);
+    const staleIq=await iq.changeGpsInquiryNote({ref:aRef,topicId,note:iNote,text:'WRONG',action:'EDIT'});
+    ck('inquiry stale edit refused',!staleIq.ok&&good(await iq.readPrivateGpsRunNotes(aRef.recordId)).notes.find(x=>x.noteId===iNote.noteId)?.text===editText);
     const ordinary=good(await c.snapshotTask(storage,st=>v2.exportPortableBackup(st,{includeGps:true})));
     ck('inquiry private excluded ordinary backup',!ordinary.text.includes('GPS_INQUIRY_TEST')&&!ordinary.text.includes(iNote.noteId));
     const privateBundle=good(await c.snapshotTask(storage,st=>u.exportPrivatePortableV3(st)));
