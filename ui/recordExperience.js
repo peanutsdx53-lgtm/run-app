@@ -93,7 +93,7 @@ function slopeSection(d,ui){
  <div class="rv-mix"><span class="rv-mix-up" style="width:${up===null?0:Number(up)}%"></span><span class="rv-mix-down" style="width:${down===null?0:Number(down)}%"></span><span class="rv-mix-flat" style="flex:1"></span></div>
  <div class="rv-fine"><div class="rv-fine-top"><strong>${active==='up'?'上り':'下り'}を調整</strong><label>割合 <input type="number" aria-label="${active==='up'?'上り':'下り'}の割合を直接入力" data-rv-slope-number min="0" max="${maximum}" step="1" value="${chosen===null?'':escape(chosen)}" placeholder="未入力"> %</label></div>
  <div class="rv-fine-control"><button type="button" data-rv-step="-1" aria-label="1%減らす">−</button><input data-rv-slope-range type="range" min="0" max="${maximum}" step="1" value="${chosen===null?0:escape(chosen)}" aria-label="割合をスライダーで調整"><button type="button" data-rv-step="1" aria-label="1%増やす">＋</button></div></div><p class="rv-hint">上り・下りの両方を入力すると、平坦は自動で計算されます。</p>`:
- mode==='SECTIONS'?segmentSection(d,ui):`<p class="rv-hint">${mode==='FLAT'?'ほぼ平坦として記録します。':'分からない場合は不明のままで構いません。'}</p>`}
+ mode==='SECTIONS'?segmentSection(d,ui):'' }
  </section>`;
 }
 export function sectionShareProgress(d,ui){
@@ -133,7 +133,7 @@ function surfaceSection(d,ui){
  const mode=d.surfaceMode||'UNKNOWN';
  const selected=mode==='SINGLE'?(d.primarySurface?[d.primarySurface]:[]):ui.surfaceSelected;
  const state=surfaceShareState(d,ui),active=state.active,chosen=active?state.share(active):null;
- const tiles=mode==='UNKNOWN'?'<p class="rv-hint">不明のままにしても問題ありません。</p>':
+ const tiles=mode==='UNKNOWN'?'':
  `<div class="rv-surfaces">${SURFACES.map(([k,label])=>`<button type="button" data-rv-surface="${k}" aria-label="${escape(label)}" aria-pressed="${selected.includes(k)}" class="rv-surface-tile ${selected.includes(k)?'is-selected':''}"><span>${label}</span>${mode==='MIXED'&&selected.includes(k)?`<b data-rv-surface-tile-value="${k}">${state.share(k)===null?'—':escape(state.share(k))+'%'}</b>`:`<span aria-hidden="true">${selected.includes(k)?'●':'○'}</span>`}</button>`).join('')}</div>`;
  const mix=mode==='MIXED'&&selected.length?`<div class="rv-surface-head"><h3>路面の割合</h3><strong class="${state.valid?'rv-ok':'rv-invalid'}" data-rv-surface-total>合計 ${state.total}% / 100%</strong></div>
  <div class="rv-surface-mix" role="img" aria-label="入力済み路面割合">${state.selected.map((k,i)=>`<span class="rv-surface-mix-part" data-rv-surface-bar="${k}" style="width:${Math.max(0,Math.min(100,state.share(k)??0))}%;--surface-color:var(--surface-color-${i%4})"></span>`).join('')}</div>
@@ -155,10 +155,10 @@ export function coursePage(state,ui,library={ok:true,records:[]},fromHome=false)
  <div class="rv-course-grid rv-course-flow">
  <section class="rv-panel rv-course-setup rv-course-step" aria-label="コースの選択と名前"><div class="rv-section-title rv-block-heading"><span class="rv-step-index">01</span><h2>保存コース・今回の入力</h2><small>保存済み ${records.length}件</small></div>
  <div class="rv-course-select-strip"><div class="rv-block-label"><strong>保存済みコースを今回の入力に使う</strong></div>${records.length?`<div class="rv-preset-list">${listing}</div>`:library.ok?'<div class="rv-empty-mini">保存したコースはありません。</div>':listing}</div>
- <div class="rv-course-name-inline"><p class="rv-hint">「条件を反映して記録に戻る」は今回の記録に反映する操作です。次回も再利用する保存コースの保存・更新とは別の操作です。</p><label class="rv-field"><span>コース名 <small>保存コースの保存・更新時のみ必須／走行記録では任意</small></span><input type="text" maxlength="80" data-draft="courseName" value="${courseValue(d,'courseName')}" placeholder="例：川沿い往復"></label></div>
+ <div class="rv-course-name-inline"><label class="rv-field"><span>コース名 <small>保存コースの保存・更新時のみ必須／走行記録では任意</small></span><input type="text" maxlength="80" data-draft="courseName" value="${courseValue(d,'courseName')}" placeholder="例：川沿い往復"></label></div>
  ${quickSave}
  </section>
- <section class="rv-panel rv-course-conditions rv-course-step" aria-label="坂道と路面の条件"><div class="rv-section-title rv-block-heading"><span class="rv-step-index">02</span><h2>今回の走行条件</h2></div><p class="rv-hint">坂道・路面は今回の記録に反映します。割合を設定する場合は、入力した値の合計を確認してください。</p><div class="rv-condition-pair">${slopeSection(d,ui).replace('class="rv-panel"','class="rv-panel rv-step-slope"')}${surfaceSection(d,ui).replace('class="rv-panel"','class="rv-panel rv-step-surface"')}</div></section>
+ <section class="rv-panel rv-course-conditions rv-course-step" aria-label="坂道と路面の条件"><div class="rv-section-title rv-block-heading"><span class="rv-step-index">02</span><h2>今回の走行条件</h2></div><div class="rv-condition-pair">${slopeSection(d,ui).replace('class="rv-panel"','class="rv-panel rv-step-slope"')}${surfaceSection(d,ui).replace('class="rv-panel"','class="rv-panel rv-step-surface"')}</div></section>
  <section class="rv-panel rv-course-summary rv-course-step"><div class="rv-section-title rv-block-heading"><span class="rv-step-index">03</span><h2>設定内容の確認</h2></div>
  <div class="rv-summary-facts"><div class="rv-summary-line"><span>コース名</span><strong${filled(d.courseName)?' data-user-authored':''}>${escape(d.courseName||'未入力')}</strong></div><div class="rv-summary-line"><span>坂道</span><strong data-rv-summary-slope>${escape(s.slope)}</strong></div><div class="rv-summary-line"><span>路面</span><strong data-rv-summary-surface>${escape(s.surface)}</strong></div></div>
  ${!selectedPreset?`<div class="rv-summary-actions"><div class="rv-commit-group rv-commit-group--save">

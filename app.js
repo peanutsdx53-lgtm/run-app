@@ -1164,7 +1164,7 @@ function recordExtras(){
       Object.assign(gpsNotesUi,{selectedId:null,draft:'',notice:''});refresh();return;
      }
      if(noteAction.matches('[data-gps-n-select]')){
-      const note=gpsNotesUi.loaded?.notes?.find(n=>n.noteId===noteAction.dataset.gpsNSelect);
+      const note=gpsNotesUi.loaded?.notes?.find(n=>n.noteId===noteAction.dataset.gpsNSelect&&!n.topicId);
       if(!note)return;
       Object.assign(gpsNotesUi,{selectedId:note.noteId,draft:note.text,notice:''});refresh();return;
      }
@@ -1176,7 +1176,7 @@ function recordExtras(){
       refresh();return;
      }
      if(!gpsNotesUi.loaded?.ok)return;
-     const chosen=gpsNotesUi.loaded.notes.find(n=>n.noteId===gpsNotesUi.selectedId);
+     const chosen=gpsNotesUi.loaded.notes.find(n=>n.noteId===gpsNotesUi.selectedId&&!n.topicId);
      const remove=noteAction.matches('[data-gps-n-delete]');
      if(remove&&!chosen)return;
      if(remove&&!window.confirm('現在の本文を完全に削除します。取り消せません。削除しますか？'))return;
@@ -1858,6 +1858,9 @@ function recordExtras(){
       app.querySelector("[data-home-guide-toggle]")?.focus({preventScroll:true});
       return;
     }
+    const calHelp=event.target.closest('[data-home-cal-help]');
+    if(calHelp){const d=app.querySelector('[data-home-cal-help-dialog]');if(d&&!d.open)d.showModal();return;}
+    if(event.target.closest('[data-home-cal-help-close]')){app.querySelector('[data-home-cal-help-dialog]')?.close();return;}
     const calClose=event.target.closest('[data-home-cal-close]');
     if(calClose){calClose.closest('dialog')?.close();return;}
     const cal=event.target.closest('[data-home-cal-date]');

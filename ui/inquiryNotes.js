@@ -21,6 +21,7 @@ export function makeUi(storage){
 }
 
 export function saveNote(ui,text,{focusRunId=null,manualRuns=null}={}){
+ if(!focusRunId)return {ok:false,reason:"関連する走行記録を選んでください"};
  const link=resolveOptionalNoteRunLink(focusRunId,manualRuns);
  if(!link.ok)return link;
  if(!ui.canSave||!ui.storage)return {ok:false,reason:"保存領域が利用できません"};const value=String(text??"").trim();if(!value||value.length>500)return {ok:false,reason:"1〜500文字で入力してください"};const time=new Date().toISOString();const id=`${time}-${Math.random().toString(36).slice(2,12)}`;const key=EXPLORE_LEGACY[ui.selected+"|"+ui.topic]?.id;if(ui.notes.length>=LIMIT)return {ok:false,reason:"メモの保存上限に達しています。既存メモを自動削除しません。必要なら本人が選んで削除してください"};

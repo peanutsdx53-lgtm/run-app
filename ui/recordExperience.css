@@ -1120,3 +1120,8 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
 @media(max-width:430px){
  .record-v3.rv-course .rv-slopes{grid-template-columns:repeat(auto-fit,minmax(min(100%,5rem),1fr))}
 }
+
+
+:root #app .rv-course .rv-condition-pair .rv-step-slope .rv-choice-row.rv-four{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root #app .rv-course .rv-step-surface .rv-choice-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:350px){:root #app .rv-course .rv-step-surface .rv-choice-row{grid-template-columns:minmax(0,1fr)}}
