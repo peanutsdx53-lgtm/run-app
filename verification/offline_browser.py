@@ -4,7 +4,7 @@ Both engines: shut down the origin, assert connection refused and no network tra
 Chromium additionally uses Playwright offline emulation. WebKit emulation is
 separately diagnosed with a minimal literal worker (Playwright issue #42775).
 """
-import argparse, hashlib, json, re, threading, time, traceback, socket, errno
+import argparse, hashlib, json, re, threading, time, traceback, socket, errno, subprocess
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -12,10 +12,14 @@ from playwright.sync_api import sync_playwright, expect
 
 p=argparse.ArgumentParser();p.add_argument('--candidate',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--engine',choices=['chromium','webkit'],default='chromium');p.add_argument('--executable');a=p.parse_args()
 root=a.candidate.resolve();out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
-source=(root/'sw.js').read_text();release=re.search(r'const RELEASE="([^"]+)"',source).group(1);assets=json.loads(re.search(r'const ASSETS=(\[[^\n]*\]);',source).group(1));assert len(assets)==263 and len(set(assets))==263
+worker_inventory = '''const vm=require('node:vm'),fs=require('node:fs');
+const ctx=vm.createContext({URL,self:{location:{href:'http://localhost/sub/sw.js'}, addEventListener(){}}});
+vm.runInContext(fs.readFileSync(process.argv[1],'utf8'),ctx,{timeout:5000});
+console.log(vm.runInContext('JSON.stringify({release: RELEASE, aliases: [...new Set(ASSETS)], total: cacheKeys.length})',ctx));'''
+inventory=json.loads(subprocess.check_output(['node','-e',worker_inventory,str(root/'sw.js')],text=True))
+release,assets,total=inventory['release'],inventory['aliases'],inventory['total']
 expected={x:hashlib.sha256((root/(urlsplit(x).path.removeprefix('./') or 'index.html')).read_bytes()).hexdigest() for x in assets}
-# Derive canonical file count from the actual paths; no assumptions about alias syntax.
-assert len({urlsplit(x).path.removeprefix('./') or 'index.html' for x in assets})==181
+assert total==len({urlsplit(x).path.removeprefix('./') or 'index.html' for x in assets}) and './index.html' in assets
 logs=[];lock=threading.Lock();prefix='/'
 class Handler(BaseHTTPRequestHandler):
  def do_GET(self):
@@ -77,12 +81,12 @@ def verify(base,browser,report,server,thread):
  ctx.route(re.compile(r'^https?://(?!'+re.escape(urlsplit(base).netloc)+r'(?:/|$))'),block_external);ctx.on('request',lambda r: external.append({'url':r.url,'type':r.resource_type}) if r.url.startswith(('http://','https://')) and urlsplit(r.url).netloc!=urlsplit(base).netloc else None);page.on('pageerror',lambda e:errors.append(str(e)))
  try:
   def first():
-   go('#/home');visible('.onboard-dialog');page.locator('[data-onboard-language="ja"]').click();page.locator('[data-onboard-next]').click();expect(page.locator('[data-onboard-next]')).to_be_disabled();page.locator('[data-onboard-terms]').check();expect(page.locator('[data-onboard-next]')).to_be_disabled();page.locator('[data-onboard-privacy]').check();page.locator('[data-onboard-next]').click();page.locator('[data-onboard-next]').click();visible('[data-onboard-skip-profile]');page.locator('[data-onboard-skip-profile]').click();expect(page.locator('.onboard-dialog')).to_have_count(0);visible('.home-head');snap('home')
+   go('#/home');visible('.onboard-dialog');page.locator('[data-onboard-language="ja"]').click();page.locator('[data-onboard-next]').click();expect(page.locator('[data-onboard-next]')).to_be_disabled();page.locator('[data-onboard-terms]').check();expect(page.locator('[data-onboard-next]')).to_be_disabled();page.locator('[data-onboard-privacy]').check();page.locator('[data-onboard-next]').click();page.locator('[data-onboard-next]').click();page.locator('[data-onboard-next]').click();visible('[data-onboard-skip-profile]');page.locator('[data-onboard-skip-profile]').click();expect(page.locator('.onboard-dialog')).to_have_count(0);visible('.home-head');snap('home')
   check('B01_actual_onboarding_and_consent',first)
   def install():
    page.wait_for_function('navigator.serviceWorker.controller?.state === "activated"',timeout=60000)
    info=page.evaluate('''async()=>{const r=await navigator.serviceWorker.getRegistration('./');const release=await new Promise((ok,fail)=>{const c=new MessageChannel();const timer=setTimeout(()=>fail(Error('release timeout')),5000);c.port1.onmessage=e=>{clearTimeout(timer);ok(e.data.release);c.port1.close()};navigator.serviceWorker.controller.postMessage({type:'RUNNING_APP_GET_RELEASE'},[c.port2])});const keys=await caches.keys();const inventory=[];for(const k of keys){inventory.push({key:k,urls:(await (await caches.open(k)).keys()).map(r=>r.url)})}return{scope:r.scope,release,secure:isSecureContext,inventory}}''')
-   report['installation']=info;assert_eq(info['scope'],base);assert_eq(info['release'],release);assert info['secure'];matching=[x for x in info['inventory'] if x['key'].endswith('-'+release)];assert_eq(len(matching),1);assert_eq(len(matching[0]['urls']),181)
+   report['installation']=info;assert_eq(info['scope'],base);assert_eq(info['release'],release);assert info['secure'];matching=[x for x in info['inventory'] if x['key'].endswith('-'+release)];assert_eq(len(matching),1);assert_eq(len(matching[0]['urls']),total)
   check('B14_production_install_cache_ready',install)
   # Stop the actual listening socket; no response can come from the origin.
   # WebKit's offline emulation may reject before service-worker dispatch.
@@ -113,7 +117,7 @@ def verify(base,browser,report,server,thread):
   def hashes():
    rows=page.evaluate('''async assets=>{const rows=[];for(const rel of assets){try{const response=await fetch(new URL(rel,location.href));const bytes=await response.arrayBuffer();const h=await crypto.subtle.digest('SHA-256',bytes);rows.push({rel,status:response.status,bytes:bytes.byteLength,sha256:[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')})}catch(e){rows.push({rel,error:String(e)})}}return rows}''',assets)
    report['offline_hashes']=rows;assert_eq(len(rows),len(assets));assert all(x.get('status')==200 and x.get('sha256')==expected[x['rel']] for x in rows),[x for x in rows if x.get('sha256')!=expected[x['rel']]][:5];assert_origin_closed(base)
-  check('B14_offline_all_263_aliases_exact_bytes',hashes)
+  check('B14_offline_all_registered_aliases_exact_bytes',hashes)
   def record(mins,memo,via_lesson=False):
    go('#/record');visible('[data-draft="distance"]');page.locator('[data-draft="date"]').fill('2026-12-01');page.locator('[data-draft="distance"]').fill('5');page.locator('[data-draft="minutes"]').fill(mins);page.locator('[data-manual-gait="RUNNING"]').click()
    if via_lesson:

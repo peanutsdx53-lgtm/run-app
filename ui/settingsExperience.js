@@ -1,4 +1,5 @@
 import {renderDataBackup,renderDataDelete,makeDataUi} from "./dataManagementUi.js?v=20261202.2";
+import {validDisplayPreferences,normalizeDisplayPreferences} from './dataManagement.js';
 // Local-only opt-in display preferences. Legal consent is handled separately.
 export const PROFILE_KEY='running-app-v2-user-profile-v1';
 export const DISPLAY_KEY='running-app-v2-display-preferences-v1';
@@ -12,8 +13,7 @@ const validProfile=x=>plain(x)&&Object.keys(x).every(k=>['nickname','purpose','h
  typeof x.nickname==='string'&&x.nickname.length<=40&&purposeOptions.some(([v])=>v===x.purpose)&&
  [x.heightCm,x.weightKg].every((v,i)=>v===null||typeof v==='number'&&Number.isFinite(v)&&v>=(i===0?80:15)&&v<=(i===0?250:400))&&
  ageOptions.some(([v])=>v===x.ageBand);
-const validDisplay=x=>plain(x)&&Object.keys(x).every(k=>['textSize','motion','language'].includes(k))&&
- ['standard','large'].includes(x.textSize)&&['system','reduce'].includes(x.motion)&&(x.language===undefined||['ja','en'].includes(x.language));
+const validDisplay=validDisplayPreferences;
 // Best-effort compare-and-save. localStorage does not offer atomic cross-tab CAS.
 const saveVerified=(storage,key,data,valid,expectedRaw)=>{
  try{
@@ -50,13 +50,40 @@ export function saveProfile(storage,raw,expectedRaw=undefined){
  const result=saveVerified(storage,PROFILE_KEY,profile,validProfile,expectedRaw);
  return result.ok?{...result,value:profile}:result;
 }
-export function loadDisplay(storage){const stored=parse(storage,DISPLAY_KEY),s=stored&&validDisplay(stored)?stored:{};return {textSize:s.textSize==='large'?'large':'standard',motion:s.motion==='reduce'?'reduce':'system',language:s.language==='en'?'en':'ja',theme:'dark'};}
-export function saveDisplay(storage,settings,expectedRaw=undefined){
- const data={textSize:settings.textSize==='large'?'large':'standard',motion:settings.motion==='reduce'?'reduce':'system',language:settings.language==='en'?'en':'ja'};
- const result=saveVerified(storage,DISPLAY_KEY,data,validDisplay,expectedRaw);
- return result.ok?{...result,value:{...data,theme:'dark'}}:result;
+// Pair the visible values with exactly the raw snapshot they came from. A failed
+// read is not equivalent to an empty store and may not authorize a later write.
+export function readDisplaySnapshot(storage){
+ let raw;try{if(!storage||typeof storage.getItem!=='function')throw Error('unavailable');raw=storage.getItem(DISPLAY_KEY);}
+ catch{return {raw:undefined,value:normalizeDisplayPreferences()};}
+ let stored;try{stored=JSON.parse(raw??'null')}catch{stored=null}
+ return {raw,value:normalizeDisplayPreferences(validDisplay(stored)?stored:{})};
 }
-export function applyDisplay(settings,root){if(!root)return;root.classList.toggle('rl-text-large',settings.textSize==='large');root.classList.toggle('rl-reduce-motion',settings.motion==='reduce');root.lang=settings.language==='en'?'en':'ja';}
+export function loadDisplay(storage){return readDisplaySnapshot(storage).value;}
+export function saveDisplay(storage,settings,expectedRaw=undefined){
+ const snapshot=readDisplaySnapshot(storage);
+ if(snapshot.raw===undefined)return {ok:false,message:'保存領域に書き込めませんでした。以前の内容を再確認してください。'};
+ if(expectedRaw!==undefined&&expectedRaw!==snapshot.raw)return {ok:false,message:'別の画面で設定が変更されています。再読込してから保存してください。'};
+ // Legacy callers that omit theme cannot accidentally reset a stored light choice.
+ const requested={...settings,theme:settings.theme===undefined?snapshot.value.theme:settings.theme};
+ if(!validDisplay(requested))return {ok:false,message:'表示設定の値が正しくありません。'};
+ const data=normalizeDisplayPreferences(requested);
+ const result=saveVerified(storage,DISPLAY_KEY,data,validDisplay,snapshot.raw);
+ return result.ok?{...result,value:data}:result;
+}
+const preferenceValues=Object.freeze({textSize:['standard','large'],motion:['system','reduce'],language:['ja','en'],theme:['dark','light']});
+export function changeDisplayPreference(storage,current,expectedRaw,key,value){
+ if(expectedRaw===undefined)return {ok:false,message:'保存領域に書き込めませんでした。以前の内容を再確認してください。'};
+ if(!Object.hasOwn(preferenceValues,key)||!preferenceValues[key].includes(value))return {ok:false,message:'表示設定の値が正しくありません。'};
+ return saveDisplay(storage,{...current,[key]:value},expectedRaw);
+}
+export function applyDisplay(settings,root){
+ if(!root)return;
+ root.classList.toggle('rl-text-large',settings.textSize==='large');root.classList.toggle('rl-reduce-motion',settings.motion==='reduce');root.lang=settings.language==='en'?'en':'ja';
+ const theme=settings.theme==='light'?'light':'dark';
+ root.setAttribute('data-app-theme',theme);
+ const meta=root.ownerDocument?.querySelector('meta[name="theme-color"]');
+ if(meta)meta.content=theme==='light'?'#f7f8f4':'#061725';
+}
 const choice=(options,selected)=>options.map(([value,label])=>`<option value="${escape(value)}" ${selected===value?'selected':''}>${escape(label)}</option>`).join('');
 const item=(symbol,title,desc,body,{hint='',open=false}={})=>`<details class="s2-item" ${open?'open':''}><summary><span class="s2-item-icon" aria-hidden="true">${symbol}</span><span class="s2-item-copy"><strong>${title}</strong><small>${desc}</small></span>${hint?`<em class="s2-indicator">${hint}</em>`:''}<span class="s2-chevron" aria-hidden="true">⌄</span></summary><div class="s2-item-content">${body}</div></details>`;
 const group=(icon,title,children)=>{const tones={'表示と言語':'aqua','利用者情報':'mint','記録と測定':'blue','データとプライバシー':'violet','アプリとヘルプ':'slate'};return `<section class="s2-panel" data-settings-tone="${tones[title]||'aqua'}"><header class="s2-panel-head"><span class="s2-panel-icon" aria-hidden="true">${icon}</span><h2>${title}</h2></header><div class="s2-rows">${children.join('')}</div></section>`;};
@@ -79,7 +106,7 @@ export function renderSettings({profile,display,notice='',dataUi}){
    item('文','文字サイズ','読みやすい大きさに調整',textOptions,{hint:'変更可能'}),
    item('◌','画面の動き','端末の設定を尊重',motionOptions,{hint:'変更可能'}),
    item('あ','表示言語','日本語・English',languageOptions,{hint:d.language==='en'?'English':'日本語'}),
-   item('☾','外観','ダークモードを標準で使用',`<div class="s2-theme-preview"><span class="s2-theme-mini s2-dark-mini">☾ <b>ダーク</b> <small>使用中</small></span><span class="s2-theme-mini s2-light-mini">☀ <b>ライト</b> <small>対応予定</small></span></div><p>ライトモードは人体図・グラフまで対応した後に公開します。</p>`,{hint:'ダーク'})
+   item('☾','外観','ダーク・ライトを切り替える',`<div class="s2-choice-row" role="group" aria-label="外観"><button type="button" data-settings-theme="dark" aria-pressed="${d.theme!=='light'}"><span aria-hidden="true">☾ </span>ダーク<span data-settings-theme-check aria-hidden="true" ${d.theme==='light'?'hidden':''}> ✓</span></button><button type="button" data-settings-theme="light" aria-pressed="${d.theme==='light'}"><span aria-hidden="true">☀ </span>ライト<span data-settings-theme-check aria-hidden="true" ${d.theme!=='light'?'hidden':''}> ✓</span></button></div>`,{hint:d.theme==='light'?'ライト':'ダーク'})
   ]),
   group('♧','利用者情報',[
    item('♙','プロフィール','身長・体重・走る目的など',profileForm,{hint:'任意'})
@@ -98,5 +125,5 @@ export function renderSettings({profile,display,notice='',dataUi}){
    item('ⓘ','このアプリについて','アプリの現在の状態',`<p>手入力した走行やGPSで測定した記録を端末に保存できます。身体部位別の参考値は医学的な診断や傷害の予測を示すものではありません。</p>`,{hint:'アプリ情報'})
   ])
  ];
- return `<div class="s2-page" data-settings-v2><header class="s2-heading"><div class="s2-heading-main"><h1>設定</h1></div><details class="rl-screen-help"><summary aria-label="設定画面の使い方">？</summary><p>表示・利用者情報・記録・バックアップとプライバシーを管理します。保存と削除の操作はそれぞれの項目で確認できます。</p></details></header>${notice?`<p class="s2-notice" role="status">${escape(notice)}</p>`:''}<div class="s2-grid"><div class="s2-column">${groups.slice(0,3).join('')}</div><div class="s2-column">${groups.slice(3).join('')}</div></div><p class="s2-footer">${d.language==='en'?'English':'日本語版'} · 設定はこの端末に保存されます</p></div>`;
+ return `<div class="s2-page" data-settings-v2><header class="s2-heading"><div class="s2-heading-main"><h1>設定</h1></div><details class="rl-screen-help"><summary aria-label="設定画面の使い方">？</summary><p>表示・利用者情報・記録・バックアップとプライバシーを管理します。保存と削除の操作はそれぞれの項目で確認できます。 体重は任意登録です。GPSの推定消費カロリーに使う体重は25〜180kg、参照する成人MET資料の対象年齢は19〜59歳です。対象外の年齢・条件では参考としての適用が限られます。GPS測定自体に年齢・体重の制限はありません。</p></details></header>${notice?`<p class="s2-notice" role="status">${escape(notice)}</p>`:''}<div class="s2-grid"><div class="s2-column">${groups.slice(0,3).join('')}</div><div class="s2-column">${groups.slice(3).join('')}</div></div><p class="s2-footer">${d.language==='en'?'English':'日本語版'} · 設定はこの端末に保存されます</p></div>`;
 }

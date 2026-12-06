@@ -114,11 +114,13 @@
 .gait-v4 .g4-choice{
  align-items:stretch;
 }
-@media(max-width:430px){
+@media (max-width:800px), print{@media(max-width:430px){
  html[lang="en"] .gait-v4 .g4-choice{
   grid-template-columns:repeat(2,minmax(0,1fr));
  }
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){html[lang="en"] .gait-v4 .g4-choice{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+ }}}
 .record-v3.rv-course .rv-surface-pick button{
  white-space:normal;
  min-height:48px;
@@ -181,7 +183,7 @@
 }
 
 /* History backup actions must not grow to 150px-tall blank tiles on phones. */
-@media(max-width:540px){
+@media (max-width:800px), print{@media(max-width:540px){
  .gps-history-tools-content .gps-history-backup-actions{
   display:flex!important;
   flex-direction:column!important;
@@ -200,7 +202,22 @@
   box-sizing:border-box;
   justify-content:center;
  }
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-history-tools-content .gps-history-backup-actions{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  align-content:flex-start!important;
+  gap:8px;
+ }.gps-history-tools-content .gps-history-backup-actions>button,.gps-history-tools-content .gps-history-backup-actions>label{
+  flex:0 0 auto!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:46px!important;
+  max-height:75px!important;
+  padding:11px 12px!important;
+  box-sizing:border-box;
+  justify-content:center;
+ }}}
 
 /* Selection of a surface *kind* also has bright fill/dark ink, not just the
    separate active percentage editor. Applied to both English and Japanese. */
@@ -220,11 +237,10 @@
  color:#b7dce5!important;
 }
 
-/* Both three-choice activity groups share a single
-   two-column rhythm. Unknown is deliberately last and spans the bottom row
-   at all widths; values/ids/validation do not change. */
+/* Equal choices share one row when it fits; narrow screens use a complete
+   vertical list. Values, IDs and validation are unchanged. */
 .gait-v4 .g4-choice{
- grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
  gap:9px;
  align-items:stretch;
 }
@@ -233,7 +249,7 @@
  min-height:58px;
  width:100%;
  font-family:inherit;
- font-size:clamp(12px,2.7vw,14px);
+ font-size:clamp(12px,calc(2.7 * var(--content-unit, 1vw)),14px);
  font-weight:800;
  line-height:1.35;
  text-align:center;
@@ -241,9 +257,11 @@
  overflow-wrap:normal;
  word-break:normal;
 }
-.gait-v4 .g4-choice button:last-child{
- grid-column:1/-1;
+.gait-v4 .g4-choice button:last-child{grid-column:auto}
+@media screen and (max-width:355px){
+ .gait-v4 .g4-choice{grid-template-columns:minmax(0,1fr)!important}
 }
+.gait-v4 .g4-choice button{text-wrap:balance;overflow-wrap:break-word}
 
 /* Body & Equipment: same system typeface and control-weight hierarchy used by
    Record. Prior differences were mostly button-specific font weights/sizes,
@@ -253,8 +271,8 @@
  .cx-selected-chip,.cx-selected-more,.cx-context-action,
  .cx-apply,.cx-transfer button){font-weight:800}
 .cx-page :is(.cx-clear,.cx-picker-trigger){font-weight:750}
-.cx-page .cx-tab{font-size:clamp(12px,2.7vw,14px);line-height:1.4}
-.cx-page .cx-apply{font-size:clamp(13px,2.8vw,15px)}
+.cx-page .cx-tab{font-size:clamp(12px,calc(2.7 * var(--content-unit, 1vw)),14px);line-height:1.4}
+.cx-page .cx-apply{font-size:clamp(13px,calc(2.8 * var(--content-unit, 1vw)),15px)}
 .cx-page .cx-picker-option{line-height:1.4}
 .cx-page :is(.cx-tab,.cx-picker-option,.cx-context-action,.cx-apply):focus-visible{
  outline:3px solid var(--rl-button-focus);

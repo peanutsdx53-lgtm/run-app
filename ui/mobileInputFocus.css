@@ -2,7 +2,7 @@
    Keep the viewport scalable for accessibility: never set maximum-scale or user-scalable=no.
    Scope to phone-size layouts while retaining native date/time and keyboard handling.
    Range, radio, checkbox and hidden controls intentionally remain untouched. */
-@media (max-width: 800px) {
+@media (max-width:800px), print{@media (max-width: 800px) {
   input:is(
     :not([type]),
     [type="text"],
@@ -26,6 +26,24 @@
 
   /* Primary distance and time metrics are already larger; do not shrink them. */
   .record-v3 .rv-unit-input input {
-    font-size: clamp(1.35rem, 3vw, 1.85rem) !important;
+    font-size: clamp(1.35rem, calc(3 * var(--content-unit, 1vw)), 1.85rem) !important;
   }
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){input:is(
+    :not([type]),
+    [type="text"],
+    [type="search"],
+    [type="number"],
+    [type="email"],
+    [type="tel"],
+    [type="url"],
+    [type="password"],
+    [type="date"],
+    [type="time"],
+    [type="datetime-local"],
+    [type="month"],
+    [type="week"]
+  ),textarea,select,[contenteditable="true"]{
+    font-size: 16px !important;
+  }.record-v3 .rv-unit-input input{
+    font-size: clamp(1.35rem, calc(3 * var(--content-unit, 1vw)), 1.85rem) !important;
+  }}}

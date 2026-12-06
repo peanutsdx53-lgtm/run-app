@@ -1,0 +1,37 @@
+const PURPOSES=['unset','habit','health','weight','endurance'];
+const TYPES=['unset','run','walk','rest'];
+export const PLANNED_EFFORTS=Object.freeze({
+ unset:Object.freeze({ja:'未設定',en:'Unset',hintJa:'強度を決めずに予定を保存できます。',hintEn:'You can save a plan without choosing effort.'}),
+ talk_easy:Object.freeze({ja:'軽め：会話に余裕',en:'Easy: comfortable conversation',hintJa:'呼吸に余裕を持って動くつもり。会話の目安だけで低強度と確定することはできません。',hintEn:'Aim to move with breathing room. Conversation alone does not establish light intensity.'}),
+ talk_moderate:Object.freeze({ja:'中程度：話せるが歌うのは難しい',en:'Moderate: talk, but not sing',hintJa:'話せるけれど歌い続けるのは難しい程度を想定します。',hintEn:'Aim for effort at which talking is possible but singing is difficult.'}),
+ talk_vigorous:Object.freeze({ja:'強め：数語で息継ぎ',en:'Vigorous: a breath after a few words',hintJa:'数語話すと息継ぎが必要な程度を想定します。初心者に強い運動を勧める選択肢ではありません。',hintEn:'Anticipate needing a breath after a few words. This is not a recommendation for beginners to exercise vigorously.'}),
+ easy:Object.freeze({ja:'旧設定：楽なつもり',en:'Earlier setting: easy',hintJa:'以前の主観的な設定です。新しい区分への換算はしません。',hintEn:'Earlier subjective setting; not converted to the new scale.'}),
+ hard:Object.freeze({ja:'旧設定：きつめのつもり',en:'Earlier setting: hard',hintJa:'以前の主観的な設定です。新しい区分への換算はしません。',hintEn:'Earlier subjective setting; not converted to the new scale.'})
+});
+const EFFORTS=Object.keys(PLANNED_EFFORTS);
+export const effortLabel=(value,language='ja')=>PLANNED_EFFORTS[Object.hasOwn(PLANNED_EFFORTS,value)?value:'unset'][language==='en'?'en':'ja'];
+export const effortHint=(value,language='ja')=>PLANNED_EFFORTS[Object.hasOwn(PLANNED_EFFORTS,value)?value:'unset'][language==='en'?'hintEn':'hintJa'];
+export const selectableEfforts=current=>['unset','talk_easy','talk_moderate','talk_vigorous',...(['easy','hard'].includes(current)?[current]:[])];
+const KEY='running-app-v2-practice-weeks-v1';
+const clone=x=>JSON.parse(JSON.stringify(x));
+const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T12:00:00Z'))&&new Date(s+'T12:00:00Z').toISOString().slice(0,10)===s;
+function addDays(s,n){if(!validDate(s)||!Number.isInteger(n))throw Error('date');const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function monday(s){if(!validDate(s))throw Error('date');return addDays(s,-((new Date(s+'T12:00:00Z').getUTCDay()+6)%7))}
+const blankDay=(type='unset')=>({type,runKm:null,runMin:null,walkKm:null,walkMin:null,effort:'unset',terrain:'unset'});
+const newWeek=start=>({start:monday(start),purpose:'unset',days:Array.from({length:7},()=>blankDay())});
+const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).sort().join('|')===keys.sort().join('|');
+const num=(v,max)=>v===null||(typeof v==='number'&&Number.isFinite(v)&&v>0&&v<=max&&Math.round(v*100)===v*100||typeof v==='number'&&Number.isFinite(v)&&v>0&&v<=max&&Math.abs(Math.round(v*100)-v*100)<1e-8);
+const hasRun=d=>d.type==='run',hasWalk=d=>d.type==='walk';
+function validDay(d){return exact(d,['type','runKm','runMin','walkKm','walkMin','effort','terrain'])&&TYPES.includes(d.type)&&EFFORTS.includes(d.effort)&&['unset','flat','other'].includes(d.terrain)&&num(d.runKm,300)&&num(d.walkKm,300)&&num(d.runMin,1440)&&num(d.walkMin,1440)&&(hasRun(d)||d.runKm===null&&d.runMin===null&&d.effort==='unset'&&d.terrain==='unset')&&(hasWalk(d)||d.walkKm===null&&d.walkMin===null)&&((d.runMin??0)+(d.walkMin??0)<=1440);}
+function validWeek(w){return exact(w,['start','purpose','days'])&&validDate(w.start)&&monday(w.start)===w.start&&PURPOSES.includes(w.purpose)&&Array.isArray(w.days)&&w.days.length===7&&w.days.every(validDay)}
+function changeType(d,type){if(!TYPES.includes(type)||!validDay(d))throw Error('day');if(d.type===type)return clone(d);const out=blankDay(type);if(hasRun(d)&&hasRun(out))for(const k of ['runKm','runMin','effort','terrain'])out[k]=d[k];if(hasWalk(d)&&hasWalk(out))for(const k of ['walkKm','walkMin'])out[k]=d[k];return out;}
+const amount=(ds,filter,key)=>{const a=ds.filter(filter),v=a.map(d=>d[key]).filter(x=>x!==null);return {sum:v.length?Math.round(v.reduce((a,b)=>a+b,0)*100)/100:null,known:v.length,total:a.length}};
+const longest=(ds,pred)=>ds.reduce((a,d)=>{const n=pred(d)?a[0]+1:0;return[n,Math.max(n,a[1])]},[0,0])[1];
+function summarize(w,prev=null,next=null){if(!validWeek(w))throw Error('week');const p=validWeek(prev)&&addDays(prev.start,7)===w.start?prev:null,n=validWeek(next)&&addDays(w.start,7)===next.start?next:null;const ds=w.days;const combined=[...(p?.days??[]),...ds,...(n?.days??[])];const offset=p?7:0;let touching=0,streak=0,touches=false;for(let i=0;i<=combined.length;i++){if(i<combined.length&&hasRun(combined[i])){streak++;touches||=i>=offset&&i<offset+7;}else{if(touches)touching=Math.max(touching,streak);streak=0;touches=false;}}return {runDays:ds.filter(hasRun).length,walkDays:ds.filter(hasWalk).length,restDays:ds.filter(d=>d.type==='rest').length,unsetDays:ds.filter(d=>d.type==='unset').length,runKm:amount(ds,hasRun,'runKm'),runMin:amount(ds,hasRun,'runMin'),walkKm:amount(ds,hasWalk,'walkKm'),walkMin:amount(ds,hasWalk,'walkMin'),longest:longest(ds,hasRun),knownAcross:touching,adjacentKnown:!!p&&!!n&&!combined.some(d=>d.type==='unset'),hardConsecutive:longest(ds,d=>hasRun(d)&&d.effort==='hard'),vigorousConsecutive:longest(ds,d=>hasRun(d)&&d.effort==='talk_vigorous'),effortMissing:ds.filter(d=>hasRun(d)&&d.effort==='unset').length};}
+function energyForDay(d,ctx,estimator){if(!validDay(d)||d.type!=='run'||d.terrain!=='flat'||ctx?.optIn!==true||ctx?.adult19to59!==true||typeof ctx.mass!=='number'||!Number.isFinite(ctx.mass)||d.runKm===null||d.runMin===null)return {ok:false,reason:'not-eligible'};return estimator({bodyMassKg:ctx.mass,distanceKm:d.runKm,durationMs:d.runMin*60000});}
+function energyWeek(w,ctx,estimator){if(!validWeek(w))throw Error('week');const eligible=w.days.filter(hasRun),r=eligible.map(d=>energyForDay(d,ctx,estimator)).filter(x=>x.ok);return {known:r.length,total:eligible.length,sum:r.length?Math.round(r.reduce((a,x)=>a+x.estimatedKcal,0)*10)/10:null};}
+const fail=reason=>({ok:false,reason});
+function readStore(storage){try{const raw=storage.getItem(KEY);if(raw===null)return {ok:true,raw:null,revision:0,weeks:[]};if(typeof raw!=='string'||raw.length>500000)return fail('invalid');const s=JSON.parse(raw);if(!exact(s,['version','revision','weeks'])||s.version!==1||!Number.isSafeInteger(s.revision)||s.revision<1||!Array.isArray(s.weeks)||s.weeks.length>104||!s.weeks.every(validWeek)||new Set(s.weeks.map(x=>x.start)).size!==s.weeks.length)return fail('invalid');return {...s,ok:true,raw};}catch{return fail('read-failed')}}
+function writeWeek(storage,expectedRaw,w,remove=false){if(!validWeek(w))return fail('invalid-week');const old=readStore(storage);if(!old.ok)return old;if(old.raw!==expectedRaw)return fail('conflict');const weeks=old.weeks.filter(x=>x.start!==w.start);if(!remove)weeks.push(clone(w));if(weeks.length>104||!Number.isSafeInteger(old.revision+1))return fail('limit');weeks.sort((a,b)=>a.start.localeCompare(b.start));const raw=JSON.stringify({version:1,revision:old.revision+1,weeks});try{if(storage.getItem(KEY)!==expectedRaw)return fail('conflict');storage.setItem(KEY,raw);if(storage.getItem(KEY)!==raw)return fail('unverified');return readStore(storage)}catch{return fail('write-failed')}}
+
+export {KEY as PRACTICE_KEY,readStore,writeWeek,validDay,validWeek,newWeek,blankDay,changeType,summarize,energyWeek,addDays,monday};

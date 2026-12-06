@@ -2,7 +2,7 @@ import {restoreResultSelection,regionKnowledge} from './knowledgeNavigation.js';
 import {activityDuration,averagePaceSeconds,paceClock,comparisonDifference,comparisonRecordDetails,comparisonRecordLabels} from './activityDisplay.js';
 import {BODY_REGION_VIEWS} from '../assets/bodyRegionVisuals.js';
 import {bodyReferenceRow,bodyReferenceEngineId,bodyReferenceColor,bodyReferenceScale,BODY_REFERENCE_GRADIENT,renderBodyReferenceLabels,referenceReliefDefs,referenceReliefOverlays,bodyReferenceSilhouetteClipDef} from './bodyReferencePresentation.js';
-import {RESULT_STYLES,RESULT_GAIT_STYLES,RESULT_VISUAL_STYLES,RESULT_BODY_LAYOUT_STYLES,RESULT_ANATOMY_RELIEF_STYLES,RESULT_GPS_GATE_STYLES,RESULT_REFLECTION_STYLES,RESULT_ROF_LAYOUT_STYLES,RESULT_QUESTION_STYLES,RESULT_CONTROL_LAYOUT_STYLES,RESULT_HEADER_AND_PROVENANCE_STYLES} from './resultInlineStyles.js?v=20261203.4';
+import {RESULT_STYLES,RESULT_GAIT_STYLES,RESULT_VISUAL_STYLES,RESULT_BODY_LAYOUT_STYLES,RESULT_ANATOMY_RELIEF_STYLES,RESULT_GPS_GATE_STYLES,RESULT_REFLECTION_STYLES,RESULT_ROF_LAYOUT_STYLES,RESULT_QUESTION_STYLES,RESULT_CONTROL_LAYOUT_STYLES,RESULT_HEADER_AND_PROVENANCE_STYLES,RESULT_LIGHT_STYLES} from './resultInlineStyles.js?v=20261205.layout1';
 import {REGIONS} from './bodyContextExperience.js';
 import {comparableRunChoices,compareSavedRuns,gaitOf} from './runReflection.js';
 import {compareBodyReferenceRows} from './regionReferenceComparison.js';
@@ -43,6 +43,8 @@ const PRIVATE_PRINT_STYLES=`
   .rv4-fatigue-method{display:none!important}
  .rv4-app[data-print-rof="true"] .rv4-fatigue{display:block!important}
  .rv4-export-privacy{display:none!important}
+ .rv4-mobile-tabs,.rv4-figure-actions,.rv4-knowledge-links,.rv4-view-tabs,.rv4-region-selection{display:none!important}
+ .rv4-fatigue{break-inside:avoid;page-break-inside:avoid}
 }
 .rv4-export-privacy{display:grid;gap:9px;padding:10px;max-width:320px;font-size:12px;line-height:1.5}
 .rv4-export-privacy label{display:flex;align-items:flex-start;gap:8px;color:#d5f1f5;cursor:pointer;white-space:normal}
@@ -52,7 +54,7 @@ const PRIVATE_PRINT_STYLES=`
 .rv4-posthoc-summary{margin:12px 0;padding:14px 16px;border:1px solid #357e90;border-radius:12px;background:#0b3041;color:#e1fcfd;line-height:1.65;overflow-wrap:anywhere}.rv4-posthoc-summary:empty{display:none}.rv4-posthoc-row{padding:8px 0}.rv4-posthoc-row span{display:block}
 
 `;
-const RESULT_ACTIONS_V2_STYLES="\n/* Result layout redesign: facts first, one secondary More menu in Japanese and English. */\n.rv4-header{align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:10px}\n.rv4-header-left{flex:1 1 auto;min-width:0}\n.rv4-actions{flex:0 0 auto;min-width:0}\n.rv4-export-menu{position:relative;min-width:0}\n.rv4-export-menu>summary{min-width:94px;min-height:44px;white-space:normal;gap:8px}\n.rv4-export-options{position:absolute;right:0;left:auto;top:calc(100% + 6px);width:min(330px,calc(100vw - 28px));max-height:min(72vh,580px);overflow-y:auto;overscroll-behavior:contain;z-index:50;padding:12px;gap:9px}\n.rv4-export-options .rv4-posthoc-entry{display:block;width:100%;min-width:0;min-height:44px;padding:12px 13px;border:1px solid #56a4ae;border-radius:10px;color:#efffff;background:#124456;font-size:14px;font-weight:720;text-decoration:none;line-height:1.45;overflow-wrap:anywhere}\n.rv4-export-options .rv4-posthoc-entry:focus-visible{outline:2px solid #a8fff0;outline-offset:2px}\n.rv4-export-options .rv4-export-heading{padding:8px 0 2px;margin:0;font-size:12px;color:#aed4dc;border-top:1px solid #2e6678}\n.rv4-export-options button{white-space:normal;min-height:44px;font-size:13px;text-align:left}\n.rv4-export-privacy{padding:8px 4px 4px;max-width:100%}\n.rv4-hero{margin-top:3px}\n.rv4-notice{background:transparent;border:0;border-bottom:1px solid #2d6073;border-radius:0;box-shadow:none;margin:9px 0 3px;padding:8px 3px;color:#b4d2db;font-size:12px;line-height:1.5}\n.rv4-notice strong{font-size:12px;color:#95e6dd}\n.rv4-method-disclosure{margin:12px 2px 0;border-top:1px solid #2b6376;padding-top:8px}\n.rv4-method-disclosure>summary{font-size:13px;min-height:44px}\n.rv4-method-disclosure p{font-size:13px;line-height:1.7;overflow-wrap:anywhere}\n@media(max-width:800px){.rv4-header{flex-wrap:nowrap}.rv4-actions{width:auto}.rv4-export-options{max-width:calc(100vw - 28px)}.rv4-hero{margin-top:2px}}\n@media(max-width:375px){.rv4-header-left{gap:6px}.rv4-header h1{font-size:24px}.rv4-export-menu>summary{min-width:82px;padding:8px 10px}}\n@media print{.rv4-export-menu,.rv4-export-options,.rv4-method-disclosure,.rv4-header-help{display:none!important}}\n";
+const RESULT_ACTIONS_V2_STYLES="\n/* Result layout redesign: facts first, one secondary More menu in Japanese and English. */\n.rv4-header{align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:10px}\n.rv4-header-left{flex:1 1 auto;min-width:0}\n.rv4-actions{flex:0 0 auto;min-width:0}\n.rv4-export-menu{position:relative;min-width:0}\n.rv4-export-menu>summary{min-width:94px;min-height:44px;white-space:normal;gap:8px}\n.rv4-export-options{position:absolute;right:0;left:auto;top:calc(100% + 6px);width:min(330px,calc(calc(100 * var(--content-unit, 1vw)) - 28px));max-height:min(72vh,580px);overflow-y:auto;overscroll-behavior:contain;z-index:50;padding:12px;gap:9px}\n.rv4-export-options .rv4-posthoc-entry{display:block;width:100%;min-width:0;min-height:44px;padding:12px 13px;border:1px solid #56a4ae;border-radius:10px;color:#efffff;background:#124456;font-size:14px;font-weight:720;text-decoration:none;line-height:1.45;overflow-wrap:anywhere}\n.rv4-export-options .rv4-posthoc-entry:focus-visible{outline:2px solid #a8fff0;outline-offset:2px}\n.rv4-export-options .rv4-export-heading{padding:8px 0 2px;margin:0;font-size:12px;color:#aed4dc;border-top:1px solid #2e6678}\n.rv4-export-options button{white-space:normal;min-height:44px;font-size:13px;text-align:left}\n.rv4-export-privacy{padding:8px 4px 4px;max-width:100%}\n.rv4-hero{margin-top:3px}\n.rv4-notice{background:transparent;border:0;border-bottom:1px solid #2d6073;border-radius:0;box-shadow:none;margin:9px 0 3px;padding:8px 3px;color:#b4d2db;font-size:12px;line-height:1.5}\n.rv4-notice strong{font-size:12px;color:#95e6dd}\n.rv4-method-disclosure{margin:12px 2px 0;border-top:1px solid #2b6376;padding-top:8px}\n.rv4-method-disclosure>summary{font-size:13px;min-height:44px}\n.rv4-method-disclosure p{font-size:13px;line-height:1.7;overflow-wrap:anywhere}\n@media (max-width:800px), print{@media(max-width:800px){.rv4-header{flex-wrap:nowrap}.rv4-actions{width:auto}.rv4-export-options{max-width:calc(calc(100 * var(--content-unit, 1vw)) - 28px)}.rv4-hero{margin-top:2px}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.rv4-header{flex-wrap:nowrap}.rv4-actions{width:auto}.rv4-export-options{max-width:calc(calc(100 * var(--content-unit, 1vw)) - 28px)}.rv4-hero{margin-top:2px}}}\n@media (max-width:800px), print{@media(max-width:375px){.rv4-header-left{gap:6px}.rv4-header h1{font-size:24px}.rv4-export-menu>summary{min-width:82px;padding:8px 10px}}}\n@media print{.rv4-export-menu,.rv4-export-options,.rv4-method-disclosure,.rv4-header-help{display:none!important}}\n";
 
 /** Only a validated, explicitly selected saved manual run may start a linked note. */
 export function resultReflectionEntry({saved=false,recordId=null,record=null}={}){
@@ -66,7 +68,7 @@ const RESULT_REFLECTION_ENTRY_STYLES=String.raw`
 .rv4-reflection-next p{font-size:12px;line-height:1.7;color:#bad9de;margin:0}
 .rv4-reflection-next>a{flex:0 1 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border:1px solid #73d4d4;border-radius:10px;background:#176676;color:#f3ffff;text-decoration:none;font-size:13px;font-weight:700;line-height:1.5}
 .rv4-reflection-next>a:focus-visible{outline:3px solid #a1f6e8;outline-offset:3px}
-@media(max-width:560px){.rv4-reflection-next{padding:14px}.rv4-reflection-next>a{width:100%}}
+@media (max-width:800px), print{@media(max-width:560px){.rv4-reflection-next{padding:14px}.rv4-reflection-next>a{width:100%}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.rv4-reflection-next{padding:14px}.rv4-reflection-next>a{width:100%}}}
 .rv4-reflection-memory{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;width:100%;padding-top:9px;border-top:1px solid #316574;font-size:12px;line-height:1.6;color:#d6ebee}
 .rv4-reflection-memory>a{min-height:44px;display:inline-flex;align-items:center;padding:8px 12px;border-radius:9px;border:1px solid #6fabb5;color:#e8fcff;text-decoration:none}
 .rv4-reflection-memory>a:focus-visible{outline:3px solid #a1f6e8;outline-offset:3px}
@@ -96,21 +98,25 @@ const RESULT_HELP_RIGHT_STYLES=String.raw`
 .rv4-header>.rv4-header-help>summary:focus-visible{outline:3px solid #a4f7ed;outline-offset:3px}
 .rv4-header>.rv4-header-help>p{
  box-sizing:border-box;position:absolute;left:auto;right:0;top:calc(100% + 8px);
- width:min(320px,calc(100vw - 32px));max-width:calc(100vw - 32px);
+ width:min(320px,calc(calc(100 * var(--content-unit, 1vw)) - 32px));max-width:calc(calc(100 * var(--content-unit, 1vw)) - 32px);
  padding:13px 15px;margin:0;border:1px solid #5399aa;border-radius:12px;
  background:#0b3447;color:#e9fbff;box-shadow:0 15px 32px #001522c4;
  font-size:13px;line-height:1.75;font-weight:450;letter-spacing:normal;
  text-align:left;overflow-wrap:anywhere;z-index:61
 }
-@media(max-width:380px){.rv4-header{gap:6px}.rv4-actions{min-width:0}}
+@media (max-width:800px), print{@media(max-width:380px){.rv4-header{gap:6px}.rv4-actions{min-width:0}}}
 @media print{.rv4-header-help{display:none!important}}
 
 /* Anchor the menu to the entire header rather than the center action button. */
-@media screen and (max-width:800px){
+@media (max-width:800px), print{@media screen and (max-width:800px){
  .rv4-header{position:relative}
  .rv4-actions,.rv4-export-menu{position:static}
  .rv4-export-options{left:auto;right:0;top:calc(100% + 6px);width:min(330px,100%);min-width:0;max-width:100%}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){
+ .rv4-header{position:relative}
+ .rv4-actions,.rv4-export-menu{position:static}
+ .rv4-export-options{left:auto;right:0;top:calc(100% + 6px);width:min(330px,100%);min-width:0;max-width:100%}
+}}
 `;
 
 // T01: legible interpretation-supporting copy that scales with root text size.
@@ -201,7 +207,7 @@ export function mountResult(host,inputDraft={},options={}){
   '.rv4-region-evidence','.rv4-fatigue-method','.rv4-rof-time-help','.rv4-rof-revisions','.rv4-rof-correction',
   '.rv4-region-compare-method','.rv4-comparison-caution',
   '.rv4-gps-compare-method','.rv4-question-continuation',
-  '.rv4-run-details','.rv4-method-disclosure'
+  '.rv4-run-details','.rv4-method-disclosure','[data-run-article]'
  ]);
  const draftSelectors=Object.freeze([
   '[data-rof-correct-phase]','[data-rof-correct-score]',
@@ -287,7 +293,7 @@ export function mountResult(host,inputDraft={},options={}){
   if(!fromSaved&&!fromGps)return '';
   const selected=current(),row=bodyReferenceRow(reference?.rows,selected.id);
   const evidence=describeRegionEvidence({row,bodyId:selected.id,activity:reference?.activity,
-   source:fromSaved?'saved-manual':'gps'});
+   source:fromSaved?'saved-manual':'gps',locale:document.documentElement.lang});
   const badge=evidence.kind==='unavailable'?'出典の確認が必要':evidence.status;
   const entry=evidence.kind==='unavailable'?'<p>'+clean(evidence.message)+'</p>':
    '<p><strong>参考値が表すもの：</strong>'+clean(evidence.metric)+'</p>'+
@@ -296,12 +302,13 @@ export function mountResult(host,inputDraft={},options={}){
    '<p>基準100：'+clean(evidence.reference)+'</p>'+
    (evidence.unit?'<p>原著の単位：'+clean(evidence.unit)+'</p>':'')+
    (evidence.sourceLocation?'<p>出典内の位置：'+clean(evidence.sourceLocation)+'</p>':'')+
-   (evidence.url?'<p><a href="'+clean(evidence.url)+'" target="_blank" rel="noopener noreferrer">原著の書誌・公開ページを見る ↗</a></p>':'')+
+   (evidence.url?'<p data-source-identifier>'+clean(evidence.url.replace(/^https?:\/\/doi\.org\//i,'DOI: '))+'</p>':'')+
    '<p>'+clean(evidence.note)+'</p>';
   return '<details class="rv4-details rv4-region-evidence" data-region-evidence="'+clean(selected.id)+'">'+
    '<summary><span class="rv4-icon">'+icon('memo')+'</span><span><strong>文献の根拠と条件</strong><small>'+clean(badge)+'</small></span><b>⌄</b></summary>'+
    '<div class="rv4-note">'+entry+'</div>'+((options.onKnowledge&&recordKey&&regionKnowledge(chosen)&&reference?.activity==='RUNNING')?'<div class="rv4-knowledge-links" data-inquiry-localized><button type="button" data-result-knowledge="measure"><span>'+(document.documentElement.lang==='en'?'Learn about the running research measure':'ランニング研究の測定量を学ぶ')+'</span><span aria-hidden="true">→</span></button></div>':'')+'</details>';
  };
+ const supplementalNote=()=>['WALK','JOGGING'].includes(reference?.activity)?'<p class="rv4-scale-note" data-wj-supplemental>'+clean(document.documentElement.lang==='en'?(fromGps?'Supplemental reference outside the thesis evaluation. Saved GPS summary values retain their calculation version.':'Supplemental reference outside the thesis evaluation. Values are calculated using the current model from recorded speed.'):(fromGps?'卒論評価範囲外の補助参考値です。GPS概要値は保存時の計算版を保持します。':'卒論評価範囲外の補助参考値です。記録速度から現行モデルで算出します。'))+'</p>':'';
  const body=()=>{if(!hasInput)return '<section class="rv4-card rv4-body rv4-empty-card" data-pane="body"><div class="rv4-card-heading"><span class="rv4-icon">'+icon('body')+'</span><div><h2>部位の文献参考値</h2></div></div><p class="rv4-empty-note">記録後に参考値を表示します。</p></section>';
    const r=current(),v=selectedView(),scale=bodyReferenceScale(r.value);
    const delta=r.value===null?'':(r.value>=100?'+':'')+format(r.value-100,1);
@@ -320,11 +327,11 @@ export function mountResult(host,inputDraft={},options={}){
       '<div class="rv4-scale-note" data-reference-scale-meaning>部位ごとに研究の基準を100とした参考値です。色は基準との差を示し、本人の負荷・危険度の測定値ではありません。</div>'+
       (scale?.clipped?'<div class="rv4-scale-note">色は60〜140で表示します。参考値は変更しません。</div>':'')+'</div>')
      +'<div class="rv4-figure-actions"><span>タップで部位を確認</span><button type="button" data-label-toggle aria-pressed="'+showBodyNumbers+'">'+(showBodyNumbers?'数値を隠す':'図に数値を表示')+'</button></div><div class="rv4-region-selection"><button type="button" class="rv4-picker" data-picker-toggle aria-expanded="'+picker+'"><span>部位を選ぶ</span><span aria-hidden="true">⌄</span></button></div>'
-    +(picker?'<div class="rv4-choices">'+v.paths.map(([id])=>{const n=data.find(x=>x.id===id);return '<button type="button" data-region="'+id+'" class="'+(id===chosen?'active':'')+'">'+clean(n?.name||id)+'</button>'}).join('')+'</div>':'')
+    +(picker?'<div class="rv4-choices">'+v.paths.map(([id])=>{const n=data.find(x=>x.id===id);return '<button type="button" data-region="'+id+'" aria-pressed="'+(id===chosen)+'" class="'+(id===chosen?'active':'')+'">'+clean(n?.name||id)+'</button>'}).join('')+'</div>':'')
     +(fromGps&&gps.detailSaved&&['RUNNING','JOGGING','WALK'].includes(gps.activity)?
        '<div class="rv4-gps-gate"><div><small>GPSコースと身体の変化</small><strong>フラッグ地点の参考値を振り返る</strong><span>コース上の地点・速度・人体図を連動表示します</span></div><a data-gps-dynamic-gate href="#/dynamic-result?record='+encodeURIComponent(gps.id)+'">動的結果を見る ›</a></div>':'')
 
-    +knowledgeLinks()+evidencePanel()+referenceHelp()+'</section>';
+    +supplementalNote()+knowledgeLinks()+evidencePanel()+referenceHelp()+'</section>';
   };
 
  const fatigueScaleRow=(phase,value)=>{
@@ -357,7 +364,7 @@ export function mountResult(host,inputDraft={},options={}){
   return '<section class="rv4-rof-audit"><h3>回答履歴</h3><details class="rv4-rof-time-help"><summary>日時の見方</summary><p>入力日時は端末に回答を入力した日時です。評価日時は本人が申告した日時です。運動との実際の前後関係は確認されていません。</p></details><div class="rv4-rof-time-grid">'+responseTimeCard('before',evidence('before'),before)+responseTimeCard('after',evidence('after'),after)+'</div><section class="rv4-rof-time-card rv4-rof-exercise"><h4>運動日時（本人申告）</h4><dl>'+timeField('開始',record.exerciseTiming?.startedAt)+timeField('終了',record.exerciseTiming?.endedAt)+'</dl></section><p class="rv4-rof-zone">端末のタイムゾーンで表示しています。</p><div class="rv4-rof-revision-count"><span>訂正履歴</span><strong>'+corrections.length+'</strong></div>'+
    (corrections.length?'<details class="rv4-rof-revisions"><summary>訂正履歴を開く</summary><p>訂正前の回答も保存されています。</p>'+corrections.map(x=>'<section class="rv4-rof-time-card"><h4>'+(x.phase==='before'?'運動前':'運動後')+'</h4><dl>'+timeField('訂正日時',x.changedAt)+'<div class="rv4-rof-time-field"><dt>訂正した値</dt><dd>'+scoreText(x.from)+' → '+scoreText(x.to)+'</dd></div><div class="rv4-rof-time-field"><dt>訂正理由</dt><dd>'+(x.reason?'<span data-user-authored>'+clean(x.reason)+'</span>':'<span>理由未記入</span>')+'</dd></div></dl></section>').join('')+'</details>':'')+correctionForm()+'</section>';
  };
- const fatigue=()=>!hasInput?'<section class="rv4-card rv4-fatigue rv4-empty-card" data-pane="fatigue"><div class="rv4-card-heading"><span class="rv4-icon warm">'+icon('fatigue')+'</span><div><h2>疲労感の記録</h2></div></div><p class="rv4-empty-note">疲労感の回答はありません。</p></section>':'<section class="rv4-card rv4-fatigue" data-pane="fatigue" data-rof-time-status="unverified"><div class="rv4-card-heading"><span class="rv4-icon warm">'+icon('fatigue')+'</span><div><h2>疲労感の記録</h2><p class="rv4-fatigue-caption" data-source-rof>自分で回答した疲労感（0〜10）</p></div></div>'+fatigueScale()+'<details class="rv4-fatigue-method"><summary>'+(fromSaved&&options.record?.rofEvidence?'疲労感の見方・回答履歴・訂正':fromGps?'疲労感の見方・回答履歴':'疲労感の見方')+'</summary><div class="rv4-fatigue-method-content"><p><strong>疲労感の評価方法（ROF-J）</strong></p><p>感じている疲労感を0〜10で回答する日本語版の尺度です。</p><p>'+ROF_J_ANCHORS.filter(a=>Number.isInteger(a.position)).map(a=>'<span>'+clean(a.positionLabel)+'</span>: <span>'+clean(a.descriptor)+'</span>').join('<br>')+'</p><p><a href="'+clean(ROF_J_RIGHTS.scaleUrl)+'" target="_blank" rel="noopener noreferrer">'+clean(ROF_J_RIGHTS.scale)+'</a></p><p>'+(fromGps?'GPSが測定した疲労感ではなく、本人の回答です。入力操作時刻は評価・発生時刻の実測ではないため、時間的な差や原因は判定しません。':'「運動前／後」は回答区分です。入力操作時刻と本人申告の評価時刻を記録しますが、実際の時間的な順序が検証できないため、変化量や原因は判定しません。')+'未回答は「—」で、0と区別します。</p>'
+ const fatigue=()=>!hasInput?'<section class="rv4-card rv4-fatigue rv4-empty-card" data-pane="fatigue"><div class="rv4-card-heading"><span class="rv4-icon warm">'+icon('fatigue')+'</span><div><h2>疲労感の記録</h2></div></div><p class="rv4-empty-note">疲労感の回答はありません。</p></section>':'<section class="rv4-card rv4-fatigue" data-pane="fatigue" data-rof-time-status="unverified"><div class="rv4-card-heading"><span class="rv4-icon warm">'+icon('fatigue')+'</span><div><h2>疲労感の記録</h2><p class="rv4-fatigue-caption" data-source-rof>自分で回答した疲労感（0〜10）</p></div></div>'+fatigueScale()+'<details class="rv4-fatigue-method"><summary>'+(fromSaved&&options.record?.rofEvidence?'疲労感の見方・回答履歴・訂正':fromGps?'疲労感の見方・回答履歴':'疲労感の見方')+'</summary><div class="rv4-fatigue-method-content"><p><strong>疲労感の評価方法（ROF-J）</strong></p><p>感じている疲労感を0〜10で回答する日本語版の尺度です。</p><p>'+ROF_J_ANCHORS.filter(a=>Number.isInteger(a.position)).map(a=>'<span>'+clean(a.positionLabel)+'</span>: <span>'+clean(a.descriptor)+'</span>').join('<br>')+'</p><p>'+clean(ROF_J_RIGHTS.scale)+' <span data-source-identifier>DOI: 10.1186/s40798-026-01108-8</span></p><p>'+(fromGps?'GPSが測定した疲労感ではなく、本人の回答です。入力操作時刻は評価・発生時刻の実測ではないため、時間的な差や原因は判定しません。':'「運動前／後」は回答区分です。入力操作時刻と本人申告の評価時刻を記録しますが、実際の時間的な順序が検証できないため、変化量や原因は判定しません。')+'未回答は「—」で、0と区別します。</p>'
  +responseHistory()+'</div></details></section>';
  const radar=()=>{
   const activityName=r=>ACTIVITY_LABELS[gaitOf(r)]||'活動種別不明';
@@ -405,8 +412,7 @@ export function mountResult(host,inputDraft={},options={}){
    '</section>';
  };
   const reflectionNotes=options.reflectionData?linkedReflectionNotes(options.reflectionData,options.recordId):null;
-  const reflectionMemory=()=>!reflectionNotes?'':reflectionNotes.status==='unavailable'?'<div class="rv4-reflection-memory" role="status">保存した振り返りを確認できません。元の記録は変更していません。</div>':reflectionNotes.status==='ready'&&reflectionNotes.notes.length?'<div class="rv4-reflection-memory" data-result-reflection-count><span>保存した振り返り</span><strong>('+reflectionNotes.notes.length+')</strong><a data-result-review-notes href="'+clean(resultReflectionHref+'&memories=1')+'">振り返りを確認・修正</a></div>':'';
-  const reflectionInvite=()=>!resultReflectionHref?'':'<section class="rv4-reflection-next" data-result-reflection-entry aria-label="走行の振り返り"><div><h2>走行の振り返り</h2><p>気づいたことや次に確かめたいことを残せます。</p></div><a href="'+clean(resultReflectionHref)+'" data-result-to-reflection>振り返りを書く（任意）</a>'+reflectionMemory()+'</section>';
+  const reflectionInvite=()=>!resultReflectionHref?'':'<section class="rv4-reflection-next" data-result-reflection-entry aria-label="走行の振り返り"><div><h2>走行の振り返り</h2><p>記録と気づきを読み返し、次の走行につなげます。</p></div><a href="#/result?record='+encodeURIComponent(options.recordId)+'&amp;report=1">振り返りを読む</a><a href="'+clean(resultReflectionHref)+'" data-result-to-reflection>探究でメモを残す（任意）</a></section>';
   const extras=()=>!hasInput?'':'<details class="rv4-details rv4-run-details"><summary><span><strong>走行の詳細</strong></span><b aria-hidden="true">⌄</b></summary><div class="rv4-extra-grid"><div><small>シューズ</small><strong data-user-authored>'+clean(draft.shoeName||'—')+'</strong></div><div><small>歩数</small><strong>'+(positive(draft.steps)!==null?format(positive(draft.steps))+' 歩':'—')+'</strong></div><div><small>上り割合</small><strong>'+(number(draft.upPercent)!==null?format(number(draft.upPercent))+'%':'—')+'</strong></div></div><div class="rv4-note"><small>記録時のメモ</small><p '+(draft.memo?'data-user-authored':'')+'>'+clean(draft.memo||'記録がありません')+'</p></div></details>';
   const conditionHref=resultConditionHref({gps,saved:fromSaved,recordId:options.recordId,record:options.record});
   const conditionLink=()=>conditionHref?'<a class="rv4-condition-link" data-result-condition href="'+clean(conditionHref)+'"><span>この日のコンディションを見る</span><span aria-hidden="true">›</span></a>':'';
@@ -475,6 +481,8 @@ export function mountResult(host,inputDraft={},options={}){
    el.value=value;
   }
   if(focusedDisclosure)app.querySelector(focusedDisclosure)?.querySelector(':scope > summary')?.focus({preventScroll:true});
+  const reportEl=app.querySelector("[data-run-article]");
+  if(!rendered&&options.openRunArticle===true&&reportEl)requestAnimationFrame(()=>reportEl.scrollIntoView({block:"start"}));
   rendered=true;
   syncReferenceLabelFont();
   root.querySelector('.rv4-app').dataset.printRof=exportRof?'true':'false';
@@ -601,15 +609,24 @@ export function mountResult(host,inputDraft={},options={}){
    if(!c){exportNotice(failText,true);return;}
    const fill=c.createLinearGradient(0,0,1200,630);fill.addColorStop(0,'#0e4158');fill.addColorStop(1,'#061622');c.fillStyle=fill;c.fillRect(0,0,1200,630);
    c.strokeStyle='#35d4da';c.lineWidth=3;c.strokeRect(38,38,1124,554);
-   // The fourth Canvas fillText argument keeps complete English caveats inside the card.
-   const t=(value,x,y,size,color='#effdff',width=null)=>{
-    c.font='700 '+size+'px system-ui,sans-serif';c.fillStyle=color;
-    if(width!==null&&isEnglish)c.fillText(String(value),x,y,width);else c.fillText(String(value),x,y);
+   // The PNG has its own fixed columns. Fit complete text in either language
+   // using the real font metrics, without clipping or horizontal distortion.
+   const t=(value,x,y,size,color='#effdff',width=x<685?590:450)=>{
+    const text=String(value);
+    const font=px=>'700 '+px+'px system-ui,sans-serif';
+    c.font=font(size);c.fillStyle=color;
+    const measured=c.measureText(text).width;
+    if(measured>width)c.font=font(Math.floor(size*width/measured*10)/10);
+    c.fillText(text,x,y,width);
    };
-   t(isEnglish?copy.title:'走行結果',70,100,28);
+   const activity=fromGps?gps.activity:fromSaved?gaitOf(options.record):draft.activityGait;
+   const mixed=fromGps?activity==='MIXED':draft.runningFormat==='RUN_WALK';
+   const activityName=mixed?(isEnglish?'Run–walk':'走歩混在'):
+    (isEnglish?({RUNNING:'Running',JOGGING:'Jogging',WALK:'Walking'})[activity]:ACTIVITY_LABELS[activity])||(isEnglish?'Activity type unset':'活動種別未設定');
+   t((isEnglish?copy.title:'活動結果')+' · '+activityName,70,100,28);
    t(isEnglish?copy.dateText:disclosure.dateText,70,148,20,'#9ecbd7',540);
    t(isEnglish?copy.distance:'距離',70,205,22,'#9ecbd7');
-   t(format(distance,2)+' km',65,333,100);
+   t(format(distance,2)+' km',65,333,100,'#effdff',590);
    t((isEnglish?copy.duration:'時間')+'  '+durationText,70,414,28,'#effdff',545);
    t(isEnglish?copy.pace+'  '+pace+' /km':'平均ペース  '+pace+' /km',70,465,28,'#effdff',545);
    t(isEnglish?copy.source:fromGps?'端末に保存したGPS記録':fromSaved?'端末に保存した手入力記録':'まだ保存していない記録',70,553,20,'#9ecbd7',545);
@@ -627,22 +644,30 @@ export function mountResult(host,inputDraft={},options={}){
     let url=null;
     try{
      url=URL.createObjectURL(blob);
-     const a=document.createElement('a');a.href=url;a.download=isEnglish?copy.fileName:'走行結果.png';a.click();
+     const a=document.createElement('a');a.href=url;a.download=activity==='RUNNING'&&!mixed?(isEnglish?copy.fileName:'走行結果.png'):(isEnglish?'Activity Results.png':'活動結果.png');a.click();
      exportNotice(isEnglish?copy.imageStarted:'画像の保存操作を開始しました。端末のダウンロード状況をご確認ください。');
     }catch{exportNotice(failText,true);}
     finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),2000);}
    },'image/png');
   }catch{exportNotice(failText,true);}
  }
- if(!root.querySelector('.rv4-app'))root.innerHTML='<style data-result-inline-styles>'+RESULT_STYLES+RESULT_GAIT_STYLES+RESULT_VISUAL_STYLES+RESULT_ANATOMY_RELIEF_STYLES+RESULT_GPS_GATE_STYLES+RESULT_REFLECTION_STYLES+RESULT_ROF_LAYOUT_STYLES+RESULT_QUESTION_STYLES+RESULT_CONTROL_LAYOUT_STYLES+RESULT_HEADER_AND_PROVENANCE_STYLES+PRIVATE_PRINT_STYLES+RESULT_ACTIONS_V2_STYLES+RESULT_BUTTON_CONTRAST_STYLES+RESULT_BODY_LAYOUT_STYLES+RESULT_REFLECTION_ENTRY_STYLES+KNOWLEDGE_STYLES+RESULT_HELP_RIGHT_STYLES+RESULT_READABILITY_STYLES+'</style><div class="rv4-app"></div>';
+ if(!root.querySelector('.rv4-app'))root.innerHTML='<style data-result-inline-styles>'+RESULT_STYLES+RESULT_GAIT_STYLES+RESULT_VISUAL_STYLES+RESULT_ANATOMY_RELIEF_STYLES+RESULT_GPS_GATE_STYLES+RESULT_REFLECTION_STYLES+RESULT_ROF_LAYOUT_STYLES+RESULT_QUESTION_STYLES+RESULT_CONTROL_LAYOUT_STYLES+RESULT_HEADER_AND_PROVENANCE_STYLES+PRIVATE_PRINT_STYLES+RESULT_ACTIONS_V2_STYLES+RESULT_BUTTON_CONTRAST_STYLES+RESULT_BODY_LAYOUT_STYLES+RESULT_REFLECTION_ENTRY_STYLES+KNOWLEDGE_STYLES+RESULT_HELP_RIGHT_STYLES+RESULT_READABILITY_STYLES+RESULT_LIGHT_STYLES+String.raw`
+ .rv4-header>.rv4-header-help>p{font-size:.875rem!important;line-height:1.55!important;max-height:min(55vh,25rem);overflow-y:auto;overscroll-behavior:contain;overflow-wrap:break-word}
+ :host([data-result-theme="light"]) .rv4-app .rv4-header>.rv4-header-help>summary{background:var(--rl-theme-surface)!important;color:var(--rl-theme-action)!important;-webkit-text-fill-color:currentColor!important;border-color:var(--rl-theme-control-border)!important}
+ :host([data-result-theme="light"]) .rv4-app .rv4-header>.rv4-header-help[open]>summary{background:var(--rl-theme-selected)!important;border-color:var(--rl-theme-selected-border)!important}
+ :host([data-result-theme="light"]) .rv4-app .rv4-header>.rv4-header-help>p{background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;border-color:var(--rl-theme-control-border)!important;box-shadow:var(--rl-theme-shadow)!important}
+`+'</style><div class="rv4-app"></div>';
  // Keep the visible label in sync when the user changes document font scale
  // while the result is open. Disconnect a previous observer on remount.
  host._resultFontObserver?.disconnect();
+ const syncTheme=()=>{host.dataset.resultTheme=document.documentElement.dataset.appTheme==='light'?'light':'dark';};
+ syncTheme();
  const rootFontObserver=new MutationObserver(()=>{
   if(!host.isConnected){rootFontObserver.disconnect();return;}
+  syncTheme();
   syncReferenceLabelFont();
  });
- rootFontObserver.observe(document.documentElement,{attributes:true,attributeFilter:['style','class']});
+ rootFontObserver.observe(document.documentElement,{attributes:true,attributeFilter:['style','class','data-app-theme']});
  host._resultFontObserver=rootFontObserver;
  draw();
 }

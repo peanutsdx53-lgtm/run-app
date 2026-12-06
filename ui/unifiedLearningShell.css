@@ -1,7 +1,7 @@
 /* Unified dark shell: learning matches existing Home / Inquiry / Settings.
    This file is last in the stylesheet order to supersede legacy light rules. */
 .app-shell .topbar{display:none!important}
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .app-shell .mobile-nav{
   display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
   grid-auto-rows:minmax(54px,auto)!important;height:auto!important;
@@ -29,7 +29,28 @@
  .app-shell .main-content{
   padding-bottom:max(calc(105px + env(safe-area-inset-bottom,0px)),calc(6.5rem + env(safe-area-inset-bottom,0px)))!important
  }
-}
+}}@media screen and (min-width:801px){@media (max-width:800px){.app-shell .mobile-nav{
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  grid-auto-rows:minmax(54px,auto)!important;height:auto!important;
+  min-height:65px!important;align-items:stretch!important;
+  padding:5px 3px calc(7px + env(safe-area-inset-bottom,0px))!important;
+  background:#0c1d2bf5!important;border-top:1px solid #2e5263!important;
+  box-shadow:0 -4px 20px #04131f80!important;color:#bfd7e1!important
+ }.app-shell .mobile-link{
+  display:grid!important;justify-items:center;align-content:center;
+  min-height:48px!important;height:auto!important;min-width:0;
+  padding:5px 1px!important;gap:3px!important;font-size:.65rem!important;
+  line-height:1.3!important;font-weight:750!important;
+  white-space:normal!important;overflow-wrap:anywhere;
+  color:#c2d6df!important
+ }.app-shell .mobile-link .nav-icon{
+  display:grid;place-items:center;width:23px;height:25px;min-width:0
+ }.app-shell .mobile-link .nav-svg{display:block;width:21px;height:21px}.app-shell .mobile-link.is-active{
+  color:#6eeae4!important;background:#174353!important;
+  box-shadow:inset 0 2px 0 #4ce6e1a3
+ }}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.app-shell .main-content{
+  padding-bottom:max(calc(105px + env(safe-area-inset-bottom,0px)),calc(6.5rem + env(safe-area-inset-bottom,0px)))!important
+ }}}
 @media(min-width:801px){
  .app-shell .sidebar{background:linear-gradient(165deg,#0b3448,#061724 90%);border-right:1px solid #216078}
  .app-shell .side-link{color:#bad6df}
@@ -50,7 +71,7 @@
  * rem-scaled target width. Normal 16px root fits five columns at 320px;
  * at 200% text the same buttons get two wider columns without splitting
  * English words or making horizontally scrolling navigation. */
-@media(max-width:430px){
+@media (max-width:800px), print{@media(max-width:430px){
  .app-shell .mobile-nav{
   display:grid!important;
   grid-template-columns:repeat(auto-fit,minmax(min(100%,clamp(60px,3.2rem,112px)),1fr))!important;
@@ -68,7 +89,21 @@
  .app-shell .main-content{
   padding-bottom:max(calc(112px + env(safe-area-inset-bottom,0px)),calc(5.8rem + env(safe-area-inset-bottom,0px)))!important;
  }
-}
+}}@media screen and (min-width:801px){@media (max-width:430px){.app-shell .mobile-nav{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,clamp(60px,3.2rem,112px)),1fr))!important;
+  grid-auto-rows:minmax(54px,auto)!important;
+  width:100%;box-sizing:border-box;
+ }.app-shell .mobile-link{
+  min-width:0!important;
+  white-space:nowrap!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  padding:5px 3px!important;
+  text-align:center;
+ }}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.app-shell .main-content{
+  padding-bottom:max(calc(112px + env(safe-area-inset-bottom,0px)),calc(5.8rem + env(safe-area-inset-bottom,0px)))!important;
+ }}}
 
 
 /* Prevent long English lesson labels at 200% from setting the
@@ -93,10 +128,33 @@
 .s2-panel[data-settings-tone="mint"] .s2-item:has(.s3-profile-form)>summary .s2-indicator{
  font-size:max(12px,.58rem)
 }
-@media(max-width:430px){
+@media (max-width:800px), print{@media(max-width:430px){
  /* Focused fields may be scrolled to in a long form. Preserve a clear area
   * above the fixed nav even at 200% text and after native focus scrolls. */
  #app .app-shell .main-content :is(a,button,input,select,textarea,summary):focus-visible{
   scroll-margin-block-end:max(112px,5.8rem)
  }
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){#app .app-shell .main-content :is(a,button,input,select,textarea,summary):focus-visible{
+  scroll-margin-block-end:max(112px,5.8rem)
+ }}}
+
+/* shared light shell; unconverted screen contents retain their own dark palette. */
+:root[data-app-theme="light"]:has(.app-shell),:root[data-app-theme="light"] body:has(.app-shell){background:var(--rl-theme-canvas)}
+:root[data-app-theme="light"] #app .app-shell .sidebar{background:var(--rl-theme-nav);border-color:var(--rl-theme-control-border)}
+:root[data-app-theme="light"] #app .app-shell .side-link{color:var(--rl-theme-nav-text)}
+:root[data-app-theme="light"] #app .app-shell .side-link:is(:hover,.is-active){background:var(--rl-theme-selected);color:var(--rl-theme-text)}
+:root[data-app-theme="light"] #app .app-shell .side-link.is-active{box-shadow:inset 3px 0 var(--rl-theme-selected-border);border-color:var(--rl-theme-selected-border);font-weight:800}
+:root[data-app-theme="light"] #app .app-shell :is(.side-link,.mobile-link):focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:-3px}
+/* Atlas has its own light implementation; other main surfaces opt in explicitly. */
+:root[data-app-theme="light"] #app .app-shell:has(:is(.xc-root,.lc-root)),
+:root[data-app-theme="light"] #app .app-shell:has(:is(.xc-root,.lc-root)) :is(.main-frame,.main-content){background:var(--rl-theme-canvas)}
+@media(max-width:800px){
+ :root[data-app-theme="light"] #app .app-shell .mobile-nav{background:var(--rl-theme-nav)!important;color:var(--rl-theme-nav-text)!important;border-top-color:var(--rl-theme-control-border)!important;box-shadow:0 -4px 20px #17333b20!important}
+ :root[data-app-theme="light"] #app .app-shell .mobile-link{color:var(--rl-theme-nav-text)!important}
+ :root[data-app-theme="light"] #app .app-shell .mobile-link.is-active{background:var(--rl-theme-selected)!important;color:var(--rl-theme-text)!important;box-shadow:inset 0 2px 0 var(--rl-theme-selected-border);font-weight:800!important}
 }
+/* Later screen batches mark the entire main content only after reviewing it.
+   The marker is intentionally not set on any unconverted screen. */
+:root #app .app-shell:has(.main-content[data-rl-theme-ready="true"]),
+:root #app .app-shell:has(.main-content[data-rl-theme-ready="true"]) .main-frame,
+:root #app .app-shell .main-content[data-rl-theme-ready="true"]{background:var(--rl-theme-canvas);color:var(--rl-theme-text)}

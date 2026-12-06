@@ -50,9 +50,11 @@ export function selectRunningMetBySpeed(averageSpeedKmh) {
   const speedMph = speedKmh * MPH_PER_KMH;
   const minimum = RUNNING_MET_BANDS[0].minMph;
   const maximum = RUNNING_MET_BANDS[RUNNING_MET_BANDS.length - 1].maxMph;
-  if (speedMph < minimum || speedMph > maximum) return null;
+  // Allow only conversion roundoff, not an additional physical speed interval.
+  const tolerance = Number.EPSILON * 32 * Math.max(1, Math.abs(speedMph), maximum);
+  if (speedMph < minimum - tolerance || speedMph > maximum + tolerance) return null;
 
-  const exact = RUNNING_MET_BANDS.find((band) => speedMph >= band.minMph && speedMph <= band.maxMph);
+  const exact = RUNNING_MET_BANDS.find((band) => speedMph >= band.minMph - tolerance && speedMph <= band.maxMph + tolerance);
   if (exact) {
     return Object.freeze({
       code: exact.code,

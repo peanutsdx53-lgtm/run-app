@@ -3,25 +3,39 @@
 // scientific values, personal records, or GPS information.
 export const HOME_DASHBOARD_KEY="running-app-v2-home-dashboard-layout-v1";
 export const HOME_DASHBOARD_WIDGETS=Object.freeze([
+  {id:"calendar",title:"練習カレンダー",defaultSize:"full"},
   {id:"latest",title:"最新の走行",defaultSize:"full"},
   {id:"condition",title:"コンディション",defaultSize:"half"},
   {id:"topics",title:"実績",defaultSize:"half"},
   {id:"shortcuts",title:"クイックアクセス",defaultSize:"full"},
-  {id:"trend",title:"記録の移り変わり",defaultSize:"half"},
-  {id:"discovery",title:"探究の続き",defaultSize:"half"}
+  {id:"trend",title:"記録の移り変わり",defaultSize:"full"},
+  {id:"discovery",title:"探究の続き",defaultSize:"full"},
+  {id:"reflection",title:"走行の振り返り",defaultSize:"full"}
 ]);
 const IDS=HOME_DASHBOARD_WIDGETS.map(w=>w.id);
 const IS_ID=new Set(IDS);
+export const supportsCompact=id=>id==="condition"||id==="topics";
 export function defaultHomeDashboardLayout(){
- return {version:1,order:["latest","shortcuts","trend","discovery","condition","topics"],visible:["latest","condition","topics","shortcuts"],sizes:Object.fromEntries(HOME_DASHBOARD_WIDGETS.map(w=>[w.id,w.defaultSize]))};
+ return {version:1,order:["calendar","latest","reflection","shortcuts","condition","topics","trend","discovery"],visible:["calendar","latest","condition","topics","shortcuts","reflection"],sizes:Object.fromEntries(HOME_DASHBOARD_WIDGETS.map(w=>[w.id,w.defaultSize]))};
 }
 export function isValidHomeDashboardLayout(v){
  if(!v||typeof v!=="object"||Array.isArray(v)||v.version!==1)return false;
  if(!Array.isArray(v.order)||v.order.length!==IDS.length||new Set(v.order).size!==IDS.length||v.order.some(id=>!IS_ID.has(id)))return false;
  if(!Array.isArray(v.visible)||v.visible.length<1||new Set(v.visible).size!==v.visible.length||v.visible.some(id=>!IS_ID.has(id)))return false;
  if(!v.sizes||typeof v.sizes!=="object"||Array.isArray(v.sizes))return false;
- if(Object.keys(v.sizes).length!==IDS.length||IDS.some(id=>!["half","full"].includes(v.sizes[id])))return false;
+ if(Object.keys(v.sizes).length!==IDS.length||IDS.some(id=>!["half","full"].includes(v.sizes[id])||(!supportsCompact(id)&&v.sizes[id]!=="full")))return false;
  return true;
+}
+// Old six-widget preferences remain readable, including saved hidden cards and order.
+export function normalizeHomeDashboardLayout(v){
+ if(isValidHomeDashboardLayout(v))return copyHomeDashboardLayout(v);
+ // Read former six/seven-widget layouts, without writing them during load.
+ if(!v||typeof v!=='object'||v.version!==1||!Array.isArray(v.order)||!Array.isArray(v.visible)||!v.sizes||typeof v.sizes!=='object'||Array.isArray(v.sizes))return null;
+ const legacy=IDS.filter(id=>id!=='calendar'&&(v.order.includes('reflection')||id!=='reflection'));
+ if(v.order.length!==legacy.length||new Set(v.order).size!==legacy.length||v.order.some(id=>!legacy.includes(id))||v.visible.length<1||new Set(v.visible).size!==v.visible.length||v.visible.some(id=>!legacy.includes(id))||Object.keys(v.sizes).length!==legacy.length||legacy.some(id=>!['half','full'].includes(v.sizes[id])))return null;
+ const next={version:1,order:['calendar',...v.order],visible:['calendar',...v.visible],sizes:Object.fromEntries(IDS.map(id=>[id,supportsCompact(id)?v.sizes[id]:'full']))};
+ if(!legacy.includes('reflection')){const anchor=v.order.filter(id=>v.visible.includes(id))[Math.min(1,v.visible.length-1)];next.order.splice(next.order.indexOf(anchor)+1,0,'reflection');next.visible.push('reflection');}
+ return isValidHomeDashboardLayout(next)?next:null;
 }
 export const copyHomeDashboardLayout=v=>({version:1,order:[...v.order],visible:[...v.visible],sizes:{...v.sizes}});
 export function loadHomeDashboardLayout(storage){
@@ -30,7 +44,7 @@ export function loadHomeDashboardLayout(storage){
   if(!storage||typeof storage.getItem!=="function"||typeof storage.setItem!=="function")return {layout:fallback,canSave:false,reason:"保存領域にアクセスできません"};
   const raw=storage.getItem(HOME_DASHBOARD_KEY);
   if(raw===null)return {layout:fallback,canSave:true,reason:""};
-  const parsed=JSON.parse(raw);
+  const parsed=normalizeHomeDashboardLayout(JSON.parse(raw));
   if(!isValidHomeDashboardLayout(parsed))return {layout:fallback,canSave:false,reason:"以前の表示設定を読み取れません。設定データを保護するため上書きしません"};
   return {layout:copyHomeDashboardLayout(parsed),canSave:true,reason:""};
  }catch{
@@ -42,7 +56,7 @@ export function saveHomeDashboardLayout(storage,layout,{expectedLayout=null}={})
  try{
   if(!storage||typeof storage.getItem!=="function"||typeof storage.setItem!=="function")return {ok:false,reason:"保存領域を利用できません"};
   const original=storage.getItem(HOME_DASHBOARD_KEY);
-  const current=original===null?defaultHomeDashboardLayout():JSON.parse(original);
+  const current=original===null?defaultHomeDashboardLayout():normalizeHomeDashboardLayout(JSON.parse(original));
   if(!isValidHomeDashboardLayout(current))return {ok:false,reason:"以前の表示設定が破損しています。上書きしません"};
   // Prevent stale tabs from silently overwriting newer persisted preferences.
   if(expectedLayout!==null&&(!isValidHomeDashboardLayout(expectedLayout)||
@@ -64,7 +78,7 @@ export function editHomeDashboardLayout(layout,command,id){
  }else if(command==="toggle"){
   if(copy.visible.includes(id)){if(copy.visible.length>1)copy.visible=copy.visible.filter(x=>x!==id)}
   else copy.visible.push(id);
- }else if(command==="size"){copy.sizes[id]=copy.sizes[id]==="half"?"full":"half"}
+ }else if(command==="size"&&supportsCompact(id)){copy.sizes[id]=copy.sizes[id]==="half"?"full":"half"}
  return copy;
 }
 

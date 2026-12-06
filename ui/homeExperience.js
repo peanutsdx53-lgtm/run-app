@@ -1,3 +1,5 @@
+import {readStore as readPracticeWeeks,addDays,monday,effortLabel} from './practiceStore.js';
+import {findLinkableRun} from './noteRunLink.js';
 import {activityDuration,averagePaceSeconds,paceClock} from './activityDisplay.js';
 const KEY = "running-app-v2-life-condition-v1";
 const FEELINGS = Object.freeze(["とても良い","良い","ふつう","疲れ気味","良くない"]);
@@ -183,7 +185,7 @@ function icon(which){
  chart:'<path d="M3 21h18"/><rect x="4" y="12" width="4" height="6" rx="1"/><rect x="10" y="5" width="4" height="13" rx="1"/><rect x="16" y="9" width="4" height="9" rx="1"/>',
  leaf:'<path d="M12 21v-8m0 7C7 19 4 16 4 12c4-1 8 0 8 5m0-4c0-6 3-9 8-10 1 5-1 10-8 12"/>',
  map:'<path d="M3 6 9 3l6 3 6-3v15l-6 3-6-3-6 3V6ZM9 3v15M15 6v15"/>',
- learn:'<path d="M12 6C9 3 5 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-2-1-6-2-9 1Zm0 0v14"/>',
+ learn:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/>',
  share:'<path d="M7 12 17 6M7 12l10 6"/><circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="19" r="2"/>'
  }[which]||'';
  return '<svg viewBox="0 0 24 24" aria-hidden="true" class="hx-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+shape+'</svg>';
@@ -253,12 +255,12 @@ export function achievementCard(savedRuns={ok:true,records:[]}){
  ).join('')+'</div>';
  return '<section class="hx-card hx-achievement"><button type="button" class="hx-title-button" data-achievement-open aria-label="実績の詳細を開く">'+head("実績","trophy",'<span class="hx-right">開く ›</span>')+'</button>'+track+'</section>';
 }
-export function homeStartActions(savedRuns,hasShortcuts){
+export function homeStartActions(savedRuns,hasShortcuts,language="ja"){
  const ready=savedRuns?.ok===true&&Array.isArray(savedRuns.records);
- return '<section class="hx-start-actions" aria-label="走行を始める">'+(ready?'<a class="hx-start-primary" href="#/record">'+icon("run")+'<span>手入力で記録</span><span aria-hidden="true">›</span></a>':'')+'<a class="hx-start-secondary" href="#/record-start">記録方法 <span aria-hidden="true">›</span></a>'+(!hasShortcuts?'<a class="hx-start-secondary" href="#/learning">学習 <span aria-hidden="true">›</span></a>':'')+'</section>';
+ return '<section class="hx-start-actions" aria-label="走行を始める">'+(ready?'<a class="hx-start-primary" href="#/record">'+icon("run")+'<span>手入力で記録</span><span aria-hidden="true">›</span></a>':'')+'<a class="hx-start-secondary" href="#/record-start">記録方法 <span aria-hidden="true">›</span></a>'+(!hasShortcuts?'<a class="hx-start-secondary" href="#/practice">'+(language==='en'?'Practice':'実践')+' <span aria-hidden="true">›</span></a>':'')+'</section>';
 }
-export function shortcutsCard(){
- const links=[["learning","学習","learn"],["course","コース設計","map"],["consultation","相談・共有","share"]];
+export function shortcutsCard(language="ja"){
+ const links=[["practice",language==="en"?"Practice":"実践","learn"],["course","コース設計","map"],["consultation","相談・共有","share"]];
  return '<section class="hx-card hx-shortcuts">'+head("クイックアクセス","bolt")+'<div class="hx-shortcut-grid">'+links.map(([url,label,ico])=>'<a href="#/'+url+'" class="hx-shortcut hx-shortcut-'+ico+'"><span>'+icon(ico)+'</span><strong>'+label+'</strong></a>').join("")+'</div></section>';
 }
 /** C F18: optional trend reads only confirmed, saved manual running records.
@@ -283,6 +285,23 @@ export function trendCard(savedRuns={ok:true,records:[]}){
   '<p class="hx-run-trend-source">保存済み手入力走行の直近'+actual.length+'件。過去から今回の順に並べています。</p>'+
   '<ol class="hx-run-trend-list" aria-label="保存済み手入力走行の距離（活動1件ごと）">'+items+'</ol>'+
   '</section>';
+}
+export function reflectionCard(savedRuns,noteState,language='ja',{gpsRows=[],gpsOk=true}={}){
+ const t=(ja,en)=>language==='en'?en:ja,shell=head(t('走行の振り返り','Run reflections'),'learn'),wrap=body=>'<section class="hx-card hx-reflection-card">'+shell+body+'</section>';
+ const manualOk=savedRuns?.ok===true&&Array.isArray(savedRuns.records),notesOk=noteState?.canSave===true&&Array.isArray(noteState.notes),partial=!manualOk||!gpsOk||!notesOk;
+ const runs=[...(manualOk?savedRuns.records.filter(r=>findLinkableRun(savedRuns,r?.id)).map(r=>({...r,sourceType:'MANUAL'})):[]),...(gpsOk?gpsRows.filter(r=>r.sourceType==='GPS_V2'&&/^gps-v2-[a-z0-9-]{8,64}$/.test(r.id)):[])].sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||'').localeCompare(a.createdAt||'')||a.id.localeCompare(b.id));
+ const linked=r=>notesOk&&r.sourceType==='MANUAL'?noteState.notes.filter(n=>n.recordId===r.id&&typeof n.text==='string'&&n.text.trim()):[];
+ const countText=r=>r.sourceType==='GPS_V2'?t('GPS・結果のメモは開いて確認','GPS · open to read result notes'):notesOk?t('探究メモ '+linked(r).length+'件',linked(r).length+' exploration notes'):t('探究メモ確認不可','Exploration notes unavailable');
+ const href=r=>'#/result?'+(r.sourceType==='GPS_V2'?'gps=':'record=')+encodeURIComponent(r.id)+'&amp;report=1';
+ const fmt=r=>language==='en'?r.date:`${Number(r.date.slice(5,7))}月${Number(r.date.slice(8,10))}日`;
+ const allNotes=`<a class="hx-condition-explore" href="#/exploration-tree?memories=1">${t('保存した探究メモ（全件）','All saved exploration notes')} ›</a>`;
+ const error=partial?`<p role="status">${t('一部の記録・メモを確認できません。','Some records or notes are unavailable.')}</p>`:'';
+ if(!runs.length)return wrap(error+`<p>${partial?t('確認できた走行記録はありません。','No verified runs.'):t('走行を記録すると振り返りを読み返せます。','Record a run to revisit it.')}</p>`+allNotes);
+ const hasMemo=r=>r.sourceType==='MANUAL'&&(linked(r).length>0||[r.memo,r.draft?.bodyObservation,r.draft?.environmentNote].some(x=>typeof x==='string'&&x.trim()));
+ const recent=runs.find(hasMemo)||runs[0],last=linked(recent).slice().sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||''))[0];
+ const preview=last?Array.from(last.text).slice(0,100).join(''):'';
+ const row=r=>`<li><a class="hx-reflection-row" href="${href(r)}"><span><strong>${escape(fmt(r))} · ${r.sourceType==='GPS_V2'?'GPS':t('手入力','Manual')}</strong><small>${escape(r.distanceKm.toFixed(2))} km · ${escape(activityDuration(r.durationSeconds))}</small><small>${escape(countText(r))}</small></span><span aria-hidden="true">›</span></a></li>`;
+ return wrap(error+`<div class="hx-reflection-latest"><small>${hasMemo(recent)?t('直近のメモがある手入力記録','Recent manual run with notes'):t('直近の記録','Recent record')}</small><strong>${escape(fmt(recent))} · ${recent.sourceType==='GPS_V2'?'GPS':t('手入力','Manual')}</strong><div class="hx-reflection-facts"><b>${escape(recent.distanceKm.toFixed(2))} km</b><span>${escape(activityDuration(recent.durationSeconds))}</span></div>${preview?`<p data-user-authored class="hx-reflection-preview">${escape(preview)}${Array.from(last.text).length>100?'…':''}</p>`:''}<small>${escape(countText(recent))}</small><a class="hx-condition-explore" href="${href(recent)}">${t('振り返りを読む','Read run reflection')} ›</a></div>${runs.length>1?`<details class="hx-reflection-archive"><summary>${t('これまでの振り返り','Previous reflections')} (${runs.length-1})</summary><ul>${runs.filter(r=>r.id!==recent.id||r.sourceType!==recent.sourceType).map(row).join('')}</ul></details>`:''}${allNotes}`);
 }
 export function discoveryCard(notes=[]){
  const latest=Array.isArray(notes)?notes.filter(x=>x&&typeof x.text==='string'&&x.text.trim()&&typeof x.createdAt==='string').slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0]:null;
@@ -327,7 +346,7 @@ export function conditionPanel(storage,selectedDate=todayLocal(),deletePendingDa
  '</div><small>分は1分単位で直接入力もできます。</small></div></div>'+
  '<div class="hx-sleep-result" aria-live="polite"><div data-sleep-result-label></div><strong data-sleep-result>—</strong><p data-sleep-result-note></p><small>時刻からの計算は実際に眠っていた時間とは異なる場合があります。</small></div></section>'+
  '<label>起床時の調子（任意）<select name="feeling">'+opts+'</select></label>'+
- '<fieldset class="hx-daily-state"><legend>その日の疲れ・気分（任意）</legend><p>この日に感じたことを選んでください。複数選択できます。</p><div class="hx-daily-choices">'+Object.entries(DAILY_STATE_LABELS).map(([key,label])=>'<label><input type="checkbox" name="dailyChoices" value="'+key+'" '+(existing?.dailyState?.choices.includes(key)?'checked':'')+'><span>'+label+'</span></label>').join('')+'</div><details><summary>この項目の見方</summary><p>本人が選んだ生活上の状態を記録します。疲労の種類や原因を判定する尺度ではありません。</p><p>疲労を多面的に捉える研究を参考にした独自の記録項目です。</p><p><a href="https://pubmed.ncbi.nlm.nih.gov/7636775/" target="_blank" rel="noopener noreferrer">疲労の研究（参考）</a> ・ <a href="https://square.umin.ac.jp/of/service.html" target="_blank" rel="noopener noreferrer">疲労に関する調査票（参考）</a></p></details></fieldset>'+
+ '<fieldset class="hx-daily-state"><legend>その日の疲れ・気分（任意）</legend><p>この日に感じたことを選んでください。複数選択できます。</p><div class="hx-daily-choices">'+Object.entries(DAILY_STATE_LABELS).map(([key,label])=>'<label><input type="checkbox" name="dailyChoices" value="'+key+'" '+(existing?.dailyState?.choices.includes(key)?'checked':'')+'><span>'+label+'</span></label>').join('')+'</div><details><summary>この項目の見方</summary><p>本人が選んだ生活上の状態を記録します。疲労の種類や原因を判定する尺度ではありません。</p><p>疲労を多面的に捉える研究を参考にした独自の記録項目です。</p><p class="hx-source-note">Smets et al. (1995). The Multidimensional Fatigue Inventory (MFI) psychometric qualities of an instrument to assess fatigue. PMID: 7636775.</p><p>産業疲労研究会「自覚症しらべ」（調査ツール）</p></details></fieldset>'+
  '<label>生活のメモ（任意）<textarea name="memo" maxlength="160" rows="2">'+escape(existing?.memo||"")+'</textarea></label>'+
  '<p class="hx-form-error" data-sleep-error role="alert" hidden></p>'+
  '<div class="hx-dialog-foot"><button type="button" data-home-close>キャンセル</button><button type="submit" class="hx-save" '+(!state.canSave?'disabled':'')+'>保存</button></div></form>'+
@@ -353,4 +372,41 @@ export function achievementPanel(savedRuns={ok:true,records:[]}){
  ''+
  '';
  return '<div class="hx-overlay" data-home-overlay><section class="hx-dialog hx-ach-dialog" role="dialog" aria-modal="true" aria-labelledby="hx-ach-label"><header class="hx-dialog-head"><h2 id="hx-ach-label">実績</h2><details class="rl-screen-help hx-ach-help"><summary aria-label="実績の対象と節目について">？</summary><p><span>この端末に保存した手入力の走行記録だけが対象です。GPSの未保存データや入力途中の内容は含みません。</span><span>節目は記録を振り返るための表示であり、健康状態・走力の判定や達成の推奨ではありません。</span></p></details><button type="button" class="hx-dialog-close" data-home-close aria-label="実績詳細を閉じる">×</button></header><div class="hx-dialog-scroll">'+body+'</div></section></div>';
+}
+
+// Read-only home calendar: day-level juxtaposition, never a guessed completion link.
+export function projectPracticeCalendar({storage,manual,gpsRows=[],gpsOk=false,rests,date}){
+ const plans=readPracticeWeeks(storage),start=monday(date),end=addDays(start,6);
+ const week=plans.ok?plans.weeks.find(w=>w.start===start):null;
+ const sourceOk={manual:manual?.ok===true&&Array.isArray(manual.records),gps:gpsOk===true,rest:rests?.ok===true&&Array.isArray(rests.records)};
+ const records=[];
+ if(sourceOk.manual)for(const r of manual.records){if(!findLinkableRun(manual,r.id))continue;records.push({id:r.id,date:r.date,kind:r.draft?.activityGait??'UNKNOWN',source:'manual',km:r.distanceKm,seconds:r.durationSeconds,href:'#/result?record='+encodeURIComponent(r.id)});}
+ if(sourceOk.gps)for(const r of gpsRows){if(r.sourceType!=='GPS_V2'||typeof r.id!=='string'||!/^gps-v2-[0-9a-z-]{8,64}$/.test(r.id))continue;records.push({id:r.id,date:r.date,kind:r.activityGait??'UNKNOWN',source:'gps',km:r.distanceKm,seconds:r.durationSeconds,href:'#/result?gps='+encodeURIComponent(r.id)});}
+ if(sourceOk.rest)for(const r of rests.records){if(r.type==='rest')records.push({id:r.id,date:r.date,kind:'rest',source:'rest',href:'#/history?rest='+encodeURIComponent(r.id)});}
+ return {start,end,selected:date,planOk:plans.ok,weekSaved:!!week,sourceOk,days:Array.from({length:7},(_,i)=>{const d=addDays(start,i);return {date:d,plan:week?.days[i]??null,records:records.filter(r=>r.date===d)};})};
+}
+export function practiceCalendarCard(model,language='ja',today=todayLocal()){
+ const en=language==='en',t=(ja,eng)=>en?eng:ja,fmt=d=>en?d:`${Number(d.slice(5,7))}/${Number(d.slice(8,10))}`;
+ const types={run:t('走行','Run'),walk:t('歩行','Walk'),rest:t('休養','Rest'),unset:t('未定','Unset')};
+ const kinds={RUNNING:t('ランニング','Running'),JOGGING:t('ジョギング','Jogging'),WALK:t('歩行','Walking'),RUN_WALK:t('走歩交互','Run/walk'),rest:t('休養日','Rest day'),UNKNOWN:t('種別未設定','Type unspecified')};
+ const partial=Object.values(model.sourceOk).some(v=>!v),date=model.selected,d=model.days.find(x=>x.date===date),plan=d?.plan;
+ const weekLabel=`${fmt(model.start)} — ${fmt(model.end)}`;const detailDate=en?date:`${Number(date.slice(0,4))}年${Number(date.slice(5,7))}月${Number(date.slice(8,10))}日（${["月","火","水","木","金","土","日"][model.days.findIndex(x=>x.date===date)]}）`;
+ const nav=`<div class="hc-nav"><button type="button" data-home-cal-date="${addDays(date,-7)}" aria-label="${t('前の週','Previous week')}">‹</button><strong>${escape(weekLabel)}</strong><button type="button" data-home-cal-date="${addDays(date,7)}" aria-label="${t('次の週','Next week')}">›</button></div>${model.start!==monday(today)?`<button type="button" class="hc-today" data-home-cal-date="${today}">${t('今週へ戻る','Return to this week')}</button>`:''}`;
+ const cells=model.days.map((x,i)=>{const kind=x.plan?.type,pl=model.planOk?(kind?types[kind]:t('未保存','No plan')):t('確認不可','Unavailable');const count=x.records.length;const status=count?`${count}${partial?'+':''}`:partial?'?':'—';const mark=!model.planOk?'?':!kind?'—':kind==='unset'?'·':kind==='run'?t('走','R'):kind==='walk'?t('歩','W'):t('休','Rest');return `<button type="button" class="hc-day" data-home-cal-date="${x.date}" aria-haspopup="dialog" aria-pressed="${x.date===date}" ${x.date===today?'aria-current="date"':''} aria-label="${escape(x.date+' '+pl+' '+t('保存記録','Records')+' '+status)}"><span>${(en?['M','T','W','T','F','S','S']:['月','火','水','木','金','土','日'])[i]}</span><strong>${Number(x.date.slice(-2))}</strong><small class="hc-plan-kind" data-kind="${kind||'none'}"><span class="hc-fallback-label">${t('予定','Plan')} </span>${escape(mark)}</small><b class="hc-count" data-records="${count>0}"><span class="hc-fallback-label">${t('記録','Log')} </span>${status}</b></button>`;}).join('');
+ const planText=!model.planOk?t('保存予定を読み取れません','Saved plans unavailable'):!plan?t('この週の保存予定はありません','No saved plan for this week'):types[plan.type];
+ const details=plan&&['run','walk'].includes(plan.type)?[plan.type==='run'?plan.runKm:plan.walkKm,plan.type==='run'?plan.runMin:plan.walkMin]:null;
+ const amount=details?`<p>${details[0]===null?t('距離未設定','Distance unset'):details[0]+' km'} · ${details[1]===null?t('時間未設定','Time unset'):details[1]+t('分',' min')}</p>`:'';
+ const effort=plan?.type==='run'&&plan.effort!=='unset'?`<p>${escape(effortLabel(plan.effort,language))}</p>`:'';
+ const actual=d.records.map(r=>`<li><a href="${escape(r.href)}">${escape(kinds[r.kind]??kinds.UNKNOWN)} · ${r.source==='gps'?'GPS':t('手入力','Manual')}${r.kind==='rest'?'':`<span>${Number.isFinite(r.km)?r.km.toFixed(2)+' km':'—'} · ${activityDuration(r.seconds)} (${r.source==='gps'?t('測定中','active'):t('経過','elapsed')})</span>`}</a></li>`).join('');
+ return '<section class="hx-card hx-practice-calendar">'+head(t('練習カレンダー','Training calendar'),'learn')+nav+`<div class="hc-week"><div class="hc-track-labels" aria-hidden="true"><span></span><span></span><span>${t('予定','Plan')}</span><span>${t('記録','Log')}</span></div><div class="hc-grid">${cells}</div></div><p class="hc-legend">${t('走：走行　歩：歩行　休：休養　·：未定　—：未保存','R: run · W: walk · Rest · ·: unset · —: unsaved')}<br>${t('記録：件数（— は記録なし）','Records: count (— none)')}${partial?t('。? は確認不可、+ は一部未確認。','; ? unavailable, + partial.'):''}</p><dialog class="hc-dialog" data-home-cal-dialog aria-labelledby="hc-dialog-title"><div class="hc-dialog-head"><h3 id="hc-dialog-title">${escape(detailDate)}</h3><button type="button" data-home-cal-close autofocus aria-label="${t('閉じる','Close')}">×</button></div><div class="hc-details"><section><h4>${t('練習予定','Plan')}</h4><strong>${escape(planText)}</strong>${amount}${effort}</section><section><h4>${t('同日の保存記録','Saved records on this day')}</h4>${actual?`<ul>${actual}</ul>`:partial?`<p>${t('確認できた記録はありません','No verified records')}</p>`:`<p>${t('保存記録なし','No saved records')}</p>`}${partial?`<p role="status">${t('読み取れない記録があります。未実施とは判断しません。','Some records unavailable. This does not establish inactivity.')}</p>`:''}</section></div><p class="hc-legend">${t('予定と記録を日付で並べています。達成・未達成は判定しません。','Plans and records share a date, not a completion status.')}</p><a class="hx-condition-explore" href="#/practice?date=${encodeURIComponent(date)}">${t('この日の練習設計を開く','Open this day in training design')} ›</a></dialog></section>`;
+}
+export function compactConditionCard(storage,language='ja'){
+ const t=(a,b)=>language==='en'?b:a,state=readConditions(storage),today=state.entries.find(x=>x.date===todayLocal());
+ const sleep=today?.sleepMinutes==null?t('未入力','Unentered'):language==='en'?`${Math.floor(today.sleepMinutes/60)}h ${today.sleepMinutes%60}m`:sleepText(today.sleepMinutes);
+ const label=today?.sleepSource==='clock'?t('就床時間','Time in bed'):t('睡眠時間','Sleep duration');
+ return `<section class="hx-card hx-compact-card">${head(t('コンディション','Condition'),'moon')}${!state.canSave?`<p role="alert">${t('記録を確認できません','Records unavailable')}</p>`:`<div class="hc-mini-metric"><small>${label}</small><strong>${escape(sleep)}</strong></div><div class="hc-mini-metric"><small>${t('起床時の調子','On waking')}</small><strong>${escape(today?.feeling||t('未入力','Unentered'))}</strong></div>`}<button type="button" class="hc-mini-link" data-condition-open>${t('詳細・入力','Details & entry')} ›</button></section>`;
+}
+export function compactAchievementCard(savedRuns,language='ja'){
+ const t=(a,b)=>language==='en'?b:a,m=achievementSummary(savedRuns);
+ return `<section class="hx-card hx-compact-card">${head(t('実績','Milestones'),'trophy')}${!m.ok?`<p role="alert">${t('実績を確認できません','Milestones unavailable')}</p>`:`<div class="hc-mini-metric"><small>${t('累計距離（手入力）','Recorded distance')}</small><strong>${m.distance.toFixed(1)} km</strong></div><div class="hc-mini-metric"><small>${t('手入力の運動記録','Manual activities')}</small><strong>${m.runs}${t('件','')}</strong></div>`}<button type="button" class="hc-mini-link" data-achievement-open>${t('実績の詳細','Milestone details')} ›</button></section>`;
 }

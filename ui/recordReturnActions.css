@@ -135,7 +135,7 @@
 .environment-v4 .e4-leave-warning p{
  padding:0;
  margin:0;
- font-size:clamp(13px,2.7vw,15px);
+ font-size:clamp(13px,calc(2.7 * var(--content-unit, 1vw)),15px);
  font-weight:650;
  line-height:1.65;
  overflow-wrap:anywhere;
@@ -158,7 +158,7 @@
  padding:11px 12px;
  font:inherit;
  font-weight:750;
- font-size:clamp(13px,2.7vw,15px);
+ font-size:clamp(13px,calc(2.7 * var(--content-unit, 1vw)),15px);
  line-height:1.45;
  text-decoration:none;
  white-space:normal;
@@ -176,7 +176,7 @@
  outline:3px solid #f8f2bd;
  outline-offset:2px;
 }
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .rl-record-footer{
   width:100%;
   margin-top:16px;
@@ -192,10 +192,21 @@
   width:100%;
   flex:1 1 100%;
  }
-}
-@media(max-width:520px){
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.rl-record-footer{
+  width:100%;
+  margin-top:16px;
+  margin-bottom:16px;
+ }:is(.record-v3,.cx-page) .rl-record-footer .rl-record-return,.record-v3.rv-course .rl-record-footer .rl-record-return{
+  flex:1 1 100%;
+  width:100%!important;
+  max-width:100%!important;
+ }.record-v3.rv-course .rv-summary-actions .rv-course-save-actions button{
+  width:100%;
+  flex:1 1 100%;
+ }}}
+@media (max-width:800px), print{@media(max-width:520px){
  .environment-v4 .e4-leave-choices{grid-template-columns:minmax(0,1fr)}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.environment-v4 .e4-leave-choices{grid-template-columns:minmax(0,1fr)}}}
 @media(prefers-reduced-motion:reduce){
  .rl-record-footer .rl-record-return{transition:none}
 }

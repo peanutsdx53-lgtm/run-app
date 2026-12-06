@@ -99,6 +99,14 @@ const validSummaryRegions=regions=>Array.isArray(regions)&&regions.length===12&&
 // A displayed estimate must always be a finite number or be explicitly unavailable.
 const validEnergy=energy=>energy==null||
  (energy&&energy.ok===true&&finite(energy.estimatedKcal,0,1e9));
+function validSupplementalReference(s){
+ const f=s.finalReference;if(!['WALK','JOGGING'].includes(s.activity))return true;
+ const isV2=f?.semanticVersion==='mobile-walk-jog-reference-v2'||f?.source==='activity-reference/mobileWalkJogSpeedModel/v2'||f?.modelVersion==='2026-12-05.wj2-candidate'||f?.regions?.some(r=>Object.hasOwn(r,'sourceSha256')||Object.hasOwn(r,'evidence'));
+ if(!isV2)return true; // Legacy snapshots retain their original values; no new provenance is fabricated.
+ const expected=evaluateGpsReplayReference({activity:s.activity,speedMps:s.distanceKm*1000/s.activeSeconds});
+ if(f.modelVersion!==expected.modelVersion||f.semanticVersion!==expected.semanticVersion||f.source!==expected.source||f.speedMps!==expected.speedMps||f.state!==expected.state||!expected.rows.length)return false;
+ return expected.rows.every(r=>{const v=f.regions.find(x=>x.regionId===r.regionId);return v?.value===r.value&&v.calculationState===r.calculationState&&v.reasonCode===r.reasonCode&&v.sourceSha256===r.sourceSha256&&v.evidence?.methodSignature===r.evidence?.methodSignature&&v.evidence?.index===r.value&&v.evidence?.inputSpeedMps===r.evidence?.inputSpeedMps&&v.evidence?.gaitId===r.evidence?.gaitId&&v.evidence?.regionId===r.evidence?.regionId&&v.evidence?.reason===r.evidence?.reason&&v.evidence?.sourceSha256===r.evidence?.sourceSha256;});
+}
 export function validGpsV2Summary(s){
  return !!s&&s.schema===2&&/^gps-v2-[0-9a-z-]{8,64}$/.test(s.id)
   &&validGpsCalendarDate(s.date)&&allowedActivity(s.activity)
@@ -107,7 +115,7 @@ export function validGpsV2Summary(s){
   &&validGpsCreatedAt(s.createdAt)&&typeof s.detailSaved==='boolean'&&validEnergy(s.energyEstimate)
   &&(s.experience===undefined||validGpsExperience(s.experience))
   &&s.finalReference&&typeof s.finalReference==='object'
-  &&validSummaryRegions(s.finalReference.regions);
+  &&validSummaryRegions(s.finalReference.regions)&&validSupplementalReference(s);
 }
 const validRoutePoint=p=>p&&finite(p.lat,-90,90)&&finite(p.lon,-180,180)
  &&finite(p.km,0,1000)&&Number.isSafeInteger(p.t)&&p.t>0
@@ -135,7 +143,8 @@ export const validGpsV2Pair=(summary,detail)=>validGpsV2Summary(summary)&&
  Math.abs(detail.speedPoints.at(-1).km-summary.distanceKm)<=0.00011;
 const shortRows=rows=>rows.map(r=>({
  regionId:r.regionId,value:r.calculationState==='CALCULATED'&&good(r.value)?r.value:null,
- calculationState:r.calculationState,reasonCode:r.reasonCode||null
+ calculationState:r.calculationState,reasonCode:r.reasonCode||null,
+ ...(['WALK','JOGGING'].includes(r.evidence?.gaitId)&&r.evidence?.methodSignature?{sourceSha256:r.sourceSha256,evidence:Object.fromEntries(["gaitId","regionId","inputSpeedMps","index","reason","methodSignature","sourceSha256"].map(k=>[k,r.evidence[k]]))}: {})
 }));
 // A retry supplies the same operation ID. An ID is bound to exactly one
 // evidence payload and route-consent choice; it must never become another run.

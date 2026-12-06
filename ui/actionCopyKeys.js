@@ -14,6 +14,7 @@ export const UI_ACTION_COPY=Object.freeze({
  'nav.result':action('結果','Results','navigate'),
  'nav.history':action('履歴','History','navigate'),
  'nav.exploration-tree':action('探究','Explore','navigate'),
+ 'nav.practice':action('実践','Practice','navigate'),
  'nav.learning':action('学習','Learning','navigate'),
  'nav.settings':action('設定','Settings','navigate'),
  // Reference terms: do not silently migrate buttons in other screens.

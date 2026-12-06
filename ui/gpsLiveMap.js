@@ -30,6 +30,8 @@ function ensureFrame(node){
 }
 function updateTileStatus(map){
  const imgs=[...map.querySelectorAll('[data-gps-map-tiles] img')];
+ // A failed tile must not cover the offline fallback with a broken-image icon.
+ for(const img of imgs)img.toggleAttribute('data-gps-tile-failed',img.complete&&img.naturalWidth===0);
  const loaded=imgs.some(img=>img.complete&&img.naturalWidth>0);
  const waiting=imgs.some(img=>!img.complete);
  const failed=imgs.length>0&&!loaded&&!waiting;

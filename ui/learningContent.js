@@ -20,8 +20,8 @@ export const LESSON_CONTENT=freeze([
       "Example: 6 km in 33 minutes gives 33 ÷ 6 = 5.5 minutes, or 5:30/km. Over 2 km, splits of 6 + 6 and 5 + 7 minutes both average 6:00/km."
     ],
     "limit": [
-      "平均だけでは各区間の速さは分かりません。経過時間と移動時間は区別します。",
-      "An average alone cannot reveal splits. Distinguish elapsed time from moving time."
+      "平均だけでは各区間の速さは分かりません。手入力は記録した経過時間、GPSは測定中の時間を用います。",
+      "An average alone cannot reveal splits. Manual entries use elapsed time and GPS uses active measurement time."
     ],
     "sources": [
       "A",
@@ -319,7 +319,7 @@ export const LESSON_CONTENT=freeze([
     ],
     "goal": [
       "関節の位置、接地から次の接地まで、測る量を区別する",
-      "Identify joints, phases of a step and different measurements"
+      "Identify joints, phases of a gait cycle and different measurements"
     ],
     "concept": [
       "股関節は骨盤と脚のつなぎ目、膝は太ももの骨とすねの骨の間、足首はすねと足のつなぎ目です。同じ脚で接地から離地までが支持期、離地から次の接地までが遊脚期です。",
@@ -399,7 +399,7 @@ export const LESSON_CONTENT=freeze([
       "How does the leg move, and what can be measured?"
     ],
     "headline": [
-      "足が地面に着いてから、次の一歩まで",
+      "同じ足の接地から次の接地まで",
       "From one foot contact to the next"
     ],
     "lead": [
@@ -612,12 +612,12 @@ export const LESSON_CONTENT=freeze([
       "Electrodes on the skin record electrical signals associated with muscle activity. Researchers may separate time patterns into basic components."
     ],
     "example": [
-      "GazendamとHofは活動的な男性10人の右脚14筋を調べ、走行速度と成分係数の関係を式で表しました。臀部の大殿筋ではFF6という一成分を扱います。",
+      "GazendamとHofは活動的な男性10人の右脚14筋を調べ、走行速度と成分係数の関係を式で表しました。殿部の大殿筋ではFF6という一成分を扱います。",
       "Gazendam and Hof examined 14 right-leg muscles in 10 active men, modelling component coefficients across speeds. For gluteus maximus, the selected component is FF6."
     ],
     "limit": [
-      "一成分は筋全体の活動量・筋力・損傷ではありません。採用式では本文の脚長0.99mを優先し、掲載正規化速度の一部と丸めの不一致が残ります。",
-      "A component is not total activation, muscle force or damage. The adopted equation follows the stated 0.99 m leg length; some printed normalised speeds differ from its rounded values."
+      "一成分は筋全体の活動量・筋力・損傷ではありません。採用式では原著の表2注記にある脚長0.99mを用います。方法欄には単位の不整合があり、表2の正規化速度の一部もこの値からの丸めと一致しません。",
+      "A component is not total activation, muscle force or damage. The adopted equation uses the 0.99 m leg length specified in the Table 2 note. The Methods section has an inconsistent unit, and some Table 2 normalised speeds differ from rounding based on that length."
     ],
     "sources": [
       "G",
@@ -1078,12 +1078,12 @@ export const LESSON_CONTENT=freeze([
       "Read gradient conditions within the same region and measure"
     ],
     "concept": [
-      "Van Hoorenらは19人のランナーを対象に、約6分/kmで傾斜を変えたトレッドミル走のモデル指標を比較しました。膝の前側、すねの骨、アキレス腱では変化の方向が異なります。",
-      "Van Hooren and colleagues compared model-based measures for 19 runners on a treadmill at about 6 min/km across gradients. The front of the knee, tibia and Achilles tendon do not all change in the same direction."
+      "Van Hoorenらは19人のランナーを対象に、約6分/kmで傾斜を変えたトレッドミル走のモデル指標を比較しました。膝蓋大腿関節部、脛骨部、アキレス腱部では変化の方向が異なります。",
+      "Van Hooren and colleagues compared model-based measures for 19 runners on a treadmill at about 6 min/km across gradients. The Patellofemoral Region, Tibial Region and Achilles Tendon Region do not all change in the same direction."
     ],
     "example": [
-      "膝の前側の重み付き指標は、平坦に比べて下り3度で約15%大きい値でした。すねの骨は下り3度と6度で平坦との差の方向が異なります。研究の平均値と単位は下の詳細で確認できます。",
-      "The weighted knee measure was about 15% higher at −3° than on level ground. For tibia, −3° and −6° differ in direction relative to level ground. See study means and units in the details below."
+      "膝蓋大腿関節部の重み付き指標は、平坦に比べて下り3度で約15%大きい値でした。脛骨部は下り3度と6度で平坦との差の方向が異なります。研究の平均値と単位は下の詳細で確認できます。",
+      "The weighted Patellofemoral Region measure was about 15% higher at −3° than on level ground. For the Tibial Region, −3° and −6° differ in direction relative to level ground. See study means and units in the details below."
     ],
     "limit": [
       "通常と重み付きは別の指標です。掲載平均からの概算で、個人の変化や有意差・怪我の確率を示しません。",
@@ -1095,7 +1095,7 @@ export const LESSON_CONTENT=freeze([
     "topic": "slope-running",
     "practice": {
       "prompt": [
-        "膝の重み付き指標13.2と平坦11.5の概算差は？",
+        "膝蓋大腿関節部の重み付き指標13.2と平坦11.5の概算差は？",
         "Approximate relative difference between 13.2 and baseline 11.5?"
       ],
       "choices": [
@@ -1176,12 +1176,12 @@ export const LESSON_CONTENT=freeze([
       "Peak tibial acceleration was lower on softer surfaces. No clear differences were detected in standardized ground reaction force/plantar pressure measures, loading rate or contact time. Mitchell’s review included 25 studies (492 people), with 22 studies (392 people) in the quantitative synthesis."
     ],
     "example": [
-      "加速度は動く速さが急に変わる程度。地面からの力は身体を押し返す力、荷重率はその力の増え方、接地時間は足が地面に触れている時間です。",
+      "加速度は単位時間あたりの速度の変化（向きの変化も含む）です。地面からの力は身体を押し返す力、荷重率はその力の増え方、接地時間は足が地面に触れている時間です。",
       "Acceleration is how rapidly velocity changes; ground reaction force is the ground pushing on the body; loading rate describes how quickly force increases; contact time is the time the foot touches the ground."
     ],
     "limit": [
-      "対象は走歴1年以上の健康な成人です。硬さの測定法や靴は研究ごとに異なり、床反力と足底圧を標準化して統合しています。荷重率と接地時間の結果にも研究間のばらつきがあります。路面の安全順位や個人の傷害を示す結果ではありません。",
-      "Participants were healthy adults with at least one year of running experience. Surface hardness measurements and shoes varied; the synthesis standardized and pooled ground reaction force and plantar pressure. Loading rate and contact time findings also varied across studies. These findings do not rank surface safety or predict individual injury."
+      "対象は走歴1年以上の健康な成人です。硬さの測定法や靴は研究ごとに異なり、床反力と足底圧を標準化して統合しています。荷重率と接地時間の結果にも研究間のばらつきがあります。明確な差が確認されないことは、同等である証明ではありません。路面の安全順位や個人の傷害を示す結果ではありません。",
+      "Participants were healthy adults with at least one year of running experience. Surface hardness measurements and shoes varied; the synthesis standardized and pooled ground reaction force and plantar pressure. Loading rate and contact time findings also varied across studies. A lack of clear differences does not establish equivalence. These findings do not rank surface safety or predict individual injury."
     ],
     "sources": [
       "M"
@@ -1205,8 +1205,8 @@ export const LESSON_CONTENT=freeze([
       "correct": 1,
       "reasons": [
         [
-          "一方は速度の変化、もう一方は力です。",
-          "One is velocity change, the other force."
+          "一方は単位時間あたりの速度の変化、もう一方は力です。",
+          "One is the rate of change of velocity, the other is force."
         ],
         [
           "単位と意味が異なります。",
@@ -1274,7 +1274,7 @@ export const LESSON_CONTENT=freeze([
       "Two hypothetical places at 30°C may differ in sun, shade, humidity and wind. Air temperature alone cannot determine WBGT."
     ],
     "limit": [
-      "現地の暑さ指数や警報は環境省などの公式情報で確認します。この教材はリアルタイム情報・個人の安全判定・補給量の処方を行いません。",
+      "現地の暑さ指数や警報は環境省などの公式情報で確認します。この補足説明はリアルタイム情報・個人の安全判定・補給量の処方を行いません。",
       "Check official local WBGT and alerts. This lesson does not provide live data, personal safety clearance or hydration prescriptions."
     ],
     "sources": [
@@ -1352,19 +1352,19 @@ export const LESSON_CONTENT=freeze([
     "id": "effort-fatigue-recovery",
     "group": 4,
     "title": [
-      "きつさ・疲労感・休養",
+      "運動中の努力・疲労感・休養",
       "Effort, fatigue and rest"
     ],
     "goal": [
-      "運動のきつさと疲れている感覚、回答区分を区別する",
+      "運動中に感じる努力の程度と疲労感、回答区分を区別する",
       "Distinguish perceived exertion, fatigue and response phases"
     ],
     "concept": [
-      "運動がきついと感じることと、疲れていると感じることは、調べようとしている感覚が違います。ただし、いつも明確に区別できるとは限りません。",
+      "運動中に感じる努力の程度と疲労感は、調べようとしている感覚が異なります。ただし、いつも明確に区別できるとは限りません。",
       "Exertion and fatigue refer to different intended feelings, although they may not always be easy to distinguish."
     ],
     "example": [
-      "Micklewrightらの自転車運動から30分の安静回復までの研究では、きつさと疲労感の関係が場面によって異なりました。日本語の疲労感尺度（ROF-J）は大学生85名と運動部員35名の調査です。同じ3km・18分の仮想の2人でも感覚は決まりません。",
+      "Micklewrightらの自転車運動から30分の安静回復までの研究では、運動中に感じる努力の程度と疲労感の関係が場面によって異なりました。日本語の疲労感尺度（ROF-J）は大学生85名と運動部員35名の調査です。同じ3km・18分の仮想の2人でも感覚は決まりません。",
       "Micklewright’s cycling experiment with 30 minutes of resting recovery found different relationships between exertion and fatigue across phases. The Japanese ROF-J was studied in 85 university students and 35 student athletes. Two hypothetical people running 3 km in 18 minutes need not feel the same."
     ],
     "limit": [
@@ -1433,15 +1433,15 @@ export const LESSON_CONTENT=freeze([
       ]
     },
     "question": [
-      "きつさと疲れは同じ感覚？",
+      "運動中の努力の程度と疲労感は同じ感覚？",
       "Are exertion and fatigue the same feeling?"
     ],
     "headline": [
-      "運動のきつさと疲労感はどう違う？",
+      "運動中の努力の程度と疲労感の違い",
       "How do exertion and fatigue differ?"
     ],
     "lead": [
-      "運動中のきつさと、疲れているという感覚を別の手掛かりとして知ります。",
+      "運動中に感じる努力の程度と疲労感を別の手掛かりとして知ります。",
       "Understand effort during exercise and perceived fatigue as separate clues."
     ]
   },
@@ -1759,11 +1759,11 @@ export const LESSON_CONTENT=freeze([
       "Pace and exercise intensity"
     ],
     "goal": [
-      "相対的な運動のきつさを理解する",
+      "相対的な運動強度を理解する",
       "Understand relative exercise intensity"
     ],
     "question": [
-      "同じペースでも、きつさは違う？",
+      "同じペースでも、運動強度は異なる？",
       "Can the same pace feel different?"
     ],
     "concept": [
@@ -1808,7 +1808,7 @@ export const LESSON_CONTENT=freeze([
           "Pace is the same."
         ],
         [
-          "運動のきつさを考える手掛かりです。",
+          "相対的な運動強度を考える手掛かりです。",
           "This is a clue to exertion."
         ],
         [
@@ -1824,7 +1824,7 @@ export const LESSON_CONTENT=freeze([
       ],
       "choices": [
         [
-          "きつさを考える手掛かり",
+          "運動強度を考える手掛かり",
           "A clue to exertion"
         ],
         [
@@ -1853,7 +1853,7 @@ export const LESSON_CONTENT=freeze([
       ]
     },
     "headline": [
-      "同じペースでも、きつさが違う理由",
+      "同じペース、異なる運動強度",
       "Why the same pace can feel different"
     ],
     "lead": [
@@ -1997,8 +1997,8 @@ export const LESSON_CONTENT=freeze([
       "A 24-week study of 325 novice runners compared hip/core, ankle/foot and static stretching programmes alongside a shared running programme under physiotherapist supervision. Lower-limb injury hazard was lower in the hip/core group than in the control group; the ankle/foot group showed no clear reduction in overuse injuries and a higher acute injury hazard."
     ],
     "limit": [
-      "理学療法士が指導した複数の運動を組み合わせた研究です。個々の種目の効果、予防の仕組み、個人に適した強度・回数は確定していません。運動介入全般のレビューでも明確な予防効果は確認されていません。2026年の関連研究（178人の分析）では、走行動作・筋力の臨床的に意味のある改善は確認されませんでした。 急性傷害の分析には検出力の制約があります。",
-      "The study involved a combination of exercises supervised by physiotherapists. Effects of individual exercises, mechanisms and suitable personal doses are not established. A review of exercise interventions overall did not establish a clear preventive effect. A related 2026 analysis of 178 participants did not find clinically meaningful changes in running mechanics or strength. The acute injury analysis had limited statistical power."
+      "理学療法士が指導した複数の運動を組み合わせた研究です。個々の種目の効果、予防の仕組み、個人に適した強度・回数は確定していません。持久系ランナーを対象とした運動介入のレビューでは、全研究を統合した結果に明確な予防効果は確認されませんでした。指導を含む研究に限った事後分析では傷害リスクの低下が示されましたが、指導の効果そのものを確定する結果ではありません。2026年の関連研究（178人の分析）では、走行動作・筋力の臨床的に意味のある改善は確認されませんでした。急性傷害の分析には検出力の制約があります。",
+      "The study involved a combination of exercises supervised by physiotherapists. Effects of individual exercises, mechanisms and suitable personal doses are not established. In a review of exercise interventions in endurance runners, the overall pooled results did not show a clear preventive effect. A post hoc analysis restricted to supervised programmes showed lower injury risk, but did not establish the effect of supervision itself. A related 2026 analysis of 178 participants did not find clinically meaningful changes in running mechanics or strength. The acute injury analysis had limited statistical power."
     ],
     "sources": [
       "COND",

@@ -1,5 +1,5 @@
 /* GPS dynamic replay — application v2 dark design vocabulary. Scoped; leaves manual results unchanged. */
-.app-shell:has(.gd-root) .main-content{max-width:none;min-height:100vh;background:radial-gradient(ellipse at 80% 0,#19526365,transparent 40%),linear-gradient(145deg,#092636,#061924);color:#effaff;padding:18px clamp(10px,2.2vw,26px) 90px}
+.app-shell:has(.gd-root) .main-content{max-width:none;min-height:100vh;background:radial-gradient(ellipse at 80% 0,#19526365,transparent 40%),linear-gradient(145deg,#092636,#061924);color:#effaff;padding:18px clamp(10px,calc(2.2 * var(--content-unit, 1vw)),26px) 90px}
 .app-shell:has(.gd-root) .topbar{display:none}
 .app-shell:has(.gd-root) .sidebar{background:linear-gradient(180deg,#0a2737,#071923);border-color:#2d5265}
 .app-shell:has(.gd-root) .side-link{color:#b8d2db}
@@ -11,14 +11,14 @@
 .gd-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
 .gd-heading{display:flex;align-items:center;gap:11px}
 .gd-back{border:1px solid #548a9b;background:#173e50;color:#f5ffff;border-radius:11px;width:42px;height:42px;font-size:25px}
-.gd-head h1{font-size:clamp(19px,2.3vw,29px);font-weight:840;letter-spacing:-.04em;margin:0}
+.gd-head h1{font-size:clamp(19px,calc(2.3 * var(--content-unit, 1vw)),29px);font-weight:840;letter-spacing:-.04em;margin:0}
 .gd-eyebrow{font-size:10px;font-weight:800;letter-spacing:.15em;color:#55e6e1}
 .gd-head-sub{font-size:11px;color:#9fc5d1;margin:5px 0 0}
 .gd-tag{border:1px solid #3b8a99;color:#a3efec;background:#114353;padding:6px 10px;border-radius:100px;font-size:11px;white-space:nowrap}
 .gd-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 11px}
 .gd-metric{display:flex;align-items:baseline;justify-content:space-between;gap:5px;border:1px solid #316579;background:linear-gradient(110deg,#153c4c,#0a293b);border-radius:11px;padding:12px 16px}
 .gd-metric span{font-size:12px;color:#a1c6d2;font-weight:700}
-.gd-metric strong{font-size:clamp(18px,2.9vw,29px);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.gd-metric strong{font-size:clamp(18px,calc(2.9 * var(--content-unit, 1vw)),29px);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
 .gd-metric em{font-style:normal;font-size:10px;color:#a8cad6}
 .gd-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .gd-panel{min-width:0;border:1px solid #357487;background:radial-gradient(ellipse at 70% -30%,#1d70804d,transparent 58%),linear-gradient(145deg,#123a4b,#092534);border-radius:18px;overflow:hidden;box-shadow:0 11px 30px #00131c55}
@@ -28,7 +28,7 @@
 .gd-tabs{display:flex;gap:3px;border:1px solid #2b586b;background:#071f2c;border-radius:9px;padding:3px}
 .gd-tabs button{padding:5px 9px;border:0;background:transparent;color:#a9cbd6;font-size:11px;border-radius:7px;font-weight:750}
 .gd-tabs button[aria-pressed=true]{background:#117f94;color:white}
-.gd-stage{height:clamp(235px,28vw,415px);position:relative;display:grid;place-items:center;background:linear-gradient(#56d4dd08 1px,transparent 1px),linear-gradient(90deg,#56d4dd08 1px,transparent 1px),radial-gradient(ellipse at center,#155a6b55,transparent 68%),#081f2d;background-size:29px 29px,29px 29px,auto,auto}
+.gd-stage{height:clamp(235px,calc(28 * var(--content-unit, 1vw)),415px);position:relative;display:grid;place-items:center;background:linear-gradient(#56d4dd08 1px,transparent 1px),linear-gradient(90deg,#56d4dd08 1px,transparent 1px),radial-gradient(ellipse at center,#155a6b55,transparent 68%),#081f2d;background-size:29px 29px,29px 29px,auto,auto}
 .gd-body{height:100%;max-width:84%;filter:drop-shadow(0 10px 18px #39d9e21b)}
 .gd-body-silhouette{fill:#245669;stroke:#62a9b7;stroke-width:.8}
 .gd-body-path{fill:#2d6575;stroke:#78aebb;stroke-width:1.2;cursor:pointer;transition:fill .12s}
@@ -55,18 +55,18 @@
 
 .gd-empty{padding:24px;color:#e7f8fd;background:#0b2638;border:1px solid #386879;border-radius:12px;overflow-wrap:anywhere}
 
-@media(max-width:680px){
+@media (max-width:800px), print{@media(max-width:680px){
 .gd-root .gd-head{margin-bottom:8px}.gd-heading{gap:6px}.gd-head h1{font-size:20px}.gd-tag{font-size:9px;padding:5px}
 .gd-metrics{gap:5px;margin-bottom:7px}
 .gd-metric{display:grid;padding:7px 7px;gap:2px;text-align:center}.gd-metric span{font-size:9px}.gd-metric strong{font-size:17px}.gd-metric em{font-size:9px}
 .gd-main{gap:6px}.gd-panel{border-radius:11px}.gd-panel-head{padding:8px;height:45px;gap:3px;display:grid;justify-content:stretch}
 .gd-panel-head strong{font-size:11px}.gd-panel-head small{font-size:9px}
 .gd-tabs{gap:0;padding:2px}.gd-tabs button{padding:4px 5px;font-size:9px}
-.gd-stage{height:clamp(230px,72vw,325px)}
+.gd-stage{height:clamp(230px,calc(72 * var(--content-unit, 1vw)),325px)}
 .gd-body{max-width:93%}.gd-panel-foot{min-height:53px;padding:6px 6px;font-size:9px;gap:2px;display:grid;text-align:center}
 .gd-speed-block{padding:9px 9px}.gd-controls{gap:5px}.gd-play{min-width:62px;padding:9px 5px}.gd-speed-svg{height:67px}
 .gd-back{height:37px;width:37px}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gd-root .gd-head{margin-bottom:8px}.gd-heading{gap:6px}.gd-head h1{font-size:20px}.gd-tag{font-size:9px;padding:5px}.gd-metrics{gap:5px;margin-bottom:7px}.gd-metric{display:grid;padding:7px 7px;gap:2px;text-align:center}.gd-metric span{font-size:9px}.gd-metric strong{font-size:17px}.gd-metric em{font-size:9px}.gd-main{gap:6px}.gd-panel{border-radius:11px}.gd-panel-head{padding:8px;height:45px;gap:3px;display:grid;justify-content:stretch}.gd-panel-head strong{font-size:11px}.gd-panel-head small{font-size:9px}.gd-tabs{gap:0;padding:2px}.gd-tabs button{padding:4px 5px;font-size:9px}.gd-stage{height:clamp(230px,calc(72 * var(--content-unit, 1vw)),325px)}.gd-body{max-width:93%}.gd-panel-foot{min-height:53px;padding:6px 6px;font-size:9px;gap:2px;display:grid;text-align:center}.gd-speed-block{padding:9px 9px}.gd-controls{gap:5px}.gd-play{min-width:62px;padding:9px 5px}.gd-speed-svg{height:67px}.gd-back{height:37px;width:37px}}}
 
 /* Contrast-balanced continuous scientific reference palette.
  * Keep both panels equal; no decorative neon glow on colored anatomy. */
@@ -78,7 +78,7 @@
 .gd-palette-legend>span{white-space:nowrap}
 .gd-palette-track{position:relative;min-width:60px;width:min(250px,40%);height:9px;border:1px solid #9bc7ce4d;border-radius:999px}
 .gd-palette-track i{position:absolute;left:50%;top:-4px;height:16px;border-left:2px solid #f1ffff}
-@media(max-width:680px){.gd-palette-legend{gap:7px;font-size:9px}.gd-palette-track{width:min(145px,31%);height:8px}}
+@media (max-width:800px), print{@media(max-width:680px){.gd-palette-legend{gap:7px;font-size:9px}.gd-palette-track{width:min(145px,31%);height:8px}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gd-palette-legend{gap:7px;font-size:9px}.gd-palette-track{width:min(145px,31%);height:8px}}}
 @media(prefers-reduced-motion:reduce){.gd-body-path{transition:none}}
 
 /* Shared matte dimensionality; scientific region fill is unchanged. */
@@ -96,7 +96,7 @@
 .gd-tabs{flex:0 0 auto;white-space:nowrap}.gd-tabs button{min-width:50px}
 .gd-main{align-items:stretch;gap:12px}.gd-panel{display:flex;flex-direction:column;min-height:0}
 .gd-panel-head{flex:0 0 48px;min-height:48px;padding:11px 15px;height:auto;display:flex;align-items:center;justify-content:space-between}
-.gd-stage{height:clamp(240px,28vw,388px);flex:0 0 auto}.gd-body{max-width:92%}
+.gd-stage{height:clamp(240px,calc(28 * var(--content-unit, 1vw)),388px);flex:0 0 auto}.gd-body{max-width:92%}
 .gd-panel-foot{flex:1;min-height:51px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px}
 .gd-panel-foot strong{color:#e5fbfc;font-size:13px;text-align:right;font-weight:760;overflow-wrap:anywhere}
 .gd-linked-insight{margin-top:11px;display:grid;grid-template-columns:1fr 1fr;gap:11px}
@@ -111,13 +111,13 @@
 .gd-map-flag.is-active .gd-flag-icon{fill:#fff0b7;stroke:#fff0b7;filter:drop-shadow(0 0 4px #ffc77b)}
 .gd-palette-legend{margin:6px 0}.gd-speed-block{margin-top:4px;padding:12px 16px 16px}
 
-@media(max-width:680px){
+@media (max-width:800px), print{@media(max-width:680px){
 .gd-root .gd-head{margin-bottom:10px}.gd-head .gd-tag{font-size:9px;padding:5px 8px}
 .gd-view-bar{gap:7px;flex-wrap:wrap;padding:9px 10px;margin-bottom:8px}
 .gd-view-bar-copy{width:100%;justify-content:space-between}.gd-view-bar-copy strong{font-size:12px}.gd-view-bar-copy span{font-size:10px}
 .gd-view-bar .gd-tabs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.gd-view-bar .gd-tabs button{font-size:12px;padding:8px 5px;min-height:36px}
 .gd-main{gap:7px}.gd-panel-head{display:flex;min-height:39px;height:39px;flex-basis:39px;padding:8px 7px;gap:3px}.gd-panel-head strong{font-size:11px}.gd-panel-head small{font-size:9px}
-.gd-stage{height:clamp(190px,62vw,255px)}.gd-body{max-width:99%}
+.gd-stage{height:clamp(190px,calc(62 * var(--content-unit, 1vw)),255px)}.gd-body{max-width:99%}
 .gd-panel-foot{min-height:55px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;text-align:center}.gd-panel-foot span{font-size:9px}.gd-panel-foot strong{font-size:11px;line-height:1.35;text-align:center}
 .gd-linked-insight{grid-template-columns:1fr;gap:7px;margin-top:8px}.gd-region-insight,.gd-flag-insight{min-height:0;padding:11px 13px;gap:4px;border-radius:12px}
 .gd-region-reading>strong{font-size:28px}.gd-region-reading>span{font-size:12px}
@@ -127,7 +127,7 @@
 
 .gd-controls{gap:6px}.gd-duration{font-size:10px}
 .app-shell:has(.gd-root) .main-content{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gd-root .gd-head{margin-bottom:10px}.gd-head .gd-tag{font-size:9px;padding:5px 8px}.gd-view-bar{gap:7px;flex-wrap:wrap;padding:9px 10px;margin-bottom:8px}.gd-view-bar-copy{width:100%;justify-content:space-between}.gd-view-bar-copy strong{font-size:12px}.gd-view-bar-copy span{font-size:10px}.gd-view-bar .gd-tabs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.gd-view-bar .gd-tabs button{font-size:12px;padding:8px 5px;min-height:36px}.gd-main{gap:7px}.gd-panel-head{display:flex;min-height:39px;height:39px;flex-basis:39px;padding:8px 7px;gap:3px}.gd-panel-head strong{font-size:11px}.gd-panel-head small{font-size:9px}.gd-stage{height:clamp(190px,calc(62 * var(--content-unit, 1vw)),255px)}.gd-body{max-width:99%}.gd-panel-foot{min-height:55px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;text-align:center}.gd-panel-foot span{font-size:9px}.gd-panel-foot strong{font-size:11px;line-height:1.35;text-align:center}.gd-linked-insight{grid-template-columns:1fr;gap:7px;margin-top:8px}.gd-region-insight,.gd-flag-insight{min-height:0;padding:11px 13px;gap:4px;border-radius:12px}.gd-region-reading>strong{font-size:28px}.gd-region-reading>span{font-size:12px}.gd-reading-actions{font-size:10px}.gd-reading-actions button{font-size:11px;min-height:32px}.gd-flag-title{font-size:14px}.gd-flag-detail{font-size:11px}.gd-flag-hint{font-size:10px}.gd-palette-legend{padding:6px 2px;margin:4px 0}.gd-speed-block{padding:11px 11px 28px;margin-top:0}.gd-controls{gap:6px}.gd-duration{font-size:10px}.app-shell:has(.gd-root) .main-content{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}}}
 
 /* Immersive GPS replay: do not obscure flag context / speed controls with fixed mobile navigation. */
 /* Immersive replay must never be covered by fixed mobile/tablet navigation,
@@ -135,9 +135,9 @@
  * Keep the main result/history navigation unchanged outside dynamic replay. */
 .app-shell:has(.gd-root:not(.gd-summary)) .mobile-nav,
 .app-shell:has(.gd-root:not(.gd-summary)) .bottom-nav{display:none!important}
-@media(max-width:680px){
+@media (max-width:800px), print{@media(max-width:680px){
  .app-shell:has(.gd-root:not(.gd-summary)) .main-content{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.app-shell:has(.gd-root:not(.gd-summary)) .main-content{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}}}
 
 /* Keep the GPS replay surface inside the actual device viewport.
  * .main-content is itself a grid container: its implicit auto-minimum track
@@ -163,7 +163,7 @@
 .gd-root:not(.gd-summary) .gd-linked-insight,
 .gd-root:not(.gd-summary) .gd-speed-block{min-width:0;max-width:100%}
 .gd-root:not(.gd-summary) .gd-metric{min-width:0}
-@media(max-width:680px){
+@media (max-width:800px), print{@media(max-width:680px){
  .gd-root:not(.gd-summary) .gd-heading{flex:1 1 195px}
  .gd-root:not(.gd-summary) .gd-head .gd-tag{
   flex:0 1 auto;max-width:118px;text-align:center;margin-left:auto;
@@ -171,11 +171,15 @@
  .gd-root:not(.gd-summary) .gd-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
  .gd-root:not(.gd-summary) .gd-metric{padding:8px 4px;gap:2px}
  .gd-root:not(.gd-summary) .gd-metric strong{
-  font-size:clamp(13px,3.85vw,17px);white-space:nowrap
+  font-size:clamp(13px,calc(3.85 * var(--content-unit, 1vw)),17px);white-space:nowrap
  }
- .gd-root:not(.gd-summary) .gd-metric span{font-size:clamp(9px,2.55vw,11px)}
+ .gd-root:not(.gd-summary) .gd-metric span{font-size:clamp(9px,calc(2.55 * var(--content-unit, 1vw)),11px)}
  .gd-root:not(.gd-summary) .gd-metric em{font-size:9px}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gd-root:not(.gd-summary) .gd-heading{flex:1 1 195px}.gd-root:not(.gd-summary) .gd-head .gd-tag{
+  flex:0 1 auto;max-width:118px;text-align:center;margin-left:auto;
+ }.gd-root:not(.gd-summary) .gd-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.gd-root:not(.gd-summary) .gd-metric{padding:8px 4px;gap:2px}.gd-root:not(.gd-summary) .gd-metric strong{
+  font-size:clamp(13px,calc(3.85 * var(--content-unit, 1vw)),17px);white-space:nowrap
+ }.gd-root:not(.gd-summary) .gd-metric span{font-size:clamp(9px,calc(2.55 * var(--content-unit, 1vw)),11px)}.gd-root:not(.gd-summary) .gd-metric em{font-size:9px}}}
 
 /* GPS evidence: evidence status stays visible outside collapsible help.
  * Location and speed are recorded data; anatomy is a speed-conditioned
@@ -192,7 +196,7 @@
 .gd-time-axis-note{margin:6px 0 7px;font-size:11px;line-height:1.55;color:#c2e2e9;overflow-wrap:anywhere}
 .gd-flag-title,.gd-flag-detail,.gd-panel-head{overflow-wrap:anywhere}
 .gd-panel-head{height:auto;min-height:48px}
-@media(max-width:680px){
+@media (max-width:800px), print{@media(max-width:680px){
  .gd-evidence-status{padding:10px 11px;font-size:11px;gap:3px 8px}
  .gd-evidence-status strong{font-size:11px}
  .gd-flag-actions{gap:5px}
@@ -200,8 +204,8 @@
  .gd-flag-step-status{font-size:11px}
  .gd-time-axis-note{font-size:10px}
  .gd-panel-head small{line-height:1.4}
-}
-@media(max-width:360px){.gd-flag-actions{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.gd-flag-step-status{font-size:10px}}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gd-evidence-status{padding:10px 11px;font-size:11px;gap:3px 8px}.gd-evidence-status strong{font-size:11px}.gd-flag-actions{gap:5px}.gd-flag-actions button{font-size:11px;padding:8px 5px}.gd-flag-step-status{font-size:11px}.gd-time-axis-note{font-size:10px}.gd-panel-head small{line-height:1.4}}}
+@media (max-width:800px), print{@media(max-width:360px){.gd-flag-actions{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.gd-flag-step-status{font-size:10px}}}
 .gd-note-disclosure{margin-top:9px;padding:2px 0 0;min-width:0;color:#c2e2e9}
 .gd-note-disclosure summary{cursor:pointer;display:flex;align-items:center;min-height:44px;width:fit-content;max-width:100%;font-size:12px;line-height:1.5;font-weight:750;overflow-wrap:anywhere}
 .gd-note-disclosure summary:focus-visible{outline:3px solid #92fff1;outline-offset:3px;border-radius:4px}
@@ -209,8 +213,107 @@
 
 /* Bilingual layout: keep bilingual anatomy panel headings wholly visible. */
 .gd-speed-isolated{fill:#ffe6ab;stroke:#275c70;stroke-width:1.3}
-@media(max-width:680px){
+@media (max-width:800px), print{@media(max-width:680px){
  .gd-panel-head{height:auto;min-height:82px;flex:0 0 82px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:8px 7px}
  .gd-panel-head strong{min-width:0;max-width:100%;line-height:1.25;font-size:11px;overflow-wrap:anywhere}
  .gd-panel-head small{min-width:0;max-width:100%;line-height:1.3;font-size:9px;overflow-wrap:anywhere}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gd-panel-head{height:auto;min-height:82px;flex:0 0 82px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:8px 7px}.gd-panel-head strong{min-width:0;max-width:100%;line-height:1.25;font-size:11px;overflow-wrap:anywhere}.gd-panel-head small{min-width:0;max-width:100%;line-height:1.3;font-size:9px;overflow-wrap:anywhere}}}
+
+/* theme-specific replay surfaces. Scientific fills, relief and
+   SVG coordinates are unchanged; only non-data presentation is themed. */
+:root[data-app-theme="light"] #app .app-shell:has([data-gps-dynamic]) :is(.main-frame,.main-content){background:var(--rl-theme-canvas);color:var(--rl-theme-text)}
+:root[data-app-theme="light"] #app .app-shell:has([data-gps-dynamic]) :is(.sidebar,.topbar,.mobile-nav){background:var(--rl-theme-nav);color:var(--rl-theme-nav-text);border-color:var(--rl-theme-control-border);box-shadow:none}
+:root[data-app-theme="light"] #app .app-shell:has([data-gps-dynamic]) :is(.side-link,.mobile-link){color:var(--rl-theme-nav-text)}
+:root[data-app-theme="light"] #app .app-shell:has([data-gps-dynamic]) :is(.side-link,.mobile-link):is(.is-active,:hover){background:var(--rl-theme-selected);color:var(--rl-theme-action)}
+:root[data-app-theme="light"] [data-gps-dynamic] :is(.gd-root,.gd-empty){color:var(--rl-theme-text)}
+:root[data-app-theme="light"] [data-gps-dynamic] :is(.gd-metric,.gd-panel,.gd-region-insight,.gd-flag-insight,.gd-speed-block,.gd-empty){background:var(--rl-theme-surface);border-color:var(--rl-theme-control-border);box-shadow:var(--rl-theme-shadow)}
+:root[data-app-theme="light"] [data-gps-dynamic] :is(.gd-view-bar,.gd-tabs,.gd-tag,.gd-evidence-status){background:var(--rl-theme-subsurface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border)}
+:root[data-app-theme="light"] [data-gps-dynamic] :is(.gd-head-sub,.gd-metric span,.gd-metric em,.gd-panel-head small,.gd-panel-foot,.gd-view-bar-copy span,.gd-linked-insight small,.gd-reading-actions,.gd-flag-detail,.gd-flag-empty,.gd-flag-hint,.gd-flag-step-status,.gd-palette-legend,.gd-speed-head small,.gd-duration,.gd-time-axis-note,.gd-note-disclosure,.gd-note){color:var(--rl-theme-muted)}
+:root[data-app-theme="light"] [data-gps-dynamic] :is(.gd-panel-foot strong,.gd-region-reading>strong,.gd-region-reading>span,.gd-evidence-status strong){color:var(--rl-theme-text)}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-eyebrow{color:var(--rl-theme-action)}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-panel-head{border-color:var(--rl-theme-divider)}
+:root[data-app-theme="light"] [data-gps-dynamic] :is(.gd-back,.gd-tabs button,.gd-reading-actions button,.gd-flag-actions button){background:var(--rl-theme-surface);color:var(--rl-theme-text);border:1px solid var(--rl-theme-control-border);-webkit-text-fill-color:currentColor}
+:root[data-app-theme="light"] [data-gps-dynamic] :is(.gd-tabs button,.gd-reading-actions button)[aria-pressed=true]{background:var(--rl-theme-selected)!important;color:var(--rl-theme-selected-text)!important;border-color:var(--rl-theme-selected-border)!important;-webkit-text-fill-color:currentColor;text-decoration:underline;text-underline-offset:3px}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-play{background:var(--rl-theme-action);color:var(--rl-theme-on-action);border-color:var(--rl-theme-action);-webkit-text-fill-color:currentColor}
+:root[data-app-theme="light"] [data-gps-dynamic] button:disabled{background:var(--rl-theme-disabled);color:var(--rl-theme-disabled-text);opacity:1;border-color:var(--rl-theme-control-border);-webkit-text-fill-color:currentColor}
+:root[data-app-theme="light"] [data-gps-dynamic] :is(button,a,input,summary,[tabindex]):focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-scrub{accent-color:var(--rl-theme-action)}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-evidence-status:not([data-gps-replay-state=REFERENCE_ONLY]){background:var(--rl-theme-warning);border-color:var(--rl-theme-warning-border);color:var(--rl-theme-warning-text)}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-evidence-status:not([data-gps-replay-state=REFERENCE_ONLY]) strong{color:var(--rl-theme-warning-text)}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-stage{background:var(--rl-theme-figure)}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-body{filter:none}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-body-silhouette{fill:var(--rl-theme-body-fill);stroke:var(--rl-theme-body-stroke);filter:none}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-body-path{stroke:var(--rl-theme-body-stroke);stroke-width:1.25}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-body-path.selected{stroke:var(--rl-theme-text);stroke-width:2.5;stroke-dasharray:4 2;filter:none}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-body-path[data-state=missing]{stroke:var(--rl-theme-text);stroke-dasharray:3 3}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-body .body-reference-badge rect{fill:var(--rl-theme-surface);fill-opacity:1;stroke:var(--rl-theme-body-stroke)}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-body .body-reference-badge text{fill:var(--rl-theme-text)}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-map-grid{stroke:var(--rl-theme-figure-stroke);opacity:.22}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-route{stroke:var(--rl-theme-series-a);filter:none}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-runner{fill:#fff;stroke:var(--rl-theme-series-b)}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-flag-icon{fill:#dca052;stroke:#754317;stroke-width:2}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-map-flag.is-active .gd-flag-icon{fill:#f8e0a6;stroke:#754317;stroke-width:3;filter:none}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-map-flag>circle:last-child{fill:#754317}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-flag-title{color:var(--rl-theme-warning-text)}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-palette-track{border-color:var(--rl-theme-control-border)}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-palette-track i{border-color:var(--rl-theme-text)}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-speed-svg path[stroke="#418093"]{stroke:var(--rl-theme-figure-stroke)}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-speed-svg path[stroke="#46d9dc"]{stroke:var(--rl-theme-series-a)}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-speed-svg path[stroke="#ffc47e"]{stroke:var(--rl-theme-series-c)}
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-speed-isolated{fill:var(--rl-theme-series-a);stroke:var(--rl-theme-text)}
+/* Both themes: avoid clipped long labels, keep related panels paired. */
+.gd-root :is(.gd-view-bar-copy,.gd-reading-actions,.gd-region-reading,.gd-speed-head,.gd-controls){flex-wrap:wrap}
+.gd-root :is(.gd-reading-actions button,.gd-tabs button,.gd-play){white-space:normal;overflow-wrap:anywhere;min-height:44px}
+.gd-root .gd-tabs button{min-width:0}
+.gd-root .gd-scrub{min-height:44px;min-width:70px}
+.gd-root .gd-panel-head{flex-basis:auto;min-height:48px}
+.gd-root :is(.gd-view-bar-copy,.gd-flag-content,.gd-flag-detail,.gd-region-reading){min-width:0;overflow-wrap:anywhere}
+.gd-root .gd-palette-legend>span{white-space:normal}
+.gd-root .gd-palette-track{flex-shrink:0}
+.gd-root .gd-back{flex-shrink:0;min-width:44px;min-height:44px}
+.gd-root .gd-note-disclosure summary{border:1px solid var(--rl-theme-control-border);border-radius:8px;padding:4px 9px}
+.gd-root .gd-play,.gd-root .gd-reading-actions button,.gd-root .gd-tabs button{border-color:var(--rl-theme-control-border)}
+@media (max-width:800px), print{@media(max-width:430px){.gd-root .gd-controls .gd-scrub{flex:1 1 100%;order:3}.gd-root .gd-duration{margin-left:auto}.gd-root .gd-panel-head{min-height:68px}.gd-root .gd-view-bar-copy{justify-content:flex-start}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gd-root .gd-controls .gd-scrub{flex:1 1 100%;order:3}.gd-root .gd-duration{margin-left:auto}.gd-root .gd-panel-head{min-height:68px}.gd-root .gd-view-bar-copy{justify-content:flex-start}}}
+/* Readable graph and anatomy outlines at phone widths.  Preserve geometry. */
+:root[data-app-theme="light"] [data-gps-dynamic] .gd-body-silhouette>path:first-child{stroke-width:1.15;vector-effect:non-scaling-stroke}
+.gd-root .gd-tabs button[aria-pressed=true],.gd-root .gd-reading-actions button[aria-pressed=true]{text-decoration:underline;text-underline-offset:3px}
+:root[data-app-theme="dark"] [data-gps-dynamic] .gd-play{background:#39cfd0;color:#052939;-webkit-text-fill-color:currentColor;border-color:#7bf5eb}
+/* Text zoom: fixed pixel captions in the previous replay did not scale with
+   the application setting. Use rem and reflow when the usable width in rem
+   becomes small. Do not shrink the font to make the content fit. */
+.gd-root{container:gd-replay / inline-size}
+.gd-root .gd-head h1{font-size:1.35rem;line-height:1.25;overflow-wrap:anywhere}
+.gd-root :is(.gd-eyebrow,.gd-head-sub,.gd-tag,.gd-metric span,.gd-metric em,.gd-panel-head small,.gd-panel-foot span,.gd-view-bar-copy span,.gd-linked-insight small,.gd-reading-actions,.gd-flag-detail,.gd-flag-empty,.gd-flag-hint,.gd-flag-step-status,.gd-palette-legend,.gd-speed-head small,.gd-duration,.gd-time-axis-note,.gd-note){font-size:.75rem;line-height:1.5}
+.gd-root :is(.gd-panel-head strong,.gd-panel-foot strong,.gd-view-bar-copy strong,.gd-speed-head strong,.gd-flag-title,.gd-region-reading>span,.gd-evidence-status,.gd-evidence-status strong){font-size:.85rem;line-height:1.45}
+.gd-root :is(.gd-tabs button,.gd-reading-actions button,.gd-flag-actions button,.gd-note-disclosure summary,.gd-play){font-size:.8rem;line-height:1.4}
+.gd-root .gd-metric strong{font-size:1rem;white-space:normal!important;overflow-wrap:anywhere}
+.gd-root .gd-region-reading>strong{font-size:1.85rem}
+.gd-root .gd-metric{min-width:0;flex-wrap:wrap}
+.gd-root .gd-duration,.gd-root .gd-evidence-status strong{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.gd-root .gd-flag-step-status{white-space:normal}
+.gd-root .gd-panel-head{flex-wrap:wrap;min-height:64px}
+@container gd-replay (max-width:16rem){
+ .gd-main{grid-template-columns:minmax(0,1fr)}
+ .gd-metrics{grid-template-columns:minmax(0,1fr)!important}
+ .gd-metric{display:flex;flex-wrap:wrap;text-align:start;align-items:center;justify-content:space-between}
+ .gd-view-bar .gd-tabs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .gd-panel-head{min-height:0;align-items:flex-start;justify-content:flex-start}
+ .gd-panel-foot{min-height:0}
+ .gd-reading-actions{justify-content:flex-start}
+ .gd-flag-actions{grid-template-columns:minmax(0,1fr)}
+ .gd-palette-legend{flex-wrap:wrap}
+ .gd-stage{height:clamp(240px,calc(76 * var(--content-unit, 1vw)),350px)}
 }
+/* Override earlier narrow-width fixed-pixel metrics, including the higher
+   specificity of the non-summary replay selectors. */
+.gd-root:not(.gd-summary) .gd-metric span,.gd-root:not(.gd-summary) .gd-metric em{font-size:.75rem}
+.gd-root:not(.gd-summary) .gd-metric strong{font-size:1rem;white-space:normal;overflow-wrap:anywhere}
+@container gd-replay (max-width:16rem){
+ .gd-root:not(.gd-summary) .gd-metric{padding:8px 10px;gap:5px}
+ .gd-heading{flex:1 1 100%;align-items:flex-start}
+ .gd-head .gd-tag{flex:1 1 100%;max-width:100%!important;margin:0!important;text-align:start!important;border-radius:8px}
+}
+
+/* distinguish the axis and baseline marker without changing sample paths or reference colors. */
+:root:not([data-app-theme="light"]) [data-gps-dynamic] .gd-speed-svg path[stroke="#418093"]{stroke:#8ab9bd}
+:root:not([data-app-theme="light"]) [data-gps-dynamic] .gd-palette-track i{border-left-color:#f1ffff;box-shadow:-1px 0 0 #17333b,1px 0 0 #17333b}

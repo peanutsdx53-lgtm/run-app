@@ -1,8 +1,8 @@
 /* Condition journey: compatible with the existing navy/teal visual system. */
-.cj-panel{margin:16px auto 26px;max-width:1180px;padding:clamp(17px,3vw,28px);border:1px solid var(--condition-line);border-radius:27px;color:var(--condition-text);background:var(--condition-surface);box-shadow:0 12px 28px #00162235}
+.cj-panel{margin:16px auto 26px;max-width:1180px;padding:clamp(17px,calc(3 * var(--content-unit, 1vw)),28px);border:1px solid var(--condition-line);border-radius:27px;color:var(--condition-text);background:var(--condition-surface);box-shadow:0 12px 28px #00162235}
 .cj-title{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px}
 .cj-title small,.cj-muted{color:var(--condition-secondary)}
-.cj-title h2{font-size:clamp(1.28rem,3.2vw,1.75rem);margin:5px 0 10px;color:var(--condition-text)}
+.cj-title h2{font-size:clamp(1.28rem,calc(3.2 * var(--content-unit, 1vw)),1.75rem);margin:5px 0 10px;color:var(--condition-text)}
 .cj-panel h3{font-size:1.1rem;margin:10px 0;color:var(--condition-text)}
 .cj-panel p{line-height:1.6}
 .cj-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
@@ -49,14 +49,14 @@
 .cj-home-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
 .cj-home-pair>div{background:var(--condition-raised);border:1px solid var(--condition-line);border-radius:13px;padding:13px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .cj-home-pair small{color:var(--condition-secondary)}
-.cj-home-pair strong{font-size:clamp(1rem,3vw,1.4rem)}
+.cj-home-pair strong{font-size:clamp(1rem,calc(3 * var(--content-unit, 1vw)),1.4rem)}
 .cj-home-pair span{color:var(--condition-text)}
 .cj-home-observation{font-weight:650}
 .cj-home-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:13px}
 .cj-home-actions>*{flex:1 1 130px;text-align:center;display:inline-flex;align-items:center;justify-content:center}
 
 .cj-panel button:focus-visible,.cj-panel a:focus-visible,.cj-panel select:focus-visible,.cj-panel textarea:focus-visible{outline:3px solid var(--condition-accent);outline-offset:3px}
-@media(max-width:480px){.cj-panel{margin:12px 8px 25px;padding:17px 13px;border-radius:23px}.cj-controls label{flex-basis:100%}.cj-chart-viewport{padding:8px 4px}.cj-day{min-width:40px}}
+@media (max-width:800px), print{@media(max-width:480px){.cj-panel{margin:12px 8px 25px;padding:17px 13px;border-radius:23px}.cj-controls label{flex-basis:100%}.cj-chart-viewport{padding:8px 4px}.cj-day{min-width:40px}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.cj-panel{margin:12px 8px 25px;padding:17px 13px;border-radius:23px}.cj-controls label{flex-basis:100%}.cj-chart-viewport{padding:8px 4px}.cj-day{min-width:40px}}}
 @media(prefers-reduced-motion:reduce){.cj-panel *{scroll-behavior:auto!important;transition:none!important}}
 
 .cj-next-step{margin:16px 0 0;border-top:1px solid var(--condition-line);padding-top:12px}.cj-next-step button{border:1px solid var(--condition-line);border-radius:12px;color:var(--condition-text);background:var(--condition-raised);font-weight:650;padding:12px 15px;min-height:44px}
@@ -67,7 +67,7 @@
 .app-shell:has(.cj-screen) .main-content{max-width:1180px;width:100%;box-sizing:border-box;min-width:0;margin:0 auto;background:transparent;color:var(--condition-text);padding-top:22px;padding-bottom:calc(105px + env(safe-area-inset-bottom))}
 .cj-screen{width:100%;min-width:0;max-width:1120px;margin:0 auto}
 .cj-page-head{margin:0 8px 16px;padding:0 6px}
-.cj-page-head h1{color:var(--condition-text);font-size:clamp(1.45rem,4vw,1.95rem);margin:14px 0 5px;font-weight:850}
+.cj-page-head h1{color:var(--condition-text);font-size:clamp(1.45rem,calc(4 * var(--content-unit, 1vw)),1.95rem);margin:14px 0 5px;font-weight:850}
 .cj-page-head p{font-size:.94rem;color:var(--condition-secondary);margin:0}
 .cj-back{display:inline-flex;align-items:center;min-height:44px;padding:5px 12px;border:1px solid var(--condition-line);background:var(--condition-raised);color:var(--condition-accent);border-radius:11px;text-decoration:none;font-size:.9rem;font-weight:650}
 .cj-back:focus-visible{outline:3px solid var(--condition-accent);outline-offset:3px}
@@ -82,7 +82,7 @@
 .home-v3 .hx-condition-explore span{font-size:1.4rem;line-height:1}
 .home-v3 .hx-condition-explore:hover{background:#1b7787}
 .home-v3 .hx-condition-explore:focus-visible{outline:3px solid var(--condition-accent);outline-offset:3px}
-@media(max-width:800px){.app-shell:has(.cj-screen) .main-content{padding:calc(12px + env(safe-area-inset-top)) 12px calc(100px + env(safe-area-inset-bottom));box-sizing:border-box}.cj-page-head{margin:0 4px 12px}.cj-screen .cj-panel{margin:0 0 22px}}
+@media (max-width:800px), print{@media(max-width:800px){.app-shell:has(.cj-screen) .main-content{padding:calc(12px + env(safe-area-inset-top)) 12px calc(100px + env(safe-area-inset-bottom));box-sizing:border-box}.cj-page-head{margin:0 4px 12px}.cj-screen .cj-panel{margin:0 0 22px}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.app-shell:has(.cj-screen) .main-content{padding:calc(12px + env(safe-area-inset-top)) 12px calc(100px + env(safe-area-inset-bottom));box-sizing:border-box}.cj-page-head{margin:0 4px 12px}.cj-screen .cj-panel{margin:0 0 22px}}}
 
 /* Visual QA correction: inner chart dimensions must not enlarge the parent. */
 .cj-screen,.cj-panel,.cj-chart-viewport,.cj-detail,.cj-context,.cj-saved{box-sizing:border-box;min-width:0}
@@ -90,12 +90,12 @@
 .cj-controls label,.cj-controls select{min-width:0;max-width:100%;box-sizing:border-box}
 .cj-chart-days{grid-auto-columns:minmax(42px,46px)}
 .cj-page-head,.cj-screen .cj-panel{overflow-wrap:anywhere}
-@media(min-width:360px) and (max-width:480px){
+@media (max-width:800px), print{@media(min-width:360px) and (max-width:480px){
  .cj-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .cj-controls .cj-range{grid-column:1/-1}
  .cj-controls label{min-width:0;flex-basis:auto;font-size:.78rem}
-}
-@media(max-width:359px){.cj-controls{gap:8px}}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.cj-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cj-controls .cj-range{grid-column:1/-1}.cj-controls label{min-width:0;flex-basis:auto;font-size:.78rem}}}
+@media (max-width:800px), print{@media(max-width:359px){.cj-controls{gap:8px}}}
 
 /* The new condition detail is a child of Home and must use the exact Home nav palette.
    Previous screen inherited the light global navigation theme. */
@@ -113,19 +113,19 @@
 .cj-controls select,.cj-controls select option{color-scheme:dark;background-color:var(--condition-bg);color:var(--condition-text)}
 
 /* full-width native selectors on phones; the source-method label must never be clipped at 390px. */
-@media(min-width:360px) and (max-width:480px){.cj-controls{grid-template-columns:minmax(0,1fr)}.cj-controls .cj-range{grid-column:1}}
+@media (max-width:800px), print{@media(min-width:360px) and (max-width:480px){.cj-controls{grid-template-columns:minmax(0,1fr)}.cj-controls .cj-range{grid-column:1}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.cj-controls{grid-template-columns:minmax(0,1fr)}.cj-controls .cj-range{grid-column:1}}}
 
 /* same back/title/help row as other screens. */
 .cj-screen .cj-page-head{display:flex;align-items:center;gap:12px;min-height:48px;padding:2px 4px;margin:0 4px 13px}
 .cj-screen .cj-page-head>div{flex:1;min-width:0}
-.cj-screen .cj-page-head h1{font-size:clamp(20px,2.35vw,29px);line-height:1.35;margin:0}
+.cj-screen .cj-page-head h1{font-size:clamp(20px,calc(2.35 * var(--content-unit, 1vw)),29px);line-height:1.35;margin:0}
 .cj-screen .cj-back{width:44px;min-width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;font-size:28px;line-height:1}
 .cj-screen .cj-panel{margin-bottom:18px}
-@media(max-width:800px){
+@media (max-width:800px), print{@media(max-width:800px){
  .cj-screen .cj-page-head{gap:9px;margin:0 0 12px}
- .cj-screen .cj-page-head h1{font-size:clamp(19px,5vw,24px)}
-}
-@media(max-width:355px){.cj-screen .cj-page-head{gap:7px}.cj-screen .cj-page-head h1{font-size:18px}}
+ .cj-screen .cj-page-head h1{font-size:clamp(19px,calc(5 * var(--content-unit, 1vw)),24px)}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.cj-screen .cj-page-head{gap:9px;margin:0 0 12px}.cj-screen .cj-page-head h1{font-size:clamp(19px,calc(5 * var(--content-unit, 1vw)),24px)}}}
+@media (max-width:800px), print{@media(max-width:355px){.cj-screen .cj-page-head{gap:7px}.cj-screen .cj-page-head h1{font-size:18px}}}
 
 /* WebKit at a 1024px viewport and 200% root font can count the horizontally
    scrollable 30/90-day chart in the document width. Keep that chart's own
@@ -145,7 +145,7 @@
 .cj-screen .cj-mood-legend{display:grid;gap:6px;margin-top:10px;color:var(--condition-secondary);font-size:.82rem}
 .cj-screen .cj-mood-legend>div{display:flex;flex-wrap:wrap;gap:6px 12px}
 .cj-screen .cj-day .cj-mood,.cj-screen .cj-detail-head .cj-mood{color:var(--condition-text)}
-@media(max-width:480px){.cj-screen .cj-controls{display:grid;grid-template-columns:minmax(0,1fr)}.cj-screen .cj-range-field{grid-column:1/-1}}
+@media (max-width:800px), print{@media(max-width:480px){.cj-screen .cj-controls{display:grid;grid-template-columns:minmax(0,1fr)}.cj-screen .cj-range-field{grid-column:1/-1}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.cj-screen .cj-controls{display:grid;grid-template-columns:minmax(0,1fr)}.cj-screen .cj-range-field{grid-column:1/-1}}}
 
 .cj-daily-history{margin:0 0 20px;display:grid;gap:8px}
 .cj-daily-history label{display:grid;gap:5px;color:var(--condition-secondary);font-size:.85rem}
@@ -165,3 +165,29 @@
 .cj-local-help[open]>summary::after{transform:rotate(180deg)}
 .cj-local-help>summary:focus-visible{outline:3px solid var(--condition-accent);outline-offset:2px}
 .cj-local-help>p{margin:4px 0 10px;font-size:.875rem;line-height:1.6;overflow-wrap:anywhere}
+
+/* Condition keeps its distinct violet accent, not a health score. */
+:root[data-app-theme="light"] #app :is(.cj-screen,.cj-panel){color:var(--condition-text);color-scheme:light;--rl-help-bg:var(--condition-surface);--rl-help-ink:var(--condition-accent);--rl-help-border:var(--condition-line);--rl-help-active-bg:var(--condition-selected);--rl-help-active-border:var(--condition-accent)}
+:root[data-app-theme="light"] #app .app-shell:has(.cj-screen) .main-frame{background:var(--rl-theme-canvas)}
+:root[data-app-theme="light"] #app .cj-panel{background:var(--condition-surface);box-shadow:var(--rl-theme-shadow)}
+:root[data-app-theme="light"] #app .cj-panel :is(button,select,textarea,a){-webkit-text-fill-color:currentColor}
+:root[data-app-theme="light"] #app .cj-panel :is(select,textarea){background:#fff;color:var(--condition-text);border-color:var(--condition-line)}
+:root[data-app-theme="light"] #app .cj-panel textarea::placeholder{color:var(--condition-secondary);opacity:1}
+:root[data-app-theme="light"] #app .cj-panel .cj-mood{color:var(--condition-text)}
+:root[data-app-theme="light"] #app .cj-panel .cj-mood--very-good{color:#80561e}
+:root[data-app-theme="light"] #app .cj-panel .cj-mood--good{color:#245735}
+:root[data-app-theme="light"] #app .cj-panel .cj-mood--normal{color:#345d91}
+:root[data-app-theme="light"] #app .cj-panel .cj-mood--tired{color:#99561c}
+:root[data-app-theme="light"] #app .cj-panel .cj-mood--low{color:#852d32}
+:root[data-app-theme="light"] #app .cj-panel .cj-day{opacity:1;color:var(--condition-secondary)}
+:root[data-app-theme="light"] #app .cj-panel :is(.cj-range button[aria-pressed=true],.cj-day--selected){background:var(--condition-selected);border-color:var(--condition-accent);box-shadow:inset 0 0 0 1px var(--condition-accent);font-weight:750}
+:root[data-app-theme="light"] #app .cj-panel .cj-day--muted:not(.cj-day--selected) .cj-bar{background:#76678e}
+:root[data-app-theme="light"] #app .cj-panel .cj-day:disabled{background:transparent;color:var(--condition-secondary);border-color:transparent}
+:root[data-app-theme="light"] #app .cj-panel .cj-warning{color:var(--rl-theme-warning-text)!important}
+:root[data-app-theme="light"] #app .cj-panel .cj-message{border-left-color:var(--rl-theme-success-border)}
+:root[data-app-theme="light"] #app .cj-panel :is(button,a,select,textarea,summary):focus-visible{outline:3px solid var(--condition-accent);outline-offset:2px}
+:root[data-app-theme="light"] #app .app-shell:has(.cj-screen) :is(.sidebar,.mobile-nav){background:var(--rl-theme-nav);border-color:var(--rl-theme-divider);box-shadow:none}
+:root[data-app-theme="light"] #app .app-shell:has(.cj-screen) :is(.side-link,.mobile-link){color:var(--rl-theme-nav-text)}
+:root[data-app-theme="light"] #app .app-shell:has(.cj-screen) :is(.side-link,.mobile-link):is(.is-active,:hover){background:var(--rl-theme-selected);color:var(--rl-theme-action)}
+:root[data-app-theme="light"] #app .cj-screen .rl-screen-help>p{background:var(--condition-surface);color:var(--condition-text);border-color:var(--condition-line);box-shadow:var(--rl-theme-shadow)}
+:root[data-app-theme="light"] #app .cj-panel :is(select,option){color-scheme:light;background:#fff;color:var(--condition-text)}

@@ -240,6 +240,7 @@ export const ENGLISH_UI_TEXT=Object.freeze({
  "前の問": "Previous Question",
  "Suzuki & Arai（2026）": "Suzuki and Arai (2026)",
  "きつさ・疲労感・休養": "Exertion, Fatigue and Rest",
+ "運動中の努力・疲労感・休養": "Exertion, Fatigue and Rest",
  "平均ペースと区間ペース": "Average Pace and Split Pace",
  "一定の配分": "Even Pacing",
  "体験": "Try It",
@@ -424,7 +425,7 @@ export function startEnglishUi(doc,{language='ja'}={}){
     // Legal consent bodies and user-authored notes must not be translated.
     if(element.closest('[data-legal-backdrop],.fu-doc-scroll'))return;
     // The new bilingual modules own their text and accessible labels.
-    if(element.closest('.xc-root,.lc-root,[data-inquiry-dialog],[data-inquiry-localized]'))return;
+    if(element.closest('.xc-root,.lc-root,[data-inquiry-dialog],[data-inquiry-localized],[data-onboard-localized]'))return;
     // Labels and placeholders are UI copy, but input/textarea values are user data.
     if(element.matches('input,textarea')){
      for(const attr of ['placeholder','aria-label','title']){

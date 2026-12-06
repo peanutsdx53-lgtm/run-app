@@ -26,13 +26,13 @@ function showAppUpdateNotice(){
  if(updateNoticeDismissed)return;
  if(document.getElementById("app-update-notice"))return;
  const banner=document.createElement("div");banner.id="app-update-notice";banner.setAttribute("role","status");
- banner.style.cssText="position:fixed;z-index:100000;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));max-width:450px;margin:auto;background:#092e46;color:#f4fdff;border:1px solid #3bd5dc;border-radius:14px;box-shadow:0 10px 35px #001522bb;padding:12px 14px;display:flex;gap:12px;align-items:center;font:600 14px/1.5 system-ui,sans-serif";
- const label=document.createElement("span");label.textContent=document.documentElement.lang==='en'?"A new version is available. Save or finish any unsaved work before reloading.":"新しい版を利用できます。入力中の内容を確認してから更新してください。";label.style.flex="1";
+ banner.style.cssText="position:fixed;z-index:100000;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));max-width:450px;margin:auto;background:var(--rl-update-bg,#092e46);color:var(--rl-update-ink,#f4fdff);border:1px solid var(--rl-update-border,#3bd5dc);border-radius:14px;box-shadow:0 10px 35px #001522bb;padding:12px 14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;font:600 max(14px,.875rem)/1.5 system-ui,sans-serif";
+ const label=document.createElement("span");label.textContent=document.documentElement.lang==='en'?"A new version is available. Save or finish any unsaved work before reloading.":"新しい版を利用できます。入力中の内容を確認してから更新してください。";label.style.flex="1 1 min(100%,12rem)";label.style.minWidth="0";label.style.overflowWrap="anywhere";
  const refresh=document.createElement("button");refresh.type="button";refresh.textContent=document.documentElement.lang==='en'?"Reload":"更新する";
- refresh.style.cssText="border:0;border-radius:9px;background:#17c6d1;color:#06233a;padding:9px 12px;font:700 14px system-ui,sans-serif";
+ refresh.style.cssText="border:0;border-radius:9px;background:var(--rl-update-action,#17c6d1);color:var(--rl-update-on-action,#06233a);padding:9px 12px;min-height:44px;max-width:100%;overflow-wrap:anywhere;font:700 max(14px,.875rem) system-ui,sans-serif";
  refresh.addEventListener("click",()=>location.reload());
  const dismiss=document.createElement("button");dismiss.type="button";dismiss.textContent=document.documentElement.lang==='en'?"Later":"後で";
- dismiss.style.cssText="border:0;background:transparent;color:#c8ebf2;padding:7px;font:600 13px system-ui,sans-serif";
+ dismiss.style.cssText="border:0;background:transparent;color:var(--rl-update-dismiss,#c8ebf2);padding:7px;min-height:44px;max-width:100%;overflow-wrap:anywhere;font:600 max(13px,.8125rem) system-ui,sans-serif";
  dismiss.addEventListener("click",()=>{updateNoticeDismissed=true;banner.remove()});
  banner.append(label,refresh,dismiss);document.body.append(banner);
 }

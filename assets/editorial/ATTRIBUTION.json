@@ -257,7 +257,9 @@
       "assets/environment/01_surface_asphalt.jpg",
       "assets/environment/02_surface_packed_gravel.jpg",
       "assets/environment/03_surface_wet_cracks.jpg"
-    ]
+    ],
+    "received_sha256": "a55eb8a51a9401d42b7fae9dc6a4707ea06118e789be86f949643ebb6e16652c",
+    "original_jpeg_verified": false
   },
   {
     "id": "existing-weather",
@@ -284,6 +286,106 @@
     ],
     "existing_article_paths": [
       "assets/environment/04_weather_sun_and_shade.jpg"
+    ],
+    "received_sha256": "ec89292b131a6a4132173ba86b5254ebed4d206427f1ee045f61e7300b7eef70",
+    "original_jpeg_verified": false
+  },
+  {
+    "id": "pace-jogging",
+    "title": "Jogging couple - legs.jpg",
+    "author": "Ed Yourdon",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Jogging_couple_-_legs.jpg",
+    "modifications": "Received WebP resized with aspect ratio preserved; WebP re-encoding. Original JPEG not independently obtained.",
+    "alt": [
+      "屋外の道を走る二人の足元",
+      "Legs of two people jogging outdoors"
+    ],
+    "variants": [
+      {
+        "role": "thumb",
+        "path": "assets/editorial/pace-jogging-thumb.webp",
+        "width": 320,
+        "height": 190,
+        "bytes": 12706,
+        "sha256": "9028016aad13e24d02a94300883422c5ef277dccf7e90e1c91918acf76f99f76"
+      }
+    ]
+  },
+  {
+    "id": "indoor-track",
+    "title": "Indoor track at NIFS.jpg",
+    "author": "Jaireeodell",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Indoor_track_at_NIFS.jpg",
+    "alt": [
+      "屋内施設の曲線走路と運動設備",
+      "Curved running track and exercise equipment inside a facility."
+    ],
+    "modifications": "縦横比を維持して960×720に縮小・WebP再圧縮。切り抜き・色変更なし、メタデータ引継ぎなし。 / Resized to 960 × 720 preserving aspect ratio and recompressed as WebP; no crop or colour edits; metadata omitted.",
+    "received_sha256": "f5bc384b8672af062d957434b6527e4c688094fb00ed97ae8d8714985db37540",
+    "original_jpeg_verified": false,
+    "variants": [
+      {
+        "role": "article",
+        "path": "assets/editorial/indoor-track-article.webp",
+        "width": 960,
+        "height": 720,
+        "bytes": 121490,
+        "sha256": "7ef099e22e57aedc2143c98ea0483d4dcfc98c6a44469b34245434388af9843d"
+      }
+    ]
+  },
+  {
+    "id": "post-run-meal",
+    "title": "Nikujaga and rice and miso soup.jpg",
+    "author": "ノボホショコロトソ",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Nikujaga_and_rice_and_miso_soup.jpg",
+    "alt": [
+      "ご飯、肉じゃが、味噌汁などの食事",
+      "A meal with rice, nikujaga and miso soup."
+    ],
+    "modifications": "縦横比を維持して960×720に縮小・WebP再圧縮。切り抜き・色変更なし、メタデータ引継ぎなし。 / Resized to 960 × 720 preserving aspect ratio and recompressed as WebP; no crop or colour edits; metadata omitted.",
+    "received_sha256": "068c48f0161906d32127f513e02389d27387f2776656fae3bc71e17ce01c6101",
+    "original_jpeg_verified": false,
+    "variants": [
+      {
+        "role": "article",
+        "path": "assets/editorial/post-run-meal-article.webp",
+        "width": 960,
+        "height": 720,
+        "bytes": 59376,
+        "sha256": "f5f1f68a5c9392981fd83fe499c85006922f6b4abdac767240666e7bc378bc95"
+      }
+    ]
+  },
+  {
+    "id": "park-path",
+    "title": "Park with stream and path and trees.JPG",
+    "author": "Tomwsulcer",
+    "license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Park_with_stream_and_path_and_trees.JPG",
+    "alt": [
+      "木々と水辺に沿った公園の道",
+      "A park path alongside water and trees."
+    ],
+    "modifications": "受領WebPと記録上のSHA-256が一致。再加工なし。 / Matches the recorded received WebP hash; no additional processing.",
+    "received_sha256": "16231e2c0b5cc2913d7242388908744f83ae4f36387dfd2e2a9c3609598401c3",
+    "original_jpeg_verified": false,
+    "variants": [
+      {
+        "role": "article",
+        "path": "assets/editorial/park-path-article.webp",
+        "width": 864,
+        "height": 648,
+        "bytes": 136890,
+        "sha256": "16231e2c0b5cc2913d7242388908744f83ae4f36387dfd2e2a9c3609598401c3"
+      }
     ]
   }
 ]

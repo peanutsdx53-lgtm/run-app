@@ -1,45 +1,78 @@
-name: Final visual verification
+name: RunLoad verification (all gates)
 on:
   push:
     branches: [verify/publication-files]
-    paths:
-      - 'verification/visual_browser.py'
-      - '.github/workflows/final-visual-verification.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  visual:
+  static:
+    if: github.ref == 'refs/heads/verify/publication-files'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify app bytes match current main and check JavaScript syntax
+        env:
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$TARGET_SHA"
+          git fetch origin main
+          MAIN_SHA=$(git rev-parse FETCH_HEAD)
+          echo "main SHA: $MAIN_SHA"
+          git diff --exit-code "$MAIN_SHA" HEAD -- . ':(exclude).github' ':(exclude)verification'
+          python verification/export_candidate.py candidate "$GITHUB_OUTPUT"
+          find candidate -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
+          printf '%s\n' "$MAIN_SHA" > evidence/main-sha.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-inventory-${{ github.sha }}
+          path: evidence/
+  browser:
+    if: github.ref == 'refs/heads/verify/publication-files'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        lang: [ja, en]
+        test: [visual-ja, visual-en, full-offline]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verify exact app inventory
+      - name: Export exact tested commit and install browser
+        env:
+          TARGET_SHA: ${{ github.sha }}
+          ENGINE: ${{ matrix.engine }}
         run: |
-          python - <<'PY'
-          import hashlib,json,pathlib
-          inventory=json.loads(pathlib.Path('verification/candidate_sha256.json').read_text())
-          assert len(inventory)==185
-          for name,want in inventory.items():
-              assert hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()==want,name
-          print('commit', '${{ github.sha }}', 'candidate files',len(inventory))
-          PY
-      - name: Install browser
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$TARGET_SHA"
+          python verification/export_candidate.py candidate "$GITHUB_OUTPUT"
+          python -m pip install playwright==1.65.1
+          python -m playwright install --with-deps "$ENGINE"
+      - name: Run browser checks
+        env:
+          ENGINE: ${{ matrix.engine }}
+          TEST_KIND: ${{ matrix.test }}
         run: |
-          python -m pip install playwright==1.52.0
-          python -m playwright install --with-deps ${{ matrix.engine }}
-      - name: Audit rendered routes and articles
-        run: python verification/visual_browser.py --candidate . --out visual-output --engine ${{ matrix.engine }} --lang ${{ matrix.lang }}
-      - name: Save audit artifacts including failures
+          set -euo pipefail
+          if [[ "$TEST_KIND" == "full-offline" ]]; then
+            python verification/offline_browser.py --candidate candidate --engine "$ENGINE" --out evidence/offline
+          else
+            python verification/visual_browser.py --candidate candidate --engine "$ENGINE" --lang "${TEST_KIND#visual-}" --out evidence/visual
+          fi
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
-          name: visual-${{ matrix.engine }}-${{ matrix.lang }}-${{ github.sha }}
-          path: visual-output/
+          name: verification-${{ matrix.engine }}-${{ matrix.test }}-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error

@@ -101,6 +101,14 @@ export const ENGLISH_CONTEXTUAL_COPY=Object.freeze({
  '保存・出力':'Save & Export',
  '？ 参考値の出典と条件':'? Reference Sources and Conditions',
  '前面の身体図と部位別参考値':'Front Body Diagram and Region-Specific Reference Values',
+ '前面の人体図':'Front Body Diagram',
+ '前面の部位別文献参考値':'Front Diagram of Region-Specific Literature Reference Values',
+ '後面の人体図':'Back Body Diagram',
+ '後面の部位別文献参考値':'Back Diagram of Region-Specific Literature Reference Values',
+ '後面の身体図と部位別参考値':'Back Body Diagram and Region-Specific Reference Values',
+ '足裏の人体図':'Sole Body Diagram',
+ '足裏の部位別文献参考値':'Sole Diagram of Region-Specific Literature Reference Values',
+ '足裏の身体図と部位別参考値':'Sole Body Diagram and Region-Specific Reference Values',
  '股関節部':'Hip Region',
  '大腿前面':'Front Thigh',
  '膝蓋大腿関節部':'Patellofemoral Region',
@@ -157,6 +165,7 @@ export const ENGLISH_CONTEXTUAL_COPY=Object.freeze({
  '表示期間':'Displayed Period',
  'コンディションの見方':'How to Read Condition History',
  '参考研究：Walsh ほか（2021）':'Reference Study: Walsh et al. (2021)',
+ '参考研究：Walsh ほか（2021） — Sleep and the athlete: narrative review and 2021 expert consensus recommendations. DOI: 10.1136/bjsports-2020-102025.':'Reference study: Walsh et al. (2021). Sleep and the athlete: narrative review and 2021 expert consensus recommendations. DOI: 10.1136/bjsports-2020-102025.',
  '7日':'7 Days',
  '30日':'30 Days',
  '90日':'90 Days',
@@ -435,7 +444,7 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
  if((m=s.match(/^(\d+)\/(\d+) 算出$/)))return m[1]+'/'+m[2]+' Calculated';
  if((m=s.match(/^参考値 (\d+)\/(\d+)部位$/)))return 'Reference Values: '+m[1]+'/'+m[2]+' Regions';
  if((m=s.match(/^(\d+)\s*分$/)))return m[1]+' min';
- if((m=s.match(/^（目安：(.+)）$/)))return '(Anchor: '+m[1]+')';
+ if((m=s.match(/^（目安：(.+)）$/)))return '(Anchor: '+(ENGLISH_CONTEXTUAL_COPY[m[1]]||m[1])+')';
  if((m=s.match(/^尺度：(.+)。図：(.+)。$/)))return 'Scale Source: '+m[1]+'. Illustration Source: '+m[2]+'.';
  if((m=s.match(/^(本人申告の睡眠時間|就床から起床までの経過時間)：(\d+)日分(?: ／ 棒の基準：最大(\d+)時間(\d{2})分)?$/)))
   return (m[1]==='本人申告の睡眠時間'?'Self-Reported Sleep Duration':'Elapsed Time in Bed') +': '+m[2]+(m[2]==='1'?' Day':' Days')+(m[3]?' / Chart Maximum: '+m[3]+' h '+m[4]+' min':'');

@@ -44,13 +44,13 @@ export function reviewView(d={},opts={}){
   present(values.temperatureC)?'気温 '+values.temperatureC+'℃':'',
   environmentReported?'本人申告：'+compactReviewText(environmentReported.replace('【本人申告の環境選択】',''),45):present(values.environmentNote)?'環境メモあり':''
  ].filter(Boolean).join('・')||'未入力';
- const bodyHas=present(values.bodyObservation)||present(values.shoeName)||present(values.memo)||(!isGps&&!!opts.bodySelected?.length);
+ const bodyHas=present(values.bodyObservation)||present(values.shoeName)||present(values.memo);
  const links=[
   ['record-course','course','コース・走行条件',present(values.courseName)?values.courseName:`${course.slope}・${course.surface}`,present(values.courseName)||values.gradeMode==='FLAT'||values.gradeMode==='SUMMARY'||values.gradeMode==='SECTIONS'||values.surfaceMode==='SINGLE'||values.surfaceMode==='MIXED'],
   ['record-rof','rof','運動前後の疲労感',`運動前 ${Number.isInteger(values.rofBefore)?values.rofBefore:'—'} ／ 運動後 ${Number.isInteger(values.rofAfter)?values.rofAfter:'—'}`,rof],
   ['record-compare','gait','歩数・走り方',present(values.steps)?`${values.steps}歩 ・ ${({DEVICE_MEASURED:'端末で計測',ESTIMATED:'推定・手入力',UNKNOWN:'出所不明'})[values.stepsProvenance]||'出所不明'}`:(values.runningFormat==='RUN_WALK'?'走歩混在（歩数未入力）':values.runningFormat==='CONTINUOUS_RUN'?'連続走行（歩数未入力）':'未入力'),present(values.steps)||['CONTINUOUS_RUN','RUN_WALK'].includes(values.runningFormat)],
   ['record-environment','environment','環境',environmentPreview,present(values.temperatureC)||present(values.environmentNote)],
-  ['record-reflection','body','身体・使用品・メモ',[present(values.bodyObservation)?compactReviewText(values.bodyObservation):'',present(values.shoeName)?`シューズ：${compactReviewText(values.shoeName,45)}`:'',present(values.memo)?'メモあり':'',(!isGps&&opts.bodySelected?.length)?`気になった部位 ${opts.bodySelected.length}件`:'' ].filter(Boolean).join('・')||'未入力',bodyHas]
+  ['record-reflection','body','身体・使用品・メモ',[present(values.bodyObservation)?compactReviewText(values.bodyObservation):'',present(values.shoeName)?`シューズ：${compactReviewText(values.shoeName,45)}`:'',present(values.memo)?'メモあり':''].filter(Boolean).join('・')||'未入力',bodyHas]
  ];
  const visible=isRest?links.slice(3):links;
  // Split UI labels from user-authored values. Stored data stay untouched.
@@ -71,7 +71,6 @@ export function reviewView(d={},opts={}){
    if(present(values.bodyObservation))parts.push('<span data-user-authored>'+escape(compactReviewText(values.bodyObservation))+'</span>');
    if(present(values.shoeName))parts.push('<span>シューズ：</span><span data-user-authored>'+escape(compactReviewText(values.shoeName,45))+'</span>');
    if(present(values.memo))parts.push('<span>メモあり</span>');
-   if(!isGps&&opts.bodySelected?.length)parts.push('<span>気になった部位 '+opts.bodySelected.length+'件</span>');
    return parts.join('・')||'未入力';
   }
   return escape(description);

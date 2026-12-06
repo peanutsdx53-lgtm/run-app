@@ -12,7 +12,8 @@ export const fieldTitles=Object.freeze({
  [DATA_KEYS[6]]:"確認事項",
  [DATA_KEYS[7]]:"ホームの表示設定",
  [DATA_KEYS[8]]:"プロフィール",
- [DATA_KEYS[9]]:"表示設定"
+ [DATA_KEYS[9]]:"表示設定",
+ [DATA_KEYS[10]]:"週間予定"
 });
 export function makeDataUi(){return {includeGps:false,includeGpsReflections:false,privateRestoreAgree:false,pendingText:"",preview:null,safetyCopy:false,deleteWord:"",deleteAgreed:false,notice:"",busy:false,orphanBlocked:false,orphanConsent:false};}
 function summary(counts,gpsCount,annotationCount=0){
@@ -38,7 +39,7 @@ export function renderDataBackup(ui){
   +'<p class="dm-gps-notice">現在の本文と本文を含まない改訂履歴を未暗号化v3形式で保存します。第三者と共有しないでください。</p>'
   +'<button class="dm-btn dm-primary" type="button" data-dm-export '+(ui.busy?'disabled':'')+'>バックアップファイルを保存</button>'
   +'<details class="dm-details"><summary>保存対象・対象外</summary><div class="dm-details-body">'
-  +'<p>保存対象：運動記録、体調、保存コース、メモ、プロフィール、表示設定、任意回答・後日追記。</p>'
+  +'<p>保存対象：運動記録、週間予定、体調、保存コース、メモ、プロフィール、表示設定、任意回答・後日追記。</p>'
   +'<p>GPS由来の走行に結び付いた補助回答は、GPSを含めると選んだ場合だけ含まれます。学習教材の「学習済み」チェックは含まれません。</p>'
   +'<p>'+esc(BACKUP_NOTICE)+'</p>'
   +'</div></details>'
@@ -72,7 +73,7 @@ export function renderDataDelete(ui,language='ja'){
   +'<p class="dm-warning dm-critical"><strong>削除後は元に戻せません。</strong> 必要な記録は先にバックアップしてください。</p>'
   +'<p class="dm-lead">'+(en?'Close all other tabs and older versions before deleting.':'削除前にほかのタブや旧版のアプリを閉じてください。')+'</p>'
   +'<details class="dm-details"><summary>削除する情報・削除されない情報</summary><div class="dm-details-body">'
-  +'<p>削除対象：補助回答・後日追記、プロフィール、学習済みチェック、利用開始時の確認記録など、本アプリが端末に保存したデータ。</p>'
+  +'<p>削除対象：週間予定、補助回答・後日追記、プロフィール、学習済みチェック、利用開始時の確認記録など、本アプリが端末に保存したデータ。</p>'
   +'<p>削除されないもの：ダウンロード済みのJSONファイルやPDF、ブラウザのキャッシュ、他のWebサイトの情報。</p>'
   +'</div></details>'
     +'<label class="dm-choice"><input type="checkbox" data-dm-delete-agree '+(ui.deleteAgreed?'checked':'')+'><span>削除する内容と、復元できないことを確認しました。</span></label>'

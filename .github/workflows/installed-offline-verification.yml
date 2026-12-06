@@ -2,13 +2,12 @@ name: Installed offline browser verification
 on:
   push:
     branches: [verify/publication-files]
-    paths:
-      - 'verification/native/**'
-      - '.github/workflows/installed-offline-verification.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   native:
+    if: github.ref == 'refs/heads/verify/publication-files'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -18,43 +17,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: '93f8ac4b014d326d4a7f3063269b6f10ba1abfa6'
-          path: app-source
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Export and verify exact deployed candidate
-        shell: bash
+      - name: Export exact verification commit
+        id: app
+        env:
+          TARGET_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          test "$(git -C app-source rev-parse HEAD)" = '93f8ac4b014d326d4a7f3063269b6f10ba1abfa6'
-          mkdir candidate
-          git -C app-source archive HEAD | tar -x -C candidate
-          python - <<'PY'
-          import hashlib,json,pathlib
-          root=pathlib.Path('candidate')
-          manifest=pathlib.Path('verification/native/SHA256.json')
-          assert hashlib.sha256(manifest.read_bytes()).hexdigest()=='7cd73f9cdb4bb7078326955eb8c50e88c3762914958524080ad9c532efa3fd05'
-          expected=json.loads(manifest.read_text())
-          actual={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file()}
-          assert len(actual)==301 and actual==expected
-          assert not any(p.is_symlink() for p in root.rglob('*'))
-          print('Verified deployed commit and all', len(actual), 'files')
-          PY
+          test "$(git rev-parse HEAD)" = "$TARGET_SHA"
+          python verification/export_candidate.py candidate "$GITHUB_OUTPUT"
       - name: Install browser
         run: |
           python -m pip install playwright==1.65.1
           python -m playwright install --with-deps ${{ matrix.engine }}
       - name: Run native browser acceptance
-        run: python verification/native/run_native_acceptance.py candidate verification/native/SHA256.json --engine ${{ matrix.engine }} --out native-output/native-${{ matrix.engine }}.json
+        env:
+          FILE_COUNT: ${{ steps.app.outputs.file_count }}
+          RELEASE: ${{ steps.app.outputs.release }}
+          ENGINE: ${{ matrix.engine }}
+        run: python verification/native/run_native_acceptance.py candidate evidence/manifest.json --engine "$ENGINE" --file-count "$FILE_COUNT" --release "$RELEASE" --out evidence/native.json
       - name: Preserve evidence including failures
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: native-${{ matrix.engine }}-93f8ac4-${{ github.sha }}
-          path: native-output/
-          if-no-files-found: warn
+          name: native-${{ matrix.engine }}-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error

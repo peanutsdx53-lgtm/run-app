@@ -10,16 +10,16 @@
  letter-spacing:.01em;overflow-wrap:anywhere;
 }
 .cj-screen .cj-page-head>div,.record-v3 .rv-head>div,.rr-page .rr-heading-left>div{min-width:0}
-@media(max-width:420px){
+@media (max-width:800px), print{@media(max-width:420px){
  /* A long route title is allowed to scale down to preserve its back/help
     buttons instead of overflowing the narrowest supported iPhones. */
- .cj-screen .cj-page-head h1,.rr-page .rr-heading h1,.gps-v2 .gps-v2-header h1,.cp-app .cp-head h1{font-size:clamp(1.06rem,5vw,1.4rem)!important}
-}
-@media(max-width:350px){
+ .cj-screen .cj-page-head h1,.rr-page .rr-heading h1,.gps-v2 .gps-v2-header h1,.cp-app .cp-head h1{font-size:clamp(1.06rem,calc(5 * var(--content-unit, 1vw)),1.4rem)!important}
+}}
+@media (max-width:800px), print{@media(max-width:350px){
  /* Long manual-entry titles may shrink, while the six primary navigation
     screen names, including Record, retain the common 1.625rem scale. */
  .record-v3.rv-manual .rv-head h1{font-size:1.42rem!important}
-}
+}}
 
 /* History GPS is one card, not a card nested in a full-height framed block.
    Align its edges to the History page's calendar/list panels. */
@@ -27,17 +27,17 @@
 .main-content .gps-history-section{
  /* Shadow DOM History panels are inset by .stage; its sibling GPS card
     must use the same inset, not width:100% of the unpadded host. */
- width:calc(100% - (2 * clamp(15px,2.6vw,44px)));max-width:1550px;
+ width:calc(100% - (2 * clamp(15px,calc(2.6 * var(--content-unit, 1vw)),44px)));max-width:1550px;
  margin:10px auto 24px;padding:0;
  background:transparent;border:0;box-shadow:none;
  box-sizing:border-box
 }
-@media(max-width:870px){
+@media (max-width:800px), print{@media(max-width:870px){
  .main-content .gps-history-section{width:calc(100% - 28px)}
-}
-@media(max-width:540px){
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.main-content .gps-history-section{width:calc(100% - 28px)}}}
+@media (max-width:800px), print{@media(max-width:540px){
  .main-content .gps-history-section{width:calc(100% - 24px)}
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.main-content .gps-history-section{width:calc(100% - 24px)}}}
 .gps-history-section .gps-history-disclosure{
  width:100%;max-width:none;margin:0;padding:0;
  border-radius:19px;border:1px solid #376e82;
@@ -61,11 +61,11 @@
 .gps-history-section .gps-history-content{
  background:transparent;padding:13px 15px 17px
 }
-@media(max-width:420px){
+@media (max-width:800px), print{@media(max-width:420px){
  .gps-history-section .gps-history-disclosure>summary{padding:10px 12px;gap:7px}
  .gps-history-section .gps-history-heading{font-size:.94rem}
  .gps-history-section .gps-history-count{font-size:.73rem;padding:5px 8px}
-}
+}}
 
 /* Keep the backup heading and hint as whole, readable phrases.
    Small screens use two intentional rows instead of breaking each phrase. */
@@ -75,14 +75,14 @@
 .gps-history-section .gps-history-tools>summary small{
  flex:0 0 auto;white-space:nowrap;margin-left:auto
 }
-@media(max-width:470px){
+@media (max-width:800px), print{@media(max-width:470px){
  .gps-history-section .gps-history-tools>summary{
   display:grid;grid-template-columns:minmax(0,1fr) auto;
   grid-template-areas:"title chevron" "hint chevron";
   column-gap:10px;row-gap:3px;min-height:70px;
  }
  .gps-history-section .gps-history-tools>summary .gps-history-tools-label{
-  grid-area:title;min-width:0;font-size:clamp(.75rem,3.7vw,.87rem)
+  grid-area:title;min-width:0;font-size:clamp(.75rem,calc(3.7 * var(--content-unit, 1vw)),.87rem)
  }
  .gps-history-section .gps-history-tools>summary small{
   grid-area:hint;margin-left:0;justify-self:start;font-size:.72rem
@@ -90,7 +90,17 @@
  .gps-history-section .gps-history-tools>summary:after{
   grid-area:chevron;justify-self:end;align-self:center
  }
-}
+}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-history-section .gps-history-tools>summary{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"title chevron" "hint chevron";
+  column-gap:10px;row-gap:3px;min-height:70px;
+ }.gps-history-section .gps-history-tools>summary .gps-history-tools-label{
+  grid-area:title;min-width:0;font-size:clamp(.75rem,calc(3.7 * var(--content-unit, 1vw)),.87rem)
+ }.gps-history-section .gps-history-tools>summary small{
+  grid-area:hint;margin-left:0;justify-self:start;font-size:.72rem
+ }.gps-history-section .gps-history-tools>summary:after{
+  grid-area:chevron;justify-self:end;align-self:center
+ }}}
 
 /* the Home Edit control is text, not a 20px help glyph. Make
    its lettering comfortably legible on a 320px screen without shrinking
@@ -100,11 +110,11 @@
  min-height:44px!important;line-height:1.25;
  padding:8px 12px!important;letter-spacing:.005em
 }
-@media(max-width:350px){
+@media (max-width:800px), print{@media(max-width:350px){
  .home-v3 .home-head .dashboard-edit-trigger{
   font-size:.8125rem!important;padding:8px 9px!important
  }
-}
+}}
 
 /* Shared Open control geometry; feature palettes are independent. */
 .home-v3 .hx-condition .hx-title-button .hx-right,
@@ -135,3 +145,8 @@
 .activity-knowledge-copy{font-size:1rem;line-height:1.5;margin:8px 0;color:inherit;overflow-wrap:anywhere}
 .activity-knowledge-link,.knowledge-return{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:10px 12px;border:1px solid #56a4ae;border-radius:10px;background:#124456;color:#efffff;font:inherit;line-height:1.45;text-align:start;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
 .activity-knowledge-link span:first-child{min-width:0}.activity-knowledge-link span:last-child{flex:none}.activity-knowledge-link:focus-visible,.knowledge-return:focus-visible{outline:2px solid #a8fff0;outline-offset:2px}.activity-knowledge-link:active,.knowledge-return:active{background:#197e8e}.knowledge-return{margin:0 0 12px}
+
+/* The heading and hint must remain contained at increased text sizes. */
+.gps-history-section .gps-history-tools>summary :is(.gps-history-tools-label,small){
+ min-width:0;max-width:100%;white-space:normal;word-break:normal;overflow-wrap:break-word;text-wrap:balance;flex-shrink:1
+}

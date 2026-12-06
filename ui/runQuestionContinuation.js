@@ -1,5 +1,5 @@
 /** Explicit next-run inquiry, never an automatic note transfer or a science interpretation. */
-import {EXPLORATION_NOTE_KEY,makeUi} from './inquiryNotes.js';
+import {EXPLORATION_NOTE_KEY,EXPLORATION_NOTE_LIMIT,makeUi} from './inquiryNotes.js';
 import {findLinkableRun} from './noteRunLink.js';
 import {compareSavedRuns} from './runReflection.js';
 const fail=reason=>({ok:false,reason});
@@ -27,7 +27,7 @@ export function saveRunQuestionContinuation(storage,runs,{fromRunId,toRunId,sour
  if(!source)return fail('元の問いを確認できません。別の記録に関連づけません');
  if(ui.notes.some(n=>n.recordId===toRunId&&n.continuedFromNoteId===source.id))
   return fail('この問いは今回の走行ですでに振り返っています');
- if(ui.notes.length>=50)return fail('保存上限です。既存メモを自動削除しません');
+ if(ui.notes.length>=EXPLORATION_NOTE_LIMIT)return fail('保存上限です。既存メモを自動削除しません');
  const createdAt=new Date().toISOString();
  const entry={id:createdAt+'-'+Math.random().toString(36).slice(2,12),
   category:source.category,...(source.topicId?{topicId:source.topicId}:{}),
