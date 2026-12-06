@@ -67,11 +67,12 @@ export const CONTENT=freeze({
   },
   "distance-time-pace": {
     "title": [
-      "距離・時間・ペース",
-      "Distance, time and pace"
+      "ペース配分と走り方",
+      "Pacing your run"
     ],
     "sources": [
-      "A",
+      "PACING2022",
+      "NHS5K",
       "D"
     ],
     "links": [
@@ -79,12 +80,12 @@ export const CONTENT=freeze({
       "step-pace"
     ],
     "question": [
-      "平均ペースは途中の速さも表す？",
-      "Does average pace describe every part of a run?"
+      "走る速さをどの場面で調整した？",
+      "When did you adjust your pace?"
     ],
     "insight": [
-      "平均ペースは全体の時間を距離で割った値です。途中で速さを変えても、同じ平均になることがあります。",
-      "Average pace divides total time by distance. Different changes in speed can produce the same average."
+      "同じ平均ペースでも区間ごとの走り方は異なります。距離・時間・ペースの基本は補足説明へ。",
+      "The same average can conceal different pacing patterns. See reference help for distance, time and pace."
     ],
     "limit": [
       "途中の区間が記録されていなければ、途中のペースは分かりません。GPSの移動時間と手入力の経過時間は区別します。",
@@ -109,18 +110,18 @@ export const CONTENT=freeze({
       ]
     ],
     "next": [
-      "どの区間についてもっと知りたいですか？",
-      "Which part would you like to know more about?"
+      "次回はどの場面の余裕に注目したいですか？",
+      "When would you like to notice your comfort next time?"
     ],
     "visual": "pace",
     "theme": "A1",
     "headline": [
-      "距離・時間・ペース",
-      "Distance, time and pace"
+      "ペース配分と走り方",
+      "Pacing your run"
     ],
     "lead": [
-      "全体の時間と距離から平均ペースを読み、途中の走りを思い出してみましょう。",
-      "Read your average pace from total distance and time, then think back to how you ran along the way."
+      "平均ペースだけでは分からない走り方を、経験から考えます。",
+      "Use your experience to understand pacing beyond the average."
     ],
     "photoIds": [],
     "sections": []
@@ -145,8 +146,8 @@ export const CONTENT=freeze({
       "How do you interpret your before and after responses?"
     ],
     "insight": [
-      "疲労感の数字は本人が選んだ回答です。0も回答の一つで、回答しなかったこととは違います。",
-      "Fatigue ratings are personal responses. Zero is a response, not an unanswered item."
+      "疲労感は本人の回答であり、運動の強さや身体の損傷を示す数値ではありません。",
+      "Fatigue is a personal response, not a measure of exercise intensity or tissue damage."
     ],
     "limit": [
       "運動前・後は回答区分です。後から回答することもあり、実際に評価した時刻や疲れの原因を証明しません。",
@@ -171,8 +172,8 @@ export const CONTENT=freeze({
       ]
     ],
     "next": [
-      "数字では表せなかった感覚はありますか？",
-      "What did the number leave out?"
+      "回答で表しきれなかった感覚はありますか？",
+      "What did the ratings leave out?"
     ],
     "visual": "fatigue",
     "theme": "B1",
@@ -235,7 +236,8 @@ export const CONTENT=freeze({
     ],
     "sources": [
       "D",
-      "S"
+      "S",
+      "LOAD2017"
     ],
     "links": [
       "distance-patterns",
@@ -246,8 +248,8 @@ export const CONTENT=freeze({
       "How did distance and sensations change compared with an earlier run?"
     ],
     "insight": [
-      "比較する2件を自分で選び、一回の走行距離と平均ペースを並べます。",
-      "Choose two runs yourself to compare their distances and average pace."
+      "記録と感覚の違いを区別し、次に確認したいことを見つけます。",
+      "Separate differences in records and sensations, then choose what to examine next."
     ],
     "limit": [
       "距離・時間・ペースは比較可能な手入力記録で確認します。文献参考値は同じ部位・指標・計算方法・基準で比べます。変化の理由は当時の状況や感覚も手掛かりに考えましょう。",
@@ -272,7 +274,7 @@ export const CONTENT=freeze({
       ]
     ],
     "next": [
-      "似ていた条件と違った条件を何か覚えていますか？",
+      "似ていた条件と異なった条件は何ですか？",
       "Which conditions were similar or different?"
     ],
     "visual": "compare",
@@ -405,8 +407,8 @@ export const CONTENT=freeze({
       "activity-types"
     ],
     "question": [
-      "見た動きと感じた動きは同じ？",
-      "Did observed movement match how it felt?"
+      "接地や動きの違いは何を意味する？",
+      "What do differences in contact and movement mean?"
     ],
     "insight": [
       "同じ脚が地面に触れ、離れて、次に触れるまでには、地面に触れる期間と空中で脚を運ぶ期間があります。",
@@ -503,12 +505,7 @@ export const CONTENT=freeze({
     ],
     "links": [
       "running-motion-basics",
-      "speed-motion",
-      "joint-work",
-      "muscle-signal",
-      "tissue-stress",
-      "tendon-strain",
-      "sole-force"
+      "speed-motion"
     ],
     "question": [
       "身体のどこが気になった？",
@@ -547,12 +544,12 @@ export const CONTENT=freeze({
     "visual": "body",
     "theme": "B2",
     "headline": [
-      "足・膝・股関節はどこにある？",
-      "Where are the ankle, knee and hip?"
+      "脚の部位はどんな働きをする？",
+      "What do different leg regions do?"
     ],
     "lead": [
-      "身体の部位を選び、その位置や研究で調べる量を見てみましょう。",
-      "Choose a body region to explore its location and what researchers measure there."
+      "身体の位置と働きから、感覚を具体的に言葉にする手掛かりを得ます。",
+      "Use body locations and functions to describe sensations."
     ],
     "photoIds": [],
     "sections": []
@@ -629,7 +626,8 @@ export const CONTENT=freeze({
       "V",
       "D",
       "Q",
-      "HILLREVIEW"
+      "HILLREVIEW",
+      "HILLFORCE"
     ],
     "links": [
       "slope-body",
@@ -835,8 +833,8 @@ export const CONTENT=freeze({
       "activity-types"
     ],
     "question": [
-      "どこで、どう記録した？",
-      "Where and how was the run recorded?"
+      "場所が変わると走った感覚はどう変わる？",
+      "How does running feel in a different setting?"
     ],
     "insight": [
       "屋外でも機器表示や本人入力、屋内でも本人入力など、記録方法は場所と分けて考えます。",
@@ -871,12 +869,12 @@ export const CONTENT=freeze({
     "visual": "location",
     "theme": "C2",
     "headline": [
-      "屋外と室内、記録の取り方はどう違う？",
-      "How do indoor and outdoor records differ?"
+      "屋外と室内、走り方は同じ？",
+      "Do outdoor and indoor runs feel the same?"
     ],
     "lead": [
-      "走った場所と、距離・時間を調べた方法を分けて確認します。",
-      "Review where you ran separately from how you obtained your distance and time."
+      "走る場所と機器の違いを知り、走りやすさや感覚を振り返ります。",
+      "Learn how settings and equipment differ, and reflect on ease and sensations."
     ],
     "photoIds": [],
     "sections": []
@@ -892,9 +890,7 @@ export const CONTENT=freeze({
       "Q"
     ],
     "links": [
-      "exercise-safety",
-      "tissue-stress",
-      "tendon-strain"
+      "exercise-safety"
     ],
     "question": [
       "いつ、どこで、何を感じた？",
@@ -937,8 +933,8 @@ export const CONTENT=freeze({
       "When and where did discomfort occur?"
     ],
     "lead": [
-      "覚えている場所や場面、感覚を整理しましょう。",
-      "Review the location, circumstances and sensations you remember."
+      "時間をおいて現れる筋肉痛の知識を得て、感覚の場所・時点・経過を振り返ります。",
+      "Learn about delayed soreness and review location, timing and course."
     ],
     "photoIds": [],
     "sections": []
@@ -993,12 +989,12 @@ export const CONTENT=freeze({
     "visual": "rest",
     "theme": "C4",
     "headline": [
-      "走らなかった日は、どんな過ごし方だった？",
-      "How did you spend a day away from running?"
+      "休む時間にはどんな意味がある？",
+      "What does time away from running mean?"
     ],
     "lead": [
-      "休養したという記録と、休まったという感覚を別々に確認します。",
-      "Review a recorded rest day separately from how rested you felt."
+      "回復を一つの数値で判断せず、休養から次の走行までの感覚を振り返ります。",
+      "Reflect on sensations from rest to the next run without reducing recovery to a single number."
     ],
     "photoIds": [
       "sleep"
@@ -1025,8 +1021,8 @@ export const CONTENT=freeze({
       "How much do your records tell you about that day?"
     ],
     "insight": [
-      "疲労感・睡眠・起床時や日中の調子は、それぞれ別の情報として確認します。",
-      "Review fatigue, sleep, and how you felt on waking or during the day as separate information."
+      "走行の条件と生活の情報を分けて確認し、疲れについての疑問を整理します。",
+      "Review running and daily-life information separately to explore questions about fatigue."
     ],
     "limit": [
       "同じ日付でも出来事が同時とは限りません。生活条件が疲労の原因だったとは決めません。",
@@ -1051,8 +1047,8 @@ export const CONTENT=freeze({
       ]
     ],
     "next": [
-      "まだ分からないことはどんな情報があれば考えられますか？",
-      "What other information might help you think about what is unknown?"
+      "次回、どの情報を確認したいですか？",
+      "What information would you like to check next time?"
     ],
     "visual": "context",
     "theme": "B1",
@@ -1162,12 +1158,12 @@ export const CONTENT=freeze({
     "visual": "food",
     "theme": "C3",
     "headline": [
-      "走る前後、食事や水分をどう取った？",
-      "How did you eat and drink around your run?"
+      "走行時間によって補給はどう変わる？",
+      "How does fuelling vary with run duration?"
     ],
     "lead": [
-      "走る時間、暑さ、給水できる場所を思い出しながら振り返ります。",
-      "Recall your running duration, heat and opportunities to drink."
+      "エネルギーと水分の役割を知り、食事・補給の経験を振り返ります。",
+      "Learn the roles of energy and fluids and review your fuelling experience."
     ],
     "photoIds": [
       "water-outdoor"
@@ -1223,12 +1219,12 @@ export const CONTENT=freeze({
     "visual": "sleep",
     "theme": "C3",
     "headline": [
-      "寝た時間と、休まった感覚は同じ？",
-      "How do sleep duration and restfulness differ?"
+      "眠れなかった日、走る感覚は？",
+      "How does running feel after poor sleep?"
     ],
     "lead": [
-      "寝床にいた時間、眠った時間の申告、起床時の感覚を区別します。",
-      "Distinguish time in bed, reported sleep time and how you felt on waking."
+      "睡眠の時間と休養感を区別し、走行前の自分の感覚を考えます。",
+      "Distinguish sleep duration and restfulness, and consider how you felt before running."
     ],
     "photoIds": [
       "sleep"

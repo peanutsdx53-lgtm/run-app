@@ -1,4 +1,3 @@
-import {reportDisclosure} from './runArticle.js';
 import {restoreResultSelection,regionKnowledge} from './knowledgeNavigation.js';
 import {activityDuration,averagePaceSeconds,paceClock,comparisonDifference,comparisonRecordDetails,comparisonRecordLabels} from './activityDisplay.js';
 import {BODY_REGION_VIEWS} from '../assets/bodyRegionVisuals.js';
@@ -413,8 +412,7 @@ export function mountResult(host,inputDraft={},options={}){
    '</section>';
  };
   const reflectionNotes=options.reflectionData?linkedReflectionNotes(options.reflectionData,options.recordId):null;
-  const reflectionMemory=()=>!reflectionNotes?'':reflectionNotes.status==='unavailable'?'<div class="rv4-reflection-memory" role="status">保存した振り返りを確認できません。元の記録は変更していません。</div>':reflectionNotes.status==='ready'&&reflectionNotes.notes.length?'<div class="rv4-reflection-memory" data-result-reflection-count><span>保存した振り返り</span><strong>('+reflectionNotes.notes.length+')</strong><a data-result-review-notes href="'+clean(resultReflectionHref+'&memories=1')+'">振り返りを確認・修正</a></div>':'';
-  const reflectionInvite=()=>!resultReflectionHref?'':'<section class="rv4-reflection-next" data-result-reflection-entry aria-label="走行の振り返り"><div><h2>走行の振り返り</h2><p>気づいたことや次に確かめたいことを残せます。</p></div><a href="'+clean(resultReflectionHref)+'" data-result-to-reflection>振り返りを書く（任意）</a>'+reflectionMemory()+'</section>';
+  const reflectionInvite=()=>!resultReflectionHref?'':'<section class="rv4-reflection-next" data-result-reflection-entry aria-label="走行の振り返り"><div><h2>走行の振り返り</h2><p>記録と気づきを読み返し、次の走行につなげます。</p></div><a href="#/result?record='+encodeURIComponent(options.recordId)+'&amp;report=1">振り返りを読む</a><a href="'+clean(resultReflectionHref)+'" data-result-to-reflection>探究でメモを残す（任意）</a></section>';
   const extras=()=>!hasInput?'':'<details class="rv4-details rv4-run-details"><summary><span><strong>走行の詳細</strong></span><b aria-hidden="true">⌄</b></summary><div class="rv4-extra-grid"><div><small>シューズ</small><strong data-user-authored>'+clean(draft.shoeName||'—')+'</strong></div><div><small>歩数</small><strong>'+(positive(draft.steps)!==null?format(positive(draft.steps))+' 歩':'—')+'</strong></div><div><small>上り割合</small><strong>'+(number(draft.upPercent)!==null?format(number(draft.upPercent))+'%':'—')+'</strong></div></div><div class="rv4-note"><small>記録時のメモ</small><p '+(draft.memo?'data-user-authored':'')+'>'+clean(draft.memo||'記録がありません')+'</p></div></details>';
   const conditionHref=resultConditionHref({gps,saved:fromSaved,recordId:options.recordId,record:options.record});
   const conditionLink=()=>conditionHref?'<a class="rv4-condition-link" data-result-condition href="'+clean(conditionHref)+'"><span>この日のコンディションを見る</span><span aria-hidden="true">›</span></a>':'';
@@ -469,7 +467,7 @@ export function mountResult(host,inputDraft={},options={}){
     if(control)draftState.set(selector,control.value);
    }
   }
-  app.innerHTML='<div class="rv4-frame"><header class="rv4-header"><div class="rv4-header-left"><h1>結果</h1></div>'+resultActions()+reflectionPath()+'</header>'+hero()+(hasInput?'':resultNotice())+missingActivityPanel()+nav()+'<div class="rv4-grid" data-tab-state="'+tab+'">'+body()+'<div class="rv4-side">'+fatigue()+radar()+'</div></div>'+(options.getPostHocHtml?'<section class="rv4-posthoc-summary" data-posthoc-summary aria-label="記録時と後日申告の区別">'+options.getPostHocHtml()+'</section>':'')+conditionLink()+reflectionInvite()+(fromSaved&&options.reflectionData?reportDisclosure(options.reflectionData,options.recordId,options.reportLanguage,options.openRunArticle===true,resultReflectionHref?resultReflectionHref+'&memories=1':null):'')+'</div>';
+  app.innerHTML='<div class="rv4-frame"><header class="rv4-header"><div class="rv4-header-left"><h1>結果</h1></div>'+resultActions()+reflectionPath()+'</header>'+hero()+(hasInput?'':resultNotice())+missingActivityPanel()+nav()+'<div class="rv4-grid" data-tab-state="'+tab+'">'+body()+'<div class="rv4-side">'+fatigue()+radar()+'</div></div>'+(options.getPostHocHtml?'<section class="rv4-posthoc-summary" data-posthoc-summary aria-label="記録時と後日申告の区別">'+options.getPostHocHtml()+'</section>':'')+conditionLink()+reflectionInvite()+'</div>';
   if(!rendered&&options.knowledgeState?.recordKey===recordKey&&options.knowledgeState?.openEvidence===true){const detail=app.querySelector('.rv4-region-evidence');if(detail)detail.open=true;}
   for(const [selector,open] of openState){
    const el=app.querySelector(selector);

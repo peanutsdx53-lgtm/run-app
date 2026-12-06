@@ -20,8 +20,8 @@ export const LESSON_CONTENT=freeze([
       "Example: 6 km in 33 minutes gives 33 ÷ 6 = 5.5 minutes, or 5:30/km. Over 2 km, splits of 6 + 6 and 5 + 7 minutes both average 6:00/km."
     ],
     "limit": [
-      "平均だけでは各区間の速さは分かりません。経過時間と移動時間は区別します。",
-      "An average alone cannot reveal splits. Distinguish elapsed time from moving time."
+      "平均だけでは各区間の速さは分かりません。手入力は記録した経過時間、GPSは測定中の時間を用います。",
+      "An average alone cannot reveal splits. Manual entries use elapsed time and GPS uses active measurement time."
     ],
     "sources": [
       "A",

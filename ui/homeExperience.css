@@ -1005,3 +1005,87 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 :root #app .home-v3 .hx-reflection-card small{color:var(--rl-theme-muted);font-size:.875rem;opacity:1;}
 :root #app .home-v3 .hx-reflection-card .hx-reflection-latest .hx-condition-explore{display:flex;text-align:center;justify-content:center;align-items:center;}
 :root #app .home-v3 .hx-reflection-card .hx-reflection-preview{color:var(--rl-theme-text);}
+/* Compact controls only apply to cards designed for compact reading. Grid uses
+   the available content width, rather than a device-width single-column rule. */
+:root #app .home-v3{container-type:inline-size;container-name:home-dashboard}
+:root #app .home-v3 .dashboard-custom-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+:root #app .home-v3 .dashboard-widget--half{grid-column:span 1}
+:root #app .home-v3 .dashboard-widget--wide{grid-column:1/-1}
+:root #app .home-v3 .dashboard-widget--half .hx-compact-card{padding:clamp(9px,3cqi,17px);height:100%;display:flex;flex-direction:column;gap:.65rem;min-height:0;overflow-wrap:anywhere;background-image:none}
+:root #app .home-v3 .hx-compact-card .hx-head{gap:6px;flex-wrap:wrap}
+:root #app .home-v3 .hx-compact-card .hx-head h2{font-size:.95rem;min-width:0;overflow-wrap:anywhere}
+:root #app .home-v3 .hx-compact-card .hc-mini-metric{display:grid;gap:.15rem;min-width:0}
+:root #app .home-v3 .hx-compact-card .hc-mini-metric small{font-size:.82rem;color:var(--rl-theme-muted,#b3cad5)}
+:root #app .home-v3 .hx-compact-card .hc-mini-metric strong{font-size:1.15rem;line-height:1.35;color:var(--rl-theme-text,#f1f8fc);font-variant-numeric:tabular-nums}
+:root #app .home-v3 .hx-compact-card :is(a,button.hc-mini-link){margin-top:auto;min-height:44px;display:flex;align-items:center;justify-content:center;font:inherit;font-size:.9rem;text-align:center;white-space:normal;color:var(--rl-theme-action,#9adfdb);background:transparent;border:0;text-decoration:underline;padding:5px;overflow-wrap:anywhere}
+:root #app .home-v3 .dashboard-custom-grid--editing .dashboard-widget--half .widget-edit-actions{grid-template-columns:repeat(2,minmax(0,1fr));display:grid;min-width:0;width:100%}
+:root #app .home-v3 .dashboard-widget--half .widget-edit-actions button{min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+:root #app .home-v3 .dashboard-custom-grid--editing .dashboard-widget-content{pointer-events:none}
+@container home-dashboard (max-width: 19rem){:root #app .home-v3 .dashboard-custom-grid{grid-template-columns:minmax(0,1fr)}:root #app .home-v3 .dashboard-widget--half{grid-column:1/-1}}
+/* Training plan and actual records use two roles; do not use warning/success colors. */
+:root #app .home-v3 .hx-practice-calendar{display:grid;gap:.7rem;background-image:none;--hc-plan:#c3b3f8;--hc-actual:#9adfdb;--hc-inset:#173542;--hc-line:#66828e;--hc-selected:#245360}
+:root[data-app-theme="light"] #app .home-v3 .hx-practice-calendar{--hc-plan:#65458c;--hc-actual:#17665b;--hc-inset:#f1f5f4;--hc-line:#70868d;--hc-selected:#d8eee8}
+:root #app .home-v3 .hc-nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center;text-align:center}
+:root #app .home-v3 .hx-practice-calendar button{font:inherit;color:inherit;background:var(--hc-inset);border:1px solid var(--hc-line);border-radius:8px;min-height:44px;min-width:0;cursor:pointer;overflow-wrap:anywhere}
+:root #app .home-v3 .hc-nav button{font-size:1.45rem}
+:root #app .home-v3 .hc-today{justify-self:center;padding:.4rem .9rem}
+:root #app .home-v3 .hc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;min-width:0}
+:root #app .home-v3 .hc-day{display:flex;flex-direction:column;align-items:center;justify-content:start;gap:.25rem;padding:.5rem .1rem;min-height:88px;line-height:1.25}
+:root #app .home-v3 .hc-day[aria-pressed="true"]{background:var(--hc-selected);outline:2px solid var(--hc-actual);outline-offset:-2px}
+:root #app .home-v3 .hc-day[aria-current="date"]>strong{text-decoration:underline;text-underline-offset:3px}
+:root #app .home-v3 .hc-day>span{font-size:.8rem}
+:root #app .home-v3 .hc-day>strong{font-size:1.08rem}
+:root #app .home-v3 .hc-day .hc-plan-kind{color:var(--hc-plan);font-size:.75rem;line-height:1.35;overflow-wrap:anywhere}
+:root #app .home-v3 .hc-day .hc-count{color:var(--hc-actual);font-size:.9rem;margin-top:auto}
+:root #app .home-v3 .hc-legend{font-size:.82rem;line-height:1.55;margin:0;color:var(--rl-theme-muted,#b3cad5);overflow-wrap:anywhere}
+:root #app .home-v3 .hx-practice-calendar h3{margin:.3rem 0 0;font-size:1rem}
+:root #app .home-v3 .hc-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+:root #app .home-v3 .hc-details>section{padding:.7rem;border:1px solid var(--hc-line);border-radius:9px;background:var(--hc-inset);min-width:0;overflow-wrap:anywhere}
+:root #app .home-v3 .hc-details h4{margin:0 0 .45rem;font-size:.85rem;color:var(--hc-plan)}
+:root #app .home-v3 .hc-details>section:last-child h4{color:var(--hc-actual)}
+:root #app .home-v3 .hc-details :is(p,li){font-size:.85rem;margin:.4rem 0;line-height:1.55}
+:root #app .home-v3 .hc-details ul{padding:0;margin:0;list-style:none}
+:root #app .home-v3 .hc-details li+li{border-top:1px solid var(--hc-line)}
+:root #app .home-v3 .hc-details a{display:block;min-height:44px;padding:.35rem 0;color:var(--hc-actual);text-decoration:underline}
+:root #app .home-v3 .hc-details a span{display:block;color:var(--rl-theme-text,#f1f8fc);font-size:.8rem}
+:root #app .home-v3 .hx-practice-calendar :is(button,a):focus-visible,:root #app .home-v3 .hx-compact-card :is(button,a):focus-visible{outline:3px solid var(--rl-theme-focus,#9adfdb);outline-offset:2px}
+@container home-dashboard (max-width: 20rem){:root #app .home-v3 .hc-details{grid-template-columns:1fr}:root #app .home-v3 .hc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media print{:root #app .home-v3 .dashboard-custom-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Calendar: one shared weekly scale, explicit planned and saved-record tracks. */
+:root #app .home-v3 .hx-practice-calendar{background-image:none;gap:1rem}
+:root #app .home-v3 .hc-week{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px;align-items:start;min-width:0}
+:root #app .home-v3 .hc-track-labels{display:grid;grid-template-rows:1.2rem 1.7rem 1.6rem 1.6rem;gap:.2rem;padding:.4rem 0;font-size:.72rem;color:var(--rl-theme-muted);align-items:center}
+:root #app .home-v3 .hc-grid{gap:2px;grid-template-columns:repeat(7,minmax(0,1fr))}
+:root #app .home-v3 .hc-day{display:grid;grid-template-rows:1.2rem 1.7rem 1.6rem 1.6rem;gap:.2rem;min-height:0;justify-items:center;align-items:center;padding:.4rem 0;background:transparent;border-color:transparent;border-radius:7px}
+:root #app .home-v3 .hc-day[aria-pressed=true]{background:var(--hc-selected);outline:1px solid var(--hc-actual);outline-offset:-1px}
+:root #app .home-v3 .hc-day .hc-plan-kind{font-size:.75rem;color:var(--hc-plan);white-space:nowrap}
+:root #app .home-v3 .hc-day .hc-count{margin:0;min-width:1.3rem;text-align:center;font-size:.83rem;color:var(--rl-theme-muted)}
+:root #app .home-v3 .hc-day .hc-count[data-records=true]{color:var(--hc-actual);border:1px solid currentColor;border-radius:6px;padding:1px 3px;line-height:1.2}
+:root #app .home-v3 .hc-details{display:grid;grid-template-columns:1fr;gap:.65rem}
+:root #app .home-v3 .hc-details>section{border:0;border-top:1px solid var(--hc-line);background:transparent;padding:.65rem 0;border-radius:0}
+:root #app .home-v3 .hc-details h4{font-size:.95rem;margin-bottom:.35rem}
+@container home-dashboard (max-width:20rem){:root #app .home-v3 .hc-week{grid-template-columns:1fr}:root #app .home-v3 .hc-track-labels{display:none}:root #app .home-v3 .hc-grid{grid-template-columns:1fr}:root #app .home-v3 .hc-day{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;grid-template-rows:auto;min-height:44px;border-bottom:1px solid var(--hc-line);padding:.25rem;gap:.3rem}:root #app .home-v3 .hc-day .hc-plan-kind{white-space:normal}}
+
+:root #app .home-v3 .hx-practice-calendar .hc-day{border-color:transparent;background:transparent;text-align:center;align-items:center;justify-items:center}
+:root #app .home-v3 .hx-practice-calendar .hc-day[aria-pressed=true]{border-color:var(--hc-actual);background:var(--hc-selected)}
+:root #app .home-v3 .hc-fallback-label{display:none}
+@container home-dashboard (max-width:20rem){:root #app .home-v3 .hc-fallback-label{display:inline;font-size:.72rem;font-weight:400}:root #app .home-v3 .hx-practice-calendar .hc-day{border-bottom:1px solid var(--hc-line);min-height:44px}:root #app .home-v3 .hc-day .hc-count[data-records=true]{border:0}}
+/* Week remains in the dashboard; details are in a native, focus-contained dialog. */
+:root #app .home-v3 .hc-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(29rem,calc(100vw - 2rem));max-width:calc(100vw - 2rem);max-height:min(75dvh,36rem);overflow:auto;padding:1rem;border:1px solid var(--hc-line);border-radius:16px;background:var(--rl-theme-surface,#173542);color:var(--rl-theme-text,#edf7fa);box-shadow:0 12px 48px #0006;overscroll-behavior:contain}
+:root #app .home-v3 .hc-dialog:not([open]){display:none}
+:root #app .home-v3 .hc-dialog::backdrop{background:#071824a8}
+:root #app .home-v3 .hc-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.6rem}
+:root #app .home-v3 .hc-dialog-head button{flex:none;width:44px;font-size:1.3rem}
+:root #app .home-v3 .hc-dialog .hx-condition-explore{margin-top:.7rem;min-height:44px;white-space:normal}
+:root #app .home-v3 .hx-practice-calendar{gap:.6rem}
+/* Keep the seven-day strip compact at narrow widths; use local scrolling only
+   when enlarged text needs more room, rather than turning the week into 7 rows. */
+@container home-dashboard (max-width:20rem){
+ :root #app .home-v3 .hc-week{grid-template-columns:auto minmax(0,1fr);overflow-x:auto;overscroll-behavior-x:contain;align-items:start}
+ :root #app .home-v3 .hc-track-labels{display:grid;grid-template-rows:1.2rem 1.7rem 1.6rem 1.6rem;gap:.2rem}
+ :root #app .home-v3 .hc-grid{grid-template-columns:repeat(7,minmax(2rem,1fr));min-width:14.8rem}
+ :root #app .home-v3 .hx-practice-calendar .hc-day{grid-template-columns:minmax(0,1fr);grid-template-rows:1.2rem 1.7rem 1.6rem 1.6rem;gap:.2rem;padding:.4rem 0;min-height:44px;border-bottom:0}
+ :root #app .home-v3 .hc-day .hc-fallback-label{display:none}
+ :root #app .home-v3 .hc-day .hc-plan-kind{white-space:nowrap}
+}

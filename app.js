@@ -1,3 +1,4 @@
+import {mountUnifiedReflection} from './ui/runArticle.js';
 import {createPracticeIntegration} from './ui/practiceExperience.js';
 import {activityLesson,referenceKnowledge,createKnowledgeReturn} from './ui/knowledgeNavigation.js';
 import {eraseCurrentRecords} from "./ui/sessionReceiptCleanup.js";
@@ -118,7 +119,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
   const homePreferenceStorage=(()=>{try{return window.localStorage}catch{return null}})();
   const homePreferenceState=dashboardPrefs.loadHomeDashboardLayout(homePreferenceStorage);
   const homeEditState={editing:false,draft:null,notice:""};
-  const homeUi={guideOpen:false,conditionOpen:false,achievementOpen:false,conditionDate:homeExperience.todayLocal(),deletePendingDate:null};
+  const homeUi={guideOpen:false,conditionOpen:false,achievementOpen:false,conditionDate:homeExperience.todayLocal(),deletePendingDate:null,calendarDate:null};
  // Each successful display-only edit is saved before it is shown as committed.
  // Failed writes retain the last known good layout; another tab's changes win.
  function commitHomeLayout(next){
@@ -344,34 +345,30 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
   }
   function home(){
     const homeNotes=inquiryNotes.makeUi(onboardStorage);
-    const visibleNotes=homeNotes.canSave?homeNotes.notes:[];
+   
  const editing=homeEditState.editing;
  const pref=editing?homeEditState.draft:homePreferenceState.layout;
  const names=dashboardPrefs.HOME_DASHBOARD_WIDGETS;
  const savedRunState=manualRunStore.readManualRuns(onboardStorage);
  const cards={
+  calendar:homeExperience.practiceCalendarCard(homeExperience.projectPracticeCalendar({storage:onboardStorage,manual:savedRunState,gpsRows:gpsSummariesToHistoryRows(gpsV2Cache),gpsOk:gpsV2Cache.ok,rests:restDayStore.readRestDays(onboardStorage),date:homeUi.calendarDate||homeExperience.todayLocal()}),settingsUi.display.language),
   latest:homeExperience.latestCard(savedRunState.ok?savedRunState.records.slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||'').localeCompare(a.createdAt||''))[0]||null:null,savedRunState,{showEmptyAction:editing}),
-  condition:homeExperience.conditionCard(homePreferenceStorage),
-  topics:homeExperience.achievementCard(savedRunState),
+  condition:pref.sizes.condition==="half"?homeExperience.compactConditionCard(homePreferenceStorage,settingsUi.display.language):homeExperience.conditionCard(homePreferenceStorage),
+  topics:pref.sizes.topics==="half"?homeExperience.compactAchievementCard(savedRunState,settingsUi.display.language):homeExperience.achievementCard(savedRunState),
   shortcuts:homeExperience.shortcutsCard(settingsUi.display.language),
   trend:homeExperience.trendCard(savedRunState),
-  discovery:homeExperience.discoveryCard(visibleNotes),
-  reflection:homeExperience.reflectionCard(savedRunState,homeNotes,settingsUi.display.language)
+  discovery:homeExperience.discoveryCard(homeNotes.canSave?homeNotes.notes:[]),
+  reflection:homeExperience.reflectionCard(savedRunState,homeNotes,settingsUi.display.language,{gpsRows:gpsSummariesToHistoryRows(gpsV2Cache),gpsOk:gpsV2Cache.ok})
  };
  const storedLayout=pref||dashboardPrefs.defaultHomeDashboardLayout();
- // Only for the uncustomized default: a voluntary reflection makes the
- // optional continuation card relevant. Never override a saved hide choice.
- const hasReflection=visibleNotes.some(n=>n&&typeof n.text==='string'&&n.text.trim());
- const defaultUncustomized=(()=>{try{return homePreferenceStorage?.getItem(dashboardPrefs.HOME_DASHBOARD_KEY)===null}catch{return false}})();
- const current=!editing&&hasReflection&&defaultUncustomized&&!storedLayout.visible.includes('discovery')?
-  {...storedLayout,visible:[...storedLayout.visible,'discovery']}:storedLayout;
+ const current=storedLayout;
  const widgets=current.order.map(id=>{
   const w=names.find(e=>e.id===id);
   const visible=current.visible.includes(id);
   if(!w||(!visible&&!editing))return "";
   const idx=current.order.indexOf(id);
   const editorIsEnglish=settingsUi.display.language==="en";
-  const englishWidgetNames={latest:"Latest Activity",condition:"Condition",topics:"Milestones",shortcuts:"Quick Access",trend:"Changes in Activity Records",discovery:"Continue Exploring",reflection:"Run reflections"};
+  const englishWidgetNames={calendar:"Training calendar",latest:"Latest Activity",condition:"Condition",topics:"Milestones",shortcuts:"Quick Access",trend:"Changes in Activity Records",discovery:"Continue Exploring",reflection:"Run reflections"};
   const widgetEditName=editorIsEnglish?(englishWidgetNames[id]||translateUiText(w.title)):w.title;
   const hiddenLabel=visible?"":(editorIsEnglish?" (Hidden)":" （非表示）");
   const editingControls=editing?`<div class="dashboard-widget-controls" role="group" aria-label="${esc(widgetEditName)}${editorIsEnglish?" editing controls":"の編集"}">
@@ -380,7 +377,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
    <div class="widget-edit-actions">
     <button type="button" data-widget-action="up" data-widget-id="${id}" ${idx===0?"disabled":""} aria-label="${esc(widgetEditName)}${editorIsEnglish?" — move up":"を上へ"}">↑</button>
     <button type="button" data-widget-action="down" data-widget-id="${id}" ${idx===current.order.length-1?"disabled":""} aria-label="${esc(widgetEditName)}${editorIsEnglish?" — move down":"を下へ"}">↓</button>
-    <button type="button" data-widget-action="size" data-widget-id="${id}" aria-label="${esc(widgetEditName)}${editorIsEnglish?" — change width":"のサイズ変更"}">${editorIsEnglish?(current.sizes[id]==="full"?"Compact":"Full Width"):(current.sizes[id]==="full"?"小さく":"横幅いっぱい")}</button>
+    ${dashboardPrefs.supportsCompact(id)?`<button type="button" data-widget-action="size" data-widget-id="${id}" aria-label="${esc(widgetEditName)}${editorIsEnglish?" — change width":"のサイズ変更"}">${editorIsEnglish?(current.sizes[id]==="full"?"Compact":"Full Width"):(current.sizes[id]==="full"?"小さく":"横幅いっぱい")}</button>`:""}
     <button type="button" data-widget-action="toggle" data-widget-id="${id}" aria-label="${esc(widgetEditName)}${editorIsEnglish?(visible?" — hide":" — show"):(visible?"を隠す":"を表示")}">${editorIsEnglish?(visible?"Hide":"Show"):(visible?"非表示":"追加")}</button>
    </div></div>`:"";
   return `<div data-home-dashboard-id="${id}" class="dashboard-widget ${current.sizes[id]==="full"?"dashboard-widget--wide":"dashboard-widget--half"} ${!visible?"dashboard-widget--hidden":""}" ${editing?`data-home-editable="true"`:""}>${editingControls}<div class="dashboard-widget-content">${cards[id]||""}</div></div>`;
@@ -408,7 +405,9 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
     try{onboardStorage?.setItem(onboardingKey,JSON.stringify({completed:true,language:onboardingState.language}))}catch{}
     render();
   }
-  function recordStart(){return recordExperience.recordMethodPage(gpsPlatform.currentGpsSmartphone());}
+  function recordStart(){const base=recordExperience.recordMethodPage(gpsPlatform.currentGpsSmartphone()),saved=manualRunStore.readManualRuns(onboardStorage),notes=inquiryNotes.makeUi(onboardStorage),en=settingsUi.display.language==='en';
+ const recent=saved.ok&&notes.canSave?saved.records.filter(r=>notes.notes.some(n=>n.recordId===r.id&&typeof n.text==='string'&&n.text.trim())).sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||'').localeCompare(a.createdAt||''))[0]:null;
+ if(!recent)return base;const link=`<a class="rv-method-card rv-method-reflection" href="#/result?record=${encodeURIComponent(recent.id)}&amp;report=1"><span class="rv-method-mark" aria-hidden="true">↶</span><span><strong>${en?'Revisit earlier notes':'以前の気づきを読み返す'}</strong><small>${esc(recent.date)}</small></span><span class="rv-chevron">›</span></a>`;return base.replace('<div class="rv-method-cards">','<div class="rv-method-cards">'+link); }
 function recordExtras(){
  const d=state.recordDraft, field=(id)=>esc(d[id]??"");
  const select=(name,items,extra="")=>`<select data-draft="${name}" ${extra}>${items.map(([value,label])=>`<option value="${value}" ${d[name]===value?"selected":""}>${label}</option>`).join("")}</select>`;
@@ -549,7 +548,7 @@ function recordExtras(){
  const languageNotice='';
  app.innerHTML=`<div class="app-shell ${page==="consultation"?"cp-app":""}" data-mobile-view="edit" data-mode-preview="single"><aside class="sidebar"><nav class="side-nav" aria-label="メニュー">${navHtml(desktopNav,navPage,false)}</nav></aside><div class="main-frame"><header class="topbar" hidden aria-hidden="true"></header><main class="main-content">${languageNotice}${state.toast?`<div class="toast-notice">${esc(state.toast)}</div>`:""}${detailContent}</main></div><nav class="mobile-nav" aria-label="スマートフォンのメニュー">${navHtml(mobileNav,page==="condition"?"home":["record","record-start","record-review","record-course","record-rof","record-more","record-compare","record-reflection","record-environment","measurement","gps-review","gps-rof"].includes(page)?"record-start":page,true)}</nav></div>${onboardingState.open?onboardingView():""}${gpsConsentMarkup}`;
  if(page!=="practice")practiceIntegration.clearHistory();
- if(page==="practice")practiceIntegration.mount(app.querySelector("#practice-root"),{...settingsUi.display,weightKg:settingsUi.profile.weightKg,ageBand:settingsUi.profile.ageBand});
+ if(page==="practice")practiceIntegration.mount(app.querySelector("#practice-root"),{...settingsUi.display,weightKg:settingsUi.profile.weightKg,ageBand:settingsUi.profile.ageBand,date:new URLSearchParams(location.hash.split("?")[1]||"").get("date")});
  if(page==="learning")inquiryIntegration.mountLearn(app.querySelector('#learning-root'),location.hash);
  if(page==="exploration-tree")inquiryIntegration.mountExplore(app.querySelector('#inquiry-root'),location.hash,knowledgeReturn.takeRegion(location.hash));
  inquiryIntegration.paintNavigation();
@@ -565,14 +564,19 @@ function recordExtras(){
  if(page==="annotation")void annotationEditor.mountAnnotationEditor(app.querySelector("#annotation-editor-root"),location.hash);
  if(page==="result"){
    const params=new URLSearchParams(location.hash.split("?")[1]||"");
-   if(params.has('gps')){
+   if(params.get('report')==='1'){
+    const host=app.querySelector('#activity-result');
+    const ref=params.has('gps')?{sourceType:'GPS_V2',recordId:params.get('gps')}:{sourceType:'MANUAL',recordId:params.get('record')};
+    if(params.has('gps')&&params.has('record')||params.getAll('gps').length>1||params.getAll('record').length>1||!recordRef.normalizeRecordRef(ref).ok){host.textContent=settingsUi.display.language==='en'?'Ambiguous record reference.':'対象の記録が一意に指定されていません。';}
+    else void mountUnifiedReflection(host,ref,{language:settingsUi.display.language,resolve:async r=>recordRef.resolveRecord(r),readNotes:()=>inquiryNotes.makeUi(onboardStorage),readGpsNotes:gpsNoteScreen.readPrivateGpsRunNotes,annotationHref:annotationEditor.editorLink(ref),isCurrent:()=>host.isConnected&&currentPage()==='result'&&new URLSearchParams(location.hash.split('?')[1]||'').get('report')==='1'});
+   }else if(params.has('gps')){
     const v2id=params.get('gps');
     const saved=gpsV2Cache.ok?gpsV2Cache.records.find(r=>r.id===v2id):null;
     const host=app.querySelector('#activity-result');
     if(saved){
      resultExperience.mountResult(host,{}, {gpsSummary:saved,...resultKnowledgeOptions({sourceType:'GPS_V2',recordId:saved.id},location.hash),annotationLink:annotationEditor.editorLink({sourceType:'GPS_V2',recordId:saved.id}),showFatigue:params.get('view')==='fatigue',...resultPostHocOptions({sourceType:'GPS_V2',recordId:saved.id},host)});
      if(gpsNotesUi.recordId!==saved.id)Object.assign(gpsNotesUi,{recordId:saved.id,loaded:null,selectedId:null,draft:null,busy:false,notice:''});
-     host.insertAdjacentHTML('afterend',gpsNoteScreen.renderGpsNotes(gpsNotesUi));
+     host.insertAdjacentHTML('afterend',`<p class="ra-result-entry"><a href="#/result?gps=${encodeURIComponent(saved.id)}&amp;report=1">${settingsUi.display.language==='en'?'Read run reflection':'走行の振り返りを読む'} ›</a></p>`+gpsNoteScreen.renderGpsNotes(gpsNotesUi));
     }
     else host.innerHTML='<div class="gd-empty">指定されたGPS記録がありません。</div>';
    }else{
@@ -1854,6 +1858,13 @@ function recordExtras(){
       app.querySelector("[data-home-guide-toggle]")?.focus({preventScroll:true});
       return;
     }
+    const calClose=event.target.closest('[data-home-cal-close]');
+    if(calClose){calClose.closest('dialog')?.close();return;}
+    const cal=event.target.closest('[data-home-cal-date]');
+    if(cal&&currentPage()==='home'&&!homeEditState.editing){
+      const date=cal.dataset.homeCalDate;
+      if(/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date+'T12:00:00Z'))&&new Date(date+'T12:00:00Z').toISOString().slice(0,10)===date){const open=cal.classList.contains('hc-day');homeUi.calendarDate=date;const y=window.scrollY;render();window.scrollTo(0,y);const day=app.querySelector('.hc-day[aria-pressed="true"]');day?.focus({preventScroll:true});if(open){const dialog=app.querySelector('[data-home-cal-dialog]');if(dialog?.showModal){dialog.addEventListener('close',()=>{if(day?.isConnected)day.focus({preventScroll:true});},{once:true});dialog.showModal();}}}return;
+    }
     const homeEdit=event.target.closest("[data-home-edit]");
     if(homeEdit){homeEditState.notice="";if(homeEditState.editing){homeEditState.editing=false;homeEditState.draft=null}else{homeEditState.editing=true;homeEditState.draft=dashboardPrefs.copyHomeDashboardLayout(homePreferenceState.layout)}render();return}
     if(event.target.closest("[data-home-reset]")){commitHomeLayout(dashboardPrefs.defaultHomeDashboardLayout());render();return;}
@@ -2007,8 +2018,15 @@ function recordExtras(){
   }
   window.addEventListener("focus",refreshForeground);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)void refreshForeground();});
+  function applyHomeRestLink(destination){
+    if(currentPage()==='history'){
+      const restId=new URLSearchParams(destination.split('?')[1]||'').get('rest');
+      if(restId){const r=restDayStore.readRestDays(onboardStorage);const match=r.ok&&r.records.find(x=>x.id===restId);if(match)Object.assign(historyUi,{month:match.date.slice(0,7),day:Number(match.date.slice(-2)),type:'rest',source:'MANUAL',allMonths:false,query:'',selectedId:match.id});}
+    }
+  }
   window.addEventListener("hashchange",async()=>{
     const destination=location.hash;
+    applyHomeRestLink(destination);
     knowledgeReturn.route(destination);
     inquiryIntegration.onRoute(destination);
     const returningFromConsultation=!!exploreConsultation&&destination===exploreConsultation.route;
@@ -2032,6 +2050,7 @@ function recordExtras(){
     const inquiryPosition=inquiryIntegration.takeReturnPosition(destination);
     if(inquiryPosition){requestAnimationFrame(()=>{if(location.hash!==destination)return;const links=[...app.querySelectorAll('#inquiry-root [data-xc-lesson]')].filter(el=>el.dataset.xcLesson===inquiryPosition.lesson);const link=links[inquiryPosition.linkIndex]??links[0];window.scrollTo(0,inquiryPosition.scroll);if(link&&link.getClientRects().length&&!link.closest('[hidden]')){link.focus({preventScroll:true});if(Number.isFinite(inquiryPosition.anchorTop))window.scrollTo(0,window.scrollY+link.getBoundingClientRect().top-inquiryPosition.anchorTop);}});return;}
     if(returningFromConsultation){exploreConsultation=null;const link=app.querySelector('[data-ex-consultation]');link?.focus({preventScroll:true});link?.scrollIntoView({block:'center',behavior:'instant'});return;}if(location.hash.includes("life=1"))app.querySelector("#interpret-life")?.scrollIntoView({block:"start",behavior:"instant"});else window.scrollTo(0,0)});
+  applyHomeRestLink(location.hash);
   render();
   window.appBoot?.ready();
 })().catch(error=>{
