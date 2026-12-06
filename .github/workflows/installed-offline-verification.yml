@@ -47,7 +47,7 @@ jobs:
           PY
       - name: Install browser
         run: |
-          python -m pip install playwright==1.52.0
+          python -m pip install playwright==1.65.1
           python -m playwright install --with-deps ${{ matrix.engine }}
       - name: Run native browser acceptance
         run: python verification/native/run_native_acceptance.py candidate verification/native/SHA256.json --engine ${{ matrix.engine }} --out native-output/native-${{ matrix.engine }}.json
