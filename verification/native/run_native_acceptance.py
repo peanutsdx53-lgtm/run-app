@@ -36,7 +36,33 @@ try:
     baseline=p.evaluate(read);ck('both record ids retained',baseline.get('ok') and {x['id'] for x in baseline['read']['records']}==set(ids))
     dupe=q.evaluate(save,{'id':ids[0],'distance':'3'});ck('replay idempotent',dupe.get('ok') and dupe.get('duplicate'))
     bad=q.evaluate(save,{'id':ids[0],'distance':'4'});ck('different payload refused and original bytes preserved',not bad.get('ok') and p.evaluate(read)['raw']==baseline['raw'])
-    ctx.set_offline(True);p.reload(wait_until='load');ck('offline controlled document',p.evaluate('!!navigator.serviceWorker.controller'));ck('offline native records retained',p.evaluate(read).get('raw')==baseline['raw']);ctx.set_offline(False);p.reload(wait_until='load');ck('online reload records retained',p.evaluate(read).get('raw')==baseline['raw']);ctx.close()
+    # Diagnostic checks supplement rather than replace the required offline document reload.
+    # Keep the original failure visible; continue independent transactions even if reload fails.
+    entry=p.evaluate("""async()=>{const u=new URL('index.html',location.href).href;const c=await caches.match(u);return {url:u,found:!!c,status:c?.status??null,type:c?.type??null,body:c?await c.text():null}}""")
+    ck('cached entry bytes match candidate',entry['found'] and entry['status']==200 and entry['body']==(root/'index.html').read_text(),{k:v for k,v in entry.items() if k!='body'})
+    traffic=[]
+    p.on('requestfailed',lambda r:traffic.append({'url':r.url,'failure':r.failure,'navigation':r.is_navigation_request()}))
+    p.on('response',lambda r:traffic.append({'url':r.url,'status':r.status,'from_service_worker':r.from_service_worker}) if r.request.is_navigation_request() else None)
+    try:
+     ctx.set_offline(True)
+     try:
+      cached=p.evaluate("""async()=>{try{const r=await fetch(new URL('index.html',location.href));return {ok:r.ok,status:r.status,body:await r.text()}}catch(e){return {ok:false,error:String(e)}}}""")
+      ck('offline entry fetch diagnostic',cached.get('ok') and cached.get('body')==(root/'index.html').read_text(),{k:v for k,v in cached.items() if k!='body'})
+     except Exception as e:ck('offline entry fetch diagnostic',False,str(e))
+     try:
+      p.reload(wait_until='load')
+      ck('offline controlled document',p.evaluate('!!navigator.serviceWorker.controller'))
+      ck('offline native records retained',p.evaluate(read).get('raw')==baseline['raw'])
+     except Exception as e:
+      ck('offline document reload',False,{'error':str(e),'traffic':traffic[-30:]})
+    finally:
+     ctx.set_offline(False)
+     try:
+      p.reload(wait_until='load')
+      ck('online reload records retained',p.evaluate(read).get('raw')==baseline['raw'])
+     except Exception as e:ck('online reload records retained',False,{'error':str(e),'traffic':traffic[-30:]})
+     meta['navigation_diagnostics']=traffic[-60:]
+     ctx.close()
     # A fresh isolated context for the 33 transaction scenarios; no mocked browser storage.
     ctx=browser.new_context();p=attach(ctx);src=(here/'native_transactions.mjs').read_text().replace('export async function runNativeTransactions','async function runNativeTransactions',1)
     expr='async legacy=>{'+src+';return runNativeTransactions(n=>import("./ui/"+n+".js"),localStorage,legacy)}'
