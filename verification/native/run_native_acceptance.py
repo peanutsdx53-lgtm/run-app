@@ -24,6 +24,13 @@ try:
  with tempfile.TemporaryDirectory(prefix='acceptance-local-') as tmp:
   # Nested base matches project-site relative-path behavior. Evidence scripts are not served.
   trial=pathlib.Path(tmp)/'trial';shutil.copytree(root,trial)
+  # Independent synthetic control; not served from the app scope.
+  probe=pathlib.Path(tmp)/'sw-probe';probe.mkdir()
+  (probe/'index.html').write_text('<!doctype html><title>Worker control</title><h1>Worker control</h1>')
+  (probe/'sw.js').write_text("""self.addEventListener('install',e=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{if(new URL(e.request.url).pathname==='/sw-probe/target.html')e.respondWith(new Response('<h1>Literal worker response</h1>',{headers:{'Content-Type':'text/html'}}));});""")
+
   server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=tmp));threading.Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}/trial/index.html';meta['url']=url
   try:
    with sync_playwright() as pw:
@@ -95,7 +102,33 @@ try:
      except Exception as e:ck('origin outage document reload',False,str(e))
     finally:
      origin_unavailable.clear()
-     ctx.close();browser.close()
+     ctx.close()
+    # Compare literal Service Worker response with a worker-free negative control.
+    # The target is not present on disk and is never visited before the disruption.
+    probe_base=url.split('/trial/')[0]+'/sw-probe/'
+    for use_worker in (True,False):
+     for disruption in ('emulated','origin-outage'):
+      label='synthetic '+('literal worker' if use_worker else 'no worker')+' '+disruption
+      ctx=browser.new_context();p=ctx.new_page()
+      try:
+       p.goto(probe_base+'index.html',wait_until='load')
+       if use_worker:
+        p.evaluate("async()=>{await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready}")
+        p.wait_for_function('!!navigator.serviceWorker.controller',timeout=15000)
+       controlled=p.evaluate('!!navigator.serviceWorker.controller')
+       ck(label+' control state',controlled==use_worker)
+       if controlled!=use_worker:raise RuntimeError('invalid control state')
+       if disruption=='emulated':ctx.set_offline(True)
+       else:origin_unavailable.set()
+       try:
+        result=p.goto(probe_base+'target.html',wait_until='load',timeout=15000)
+        ok=bool(result and result.status==200 and result.from_service_worker and p.locator('h1').inner_text()=='Literal worker response')
+        ck(label+' navigation',use_worker and ok,{'status':result.status if result else None,'from_worker':result.from_service_worker if result else None})
+       except Exception as e:ck(label+' navigation',not use_worker,{'error':str(e)})
+      except Exception as e:ck(label+' setup',False,str(e))
+      finally:
+       origin_unavailable.clear();ctx.close()
+    browser.close()
   finally:server.shutdown();server.server_close()
 except Exception as e:ck('environment or execution failure',False,str(e))
 finally:
