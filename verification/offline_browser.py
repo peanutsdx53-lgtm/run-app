@@ -149,6 +149,7 @@ def verify(base,browser,report,server,thread):
    visible('[data-context-reasons] > summary');page.locator('[data-context-reasons] > summary').click()
    expect(page.locator('[data-context-reasons] .context-explanation').first).to_be_visible()
    go('#/learning?lesson=surface-measures')
+   page.locator('[data-context-help="surface-measures"] [data-environment-photos="surface"] > summary').click()
    img=page.locator('[data-context-help="surface-measures"] .lc-article img').first
    expect(img).to_be_visible();img.scroll_into_view_if_needed()
    img.evaluate("e=>e.decode()");assert urlsplit(img.evaluate('e=>e.src')).netloc==urlsplit(base).netloc

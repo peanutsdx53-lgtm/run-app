@@ -42,6 +42,9 @@ try:
     overlap=page.evaluate("""()=>{const h=document.querySelector('.cp-head h1'),s=document.querySelector('.cp-head .rl-screen-help summary');if(!h||!s)return null;const r=document.createRange();r.selectNodeContents(h);const b=s.getBoundingClientRect();return [...r.getClientRects()].some(a=>Math.min(a.right,b.right)>Math.max(a.left,b.left)&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top))}""")
     if overlap is not False:row['collisions'].append({'kind':'consultation-header-help-overlap','value':overlap})
    issue=bool(row['leaks'] or row['clipped'] or row['collisions'] or row['brokenImages'] or row['documentWidth']>w+2)
+   if row['documentWidth']>w+2:
+    row['overflowCandidates']=page.evaluate('''()=>[...document.querySelectorAll('*')].map(e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return {tag:e.tagName,cls:e.getAttribute('class'),right:Math.round(b.right*10)/10,left:Math.round(b.left),width:Math.round(b.width*10)/10,flow:e.scrollWidth-e.clientWidth,overflowX:s.overflowX,text:(e.innerText||'').trim().slice(0,52)}}).filter(x=>x.width>0&&(x.right>innerWidth+1||x.flow>3&&x.overflowX==='visible')).sort((a,b)=>b.right-a.right).slice(0,15)''')
+    if sum(1 for r in report['rows'] if r.get('overflowCandidates'))<=3:print('OVERFLOW_DETAIL',name,json.dumps(row['overflowCandidates'],ensure_ascii=False),flush=True)
    if issue:print('FINDING',name,condition,phase,len(row['leaks']),len(row['clipped']),len(row['collisions']),row['documentWidth'],json.dumps({k:row[k] for k in ('leaks','clipped','collisions')},ensure_ascii=False),flush=True)
    if (condition==(390,844,100) and phase=='default') or (issue and sum(1 for x in report['rows'] if x.get('screenshot') and x.get('finding'))<30):
     filename=f'{len(report["rows"]):04d}-{re.sub(r"[^a-zA-Z0-9-]","-",name)}-{w}-{scale}-{phase}.png';page.screenshot(path=str(out/filename),animations='disabled',timeout=15000);row['screenshot']=filename;row['finding']=issue
