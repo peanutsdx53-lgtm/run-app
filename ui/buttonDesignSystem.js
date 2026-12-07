@@ -90,7 +90,7 @@ export const BUTTON_ROLES = Object.freeze({
   ],
   choice: [
    ".xc-root [data-rr-choice]",
-   "[data-xv2-related-only]","[data-xv2-interest-only]","[data-xv2-interest]","[data-xv2-run-index]","[data-rfv2-choice]", ".xv2-screen [data-choice]", ".xv2-screen [data-demo]",
+   "[data-xv2-related-only]","[data-xv2-field]","[data-xv2-run-index]","[data-rfv2-choice]", ".xv2-screen [data-choice]", ".xv2-screen [data-demo]",
    ".xc-root [data-xc-choice]",
    ".xc-root [data-xc-region]",
    ".xc-root [data-xc-interest]",
