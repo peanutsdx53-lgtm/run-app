@@ -1,4 +1,4 @@
-name: RunLoad exploration quality 10 integrated candidate verification
+name: RunLoad exploration quality 10 integrated navigation-aware verification
 on:
   push:
     branches: [verify/exploration-quality-10-integrated-20261207]
@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        kind: [native, offline, visual-ja, visual-en, wrap-ja, wrap-en]
+        kind: [native, offline, visual-ja, visual-en, wrap-ja, wrap-en, navigation]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -62,6 +62,8 @@ jobs:
           set -euo pipefail
           if [[ "$KIND" == native ]]; then
             python verification/quality7/native_browser.py candidate evidence/native.json 2>&1 | tee evidence/native.log
+          elif [[ "$KIND" == navigation ]]; then
+            python verification/quality7/navigation-browser.py --candidate candidate --engine "$ENGINE" --out evidence/navigation
           elif [[ "$KIND" == offline ]]; then
             python verification/quality7/offline_browser.py --candidate candidate --engine "$ENGINE" --out evidence/offline
           elif [[ "$KIND" == wrap-* ]]; then
@@ -73,6 +75,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: quality10-${{ matrix.engine }}-${{ matrix.kind }}-${{ github.sha }}
+          name: quality10b-${{ matrix.engine }}-${{ matrix.kind }}-${{ github.sha }}
           path: evidence/
           if-no-files-found: error
