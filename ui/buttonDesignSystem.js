@@ -161,10 +161,12 @@ export const COMPONENT_ROLES=Object.freeze({
  document:{
   nav:['.mobile-link','.side-link'],
   back:['.rv-back','.rr-back','.cx-back','.cj-back','.ax-back','.gps-v2-back','.cp-back','.gd-back','.ra-file-back','.lc-back','.xc-back','.atlas-local-back','.lc-related-back'],
-  icon:['.hc-help','.hx-dialog-close','.hx-guide-close','.widget-drag-handle','[data-home-cal-help-close]','[data-home-cal-close]','[data-onboard-close]','.fu-doc-close','.inquiry-dialog [data-close]','[data-rof-v4-step]','[data-rv-step]','[data-rv-surface-step]','[data-flag-step]'],
-  calendar:['.hc-day','[data-cj-day]','.hc-today','.hx-practice-calendar [data-home-cal-date]','.inquiry-dialog [data-day]'],
-  recordCard:['.rv-link','.rr-row','.hx-reflection-row','.rv-method-card','.hx-shortcut','.hx-title-button'],
-  articleCard:['.atlas-row','.atlas-linked-lesson','.rr-link','.ba-related-inline','[data-xc-connected]','[data-lc-related]'],
+  icon:['.hc-help','.hx-dialog-close','.hx-guide-close','.widget-drag-handle','[data-home-cal-help-close]','[data-home-cal-close]','[data-onboard-close]','.fu-doc-close','.inquiry-dialog [data-close]','[data-rof-v4-step]','[data-rv-step]','[data-rv-surface-step]','[data-flag-step]','.hx-practice-calendar [data-home-cal-date]:not(.hc-day):not(.hc-today)'],
+  calendar:['.hc-day','[data-cj-day]','.hc-today','.hx-practice-calendar .hc-day','.inquiry-dialog [data-day]'],
+  recordCard:['.rv-link','.hx-reflection-row','.rv-method-card'],
+  recordRow:['.rr-row','.hx-title-button'],shortcut:['.hx-shortcut'],
+  articleCard:['.atlas-entry-row','.rr-link'],
+  articleRow:['.atlas-row:not(.atlas-entry-row):not(.rr-link)','.atlas-linked-lesson','.ba-related-inline','[data-xc-connected]:not(.atlas-entry-row):not(.rr-link)','[data-lc-related]'],
   science:['.rv4-anchor','.lc-bar-row','.cx-region-hit'],
   disclosure:['summary'],
   input:['select'],
@@ -186,19 +188,25 @@ function componentRoleStyles(scope){
   if(!list.length)continue;
   const q=prefix+':is('+list.join(',')+')'+exclude;
   let body='--rl-component-role:'+role+';';
-  if(role==='back')body+=frame+secondary+'min-height:44px!important;min-width:44px;'+label+'text-decoration:none!important;';
-  if(role==='icon')body+=frame+secondary+'min-height:44px;'+label;
-  if(role==='recordCard'||role==='articleCard')body+='border-radius:var(--rl-control-radius)!important;'+label+'font-weight:var(--rl-control-weight)!important;';
+  if(role==='back')body+=frame+secondary+'min-height:44px!important;min-width:44px;'+label+'font-size:1.5rem!important;font-weight:700!important;text-decoration:none!important;';
+  if(role==='icon')body+=frame+secondary+'min-height:44px;'+label+'font-size:1.125rem!important;font-weight:700!important;';
+  if(role==='recordCard'||role==='articleCard')body+='border-radius:var(--rl-control-radius)!important;border-width:1px!important;'+label+'font-size:var(--rl-control-font)!important;font-weight:var(--rl-control-weight)!important;color:var(--rl-theme-text)!important;-webkit-text-fill-color:currentColor!important;';
+  if(role==='recordRow'||role==='articleRow')body+='border-radius:var(--rl-control-radius)!important;'+label+'font-size:var(--rl-control-font)!important;font-weight:var(--rl-control-weight)!important;';
+  if(role==='shortcut')body+='border-radius:var(--rl-control-radius)!important;'+label+'font-size:var(--rl-control-small-font)!important;font-weight:var(--rl-control-weight)!important;';
   if(role==='calendar')body+='border-radius:var(--rl-control-radius)!important;'+label+'font-weight:var(--rl-control-weight)!important;';
-  if(role==='disclosure')body+=label+'font-weight:var(--rl-control-weight)!important;';
-  if(role==='input')body+=frame+secondary+'font-size:var(--rl-control-font)!important;'+label+'min-height:44px!important;max-width:100%;';
-  if(role==='nav')body+='font-size:clamp(10px,.6875rem,14px)!important;font-weight:var(--rl-control-weight)!important;line-height:1.25!important;';
+  if(role==='disclosure')body+=label+'font-size:var(--rl-control-font)!important;font-weight:var(--rl-control-weight)!important;';
+  if(role==='input')body+=frame+secondary+'font-size:var(--rl-control-font)!important;font-weight:400!important;'+label+'min-height:44px!important;max-width:100%;';
+  if(role==='nav')body+='font-size:clamp(10px,.6875rem,14px)!important;font-weight:var(--rl-control-weight)!important;line-height:1.25!important;border-radius:var(--rl-control-radius)!important;color:var(--rl-theme-muted)!important;-webkit-text-fill-color:currentColor!important;';
   // Help keeps the existing icon size and geometry; the special style is shared.
-  if(role==='help')body+='font-weight:850!important;line-height:1!important;';
+  if(role==='help')body+=frame+'background:var(--rl-theme-surface)!important;color:var(--rl-theme-focus)!important;-webkit-text-fill-color:currentColor!important;font-size:20px!important;font-weight:850!important;line-height:1!important;';
   css+=q+'{'+body+'}';
   if(role!=='science')css+=q+':focus-visible{'+focus+'}';
   if(['calendar','recordCard','nav'].includes(role))css+=q+':is([aria-pressed="true"],[aria-current="page"],.selected,.is-active){border-color:var(--rl-theme-selected-border)!important;}';
+  if(role==='nav')css+=q+':is([aria-current="page"],.is-active){'+selected+'}';
+  if(role==='help')css+=q+':is([aria-expanded="true"],details[open]>summary){'+selected+'}';
+  if(role==='input'||role==='icon')css+=q+':is(:disabled,[aria-disabled="true"]){'+disabled+'opacity:1!important;}';
  }
+ if(scope==='document')css+=prefix+':is(.ax-back,.xc-back,.atlas-local-back,.lc-related-back)'+exclude+'{font-size:var(--rl-control-small-font)!important}'+prefix+'.xc-back svg{flex:none}';
  const links=prefix+'a[href]:not(:is('+[...ordinary,...special].join(',')+'))';
  css+=links+'{--rl-component-role:textLink;color:var(--rl-theme-focus)!important;-webkit-text-fill-color:currentColor!important;text-decoration:underline;text-underline-offset:.16em;}'+links+':focus-visible{'+focus+'}';
  return css;
@@ -221,6 +229,9 @@ export function buttonRoleStyles(scope){
   const type=role==='primary'?'primary':role==='danger'?'danger':'secondary';
   const height=card?'':`min-height:var(${role==='primary'?'--rl-control-primary-height':'--rl-control-height'})!important;`;
   css+=q+`{--rl-control-role:${role};box-sizing:border-box;font-family:inherit!important;font-size:var(${compact?'--rl-control-small-font':'--rl-control-font'})!important;font-weight:var(${role==='primary'?'--rl-control-primary-weight':'--rl-control-weight'})!important;line-height:var(--rl-control-leading)!important;border-radius:var(--rl-control-radius)!important;border-style:solid!important;border-width:1px!important;${height}min-width:0;max-width:100%;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;text-decoration:none!important;box-shadow:none!important;${type==='primary'?primary:type==='danger'?danger:secondary}}`;
+  const textParts=' :is(span,b,strong,em):not([aria-hidden="true"],[class*="icon"],[class*="arrow"],[class*="badge"],[class*="marker"])';
+  css+=q+textParts+'{font-size:inherit!important;font-weight:inherit!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;}';
+  css+=q+' small:not([aria-hidden="true"]){font-size:var(--rl-control-small-font)!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;}';
   if(role==='choice'||card){
    css+=q+`:is([aria-pressed="true"],[aria-selected="true"],.is-selected,.active,.is-active,.is-on,.fu-chosen){${selected}box-shadow:inset 0 0 0 1px var(--rl-theme-selected-border)!important;font-weight:var(--rl-control-primary-weight)!important;}`;
   }

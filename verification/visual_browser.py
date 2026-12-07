@@ -35,12 +35,98 @@ try:
   go('exploration-tree');topics=page.locator('.xc-groups [data-xc-topic]').evaluate_all('es=>[...new Set(es.map(e=>e.dataset.xcTopic))]');assert len(topics)==20,topics
   go('learning');lessons=page.evaluate("async()=>[...(await import('./ui/learningContentView.js')).CONTEXT_LESSON_IDS]");assert len(lessons)==len(set(lessons))==21,lessons
   report['topics']=topics;report['lessons']=lessons
+
+  # Actual rendered controls plus non-destructive CSS state probes. Never click a
+  # destructive action or change saved records as part of the style matrix.
+  state_audit=r"""(theme)=>{
+    const doc=document.documentElement, nodes=[];
+    const collect=root=>{nodes.push(...root.querySelectorAll('button,a[href],summary,[role="button"],select,input[type="submit"],input[type="button"]'));for(const el of root.querySelectorAll('*'))if(el.shadowRoot)collect(el.shadowRoot)};
+    collect(document);
+    const themed=[[doc,'data-app-theme'],...Array.from(document.querySelectorAll('[data-result-theme],[data-history-theme]')).flatMap(e=>['data-result-theme','data-history-theme'].filter(a=>e.hasAttribute(a)).map(a=>[e,a]))];
+    const old=themed.map(([e,a])=>[e,a,e.getAttribute(a)]);
+    for(const [e,a] of themed)e.setAttribute(a,theme);
+    const probe=document.createElement('span');probe.style.cssText='position:fixed;width:0;height:0;overflow:hidden;pointer-events:none';document.body.append(probe);
+    const vars=n=>getComputedStyle(doc).getPropertyValue(n).trim(), rgb=n=>{probe.style.color=vars(n);return getComputedStyle(probe).color};
+    const parse=c=>{const n=c.match(/[\d.]+/g)?.map(Number)||[];return n.length>=3?n:null};
+    const lum=c=>{const n=parse(c);if(!n)return NaN;return n.slice(0,3).reduce((s,v,i)=>{v/=255;return s+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)},0)};
+    const contrast=(x,y)=>{const a=lum(x),b=lum(y);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+    const selected=e=>e.matches('[aria-pressed="true"],[aria-selected="true"],.is-selected,.active,.is-active,.is-on,.fu-chosen');
+    const disabled=e=>Boolean(e.disabled||e.getAttribute('aria-disabled')==='true'||e.classList.contains('e4-disabled'));
+    const state=e=>disabled(e)?'disabled':selected(e)?'selected':'normal';
+    const visible=e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return b.width>0&&b.height>0&&s.visibility==='visible'&&s.display!=='none'&&!e.closest('[hidden],[aria-hidden="true"]')};
+    const info=e=>({tag:e.tagName,cls:e.getAttribute('class')||'',text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,70),attrs:[...e.attributes].filter(a=>a.name.startsWith('data-')||a.name==='id').map(a=>a.name+'='+a.value).join(' ').slice(0,200)});
+    const issues=[],counts={actual:0,normal:0,selected:0,disabled:0,focus:0,focusSkipped:0,special:0,labels:0,disclosure:0},parts={};
+    const fail=(e,role,variant,reason,actual,expected)=>issues.push({...info(e),role,variant,reason,actual,expected});
+    const rootSize=parseFloat(getComputedStyle(doc).fontSize);
+    const colors=(role,st)=>st==='disabled'?['--rl-theme-disabled','--rl-theme-disabled-text']:st==='selected'&&['choice','cardChoice'].includes(role)?['--rl-theme-selected','--rl-theme-selected-text']:role==='primary'?['--rl-theme-action','--rl-theme-on-action']:role==='danger'?['--rl-theme-error','--rl-theme-error-text']:['--rl-theme-surface','--rl-theme-text'];
+    const ordinary=(e,role,st,variant)=>{
+      const s=getComputedStyle(e), [bg,ink]=colors(role,st), expectedBg=rgb(bg),expectedInk=rgb(ink), size=rootSize*(['choice','compact'].includes(role)?.875:1);
+      if(s.backgroundColor!==expectedBg||s.backgroundImage!=='none'||s.color!==expectedInk||s.webkitTextFillColor!==expectedInk)fail(e,role,variant,'palette',[s.backgroundColor,s.backgroundImage,s.color,s.webkitTextFillColor],[expectedBg,'none',expectedInk,expectedInk]);
+      if(s.borderTopWidth!=='1px'||!['12px','999px'].includes(s.borderTopLeftRadius)||!['700','800'].includes(s.fontWeight)||Math.abs(parseFloat(s.fontSize)-size)>.2)fail(e,role,variant,'type/frame',[s.fontSize,s.fontWeight,s.borderTopWidth,s.borderTopLeftRadius],[size,'700/800','1px','12/999px']);
+      if(role!=='cardChoice'&&e.getBoundingClientRect().height<(role==='primary'?51.5:43.5))fail(e,role,variant,'height',e.getBoundingClientRect().height,role==='primary'?52:44);
+      if(!(contrast(s.backgroundColor,s.color)>=4.5))fail(e,role,variant,'text contrast',contrast(s.backgroundColor,s.color),4.5);
+      const labels=e.querySelectorAll('span,b,strong,em,small');
+      for(const label of labels){if(!visible(label)||!label.textContent.trim()||label.closest('[aria-hidden="true"],[class*="icon"],[class*="arrow"],[class*="badge"],[class*="marker"]'))continue;const t=getComputedStyle(label);counts.labels++;if(!(contrast(s.backgroundColor,t.webkitTextFillColor||t.color)>=4.5))fail(e,role,variant,'inner label contrast',label.textContent.trim().slice(0,60)+': '+t.color+' / '+s.backgroundColor,4.5);}
+    };
+    function special(e,component){
+      const s=getComputedStyle(e);parts[component]=(parts[component]||0)+1;counts.special++;
+      if(['back','icon','help','input','recordCard','recordRow','shortcut','articleCard','articleRow','calendar','nav'].includes(component)&&s.borderTopLeftRadius!=='12px')fail(e,component,'actual','component radius',s.borderTopLeftRadius,'12px');
+      if(['back','icon','help','input'].includes(component)&&s.borderTopWidth!=='1px')fail(e,component,'actual','component border',s.borderTopWidth,'1px');
+      if(component==='input'&&(Math.abs(parseFloat(s.fontSize)-rootSize)>.2||s.fontWeight!=='400'))fail(e,component,'actual','select type',[s.fontSize,s.fontWeight],[rootSize,400]);
+      if(component==='textLink'&&s.color!==rgb('--rl-theme-focus'))fail(e,component,'actual','link ink',s.color,rgb('--rl-theme-focus'));
+      if(component==='disclosure'&&s.fontWeight!=='700')fail(e,component,'actual','disclosure weight',s.fontWeight,700);
+      if(component==='help'&&(s.fontSize!=='20px'||s.fontWeight!=='850'))fail(e,component,'actual','help glyph',[s.fontSize,s.fontWeight],['20px','850']);
+      if(['back','icon','help','input'].includes(component)&&s.backgroundImage==='none'&&!(contrast(s.backgroundColor,s.color)>=4.5))fail(e,component,'actual','component contrast',contrast(s.backgroundColor,s.color),4.5);
+      if(e.tagName==='SUMMARY'){const d=e.parentElement;if(d?.tagName==='DETAILS'){const was=d.open;for(const open of [false,true]){d.open=open;const st=getComputedStyle(e);counts.disclosure++;if(!visible(e)||!Number.isFinite(parseFloat(st.fontSize)))fail(e,component,open?'open':'closed','disclosure trigger invisible',false,true);}d.open=was;}}
+    }
+    // Every captured element has an explicit ordinary or special role. Attribute
+    // probes are restored synchronously, without dispatching input/change/click.
+    for(const e of nodes){
+      if(!visible(e))continue;
+      const s=getComputedStyle(e),role=s.getPropertyValue('--rl-control-role').trim(),component=s.getPropertyValue('--rl-component-role').trim();
+      if(!role&&!component){fail(e,'none','actual','unclassified',null,'explicit role');continue;}
+      if(role){
+        counts.actual++;ordinary(e,role,state(e),'actual');
+        const names=['class','disabled','aria-disabled','aria-pressed','aria-selected'],snapshot=names.map(a=>[a,e.getAttribute(a)]);
+        for(const st of ['normal',...(['choice','cardChoice'].includes(role)?['selected']:[]),'disabled']){
+          e.classList.remove('is-selected','active','is-active','is-on','fu-chosen','e4-disabled');
+          e.removeAttribute('disabled');e.removeAttribute('aria-disabled');
+          if(e.hasAttribute('aria-pressed'))e.setAttribute('aria-pressed','false');
+          if(e.hasAttribute('aria-selected'))e.setAttribute('aria-selected','false');
+          if(st==='selected')e.setAttribute(e.hasAttribute('aria-selected')?'aria-selected':'aria-pressed','true');
+          if(st==='disabled'){if(e.tagName==='BUTTON'||e.tagName==='INPUT')e.setAttribute('disabled','');else e.setAttribute('aria-disabled','true');}
+          counts[st]++;ordinary(e,role,st,'probe-'+st);
+        }
+        for(const [a,value] of snapshot)value===null?e.removeAttribute(a):e.setAttribute(a,value);
+      }else special(e,component);
+      if((role||component!=='science')&&typeof e.focus==='function'&&!disabled(e)&&e.tabIndex>=0){
+        e.focus({preventScroll:true});
+        if(e.matches(':focus-visible')){const f=getComputedStyle(e);counts.focus++;if(f.outlineStyle==='none'||parseFloat(f.outlineWidth)<2)fail(e,role||component,'focus','focus indicator',[f.outlineStyle,f.outlineWidth],'>=2px visible outline');}
+        else counts.focusSkipped++;
+        e.blur?.();
+      }
+    }
+    probe.remove();for(const [e,a,value] of old)value===null?e.removeAttribute(a):e.setAttribute(a,value);
+    return {theme,counts,parts,issues};
+  }"""
+  def audit_states(name,phase):
+   # Keyboard modality is real; appearance-state probes are not user-action tests.
+   page.keyboard.press('Tab')
+   for theme in ['dark','light']:
+    r=page.evaluate(state_audit,theme);r.update({'route':name,'phase':phase});report.setdefault('control_state_matrix',[]).append(r)
+   page.evaluate('window.scrollTo(0,0)')
+
   def scan(name,condition,phase='default'):
    w,h,scale=condition;page.set_viewport_size({'width':w,'height':h});page.evaluate('(s)=>{document.documentElement.style.fontSize=s+"%";window.scrollTo(0,0)}',scale);page.wait_for_timeout(45)
    row={'screen':name,'width':w,'height':h,'scale':scale,'phase':phase,'route':page.url.split('#/',1)[-1],**page.evaluate(measure)};report['rows'].append(row)
    if condition==(390,844,100) and phase=='default':
     controls=page.evaluate("""()=>{const es=[];const collect=r=>{for(const e of r.querySelectorAll('button,a[href],summary,[role="button"],select,input[type="submit"],input[type="button"]'))es.push(e);for(const e of r.querySelectorAll('*'))if(e.shadowRoot)collect(e.shadowRoot)};collect(document);const root=getComputedStyle(document.documentElement),token=n=>root.getPropertyValue(n).trim(),probe=document.createElement('span');document.body.append(probe);const resolve=n=>{probe.style.color=token(n);return getComputedStyle(probe).color};const rows=[];for(const e of es){const s=getComputedStyle(e),b=e.getBoundingClientRect();if(!(b.width>0&&b.height>0&&s.visibility==='visible'&&s.display!=='none')||e.closest('[hidden],[aria-hidden="true"]'))continue;const role=s.getPropertyValue('--rl-control-role').trim(),state=e.disabled||e.getAttribute('aria-disabled')==='true'||e.classList.contains('e4-disabled')?'disabled':e.matches('[aria-pressed="true"],[aria-selected="true"],.is-selected,.active,.is-active,.is-on,.fu-chosen')?'selected':'normal';const expected=state==='disabled'?['--rl-theme-disabled','--rl-theme-disabled-text']:state==='selected'&&['choice','cardChoice'].includes(role)?['--rl-theme-selected','--rl-theme-selected-text']:role==='primary'?['--rl-theme-action','--rl-theme-on-action']:role==='danger'?['--rl-theme-error','--rl-theme-error-text']:['--rl-theme-surface','--rl-theme-text'];rows.push({tag:e.tagName,class:e.getAttribute('class')||'',text:(e.innerText||e.getAttribute('aria-label')||'').slice(0,80),role:role||'unclassified',component:s.getPropertyValue('--rl-component-role').trim(),attributes:[...e.attributes].filter(x=>x.name.startsWith('data-')||x.name==='id'||x.name==='role').map(x=>x.name+'='+x.value).join(' ').slice(0,180),state,font:s.fontSize,weight:s.fontWeight,lineHeight:s.lineHeight,background:s.backgroundColor,backgroundImage:s.backgroundImage,color:s.color,ink:s.webkitTextFillColor,border:s.borderTopWidth,radius:s.borderTopLeftRadius,width:Math.round(b.width*10)/10,height:Math.round(b.height*10)/10,expectedBackground:role?resolve(expected[0]):null,expectedInk:role?resolve(expected[1]):null});}probe.remove();return rows}""")
     report.setdefault('button_inventory',[]).append({'route':name,'theme':page.evaluate('document.documentElement.dataset.appTheme'),'controls':controls})
+    audit_states(name,'default')
+    opened=page.evaluate("""()=>{const ds=[];const collect=r=>{for(const d of r.querySelectorAll('details:not([open])')){const s=d.querySelector(':scope>summary');if(s&&s.getBoundingClientRect().height>0&&!d.closest('[hidden]')&&!d.matches('[class*="screen-help"],[class*="header-help"],[class*="screenHelp"]'))ds.push(d)}for(const e of r.querySelectorAll('*'))if(e.shadowRoot)collect(e.shadowRoot)};collect(document);window.__rlAuditOpened=ds;for(const d of ds)d.open=true;return ds.length}""")
+    if opened:
+     page.wait_for_timeout(40);audit_states(name,'expanded')
+     page.evaluate("()=>{for(const d of window.__rlAuditOpened||[])if(d.isConnected)d.open=false;delete window.__rlAuditOpened}");page.wait_for_timeout(40)
    if name=='consultation' and phase=='default':
     overlap=page.evaluate("""()=>{const h=document.querySelector('.cp-head h1'),s=document.querySelector('.cp-head .rl-screen-help summary');if(!h||!s)return null;const r=document.createRange();r.selectNodeContents(h);const b=s.getBoundingClientRect();return [...r.getClientRects()].some(a=>Math.min(a.right,b.right)>Math.max(a.left,b.left)&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top))}""")
     if overlap is not False:row['collisions'].append({'kind':'consultation-header-help-overlap','value':overlap})
@@ -216,6 +302,19 @@ try:
   if mapped_mismatches:print('BUTTON INVENTORY MISMATCHES',json.dumps(mapped_mismatches[:20],ensure_ascii=False),flush=True)
   assert not mapped_mismatches,{'count':len(mapped_mismatches),'first':mapped_mismatches[:4]}
   print('BUTTON INVENTORY',json.dumps({'routes':len(report.get('button_inventory',[])),'controls':len(all_controls),'mapped':sum(c['role']!='unclassified' for c in all_controls),'unclassified':sum(c['role']=='unclassified' for c in all_controls)}),flush=True)
+  # Actual modal and advanced-choice routes (record contents stay untouched).
+  go('exploration-tree');page.locator('[data-xc-action="record"]').first.click();expect(page.locator('.inquiry-dialog[open]')).to_be_visible();audit_states('exploration-record-dialog','dialog');page.locator('.inquiry-dialog [data-close]').click()
+  page.locator('[data-xc-action="memories"]').first.click();expect(page.locator('.inquiry-dialog[open]')).to_be_visible();audit_states('exploration-notes-dialog','dialog');page.locator('.inquiry-dialog [data-close]').click()
+  go('history');page.locator('[data-history-advanced]').click();audit_states('history-advanced','expanded')
+  go('record-reflection');page.locator('[data-picker-toggle]').click();audit_states('body-picker','expanded')
+  go('record-course');page.locator('[data-rv-grade="SUMMARY"]').click();audit_states('course-proportions','selected')
+  page.locator('[data-rv-grade="SECTIONS"]').click();audit_states('course-sections','selected')
+  matrix=report.get('control_state_matrix',[]);totals={k:sum(r['counts'][k] for r in matrix) for k in matrix[0]['counts']}
+  problems=[{'route':r['route'],'phase':r['phase'],'theme':r['theme'],**i} for r in matrix for i in r['issues']]
+  report['control_state_totals']=totals;report['control_state_issues']=problems
+  print('CONTROL STATE MATRIX',json.dumps({'audits':len(matrix),'counts':totals,'problems':len(problems),'examples':problems[:40]},ensure_ascii=False),flush=True)
+  assert not remaining,remaining[:10]
+  assert not problems,{'count':len(problems),'first':problems[:5]}
   ctx.close();browser.close()
 except Exception as e:report['fatal']={'error':str(e),'traceback':traceback.format_exc()};print('FATAL',str(e),flush=True)
 finally:
