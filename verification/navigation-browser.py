@@ -85,7 +85,16 @@ try:
     if width==390:
      check(label+' practice material ready',material(plan.locator('..'),label+' practice'))
      page.evaluate('location.hash="#/consultation"');cp=page.locator('.cp-mobile-switch');cp.wait_for(state='visible',timeout=10000);page.wait_for_timeout(300)
-     edit=cp.locator('button[data-switch="edit"]');preview=cp.locator('button[data-switch="preview"]');preview.click();page.wait_for_timeout(300)
+     edit=cp.locator('button[data-switch="edit"]');preview=cp.locator('button[data-switch="preview"]')
+     # Record actual computed positions during the real click, without changing
+     # the existing 300ms final-position gate. A timer-only snap is not a pass.
+     preview.evaluate("""e=>{const g=e.parentElement,s=g.querySelector('[data-slide-surface]');window.__cpMotion=[];let start=performance.now();const sample=()=>{const c=getComputedStyle(s),m=new DOMMatrixReadOnly(c.transform==='none'?'matrix(1,0,0,1,0,0)':c.transform);window.__cpMotion.push({elapsed:performance.now()-start,x:m.m41,animating:s.hasAttribute('data-slide-animating'),target:parseFloat(g.style.getPropertyValue('--slide-x'))});};sample();e.addEventListener('click',()=>{start=performance.now();sample();let id=setInterval(sample,12);setTimeout(()=>{clearInterval(id);sample()},280);},{once:true});}""")
+     preview.click();page.wait_for_timeout(300)
+     trace=page.evaluate('window.__cpMotion');(out/(label+'-consultation-motion.json')).write_text(json.dumps(trace,ensure_ascii=False,indent=2))
+     if motion=='standard':
+      first,last=trace[0]['x'],trace[-1]['target'];lo,hi=sorted([first,last]);check(label+' consultation interpolates before final position',any(lo+2<q['x']<hi-2 and q['animating'] for q in trace),trace)
+     else:check(label+' consultation respects reduced motion',all(not q['animating'] for q in trace),trace)
+     check(label+' consultation animation completes',not cp.locator('[data-slide-surface]').get_attribute('data-slide-animating')=='' and not page.evaluate("document.querySelector('.cp-mobile-switch [data-slide-surface]').hasAttribute('data-slide-animating')"))
      check(label+' consultation preview tap',preview.get_attribute('aria-pressed')=='true')
      check(label+' consultation material ready',material(cp,label+' consultation'))
      check(label+' consultation actual decorative surface',cp.locator(':scope > [data-slide-surface][aria-hidden="true"]').count()==1)

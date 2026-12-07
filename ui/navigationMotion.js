@@ -35,11 +35,43 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
   if(!group||bound.has(group))return;
   let gesture=null, clickBlockUntil=0, current=null, pendingClick=null, resize, observer, disposed=false, settleTimer=0, scrollFrame=0, preview=null;
   const controller=new AbortController();
-  // A real decorative surface is available for the consultation workspace:
-  // WebKit may keep a pseudo-element's computed transform at the old position.
-  // The same measured geometry and state machine remain authoritative.
+  // The consultation workspace uses a real surface with explicit time-based
+  // interpolation: native CSS transitions stalled on WebKit during preview.
+  // Other navigation surfaces retain their existing CSS motion.
   const surface=useSurfaceElement?group.ownerDocument.createElement('span'):null;
   if(surface){surface.setAttribute('data-slide-surface','');surface.setAttribute('aria-hidden','true');group.prepend(surface);group.setAttribute('data-slide-element','');}
+  let surfacePosition=null,surfaceTarget=null,surfaceFrame=0,surfaceTimer=0;
+  const stopSurfaceMotion=()=>{
+    if(surfaceFrame)cancelAnimationFrame(surfaceFrame);
+    clearTimeout(surfaceTimer);surfaceFrame=0;surfaceTimer=0;
+    surface?.removeAttribute('data-slide-animating');
+  };
+  function drawSurface(v){
+    surfacePosition=v;
+    surface.style.width=`${v[2]}px`;surface.style.height=`${v[3]}px`;
+    surface.style.transform=`translate3d(${v[0]}px,${v[1]}px,0)`;
+  }
+  function moveSurface(next){
+    const immediate=!surfacePosition||disposed||!group.isConnected||group.hasAttribute('data-slide-dragging')||group.hasAttribute('data-slide-initial')||reduceMotion();
+    const same=surfaceTarget&&next.every((v,i)=>Math.abs(v-surfaceTarget[i])<.01);
+    if(same&&!immediate)return;
+    stopSurfaceMotion();surfaceTarget=next;
+    if(immediate||next.every((v,i)=>Math.abs(v-surfacePosition[i])<.01)){drawSurface(next);return;}
+    const from=surfacePosition.slice(),start=performance.now(),duration=260;
+    surface.setAttribute('data-slide-animating','');
+    const finish=()=>{stopSurfaceMotion();if(!disposed&&group.isConnected)drawSurface(next);};
+    const tick=()=>{
+      if(disposed||!group.isConnected){stopSurfaceMotion();return;}
+      if(reduceMotion()){finish();return;}
+      const t=limit((performance.now()-start)/duration,0,1);
+      if(t>=1){finish();return;}
+      const eased=1-Math.pow(1-t,3);
+      drawSurface(from.map((v,i)=>v+(next[i]-v)*eased));
+      surfaceFrame=requestAnimationFrame(tick);
+    };
+    // The final position does not depend on receiving another animation frame.
+    surfaceFrame=requestAnimationFrame(tick);surfaceTimer=setTimeout(finish,duration);
+  }
   const buttons=()=>[...group.querySelectorAll(selector)].filter(enabled);
   function geometry(){
     const rect=group.getBoundingClientRect();
@@ -49,14 +81,14 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
     return {rect,items,single};
   }
   function paint(item,center=item?.center){
-    if(!item){group.removeAttribute('data-slide-indicator');return;}
+    if(!item){group.removeAttribute('data-slide-indicator');if(surface){stopSurfaceMotion();surfacePosition=null;surfaceTarget=null;}return;}
     group.setAttribute('data-slide-indicator','');
     const x=`${center-item.w/2+3}px`,y=`${item.y+2}px`,w=`${Math.max(0,item.w-6)}px`,h=`${Math.max(0,item.h-4)}px`;
     group.style.setProperty('--slide-x',x);
     group.style.setProperty('--slide-y',y);
     group.style.setProperty('--slide-w',w);
     group.style.setProperty('--slide-h',h);
-    if(surface){surface.style.width=w;surface.style.height=h;surface.style.transform=`translate3d(${x},${y},0)`;}
+    if(surface)moveSurface([parseFloat(x),parseFloat(y),parseFloat(w),parseFloat(h)]);
   }
   function refresh({initial=false}={}){
     if(gesture||disposed)return;
@@ -90,7 +122,7 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
     // target geometry, then flush the new style. This avoids deferred WebKit
     // pseudo-element transitions when the view's own click handler redraws.
     // Never force style/layout on the continuous pointermove path.
-    const flush=group.isConnected&&group.hasAttribute('data-slide-indicator')&&!reduceMotion()&&typeof getComputedStyle==='function';
+    const flush=!surface&&group.isConnected&&group.hasAttribute('data-slide-indicator')&&!reduceMotion()&&typeof getComputedStyle==='function';
     if(flush)void (surface?getComputedStyle(surface):getComputedStyle(group,'::before')).transform;
     paint(item);
     if(flush)void (surface?getComputedStyle(surface):getComputedStyle(group,'::before')).transform;
@@ -180,7 +212,7 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
   const dispose=()=>{disposed=true;controller.abort();clearTimeout(settleTimer);if(scrollFrame)cancelAnimationFrame(scrollFrame);resize?.disconnect();observer?.disconnect();cancel();group.removeAttribute('data-motion-scrolled');
     for(const attr of ['data-slide-navigation','data-slide-ready','data-slide-gesture-allowed','data-slide-indicator','data-slide-initial'])group.removeAttribute(attr);
     for(const prop of ['--slide-x','--slide-y','--slide-w','--slide-h'])group.style.removeProperty?.(prop);
-    surface?.remove();group.removeAttribute('data-slide-element');
+    stopSurfaceMotion();surface?.remove();group.removeAttribute('data-slide-element');
     body?.removeAttribute('data-slide-body');
   };
   bound.set(group,dispose);
@@ -197,7 +229,7 @@ const SECONDARY_STYLE=`
  :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-gesture-allowed]{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;}
  :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]::before,:is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-element][data-slide-ready][data-slide-indicator]>[data-slide-surface]{content:'';position:absolute;pointer-events:none;z-index:-1;top:0;left:0;width:var(--slide-w);height:var(--slide-h);transform:translate3d(var(--slide-x),var(--slide-y),0);border-radius:13px;box-sizing:border-box;background:var(--rl-view-selection,var(--rl-theme-selected));border:1px solid var(--rl-view-selected-line,var(--rl-theme-selected-border));background-image:linear-gradient(155deg,var(--rl-material-selection-glint,transparent),transparent 68%);box-shadow:var(--rl-material-selection-shadow,0 3px 8px #0002,inset 0 1px 0 #fff4);transition:transform var(--rl-nav-motion,260ms cubic-bezier(.22,.8,.28,1)),width var(--rl-nav-motion,260ms cubic-bezier(.22,.8,.28,1)),height var(--rl-nav-motion,260ms cubic-bezier(.22,.8,.28,1));}
  :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-element]::before{content:none!important;display:none!important;}
- :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-element][data-slide-ready][data-slide-indicator]>[data-slide-surface]{display:block;}
+ :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-element][data-slide-ready][data-slide-indicator]>[data-slide-surface]{display:block;transition:none!important;}
  :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]>button{min-height:44px;background:transparent!important;box-shadow:none!important;border-color:transparent!important;color:var(--rl-view-ink,var(--rl-theme-text))!important;border-radius:12px;}
  :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]>button:is([aria-pressed=true],[data-slide-preview]){color:var(--rl-view-selected-ink,var(--rl-theme-selected-text))!important;}
  :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]>button[aria-pressed=true]{font-weight:750;text-decoration:underline;text-underline-offset:.18em;}
