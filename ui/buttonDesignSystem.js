@@ -13,6 +13,16 @@ export const BUTTON_TOKENS = `
 export const BUTTON_ROLES = Object.freeze({
  document: {
   primary: [
+   ".gait-v4 .g4-apply",
+   ".environment-v4 .e4-done",
+   ".rv4-page .rv4-done",
+   ".cx-page .cx-apply",
+   ".home-v3 .hx-save",
+   ".gps-reflect [data-gps-n-save]",
+   "[data-gps-consent-confirm]",
+   "[data-gps-v2-backup-confirm]",
+   ".inquiry-dialog [data-confirm]:not([data-delete-confirm])",
+   ".btn.primary:not(.dashboard-edit-trigger)",
    '.home-v3 .hx-start-primary','.record-v3 .rv-main-button:not(.rl-record-return)',
    '.rr-page .rr-save','.record-v3 .rl-record-return','.cx-page .rl-record-return',
    '.environment-v4 .e4-commit','.s2-page .s2-save','.gps-v2 .gps-v2-primary:not([data-gps-action="discard"])',
@@ -22,6 +32,45 @@ export const BUTTON_ROLES = Object.freeze({
    '.fu-button.fu-primary','.dm-btn.dm-primary','.cj-screen [data-cj-save-insight]'
   ],
   secondary: [
+   ".xc-root [data-xc-action='record']",
+   ".xc-root [data-xc-action='memories']",
+   ".xc-root [data-xc-action='review-notes']",
+   ".xc-root [data-xc-action='reveal']",
+   ".xc-root [data-xc-slope-add]",
+   ".xc-root [data-ba-add]",
+   ".xc-root [data-xc-action='clear']",
+   ".xc-root [data-xc-action='clear-region']",
+   ".xc-root [data-xc-weather-reset]",
+   ".lc-root [data-lc-explore]",
+   ".lc-root [data-lc-reset]",
+   ".lc-root [data-lc-chapter='back']",
+   ".record-v3 [data-rv-add]",
+   ".record-v3 [data-course-cancel-delete]",
+   ".cx-page .cx-context-action",
+   ".cx-page .cx-clear",
+   ".cx-page .cx-selected-more",
+   ".environment-v4 [data-e4-apply-return]",
+   ".cj-screen [data-cj-create-intent]",
+   ".cj-screen [data-interpret-resume]",
+   ".cj-screen [data-interpret-pause]",
+   ".gps-reflect [data-gps-n-open]",
+   ".gps-reflect [data-gps-n-new]",
+   ".gps-reflect [data-gps-n-close]",
+   "[data-gps-consent-cancel]",
+   "[data-gps-v2-backup-export]",
+   "[data-gps-v2-backup-cancel]",
+   "[data-gps-capacity-check]",
+   "[data-gps-persist-request]",
+   ".gps-v2 [data-gps-action='finish']",
+   ".gps-v2 [data-gps-action='finish-confirm']",
+   ".inquiry-dialog [data-unlink]",
+   ".inquiry-dialog [data-clear-purpose]",
+   ".inquiry-dialog [data-clear-day]",
+   ".fu-doc-link",
+   "[data-legal-dismiss]:not(.fu-doc-close)",
+   ".btn:not(.primary):not(.dashboard-edit-trigger)",
+   ".rr-page .rr-date-edit",
+   ".gd-play",
    '.home-v3 .hx-start-secondary','.home-v3 .hx-reflection-latest .hx-condition-explore',
    '.home-v3 .hx-latest-fig+.hx-condition-explore','.record-v3 .activity-knowledge-link',
    '.record-v3 .rv-course-save-actions button','.record-v3 .rv-preset-actions [data-course-use]',
@@ -37,6 +86,23 @@ export const BUTTON_ROLES = Object.freeze({
    '.gps-history-tools-content .gps-history-backup-actions label'
   ],
   choice: [
+   ".xc-root [data-rr-choice]",
+   ".xc-root [data-xc-choice]",
+   ".xc-root [data-xc-region]",
+   ".xc-root [data-xc-interest]",
+   ".xc-root [data-xc-relation-filter]",
+   ".xc-root [data-xc-review]",
+   ".lc-root [data-lc-set]:not(.lc-bar-row)",
+   ".lc-root [data-lc-answer]",
+   ".lc-root [data-lc-chapter][aria-pressed]",
+   ".record-v3 [data-rv-surface-focus]",
+   ".gait-v4 .g4-chip",
+   ".rr-page [data-review-gait]",
+   ".home-v3 [data-sleep-mode]",
+   ".home-v3 [data-duration-minute]",
+   ".inquiry-dialog [data-run-index]",
+   ".inquiry-dialog [data-purpose-index]",
+   ".gd [data-body-label-toggle]",
    '.record-v3 .rv-choice','.record-v3 .rv-gait-options button',
    '.gait-v4 .g4-choice button','.gait-v4 .g4-format',
    '.cx-page .cx-tab','.cx-page .cx-picker-option',
@@ -53,17 +119,28 @@ export const BUTTON_ROLES = Object.freeze({
   cardChoice: ['.xc-root.atlas-index .atlas-field-card','.lc-root.atlas-index .atlas-field-card',
    '.cp-app .cp-mode-button','.record-v3 .rv-surface-tile','.record-v3 .rv-slope-tile',
    '.environment-v4 .e4-chip','.fu-language-option'],
-  compact: ['.home-v3 .dashboard-edit-trigger','.home-v3 .widget-edit-actions button',
+  compact: [
+   ".gps-reflect [data-gps-n-select]",
+   ".rv4-page [data-rof-v4-clear]",
+   ".home-v3 .hc-mini-link",
+   ".home-v3 [data-condition-delete-cancel]",
+   ".home-v3 [data-widget-action]",
+   ".cx-page .cx-selected-chip",'.home-v3 .dashboard-edit-trigger','.home-v3 .widget-edit-actions button',
    '.xc-root .xc-writing-unified button[data-xc-writing-add]','.inquiry-note-actions :is([data-gps-open],[data-gps-edit],[data-note-select],[data-note-edit])'],
-  danger: ['.record-v3 [data-course-delete]','.record-v3 [data-course-confirm-delete]',
+  danger: [
+   ".inquiry-dialog [data-delete-confirm]",
+   ".gps-reflect [data-gps-n-delete]",
+   ".home-v3 [data-condition-delete-start]",
+   ".home-v3 [data-condition-delete-confirm]",
+   ".record-v3 [data-rv-remove]",'.record-v3 [data-course-delete]','.record-v3 [data-course-confirm-delete]',
    '.ax-page [data-ax-retract]','.gps-v2 [data-gps-action="discard"]','.dm-btn.dm-danger',
    '.cj-screen [data-cj-delete-insight]','.cj-screen [data-interpret-delete]',
    '.inquiry-note-actions :is([data-gps-delete],[data-note-delete])']
  },
  history: {
   primary:['.selected-footer [data-open-record]','.selected-footer [data-annotate-record]'],
-  secondary:['.hx-recent-shortcut','.hx-empty-action','.hx-empty-secondary'],
-  choice:['.stage .hx-scope button','.stage .hx-source-controls button','.stage .segmented button'],
+  secondary:['.hx-recent-shortcut','.hx-empty-action','.hx-empty-secondary','[data-open-reflections]'],
+  choice:['.stage .hx-scope button','.stage .hx-source-controls button','.stage .segmented button','[data-record-kind]','[data-record-source]'],
   compact:['.link-button'], danger:['.hx-gps-delete']
  },
  result: {
@@ -75,10 +152,66 @@ export const BUTTON_ROLES = Object.freeze({
  practice: {
   primary:['#save','#example'],
   secondary:['#openPlanTips','#historyClose','#reload','#discard','#guideEnd','#prev','#next'],
-  choice:['#planNav','#guideNav','#historyManual','#historyGps','#tipTime','#tipFreq','#tipEffort','[data-exp]','[data-pattern]','[data-cat]'],
+  choice:['#planNav','#guideNav','#historyManual','#historyGps','#tipTime','#tipFreq','#tipEffort','[data-exp]','[data-pattern]','[data-cat]','[data-guide]'],
   compact:[],danger:['#delete']
  }
 });
+
+export const COMPONENT_ROLES=Object.freeze({
+ document:{
+  nav:['.mobile-link','.side-link'],
+  back:['.rv-back','.rr-back','.cx-back','.cj-back','.ax-back','.gps-v2-back','.cp-back','.gd-back','.ra-file-back','.lc-back','.xc-back','.atlas-local-back','.lc-related-back'],
+  icon:['.hc-help','.hx-dialog-close','.hx-guide-close','.widget-drag-handle','[data-home-cal-help-close]','[data-home-cal-close]','[data-onboard-close]','.fu-doc-close','.inquiry-dialog [data-close]','[data-rof-v4-step]','[data-rv-step]','[data-rv-surface-step]','[data-flag-step]','.hx-practice-calendar [data-home-cal-date]:not(.hc-day):not(.hc-today)'],
+  calendar:['.hc-day','[data-cj-day]','.hc-today','.hx-practice-calendar .hc-day','.inquiry-dialog [data-day]'],
+  recordCard:['.rv-link','.hx-reflection-row','.rv-method-card'],
+  recordRow:['.rr-row','.hx-title-button'],shortcut:['.hx-shortcut'],
+  articleCard:['.atlas-entry-row','.rr-link'],
+  articleRow:['.atlas-row:not(.atlas-entry-row):not(.rr-link)','.atlas-linked-lesson','.ba-related-inline','[data-xc-connected]:not(.atlas-entry-row):not(.rr-link)','[data-lc-related]'],
+  science:['.rv4-anchor','.lc-bar-row','.cx-region-hit'],
+  disclosure:['summary'],
+  input:['select'],
+  help:['.hx-help-toggle',':is(.rl-screen-help,.rv-screen-help,.cx-screen-help,.rr-screen-help)>summary']
+ },
+ history:{icon:['.round-btn'],calendar:['[data-day]'],recordCard:['.entry'],disclosure:['summary','.hx-advanced-toggle'],input:['select'],help:['summary[aria-label]']},
+ result:{back:['.rv4-history-back'],science:['.rv4-region'],disclosure:['summary'],input:['select'],help:['summary[aria-label]']},
+ practice:{back:['.practice-back'],calendar:['[data-day]'],disclosure:['summary'],input:['select'],help:['summary[aria-label]']}
+});
+function componentRoleStyles(scope){
+ const groups=COMPONENT_ROLES[scope]||{},ordinary=Object.values(BUTTON_ROLES[scope]).flat(),special=Object.values(groups).flat();
+ const prefix=scope==='document'?':root[data-app-theme] :is(#app,.onboard-dialog,.inquiry-dialog) ':':host ';
+ const exclude=ordinary.length?':not(:is('+ordinary.join(',')+'))':'';
+ let css='';
+ const label='font-family:inherit!important;line-height:var(--rl-control-leading)!important;';
+ const frame='box-sizing:border-box;transition:none!important;border-radius:var(--rl-control-radius)!important;border:1px solid var(--rl-theme-control-border)!important;';
+ const focus='outline:3px solid var(--rl-theme-focus)!important;outline-offset:2px!important;';
+ for(const [role,list] of Object.entries(groups)){
+  if(!list.length)continue;
+  const q=prefix+':is('+list.join(',')+')'+exclude;
+  let body='--rl-component-role:'+role+';';
+  if(role==='back')body+=frame+secondary+'min-height:44px!important;min-width:44px;'+label+'font-size:1.5rem!important;font-weight:700!important;text-decoration:none!important;';
+  if(role==='icon')body+=frame+secondary+'min-height:44px;'+label+'font-size:1.125rem!important;font-weight:700!important;';
+  if(role==='recordCard'||role==='articleCard')body+='border-radius:var(--rl-control-radius)!important;border-width:1px!important;'+label+'font-size:var(--rl-control-font)!important;font-weight:var(--rl-control-weight)!important;color:var(--rl-theme-text)!important;-webkit-text-fill-color:currentColor!important;';
+  if(role==='recordRow'||role==='articleRow')body+='border-radius:var(--rl-control-radius)!important;'+label+'font-size:var(--rl-control-font)!important;font-weight:var(--rl-control-weight)!important;';
+  if(role==='shortcut')body+='border-radius:var(--rl-control-radius)!important;'+label+'font-size:var(--rl-control-small-font)!important;font-weight:var(--rl-control-weight)!important;';
+  if(role==='calendar')body+='border-radius:var(--rl-control-radius)!important;'+label+'font-weight:var(--rl-control-weight)!important;';
+  if(role==='disclosure')body+=label+'font-size:var(--rl-control-font)!important;font-weight:var(--rl-control-weight)!important;';
+  if(role==='input')body+=frame+secondary+'font-size:var(--rl-control-font)!important;font-weight:400!important;'+label+'min-height:44px!important;max-width:100%;';
+  if(role==='nav')body+='font-size:clamp(10px,.6875rem,14px)!important;font-weight:var(--rl-control-weight)!important;line-height:1.25!important;border-radius:var(--rl-control-radius)!important;color:var(--rl-theme-muted)!important;-webkit-text-fill-color:currentColor!important;';
+  // Help keeps the existing icon size and geometry; the special style is shared.
+  if(role==='help')body+=frame+'background:var(--rl-theme-surface)!important;color:var(--rl-theme-focus)!important;-webkit-text-fill-color:currentColor!important;font-size:20px!important;font-weight:850!important;line-height:1!important;';
+  css+=q+'{'+body+'}';
+  if(role!=='science')css+=q+':focus-visible{'+focus+'}';
+  if(['calendar','recordCard','nav'].includes(role))css+=q+':is([aria-pressed="true"],[aria-current="page"],.selected,.is-active){border-color:var(--rl-theme-selected-border)!important;}';
+  if(role==='nav')css+=q+':is([aria-current="page"],.is-active){'+selected+'}';
+  if(role==='help')css+=q+':is([aria-expanded="true"],details[open]>summary){'+selected+'}';
+  if(role==='input'||role==='icon')css+=q+':is(:disabled,[aria-disabled="true"]){'+disabled+'opacity:1!important;}';
+ }
+ if(scope==='document')css+=prefix+':is(.ax-back,.xc-back,.atlas-local-back,.lc-related-back)'+exclude+'{font-size:var(--rl-control-small-font)!important}'+prefix+'.xc-back svg{flex:none}';
+ const links=prefix+'a[href]:not(:is('+[...ordinary,...special].join(',')+'))';
+ css+=links+'{--rl-component-role:textLink;color:var(--rl-theme-focus)!important;-webkit-text-fill-color:currentColor!important;text-decoration:underline;text-underline-offset:.16em;}'+links+':focus-visible{'+focus+'}';
+ return css;
+}
+
 const color=(bg,ink,border)=>`background:var(${bg})!important;color:var(${ink})!important;-webkit-text-fill-color:currentColor!important;border-color:var(${border})!important;`;
 const primary=color('--rl-theme-action','--rl-theme-on-action','--rl-theme-action');
 const secondary=color('--rl-theme-surface','--rl-theme-text','--rl-theme-control-border');
@@ -95,7 +228,10 @@ export function buttonRoleStyles(scope){
   const compact=role==='choice'||role==='compact',card=role==='cardChoice';
   const type=role==='primary'?'primary':role==='danger'?'danger':'secondary';
   const height=card?'':`min-height:var(${role==='primary'?'--rl-control-primary-height':'--rl-control-height'})!important;`;
-  css+=q+`{--rl-control-role:${role};box-sizing:border-box;font-family:inherit!important;font-size:var(${compact?'--rl-control-small-font':'--rl-control-font'})!important;font-weight:var(${role==='primary'?'--rl-control-primary-weight':'--rl-control-weight'})!important;line-height:var(--rl-control-leading)!important;border-radius:var(--rl-control-radius)!important;border-style:solid!important;border-width:1px!important;${height}min-width:0;max-width:100%;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;text-decoration:none!important;box-shadow:none!important;${type==='primary'?primary:type==='danger'?danger:secondary}}`;
+  css+=q+`{--rl-control-role:${role};box-sizing:border-box;transition:none!important;font-family:inherit!important;font-size:var(${compact?'--rl-control-small-font':'--rl-control-font'})!important;font-weight:var(${role==='primary'?'--rl-control-primary-weight':'--rl-control-weight'})!important;line-height:var(--rl-control-leading)!important;border-radius:var(--rl-control-radius)!important;border-style:solid!important;border-width:1px!important;${height}min-width:0;max-width:100%;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;text-decoration:none!important;box-shadow:none!important;${type==='primary'?primary:type==='danger'?danger:secondary}}`;
+  const textParts=' :is(span,b,strong,em):not([aria-hidden="true"],[class*="icon"],[class*="arrow"],[class*="badge"],[class*="marker"])';
+  css+=q+textParts+'{font-size:inherit!important;font-weight:inherit!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;}';
+  css+=q+' small:not([aria-hidden="true"]){font-size:var(--rl-control-small-font)!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;}';
   if(role==='choice'||card){
    css+=q+`:is([aria-pressed="true"],[aria-selected="true"],.is-selected,.active,.is-active,.is-on,.fu-chosen){${selected}box-shadow:inset 0 0 0 1px var(--rl-theme-selected-border)!important;font-weight:var(--rl-control-primary-weight)!important;}`;
   }
@@ -116,7 +252,11 @@ export function buttonRoleStyles(scope){
  if(scope==='result')css+=`:host .rv4-view-tabs button{border-radius:999px!important;min-height:44px!important}
  :host([data-result-theme]) .rv4-app :is(.rv4-mobile-tabs,.rv4-view-tabs) button.active{border-width:1px!important}
  :host([data-result-theme]) .rv4-app .rv4-actions [data-download]:not(:disabled){${primary}}`;
- return css;
+ // Important declarations in this dedicated layer outrank unlayered legacy
+ // important rules, without escalating selectors on individual screens.
+ // Palette changes are instantaneous, preventing mismatched ink and background
+ // during selection, disabled-state and theme changes.
+ return '@layer rl-control-contract{'+css+componentRoleStyles(scope)+'}';
 }
 export function installButtonDesign(){
  if(document.querySelector('style[data-runload-button-design]'))return;
