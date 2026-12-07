@@ -375,6 +375,217 @@ const LESSON_INTENTS={
 function citationText(l,v){const id=citationIdentifier(v[2]);return `${esc(v[l])}${id?` <span>${esc(id)}</span>`:''}`;}
 function sourceDetails(l,c,additional=''){return `<details class="xc-sources"><summary>${tr(l,'情報の根拠・出典','Basis and sources')}</summary>${additional?'':`<p class="atlas-figure-kind atlas-source-credit">${tr(l,'参考資料：','References: ')}${c.sources.map(k=>CITES[k]?esc(CITES[k][l]):'').join(' · ')}</p>`}<ul>${c.sources.map(k=>{const v=CITES[k];return v?`<li>${citationText(l,v)}</li>`:'';}).join('')}${c.sources.includes('R')?`<li>${citationText(l,['Micklewrightら（2017）Experiment 3','Micklewright et al. (2017), Experiment 3','https://doi.org/10.1007/s40279-017-0711-5'])}</li>`:''}</ul>${additional}<p>${tr(l,'模式図は説明用の自作または既存の図です。写真の著作者と出典は写真欄に記載しています。','Schematics are explanatory diagrams. Photo credits appear beside the photos.')}</p></details>`;}
 const statusCopy={none:['走行は未選択です。記録なしでも探究できます。','No run selected. You can explore without one.'],ready:['選んだ走行の情報','Information from the chosen run'],invalid:['指定を確認できません。別の記録に置き換えません。','Selection invalid. No other record will be substituted.'],missing:['選んだ走行が見つかりません。','Selected run not found.'],error:['保存された記録を確認できません。','Saved record could not be verified.']};
+// Questions are static prompts. No record, rating or inferred experience is added.
+const reflectionAngles={
+  "running-effort": [
+    "会話",
+    "Talking",
+    "どの辺りで、どれくらい話せた？",
+    "Where could I talk, and how much could I say?",
+    "息づかい",
+    "Breathing",
+    "息づかいが変わったとき、どんな道を走っていた？",
+    "What was the route like when my breathing changed?"
+  ],
+  "distance-time-pace": [
+    "前半",
+    "First half",
+    "走り始めの速さは、予定と比べてどうだった？",
+    "How did my starting pace compare with my plan?",
+    "後半",
+    "Second half",
+    "後半に速さを変えたとしたら、きっかけは何だった？",
+    "If I changed pace later, what prompted it?"
+  ],
+  "felt-fatigue": [
+    "走る前",
+    "Before",
+    "走り始める前の疲れを、言葉にすると？",
+    "How would I describe my fatigue before starting?",
+    "走った後",
+    "After",
+    "走り終えたときの疲れは、いつもとどう違った？",
+    "How did my fatigue at the finish compare with usual?"
+  ],
+  "saved-comparison": [
+    "共通点",
+    "Similarities",
+    "前の走行と同じ条件は何だった？",
+    "Which conditions were the same on both runs?",
+    "違い",
+    "Differences",
+    "数字に表れない違いはあった？",
+    "What differences did the numbers miss?"
+  ],
+  "voluntary-reflection": [
+    "今の気づき",
+    "Looking back",
+    "前のメモを読み返して、今はどう思う？",
+    "How do I see my earlier note now?",
+    "次の疑問",
+    "Next question",
+    "まだ分からないことを、次はどう確かめたい？",
+    "What remains unclear, and how could I explore it?"
+  ],
+  "body-posture": [
+    "足の動き",
+    "Foot motion",
+    "足が着いてから離れるまでに、何を感じた？",
+    "What did I notice between landing and pushing off?",
+    "上半身",
+    "Upper body",
+    "腕や肩の動きで覚えていることは？",
+    "What do I remember about my arms or shoulders?"
+  ],
+  "body-movement": [
+    "場所",
+    "Location",
+    "左右のどちらで、どの辺りに何を感じた？",
+    "Where and on which side did I feel something?",
+    "動き",
+    "Movement",
+    "その感覚は、どんな動きのときに気づいた？",
+    "What was I doing when I noticed that sensation?"
+  ],
+  "reference-reading": [
+    "数字の意味",
+    "The number",
+    "選んだ部位の参考値は、何を表している？",
+    "What does the reference for this region describe?",
+    "自分の感覚",
+    "My experience",
+    "参考値だけでは分からない、自分の感覚は？",
+    "What did I feel that the reference cannot tell me?"
+  ],
+  "slope-running": [
+    "上り",
+    "Uphill",
+    "上りに入って、速さや呼吸はどう変わった？",
+    "What happened to my pace or breathing uphill?",
+    "下り",
+    "Downhill",
+    "下りで印象に残った足の運びは？",
+    "What did I notice about my steps downhill?"
+  ],
+  "course-surface": [
+    "足元",
+    "Underfoot",
+    "地面の硬さや滑りやすさはどう感じた？",
+    "How firm or slippery did the ground feel?",
+    "道の変化",
+    "Transitions",
+    "路面が変わった場所で、歩幅や速さは変わった？",
+    "Did my step length or speed change on a different surface?"
+  ],
+  "course-weather": [
+    "体感",
+    "Conditions",
+    "どこで暑さや寒さを強く感じた？",
+    "Where did I notice the heat or cold most?",
+    "工夫",
+    "Adjustments",
+    "天候に合わせて、何を変えた？",
+    "What did I change because of the weather?"
+  ],
+  "course-location": [
+    "記録の出所",
+    "Source",
+    "距離や時間は、どの表示を見て記録した？",
+    "Which display did I use for distance and time?",
+    "周囲の様子",
+    "Surroundings",
+    "走る場所が違うと、何が気になった？",
+    "What did I notice about where I ran?"
+  ],
+  "recovery-discomfort": [
+    "気づいた時",
+    "Onset",
+    "最初に違和感に気づいたのは、いつ、どこだった？",
+    "When and where did I first notice discomfort?",
+    "その後",
+    "Later",
+    "時間がたって、感覚はどう変わった？",
+    "How did it feel later?"
+  ],
+  "recovery-rest": [
+    "休んだ日",
+    "Rest day",
+    "走らなかった日は、どんな過ごし方をした？",
+    "How did I spend my day away from running?",
+    "再開した日",
+    "Returning",
+    "走り始めたときに気づいたことは？",
+    "What did I notice when I returned to running?"
+  ],
+  "recovery-context": [
+    "日中の活動",
+    "Daytime",
+    "走る前に、仕事や移動でどれくらい体を動かした？",
+    "How active was I at work or on the way there before my run?",
+    "生活の変化",
+    "Daily routine",
+    "普段と違う過ごし方をした時間はあった？",
+    "When did my daily routine differ from usual?"
+  ],
+  "life-food": [
+    "食事",
+    "Food",
+    "走る前に何を食べて、どれくらい時間が空いた？",
+    "What did I eat and how long before running?",
+    "水分",
+    "Drinks",
+    "どこで、どんなタイミングで飲み物を取った？",
+    "Where and when did I have a drink?"
+  ],
+  "sleep-recovery": [
+    "眠り",
+    "Sleep",
+    "昨夜、眠りにつくまでや途中で起きたときの様子は？",
+    "What do I remember about falling asleep or waking at night?",
+    "休めた感覚",
+    "Restfulness",
+    "起きたときと走る前で、休めた感覚はどう違った？",
+    "How rested did I feel on waking and before running?"
+  ],
+  "practice-during": [
+    "きっかけ",
+    "Trigger",
+    "歩いたり休んだりしようと思ったきっかけは？",
+    "What prompted me to walk or take a break?",
+    "行動の後",
+    "Afterwards",
+    "行動を変えた後に、どんな変化を感じた？",
+    "What did I notice after changing what I was doing?"
+  ],
+  "practice-boundaries": [
+    "起きたこと",
+    "What happened",
+    "落ち着いてから振り返ると、いつ何が起きた？",
+    "Once safe, what do I recall happening and when?",
+    "伝えること",
+    "What to share",
+    "取った対応と、その後の様子をどう伝えたい？",
+    "How would I describe what I did and what happened next?"
+  ],
+  "goal-meaning": [
+    "走る前",
+    "Before",
+    "今日はどんな気持ちで走りに出た？",
+    "What was on my mind when I set out?",
+    "走った後",
+    "After",
+    "速さや距離のほかに、心に残ったことは？",
+    "Beyond pace and distance, what stayed with me?"
+  ]
+};
+function anglePicker(id,l,enabled){
+ const a=reflectionAngles[id];
+ if(!a||!enabled)return '';
+ return `<div class="xc-angles"><div role="group" aria-label="${tr(l,'振り返る視点','Reflection prompts')}">${[0,4].map(i=>`<button type="button" data-angle-choice="${i}" aria-pressed="${i===0}">${esc(a[i+l])}</button>`).join('')}</div>
+ <p data-angle-question aria-live="polite">${esc(a[2+l])}</p>
+ <button class="xc-keep-question" data-angle-keep type="button">${tr(l,'この問いを下書きに追加','Add question to draft')}</button>
+ <small role="status"></small></div>`;
+}
 export function mountExplorationContent(host,options={}){
  if(!host)throw new TypeError('host required');let opt={...options};const state={topic:own(CONTENT,currentTopicId(opt.topicId))?currentTopicId(opt.topicId):null,view:'front',region:null,choice:null,extra:{},group:null,search:'',relatedOnly:false,hillAngle:'0',footingScene:'firm',weatherDemo:null,weatherHumidity:'dry',weatherCold:'calm',hillChapter:'practice',hillReflectionOpen:false,hillEvidenceOpen:false,rrChoice:0,rrChapter:0};const trail=[];let catalogReturn=null;const drafts=opt.session?.drafts||new Map(),choices=opt.session?.choices||new Map(),regions=opt.session?.regions||new Map();
  const scope=()=>{const r=state.topic?opt.evidence?.(state.topic,state.region)?.recordRef:null;return opt.contextKey!==undefined?JSON.stringify([opt.contextKey]):JSON.stringify([null,r?.sourceType??null,r?.recordId??null]);};const key=()=>[scope(),state.topic,state.region||''].join('|');
@@ -408,7 +619,7 @@ export function mountExplorationContent(host,options={}){
  const interestItems=[['body-posture','姿勢・動き','Posture and movement','arm'],['body-movement','身体の部位','Body regions','body'],['recovery-discomfort','痛み・違和感','Pain or discomfort','heart'],['life-food','食事・水分','Food and fluids','food'],['practice-during','走行前後の行動','Actions around a run','route'],['goal-meaning','目的・楽しさ','Purpose and enjoyment','flag']];
  const interestPanel=ic?.enabled?`<details class="relation-interests" data-xc-interests ${state.interestsOpen?'open':''}><summary>${t('気になったことから調べる','Explore what interests you')}</summary><p class="xc-small">${t('任意・複数選択可。今回調べたい内容を選びます。走行記録には保存しません。','Optional; choose any topics you want to explore. These choices are not saved to your run.')}</p><div class="relation-interest-grid">${interestItems.map(([id,ja,en,ico])=>`<button type="button" data-xc-interest="${id}" aria-pressed="${ic.selected.includes(id)}">${icon(ico)}<span>${t(ja,en)}</span><span class="relation-interest-tick" aria-hidden="true">${ic.selected.includes(id)?'✓':'○'}</span></button>`).join('')}</div></details>`:'';
  const related=!c&&activeRelated.length?`<section class="relation-legend"><p><span class="relation-mark relation-mark-small" data-relation-state="pending" aria-hidden="true"></span>${t('関連あり・未確認','Related · not yet reviewed')} <span class="relation-mark relation-mark-small" data-relation-state="reviewed" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.8 10L8.7 13L14.4 6.8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>${t('確認済み','Marked as reviewed')}</p><p class="xc-small">${t('記録との関連を示します。確認は任意です。','Marks show relevance to the record. Review is optional.')}</p><button type="button" data-xc-relation-filter aria-pressed="${state.relatedOnly}">${state.relatedOnly?t('すべてのテーマを表示','Show all topics'):t('関連テーマだけ表示','Show related topics only')}</button></section>`:'';
- const reviewPanel=selectedRelated?`<section class="relation-review" data-relation-review>${unifiedWriting(state.topic)?'':`<details><summary>${t('今回の記録との関連','Why this topic is related')}</summary><ul>${selectedRelated.reasons.map(x=>`<li>${esc(local(x.label,l))}</li>`).join('')}</ul><p class="xc-small">${t('原因・危険性・優先順位を示すものではありません。','This does not indicate causes, risk or priority.')}</p></details>`}<button type="button" data-xc-review aria-pressed="${selectedRelated.reviewed}">${selectedRelated.reviewed?t('確認済み（解除する）','Marked as reviewed (undo)'):t('確認済みにする','Mark as reviewed')}</button></section>`:'';
+ const reviewPanel=selectedRelated?`<section class="relation-review" data-relation-review>${!selectedRelated.reasons?.length?'':`<details data-relation-explanation><summary>${t('この印が付いた理由','Why this topic is marked')}</summary><ul>${selectedRelated.reasons.map(x=>`<li>${esc(local(x.label,l))}</li>`).join('')}</ul><p class="xc-small">${t('原因・危険性・優先順位を示すものではありません。','This does not indicate causes, risk or priority.')}</p></details>`}<button type="button" data-xc-review aria-pressed="${selectedRelated.reviewed}">${selectedRelated.reviewed?t('確認済み（解除する）','Marked as reviewed (undo)'):t('確認済みにする','Mark as reviewed')}</button></section>`:'';
 
  const recoverySpecial=RECOVERY_ARTICLES.has(state.topic);const bodySpecial=BODY_ARTICLES.has(state.topic);const recordArticle=RECORD_ARTICLES.has(state.topic)||bodySpecial;
  const splitSurface=state.topic==='course-surface';
@@ -420,7 +631,7 @@ export function mountExplorationContent(host,options={}){
  const hillNav=splitHill?`<nav class="xc-hill-chapters" aria-label="${t('記事内の章切替','Article chapters')}" data-xc-hill-nav>${['practice','science'].map((id,i)=>`<button type="button" data-xc-hill-chapter="${id}" aria-controls="xc-hill-${id}" aria-pressed="${state.hillChapter===id}">${hillChapterLabel(id)}</button>`).join('')}</nav>`:'';
  const hillNext=id=>`<button class="xc-hill-next" type="button" data-xc-hill-chapter="${id}">${id==='practice'?(splitSurface?t('‹ 路面と実践へ戻る','‹ Back to surfaces and practice'):splitWeather?t('‹ 天候と実践へ戻る','‹ Back to weather and practice'):t('‹ 走り方と実践へ戻る','‹ Back to running and practice')):state.topic==='slope-running'?t('補足：研究値と計算方法 ›','Optional: study values and calculation ›'):t('身体と科学を詳しく見る ›','Explore body and science ›')}</button>`;
  const hillPanels=splitHill?`<section id="xc-hill-practice" class="xc-hill-chapter" data-xc-hill-panel="practice" ${state.hillChapter==='practice'?'':'hidden'} aria-label="${hillChapterLabel('practice')}">${splitSurface?surfaceGuide(l,model):splitWeather?weatherGuide(l,model,state):editorialArticle(state.topic,l)+`<section class="xc-panel"><p>${local(c.insight,l)}</p><div data-atlas-figure="slope-running">${hillPracticalMeaning(l)}${slopeFigure(l,model)}${hillGuide(l,model)}</div></section>`}<details class="xc-hill-optional" ${bodySpecial?`data-xc-hill-detail="evidence" ${state.hillEvidenceOpen?'open':''}`:''}><summary>${t('選んだ記録の詳細を確認','Review selected record details')}</summary>${evidence}</details>${hillNext('science')}</section><section id="xc-hill-science" class="xc-hill-chapter" data-xc-hill-panel="science" ${state.hillChapter==='science'?'':'hidden'} aria-label="${hillChapterLabel('science')}"><section class="xc-panel">${splitSurface?topicDiagram(l,state.topic,c,state,model):splitWeather?weatherScience(l,state,c,model):slopeKnowledge(l,state.hillAngle)}${splitWeather?'':`<details class="xc-boundary"><summary>${splitSurface?t('路面と研究の条件','Surface and study conditions'):splitWeather?t('気温と暑さ指数','Air temperature and WBGT'):t('記録と坂道の関係','Your record and slope')}</summary><p>${local(c.limit,l)}</p></details>`}</section>${hillNext('practice')}</section>${state.topic==='slope-running'?'':sourceDetails(l,c)}`:'';
- const intro=!c?`<section class="xc-start">${atlasTools({prefix:'xc',language:opt.language,search:state.search,group:state.group,groups:GROUPS.map(g=>[g.id,g.name[l]]),count,noun:t('観点','topics'),placeholder:t('例：坂道、膝、睡眠','e.g. hills, knee, sleep')})}</section>`:'';const art=c?`<article class="xc-article" data-xc-article="${state.topic}">${recordArticle||recoverySpecial?hillRecordHeader:splitHill?hillNav+hillRecordHeader:`<header><div class="xc-kicker">${local(THEME_LABELS[c.theme],l)}</div><h2 tabindex="-1" data-xc-heading class="xc-question">${local(c.headline,l)}</h2></header>${editorialArticle(state.topic,l)}<p class="atlas-article-lead">${local(c.lead,l)}</p>${recordHeader}`}${trail.length?`<button type="button" class="atlas-local-back" data-xc-action="related-back">‹ ${t('直前の探究：','Previous perspective: ')}${local(CONTENT[trail.at(-1).topic].title,l)}</button>`:''}${recordArticle?(bodySpecial?bodyArticle(l,state,model,bodyFigure,referenceDetail,REGIONS):recordArticleBody(l,state.topic,model,state,draft))+`<details class="xc-hill-optional" data-xc-hill-detail="evidence" ${state.hillEvidenceOpen?'open':''}><summary>${t('選んだ記録の詳細を確認','Review selected record details')}</summary>${evidence}</details>`+(state.topic==='body-posture'?'':sourceDetails(l,c))+(state.topic==='distance-time-pace'?`<details class="xc-hill-optional"><summary>${t('入口写真の出典','Thumbnail photo credit')}</summary><p>Ed Yourdon · <a href="https://commons.wikimedia.org/wiki/File:Jogging_couple_-_legs.jpg" target="_blank" rel="noopener noreferrer">Jogging couple - legs.jpg</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a> · ${t('縮小・WebP変換','Resized / WebP')}</p></details>`:''):splitHill?hillPanels:recoverySpecial?recoveryArticle(l,state,model,bodyFigure)+`<details class="xc-hill-optional" data-xc-hill-detail="evidence" ${state.hillEvidenceOpen?'open':''}><summary>${t('選んだ記録の詳細を確認','Review selected record details')}</summary>${evidence}</details>`+sourceDetails(l,{...c,sources:c.sources.filter(k=>k==='D'||k==='N')},recoverySources(state.topic,l)):`<section class="xc-panel">${['stop','discomfort','during'].includes(c.visual)?`<p class="xc-safety">${local(c.limit,l)}</p><p class="xc-safety">${t('突然の激しい胸痛、急な息苦しさ、意識の異常などがあれば救急要請を優先してください（日本では119）。','For sudden severe chest pain, sudden difficulty breathing or impaired consciousness, call emergency services (119 in Japan).')}</p>`:''}<p>${local(c.insight,l)}</p>${topicDiagram(l,state.topic,c,state,model)}${state.topic==='course-surface'?environmentPhotos(l,'surface',{skipFirst:true}):''}${!['stop','discomfort','during'].includes(c.visual)?(['reference-reading','course-weather','body-movement'].includes(state.topic)?`<p class="xc-boundary">${local(c.limit,l)}</p>`:`<details class="xc-boundary"><summary>${t('詳しい条件','Details and conditions')}</summary><p>${local(c.limit,l)}</p></details>`):''}${(c.sections||[]).map(x=>`<details class="atlas-integrated-section"${state.topic==='practice-during'?' open':''}><summary>${local(x.title,l)}</summary><p>${local(x.insight,l)}</p>${x.limit?`<p class="xc-small">${local(x.limit,l)}</p>`:''}${x.next?`<p>${local(x.next,l)}</p>`:''}</details>`).join('')}${sourceDetails(l,c)}</section>${evidence}`}${(splitHill||recordArticle||recoverySpecial)&&!unifiedWriting(state.topic)?`<details class="xc-hill-optional" data-xc-hill-detail="reflection" ${state.hillReflectionOpen?'open':''}><summary>${bodySpecial?t('走行を振り返る（任意）','Reflect on your run (optional)'):t('自分の走行を振り返る（任意）','Reflect on your run (optional)')}<span data-xc-hill-draft ${draft?'':'hidden'}> · ${t('未保存のメモ','Unsaved note')}</span></summary>`:''}<section class="xc-panel xc-reflect${unifiedWriting(state.topic)?' xc-reflect-unified':''}">${unifiedWriting(state.topic)?`<h3>${model.state==='ready'?t('選んだ走行を振り返る','Reflect on the chosen run'):t('気づきを残す','Keep a note')}</h3><p class="xc-small">${t('任意・自分に当てはまることだけを残せます。','Optional — keep only what applies to you.')}</p>`:''}${recordArticle||unifiedWriting(state.topic)?'':`<h3>${t('振り返り（任意）','Reflection (optional)')}</h3>`}${recordArticle||unifiedWriting(state.topic)?'':`<h4>${local(c.prompt,l)}</h4><div class="xc-choices" role="group" aria-label="${local(c.prompt,l)}">${recallChoices(state.topic,c).map((x,i)=>`<button type="button" data-xc-choice="${i}" aria-pressed="${state.choice===String(i)}">${local(x,l)}</button>`).join('')}</div>${state.choice!==null?`<button type="button" class="xc-clear" data-xc-action="clear">${t('選択を解除','Clear selection')}</button>`:''}${reflectionDefinitions(state.topic,state).length?`<p class="xc-small">${t('選択は振り返りの手掛かりです。保存したい内容は下の文章にまとめられます。','Use these choices as prompts. Write what you want to save in the text field below.')}</p>${reflectionFields(l,state,reflectionDefinitions(state.topic,state))}`:''}<p>${local(c.next,l)}</p>`}${state.topic==='slope-running'&&!unifiedWriting(state.topic)?`<div class="xc-slope-memo-aid"><h4>${t('選んだ内容を文章にする','Put your choices into words')}</h4><p>${t('選んだ内容だけをメモに追加できます。思い出した事実と、次に確かめたいことを区別します。文章は自由に直せます。','Add only the choices you made. Recollections and what to notice next time remain separate. You can edit the wording freely.')}</p><button type="button" data-xc-slope-add ${!model.canWrite||!slopeMemoLines(l,state).length?'disabled':''}>${t('メモに追加','Add to note')}</button><p class="xc-small">${t('追加は未保存です。保存は下の「メモを保存」で行います。','Added text is not saved until you use Save note below.')}</p><p class="xc-small" role="status" data-xc-slope-status></p></div>`:''}${otherBodyDrafts.length?`<p class="xc-body-draft-notice" role="status">${t('別の部位に作成途中のメモがあります：','Unsaved notes in other region selections: ')} ${otherBodyDrafts.map(r=>r?local(REGIONS[r][0],l):t('部位未選択','No region')).join(' · ')}${t('。部位を切り替えると再表示されます。','. Switch the region to return to them.')}</p>`:''}${state.topic==='recovery-discomfort'?`<p class="xc-small">${t('痛み・張り・こわばりなどの感覚の種類や左右は、自分の言葉で追記できます。','Add the type of sensation (such as pain, tightness or stiffness) and side in your own words.')}</p>`:''}${['body-movement','recovery-discomfort','reference-reading'].includes(state.topic)&&state.region?`<p class="xc-small">${t('選んだ部位：','Selected region: ')}${local(REGIONS[state.region][0],l)} · ${t('場所や左右はメモで補えます。','Describe location or side in your note.')}</p>`:''}${writingAid(state.topic,l,model.canWrite,state.extra,state.topic!=='saved-comparison'||!!model.comparisonRows)}<label for="xc-note">${t('メモ（任意）','Note (optional)')}</label><textarea id="xc-note" maxlength="500" rows="4" data-xc-note>${esc(draft)}</textarea>${unifiedWriting(state.topic)?`<small class="xc-note-count" data-xc-note-count>${draft.length}/500${t('文字',' characters')}</small>`:''}${preview?`<div class="xc-note-preview"><p class="xc-small">${t('保存したメモ','Saved note')}</p><p data-user-authored>${esc(preview)}</p><button type="button" data-xc-action="review-notes">${t('メモを確認','Review notes')}</button></div>`:''}<button type="button" data-xc-action="note" ${!model.canWrite||unifiedWriting(state.topic)&&!draft.trim()?'disabled':''}>${t('メモを保存','Save note')}</button><a class="xc-inline-link" data-ex-consultation href="#/consultation?from=explore">${t('相談用の情報を整理する','Prepare information for consultation')} ›</a>${!model.canWrite?`<p class="xc-small">${t('この記録へのメモ保存は対象外です。','An exploration note cannot be linked to this record.')}</p>`:''}</section>${(splitHill||recordArticle||recoverySpecial)&&!unifiedWriting(state.topic)?'</details>':''}${state.topic==='slope-running'?sourceDetails(l,c):''}${bodySpecial?bodyRelatedLink(l,state):''}${recoverySpecial&&!['recovery-context','sleep-recovery','life-food','recovery-rest','practice-during','practice-boundaries','goal-meaning','voluntary-reflection'].includes(state.topic)?recoveryDailyRelated(l,state):''}${state.topic==='running-effort'&&!unifiedWriting(state.topic)?`<details class="xc-hill-optional ra-related"><summary>${t('走行条件の関連記事','Related running conditions')}</summary>${effortRelatedLinks(l,model)}</details>`:''}${connected.length?`<section class="xc-panel atlas-connected"><h3>${t('関連する探究','Related perspectives')}</h3><div class="atlas-rows">${connected.map(([id,why])=>atlasRow({id,title:CONTENT[id].title[l],question:why[l],kind:CONTENT[id].visual,attribute:'data-xc-connected'})).join('')}</div></section>`:''}${links.length?`<section class="xc-panel xc-learn"><h3>${t('関連する補足説明','Related reference help')}</h3>${links.map(a=>`<a class="xc-lesson atlas-linked-lesson" href="${esc(a.href)}" data-xc-lesson="${esc(a.id)}">${atlasThumb(a.id)}<span class="atlas-linked-copy"><b>${local(a.title,l)}</b><small>${local(LESSON_INTENTS[a.id],l)}</small></span><span aria-hidden="true">›</span></a>`).join('')}</section>`:''}</article>`:'';
+ const intro=!c?`<section class="xc-start">${atlasTools({prefix:'xc',language:opt.language,search:state.search,group:state.group,groups:GROUPS.map(g=>[g.id,g.name[l]]),count,noun:t('観点','topics'),placeholder:t('例：坂道、膝、睡眠','e.g. hills, knee, sleep')})}</section>`:'';const art=c?`<article class="xc-article" data-xc-article="${state.topic}">${recordArticle||recoverySpecial?hillRecordHeader:splitHill?hillNav+hillRecordHeader:`<header><div class="xc-kicker">${local(THEME_LABELS[c.theme],l)}</div><h2 tabindex="-1" data-xc-heading class="xc-question">${local(c.headline,l)}</h2></header>${editorialArticle(state.topic,l)}<p class="atlas-article-lead">${local(c.lead,l)}</p>${recordHeader}`}${trail.length?`<button type="button" class="atlas-local-back" data-xc-action="related-back">‹ ${t('直前の探究：','Previous perspective: ')}${local(CONTENT[trail.at(-1).topic].title,l)}</button>`:''}${recordArticle?(bodySpecial?bodyArticle(l,state,model,bodyFigure,referenceDetail,REGIONS):recordArticleBody(l,state.topic,model,state,draft))+`<details class="xc-hill-optional" data-xc-hill-detail="evidence" ${state.hillEvidenceOpen?'open':''}><summary>${t('選んだ記録の詳細を確認','Review selected record details')}</summary>${evidence}</details>`+(state.topic==='body-posture'?'':sourceDetails(l,c))+(state.topic==='distance-time-pace'?`<details class="xc-hill-optional"><summary>${t('入口写真の出典','Thumbnail photo credit')}</summary><p>Ed Yourdon · <a href="https://commons.wikimedia.org/wiki/File:Jogging_couple_-_legs.jpg" target="_blank" rel="noopener noreferrer">Jogging couple - legs.jpg</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a> · ${t('縮小・WebP変換','Resized / WebP')}</p></details>`:''):splitHill?hillPanels:recoverySpecial?recoveryArticle(l,state,model,bodyFigure)+`<details class="xc-hill-optional" data-xc-hill-detail="evidence" ${state.hillEvidenceOpen?'open':''}><summary>${t('選んだ記録の詳細を確認','Review selected record details')}</summary>${evidence}</details>`+sourceDetails(l,{...c,sources:c.sources.filter(k=>k==='D'||k==='N')},recoverySources(state.topic,l)):`<section class="xc-panel">${['stop','discomfort','during'].includes(c.visual)?`<p class="xc-safety">${local(c.limit,l)}</p><p class="xc-safety">${t('突然の激しい胸痛、急な息苦しさ、意識の異常などがあれば救急要請を優先してください（日本では119）。','For sudden severe chest pain, sudden difficulty breathing or impaired consciousness, call emergency services (119 in Japan).')}</p>`:''}<p>${local(c.insight,l)}</p>${topicDiagram(l,state.topic,c,state,model)}${state.topic==='course-surface'?environmentPhotos(l,'surface',{skipFirst:true}):''}${!['stop','discomfort','during'].includes(c.visual)?(['reference-reading','course-weather','body-movement'].includes(state.topic)?`<p class="xc-boundary">${local(c.limit,l)}</p>`:`<details class="xc-boundary"><summary>${t('詳しい条件','Details and conditions')}</summary><p>${local(c.limit,l)}</p></details>`):''}${(c.sections||[]).map(x=>`<details class="atlas-integrated-section"${state.topic==='practice-during'?' open':''}><summary>${local(x.title,l)}</summary><p>${local(x.insight,l)}</p>${x.limit?`<p class="xc-small">${local(x.limit,l)}</p>`:''}${x.next?`<p>${local(x.next,l)}</p>`:''}</details>`).join('')}${sourceDetails(l,c)}</section>${evidence}`}${(splitHill||recordArticle||recoverySpecial)&&!unifiedWriting(state.topic)?`<details class="xc-hill-optional" data-xc-hill-detail="reflection" ${state.hillReflectionOpen?'open':''}><summary>${bodySpecial?t('走行を振り返る（任意）','Reflect on your run (optional)'):t('自分の走行を振り返る（任意）','Reflect on your run (optional)')}<span data-xc-hill-draft ${draft?'':'hidden'}> · ${t('未保存のメモ','Unsaved note')}</span></summary>`:''}<section class="xc-panel xc-reflect${unifiedWriting(state.topic)?' xc-reflect-unified':''}">${unifiedWriting(state.topic)?`<h3>${model.state==='ready'?t('選んだ走行を振り返る','Reflect on the chosen run'):t('気づきを残す','Keep a note')}</h3><p class="xc-small">${t('任意・自分に当てはまることだけを残せます。','Optional — keep only what applies to you.')}</p>${anglePicker(state.topic,l,model.canWrite)}`:''}${recordArticle||unifiedWriting(state.topic)?'':`<h3>${t('振り返り（任意）','Reflection (optional)')}</h3>`}${recordArticle||unifiedWriting(state.topic)?'':`<h4>${local(c.prompt,l)}</h4><div class="xc-choices" role="group" aria-label="${local(c.prompt,l)}">${recallChoices(state.topic,c).map((x,i)=>`<button type="button" data-xc-choice="${i}" aria-pressed="${state.choice===String(i)}">${local(x,l)}</button>`).join('')}</div>${state.choice!==null?`<button type="button" class="xc-clear" data-xc-action="clear">${t('選択を解除','Clear selection')}</button>`:''}${reflectionDefinitions(state.topic,state).length?`<p class="xc-small">${t('選択は振り返りの手掛かりです。保存したい内容は下の文章にまとめられます。','Use these choices as prompts. Write what you want to save in the text field below.')}</p>${reflectionFields(l,state,reflectionDefinitions(state.topic,state))}`:''}<p>${local(c.next,l)}</p>`}${state.topic==='slope-running'&&!unifiedWriting(state.topic)?`<div class="xc-slope-memo-aid"><h4>${t('選んだ内容を文章にする','Put your choices into words')}</h4><p>${t('選んだ内容だけをメモに追加できます。思い出した事実と、次に確かめたいことを区別します。文章は自由に直せます。','Add only the choices you made. Recollections and what to notice next time remain separate. You can edit the wording freely.')}</p><button type="button" data-xc-slope-add ${!model.canWrite||!slopeMemoLines(l,state).length?'disabled':''}>${t('メモに追加','Add to note')}</button><p class="xc-small">${t('追加は未保存です。保存は下の「メモを保存」で行います。','Added text is not saved until you use Save note below.')}</p><p class="xc-small" role="status" data-xc-slope-status></p></div>`:''}${otherBodyDrafts.length?`<p class="xc-body-draft-notice" role="status">${t('別の部位に作成途中のメモがあります：','Unsaved notes in other region selections: ')} ${otherBodyDrafts.map(r=>r?local(REGIONS[r][0],l):t('部位未選択','No region')).join(' · ')}${t('。部位を切り替えると再表示されます。','. Switch the region to return to them.')}</p>`:''}${state.topic==='recovery-discomfort'?`<p class="xc-small">${t('痛み・張り・こわばりなどの感覚の種類や左右は、自分の言葉で追記できます。','Add the type of sensation (such as pain, tightness or stiffness) and side in your own words.')}</p>`:''}${['body-movement','recovery-discomfort','reference-reading'].includes(state.topic)&&state.region?`<p class="xc-small">${t('選んだ部位：','Selected region: ')}${local(REGIONS[state.region][0],l)} · ${t('場所や左右はメモで補えます。','Describe location or side in your note.')}</p>`:''}${writingAid(state.topic,l,model.canWrite,state.extra,state.topic!=='saved-comparison'||!!model.comparisonRows)}<label for="xc-note">${t('メモ（任意）','Note (optional)')}</label><textarea id="xc-note" maxlength="500" rows="4" data-xc-note>${esc(draft)}</textarea>${unifiedWriting(state.topic)?`<small class="xc-note-count" data-xc-note-count>${draft.length}/500${t('文字',' characters')}</small>`:''}${preview?`<div class="xc-note-preview"><p class="xc-small">${t('保存したメモ','Saved note')}</p><p data-user-authored>${esc(preview)}</p><button type="button" data-xc-action="review-notes">${t('メモを確認','Review notes')}</button></div>`:''}<button type="button" data-xc-action="note" ${!model.canWrite||unifiedWriting(state.topic)&&!draft.trim()?'disabled':''}>${t('メモを保存','Save note')}</button><a class="xc-inline-link" data-ex-consultation href="#/consultation?from=explore">${t('相談用の情報を整理する','Prepare information for consultation')} ›</a>${!model.canWrite?`<p class="xc-small">${t('この記録へのメモ保存は対象外です。','An exploration note cannot be linked to this record.')}</p>`:''}</section>${(splitHill||recordArticle||recoverySpecial)&&!unifiedWriting(state.topic)?'</details>':''}${state.topic==='slope-running'?sourceDetails(l,c):''}${bodySpecial?bodyRelatedLink(l,state):''}${recoverySpecial&&!['recovery-context','sleep-recovery','life-food','recovery-rest','practice-during','practice-boundaries','goal-meaning','voluntary-reflection'].includes(state.topic)?recoveryDailyRelated(l,state):''}${state.topic==='running-effort'&&!unifiedWriting(state.topic)?`<details class="xc-hill-optional ra-related"><summary>${t('走行条件の関連記事','Related running conditions')}</summary>${effortRelatedLinks(l,model)}</details>`:''}${connected.length?`<section class="xc-panel atlas-connected"><h3>${t('関連する探究','Related perspectives')}</h3><div class="atlas-rows">${connected.map(([id,why])=>atlasRow({id,title:CONTENT[id].title[l],question:why[l],kind:CONTENT[id].visual,attribute:'data-xc-connected'})).join('')}</div></section>`:''}${links.length?`<section class="xc-panel xc-learn"><h3>${t('関連する補足説明','Related reference help')}</h3>${links.map(a=>`<a class="xc-lesson atlas-linked-lesson" href="${esc(a.href)}" data-xc-lesson="${esc(a.id)}">${atlasThumb(a.id)}<span class="atlas-linked-copy"><b>${local(a.title,l)}</b><small>${local(LESSON_INTENTS[a.id],l)}</small></span><span aria-hidden="true">›</span></a>`).join('')}</section>`:''}</article>`:'';
 
  host.innerHTML=`<div class="xc-root${c?' atlas-detail':' atlas-index'}${splitHill||recordArticle||recoverySpecial?' xc-hill-detail':''}${recordArticle?' ra-detail':''}${bodySpecial?' ba-detail':''}${splitHill||state.topic==='course-location'?' env-editorial':''}${['practice-during','practice-boundaries','voluntary-reflection','goal-meaning'].includes(state.topic)?' experience-editorial':''}" lang="${l?'en':'ja'}"><header class="xc-top">${c?`<button type="button" class="xc-back" data-xc-action="catalog" aria-label="${t('テーマ一覧に戻る','Back to topics')}"><svg class="atlas-back-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5 8 12 15 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>${splitHill?`<span>${t('探究一覧','Topics')}</span>`:''}</button><div><h1 ${splitHill||recordArticle||recoverySpecial?'tabindex="-1" data-xc-heading':''}>${local(c.title,l)}</h1></div>`:`<div><h1 tabindex="-1" data-xc-heading>${t('探究','Explore')}</h1></div>`}<details class="rl-screen-help"><summary aria-label="${t('探究の使い方','How to explore')}">？</summary><p>${t('気になる問いを選び、必要なら走行や生活の記録を自分で選んで照らし合わせます。知識を調べたり、気づきを残したりすることもできます。記録やメモは必須ではなく、本人の感覚に正誤を付けません。','Choose a question, then choose a run or daily record if it helps. You can look up related knowledge and optionally write a reflection. Records and notes are optional; your feelings are not graded.')}${splitSurface||splitWeather?t(' 章は上のタブで切り替えます。探究一覧に戻ると記事を離れます。',' Switch chapters with the tabs. Topics leaves this article.'):splitHill?t(' 「走り方と実践」で知識と振り返りを確認できます。「研究の補足」では研究条件の5つの角度を選べます。探究一覧に戻ると記事を離れます。',' Read the practical chapter and optionally write a note. Study details lets you choose one of five study angles. Topics leaves this article.'):''}</p></details></header><p class="xc-selection-status" data-inquiry-record-status role="status" aria-live="polite"></p>${c?'':recordHeader}${interestPanel}${related}${intro}${reviewPanel}${c?'':`<div class="atlas-utility"><button type="button" data-xc-action="memories">${t('保存したメモ','Saved notes')}</button></div>`}<div class="xc-layout ${c?'':'xc-catalog'}"><aside class="xc-nav" ${state.topic?'data-collapsed="true"':''}>${c?'':menu}</aside>${art}</div>${c?`<div class="atlas-utility"><button type="button" data-xc-action="memories">${t('保存したメモ','Saved notes')}</button></div>`: ''}</div>`;
  paintRelations();if(unifiedWriting(state.topic)){updateWriting();updateUnifiedNote();}
@@ -431,6 +642,23 @@ export function mountExplorationContent(host,options={}){
  function updateUnifiedNote(){if(!unifiedWriting(state.topic))return;const d=drafts.get(key())||'',count=host.querySelector('[data-xc-note-count]'),save=host.querySelector('[data-xc-action="note"]'),m=opt.evidence?.(state.topic,state.region)||{canWrite:true};if(count)count.textContent=d.length+'/500'+tr(safeLang(opt.language),'文字',' characters');if(save)save.disabled=!m.canWrite||!d.trim();}
  function updateWriting(){const lines=writingSelection(),preview=host.querySelector('[data-xc-writing-preview]'),button=host.querySelector('[data-xc-writing-add]');if(preview)preview.textContent=lines.join('');const candidate=host.querySelector('.xc-writing-candidate');if(candidate)candidate.hidden=!lines.length;if(button)button.disabled=!lines.length||button.hasAttribute('data-writing-blocked');}
  function handleClick(e){
+ const angle=e.target.closest('[data-angle-choice],[data-angle-keep]');
+ if(angle&&host.contains(angle)&&reflectionAngles[state.topic]){
+  const panel=angle.closest('.xc-angles'), l=safeLang(opt.language), a=reflectionAngles[state.topic];
+  const status=panel.querySelector('[role=status]');
+  if(angle.hasAttribute('data-angle-choice')){
+   const i=angle.dataset.angleChoice==='4'?4:0;
+   for(const option of panel.querySelectorAll('[data-angle-choice]'))option.setAttribute('aria-pressed',String(option===angle));
+   panel.querySelector('[data-angle-question]').textContent=a[i+2+l];status.textContent='';return;
+  }
+  const m=opt.evidence?.(state.topic,state.region)||{canWrite:true};
+  const note=host.querySelector('[data-xc-note]');
+  if(!m.canWrite||!note||note.disabled||note.readOnly)return;
+  const i=panel.querySelector('[data-angle-choice="4"][aria-pressed="true"]')?4:0;
+  const result=appendWriting(note.value,[a[i+2+l]]);
+  if(result.ok&&result.added){note.value=result.text;note.dispatchEvent(new Event('input',{bubbles:true}));}
+  status.textContent=!result.ok?tr(l,'500文字を超えるため追加できません。','This would exceed 500 characters.'):result.added?tr(l,'下書きに追加しました。まだ保存されていません。','Added to the draft. Not saved yet.'):tr(l,'この問いは下書きにあります。','This question is already in the draft.');return;
+ }
  const writing=e.target.closest('[data-xc-writing-add]');if(writing&&host.contains(writing)&&state.topic){const m=opt.evidence?.(state.topic,state.region)||{canWrite:true};if(!m.canWrite)return;const l=safeLang(opt.language),status=host.querySelector('[data-xc-writing-status]'),result=appendWriting(drafts.get(key())||'',writingSelection());if(result.ok&&result.added){drafts.set(key(),result.text);const note=host.querySelector('[data-xc-note]');if(note)note.value=result.text;const badge=host.querySelector('[data-xc-hill-draft]');if(badge)badge.hidden=false;updateUnifiedNote();}if(status)status.textContent=!result.ok?tr(l,'500文字を超えます。','Exceeds 500 characters.'):result.added?tr(l,'メモに追加しました（未保存）。','Added to note (not saved).'):tr(l,'追加済みです（未保存）。','Already added (not saved).');writing.focus({preventScroll:true});return;}
 
  const interest=e.target.closest('[data-xc-interest]');if(interest&&host.contains(interest)&&!state.topic){const id=interest.dataset.xcInterest;if(opt.onInterest?.(id)){state.interestsOpen=true;repaintAt(`[data-xc-interest="${id}"]`,interest);}return;}
@@ -483,7 +711,7 @@ export function mountExplorationContent(host,options={}){
  if(b.dataset.xcLesson){if(opt.onLesson){e.preventDefault();opt.onLesson(b.dataset.xcLesson,{topicId:state.topic,regionId:state.region},b);}return;}
  const a=b.dataset.xcAction;if(a==='clear-region'&&(state.topic==='recovery-discomfort'||BODY_ARTICLES.has(state.topic))){remember();state.region=null;state.choice=choices.get(key())??null;state.extra={...(choices.get(key()+'|optional-reflection-v1')||{})};repaintAt('[data-xc-region]',b);}else if(a==='related-back'&&trail.length){const prev=trail.pop();remember();state.topic=prev.topic;const context=opt.onTopicChange?.(state.topic);if(typeof context==='string')opt.contextKey=context;retrieve();if(['slope-running','course-surface','course-weather'].includes(state.topic)&&prev.hillChapter==='science')state.hillChapter='science';render();host.querySelector?.('[data-xc-heading]')?.focus({preventScroll:true});if(typeof window!=='undefined')window.scrollTo(0,prev.scroll);}else if(a==='search'){render();host.querySelector('[data-xc-search]')?.focus();}else if(a==='clear'){state.choice=null;state.extra={};remember();repaintAt('[data-xc-choice]',host.querySelector('[data-xc-choice]'));}else if(a==='catalog'){trail.length=0;remember();state.topic=null;const context=opt.onTopicChange?.(null);if(typeof context==='string')opt.contextKey=context;render();if(catalogReturn&&typeof window!=='undefined'){const target=host.querySelector(`[data-xc-${catalogReturn.related?'related':'topic'}="${catalogReturn.id}"]`);target?.focus({preventScroll:true});window.scrollTo(0,catalogReturn.scroll);catalogReturn=null;}else focus();}else if(a==='note'){const m=opt.evidence?.(state.topic,state.region)||{canWrite:true,recordRef:null};if(m.canWrite&&opt.onNote&&(!unifiedWriting(state.topic)||(drafts.get(key())||'').trim()))opt.onNote({topicId:state.topic,regionId:state.region,recordRef:m.recordRef||null,text:drafts.get(key())||''});}else if(a)opt.onAction?.(a,{topicId:state.topic,regionId:state.region});
  }
- function handleInput(e){if(e.target.matches('[data-xc-grade-demo]')&&state.topic==='slope-running'){const v=Number(e.target.value);if(!Number.isInteger(v)||v< -10||v>10)return;e.target.setAttribute('aria-valuetext',`${v>0?'+':''}${v}%`);const out=e.target.closest('[data-grade-demo]')?.querySelector('[data-grade-output]');if(out)out.innerHTML=gradeDiagram(safeLang(opt.language),v);return;}if(e.target.matches('[data-xc-weather-slider]')&&state.topic==='course-weather'){const raw=Number(e.target.value);if(!Number.isFinite(raw)||raw< -50||raw>60)return;state.weatherDemo=Math.round(raw*10)/10;rememberEnvironment();refreshWeatherDemo(state.weatherDemo);return;}if(e.target.matches('[data-xc-hill-slider]')&&state.topic==='slope-running'){const angle=e.target.value;if(!own(HILL_STUDY,angle))return;state.hillAngle=angle;rememberEnvironment();const lab=e.target.closest('[data-hill-lab]'),study=lab?.querySelector('[data-hill-study]'),out=lab?.querySelector('[data-hill-angle-output]');e.target.setAttribute('aria-valuetext',angleLabel(angle));if(out)out.textContent=angleLabel(angle);const direction=lab?.querySelector('[data-hill-angle-direction]');if(direction)direction.textContent=hillDirection(angle,(ja,en)=>tr(safeLang(opt.language),ja,en));const scenes=lab?.querySelector('[data-hill-scenes]');if(scenes)scenes.outerHTML=hillSlopeScenes(safeLang(opt.language),angle);if(study){const open=!!study.querySelector('details')?.open;study.innerHTML=hillStudyResults(safeLang(opt.language),angle);if(open)study.querySelector('details').open=true;}return;}if(e.target.matches('[data-xc-search]')){state.search=e.target.value;if(!e.isComposing)updateIndex();return;}if(e.target.matches('[data-xc-note]')&&state.topic){drafts.set(key(),e.target.value.slice(0,500));updateUnifiedNote();const hint=host.querySelector('[data-xc-hill-draft]');if(hint)hint.hidden=!drafts.get(key());if(state.topic==='running-effort'&&state.choice!==null){const l=safeLang(opt.language),i=Number(state.choice),note=drafts.get(key()),button=host.querySelector('[data-ra-add]'),status=host.querySelector('[data-ra-add-status]');if(button)button.textContent=[0,1].some(j=>note.split('\n').includes(recallLine(i,j)))?tr(l,'追加済み','Added'):tr(l,'メモに追加','Add to note');if(status){status.hidden=true;status.textContent='';}}}}
+ function handleInput(e){if(e.target.matches('[data-xc-grade-demo]')&&state.topic==='slope-running'){const v=Number(e.target.value);if(!Number.isInteger(v)||v< -10||v>10)return;e.target.setAttribute('aria-valuetext',`${v>0?'+':''}${v}%`);const out=e.target.closest('[data-grade-demo]')?.querySelector('[data-grade-output]');if(out)out.innerHTML=gradeDiagram(safeLang(opt.language),v);return;}if(e.target.matches('[data-xc-weather-slider]')&&state.topic==='course-weather'){const raw=Number(e.target.value);if(!Number.isFinite(raw)||raw< -50||raw>60)return;state.weatherDemo=Math.round(raw*10)/10;rememberEnvironment();refreshWeatherDemo(state.weatherDemo);return;}if(e.target.matches('[data-xc-hill-slider]')&&state.topic==='slope-running'){const angle=e.target.value;if(!own(HILL_STUDY,angle))return;state.hillAngle=angle;rememberEnvironment();const lab=e.target.closest('[data-hill-lab]'),study=lab?.querySelector('[data-hill-study]'),out=lab?.querySelector('[data-hill-angle-output]');e.target.setAttribute('aria-valuetext',angleLabel(angle));if(out)out.textContent=angleLabel(angle);const direction=lab?.querySelector('[data-hill-angle-direction]');if(direction)direction.textContent=hillDirection(angle,(ja,en)=>tr(safeLang(opt.language),ja,en));const scenes=lab?.querySelector('[data-hill-scenes]');if(scenes)scenes.outerHTML=hillSlopeScenes(safeLang(opt.language),angle);if(study){const open=!!study.querySelector('details')?.open;study.innerHTML=hillStudyResults(safeLang(opt.language),angle);if(open)study.querySelector('details').open=true;}return;}if(e.target.matches('[data-xc-search]')){state.search=e.target.value;if(!e.isComposing)updateIndex();return;}if(e.target.matches('[data-xc-note]')&&state.topic){const notice=host.querySelector('.xc-angles [role=status]');if(notice)notice.textContent='';drafts.set(key(),e.target.value.slice(0,500));updateUnifiedNote();const hint=host.querySelector('[data-xc-hill-draft]');if(hint)hint.hidden=!drafts.get(key());if(state.topic==='running-effort'&&state.choice!==null){const l=safeLang(opt.language),i=Number(state.choice),note=drafts.get(key()),button=host.querySelector('[data-ra-add]'),status=host.querySelector('[data-ra-add-status]');if(button)button.textContent=[0,1].some(j=>note.split('\n').includes(recallLine(i,j)))?tr(l,'追加済み','Added'):tr(l,'メモに追加','Add to note');if(status){status.hidden=true;status.textContent='';}}}}
  const handleCategory=e=>{if(e.target.matches('[data-rr-place-select]')&&['course-location','practice-during','goal-meaning'].includes(state.topic)&&/^\d$/.test(e.target.value)&&Number(e.target.value)<recoveryChoiceCount(state.topic)){state.rrChoice=Number(e.target.value);remember();repaintAt('[data-rr-place-select]',e.target);return;}if(e.target.matches('[data-xc-region-select]')&&['body-movement','recovery-discomfort','reference-reading'].includes(state.topic)){const v=e.target.value,view=BODY_REGION_VIEWS.find(x=>x.key===state.view);if(v!==''&&(!own(REGIONS,v)||!view?.paths.some(([id])=>bodyReferenceEngineId(id)===v)))return;remember();state.region=v||null;state.choice=choices.get(key())??null;state.extra={...(choices.get(key()+'|optional-reflection-v1')||{})};repaintAt('[data-xc-region-select]',e.target);return;}if(e.target.matches('[data-ba-phase]')&&state.topic==='body-posture'&&/^[0-3]$/.test(e.target.value)){state.extra.bodyPhase=e.target.value;remember();repaintAt('[data-ba-phase]',e.target);return;}if(e.target.matches("[data-xc-writing]")){if(unifiedWriting(state.topic)){state.extra['writer-'+e.target.dataset.xcWriting]=e.target.value;if(state.topic==='recovery-discomfort'&&e.target.dataset.xcWriting==='start'){const end=[...host.querySelectorAll('[data-xc-writing]')].find(el=>el.dataset.xcWriting==='end');if(end){for(const o of end.options)if(/^[6-9]$/.test(o.value))o.disabled=e.target.value==='4';if(e.target.value==='4'&&/^[6-9]$/.test(end.value)){end.value='';state.extra['writer-end']='';}}}remember();}updateWriting();return;}if(e.target.matches('[data-ra-recall-select]')&&state.topic==='running-effort'&&/^[0-3]?$/.test(e.target.value)){state.choice=e.target.value||null;remember();repaintAt('[data-ra-recall-select]',e.target);return;}if(e.target.matches('[data-ra-pattern-select]')&&state.topic==='distance-time-pace'&&/^[0-2]$/.test(e.target.value)){state.extra.pacePattern=e.target.value;remember();repaintAt('[data-ra-pattern-select]',e.target);return;}if(e.target.matches('[data-xc-weather-physics]')&&state.topic==='course-weather'){const kind=e.target.dataset.xcWeatherPhysics,value=e.target.value;if(!own(WEATHER_PHYSICS,kind)||!WEATHER_PHYSICS[kind].includes(value))return;state[kind==='sweat'?'weatherHumidity':'weatherCold']=value;rememberEnvironment();const output=host.querySelector(`[data-weather-physics-output="${kind}"]`);if(output)output.innerHTML=weatherPhysicsScene(safeLang(opt.language),kind,value);return;}if(e.target.matches('[data-xc-footing-select]')&&state.topic==='course-surface'){const id=e.target.value;if(!own(FOOTING_SCENES,id))return;state.footingScene=id;rememberEnvironment();const output=host.querySelector('[data-footing-output]');if(output)output.innerHTML=footingScene(safeLang(opt.language),id);return;}if(e.target.matches('[data-xc-category]')){state.group=GROUPS.some(g=>g.id===e.target.value)?e.target.value:null;syncAtlasFields(host,'xc',state.group);updateIndex();}};const handleComposition=e=>{if(e.target.matches('[data-xc-search]')){state.search=e.target.value;updateIndex();}};const handleSearch=e=>{if(e.target.matches('[data-xc-search]')&&e.type==='keydown'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();render();host.querySelector('[data-xc-search]')?.focus();}};const removePhotoError=markEditorialPhotoFailures(host);host.addEventListener('click',handleClick);host.addEventListener('input',handleInput);host.addEventListener('keydown',handleSearch);host.addEventListener('change',handleCategory);host.addEventListener('compositionend',handleComposition);retrieve();const resumed=opt.resumeView;if(resumed?.topic===state.topic){if(['practice','science'].includes(resumed.hillChapter))state.hillChapter=resumed.hillChapter;if(own(HILL_STUDY,resumed.hillAngle))state.hillAngle=resumed.hillAngle;if(own(FOOTING_SCENES,resumed.footingScene))state.footingScene=resumed.footingScene;if(Number.isFinite(resumed.weatherDemo)&&resumed.weatherDemo>=-50&&resumed.weatherDemo<=60)state.weatherDemo=resumed.weatherDemo;if(WEATHER_PHYSICS.sweat.includes(resumed.weatherHumidity))state.weatherHumidity=resumed.weatherHumidity;if(WEATHER_PHYSICS.cold.includes(resumed.weatherCold))state.weatherCold=resumed.weatherCold;}if(['reference-reading','body-movement'].includes(state.topic)&&own(REGIONS,opt.initialRegion)){state.region=opt.initialRegion;state.view=BODY_REGION_VIEWS.find(v=>v.paths.some(([id])=>bodyReferenceEngineId(id)===state.region))?.key||'front';state.choice=choices.get(key())??null;state.extra={...(choices.get(key()+'|optional-reflection-v1')||{})};remember();}render();
  return {clearDraft(){if(RECOVERY_ARTICLES.has(state.topic)||RECORD_ARTICLES.has(state.topic)||BODY_ARTICLES.has(state.topic)||['slope-running','course-surface','course-weather'].includes(state.topic)){state.hillReflectionOpen=!!host.querySelector('[data-xc-hill-detail="reflection"]')?.open;state.hillEvidenceOpen=!!host.querySelector('[data-xc-hill-detail="evidence"]')?.open;}drafts.delete(key());render();},update(next={}){const previousTopic=state.topic,previousContext=scope(),previousRR=state.rrChoice,reflectionOpen=!!host.querySelector('[data-xc-hill-detail="reflection"]')?.open,evidenceOpen=!!host.querySelector('[data-xc-hill-detail="evidence"]')?.open;remember();if(Object.hasOwn(next,'contextKey')&&next.contextKey!==opt.contextKey)trail.length=0;opt={...opt,...next};if(Object.hasOwn(next,'topicId'))state.topic=own(CONTENT,currentTopicId(next.topicId))?currentTopicId(next.topicId):null;retrieve();if((RECOVERY_ARTICLES.has(state.topic)||RECORD_ARTICLES.has(state.topic)||BODY_ARTICLES.has(state.topic))&&previousTopic===state.topic){if(scope()!==previousContext){if(!unifiedWriting(state.topic)){state.choice=null;state.extra={};if(RECOVERY_ARTICLES.has(state.topic)){state.rrChoice=0;state.rrChapter=0;}}else if(state.topic==='recovery-context'){state.rrChoice=previousRR;}remember();}else{state.hillReflectionOpen=reflectionOpen;state.hillEvidenceOpen=evidenceOpen;}}if(environmentTopic()&&previousTopic===state.topic&&scope()===previousContext){state.hillReflectionOpen=reflectionOpen;state.hillEvidenceOpen=evidenceOpen;}render();},getState:()=>({...state}),destroy(){remember();removePhotoError();host.removeEventListener('click',handleClick);host.removeEventListener('input',handleInput);host.removeEventListener('keydown',handleSearch);host.removeEventListener('change',handleCategory);host.removeEventListener('compositionend',handleComposition);host.replaceChildren();}};
 }
