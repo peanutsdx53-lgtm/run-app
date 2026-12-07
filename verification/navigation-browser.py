@@ -30,9 +30,11 @@ try:
   for theme,lang,width,size,motion in [('light','ja',390,'standard','standard'),('dark','en',390,'standard','reduce'),('light','en',320,'large','reduce'),('dark','ja',1280,'standard','standard')]:
    label=f'{theme}-{lang}-{width}-{size}-{motion}'
    c=browser.new_context(viewport={'width':width,'height':844},is_mobile=width<800,has_touch=width<800,reduced_motion='reduce' if motion=='reduce' else 'no-preference');page=c.new_page();page.on('pageerror',lambda e:errors.append({'mode':label,'error':str(e)}))
-   page.add_init_script(f'''(()=>{{if(!sessionStorage.getItem('nav-fixture')){{localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({{completed:true,language:{json.dumps(lang)}}}));localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({json.dumps({'language':lang,'textSize':size,'motion':motion,'theme':theme})}));sessionStorage.setItem('nav-fixture','1');}}}})()''')
+   page.add_init_script(f'''(()=>{{if(!sessionStorage.getItem('nav-fixture')){{localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({{completed:true,language:{json.dumps(lang)}}}));localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({json.dumps({'language':lang,'textSize':size,'motion':'system' if motion=='standard' else motion,'theme':theme})}));sessionStorage.setItem('nav-fixture','1');}}}})()''')
    try:
     page.goto(url+'#/home');page.wait_for_selector('.app-shell',timeout=25000);page.wait_for_timeout(300);check(label+' boot',page.locator('.main-content').count()==1)
+    actual=page.evaluate("()=>({theme:document.documentElement.dataset.appTheme,lang:document.documentElement.lang,large:document.documentElement.classList.contains('rl-text-large'),reduce:document.documentElement.classList.contains('rl-reduce-motion')})")
+    check(label+' display settings applied',actual=={'theme':theme,'lang':lang,'large':size=='large','reduce':motion=='reduce'},actual)
     nav=page.locator('.mobile-nav');home=nav.locator('a[href="#/home"]');history=nav.locator('a[href="#/history"]')
     if width<800:
      history.tap();wait_route(page,'#/history');check(label+' tap history',history.get_attribute('aria-current')=='page')
