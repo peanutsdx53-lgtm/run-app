@@ -1,5 +1,6 @@
 import {buttonRoleStyles} from './buttonDesignSystem.js';
 import {restoreResultSelection} from './knowledgeNavigation.js';
+import {bindResultNavigation,disposeResultNavigation} from "./resultNavigationMotion.js";
 import {activityDuration,averagePaceSeconds,paceClock,comparisonDifference,comparisonRecordDetails,comparisonRecordLabels} from './activityDisplay.js';
 import {BODY_REGION_VIEWS} from '../assets/bodyRegionVisuals.js';
 import {bodyReferenceRow,bodyReferenceEngineId,bodyReferenceColor,bodyReferenceScale,BODY_REFERENCE_GRADIENT,renderBodyReferenceLabels,referenceReliefDefs,referenceReliefOverlays,bodyReferenceSilhouetteClipDef} from './bodyReferencePresentation.js';
@@ -451,6 +452,7 @@ export function mountResult(host,inputDraft={},options={}){
  };
  function draw(){
   drawRevision++;
+  disposeResultNavigation(root);
   const app=root.querySelector('.rv4-app');
   const openState=new Map(),draftState=new Map();
   let focusedDisclosure=null;
@@ -596,6 +598,7 @@ export function mountResult(host,inputDraft={},options={}){
     }
   });
   root.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;draw();root.querySelector('[data-tab="'+tab+'"]')?.focus({preventScroll:true})}));
+  bindResultNavigation(root);
   root.querySelector('[data-print]')?.addEventListener('click',()=>window.print());
   root.querySelector('[data-download]')?.addEventListener('click',saveCard);
  }

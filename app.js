@@ -1,4 +1,6 @@
 import {installButtonDesign} from './ui/buttonDesignSystem.js';
+import {bindSlideNavigation,disposeSlideNavigation,markRouteArrival} from "./ui/navigationMotion.js";
+import {disposeResultNavigation} from "./ui/resultNavigationMotion.js";
 import {mountUnifiedReflection} from './ui/runArticle.js';
 import {createPracticeIntegration} from './ui/practiceExperience.js';
 import {activityLesson,referenceKnowledge,createKnowledgeReturn} from './ui/knowledgeNavigation.js';
@@ -525,7 +527,13 @@ function recordExtras(){
         onKnowledge(kind,snapshot){const target=referenceKnowledge(ref,snapshot.chosen,kind);if(!target)return;
           openKnowledge(target.href,{origin,result:{...snapshot,recordKey},region:target.region,focus:kind});}};
     }
+    let lastRenderedHash="";
     function render(){
+      lastRenderedHash=location.hash;
+      disposeSlideNavigation(app.querySelector(".mobile-nav"));
+      disposeSlideNavigation(app.querySelector(".cp-mobile-switch"));
+      const oldResultRoot=app.querySelector("#activity-result")?.shadowRoot;
+      if(oldResultRoot)disposeResultNavigation(oldResultRoot);
       inquiryIntegration.dispose();
       measurementExperience.releaseGpsControlSpace(app.querySelector('[data-gps-live-page]'));
       if(dynamicPlayback){dynamicPlayback.dispose?.();dynamicPlayback=null;}
@@ -555,6 +563,7 @@ function recordExtras(){
  if(page==="learning")inquiryIntegration.mountLearn(app.querySelector('#learning-root'),location.hash);
  if(page==="exploration-tree")inquiryIntegration.mountExplore(app.querySelector('#inquiry-root'),location.hash,knowledgeReturn.takeRegion(location.hash));
  inquiryIntegration.paintNavigation();
+ bindSlideNavigation(app.querySelector(".mobile-nav"),{selector:"a.mobile-link",scrollFeedback:true,allow:()=>["home","history"].includes(currentPage())&&!onboardingState.open&&!app.querySelector("[role=dialog][aria-modal=true], [data-gps-consent-overlay]")&&!app.querySelector(".home-v3 [data-home-editable=true]")});
  if(['learning','exploration-tree'].includes(page)){
    const journey=knowledgeReturn.active(location.hash);
    if(journey){const back=document.createElement('button');back.type='button';back.className='inquiry-return knowledge-return';back.dataset.inquiryLocalized='';back.textContent=settingsUi.display.language==='en'?'← Return to '+(journey.result?'results':journey.origin.startsWith('#/measurement')?'GPS setup':'entry'):'← '+(journey.result?'結果':journey.origin.startsWith('#/measurement')?'GPS測定の準備':'入力画面')+'に戻る';back.addEventListener('click',()=>{location.hash=journey.origin;});app.querySelector(page==='learning'?'#learning-root':'#inquiry-root')?.before(back);}
@@ -2045,11 +2054,12 @@ function recordExtras(){
     if(currentPage()!=='measurement'&&gpsController?.state.phase==='running'){gpsController.pause();refreshGpsTicker();releaseGpsWakeLock();}
     // GPS saves and deletes show toast; do not immediately erase them on navigation.
     returnedKnowledge=knowledgeReturn.take(destination);
+    const previousHash=lastRenderedHash;
     render();state.toast='';
     if(returnedKnowledge){const saved=returnedKnowledge;returnedKnowledge=null;requestAnimationFrame(()=>{if(location.hash!==destination)return;const focus=saved.result?app.querySelector('#activity-result')?.shadowRoot?.querySelector('[data-result-knowledge="'+saved.focus+'"]'):app.querySelector('[data-activity-knowledge]');focus?.focus({preventScroll:true});window.scrollTo(0,saved.scroll);});return;}
     const inquiryPosition=inquiryIntegration.takeReturnPosition(destination);
     if(inquiryPosition){requestAnimationFrame(()=>{if(location.hash!==destination)return;const links=[...app.querySelectorAll('#inquiry-root [data-xc-lesson]')].filter(el=>el.dataset.xcLesson===inquiryPosition.lesson);const link=links[inquiryPosition.linkIndex]??links[0];window.scrollTo(0,inquiryPosition.scroll);if(link&&link.getClientRects().length&&!link.closest('[hidden]')){link.focus({preventScroll:true});if(Number.isFinite(inquiryPosition.anchorTop))window.scrollTo(0,window.scrollY+link.getBoundingClientRect().top-inquiryPosition.anchorTop);}});return;}
-    if(returningFromConsultation){exploreConsultation=null;const link=app.querySelector('[data-ex-consultation]');link?.focus({preventScroll:true});link?.scrollIntoView({block:'center',behavior:'instant'});return;}if(location.hash.includes("life=1"))app.querySelector("#interpret-life")?.scrollIntoView({block:"start",behavior:"instant"});else window.scrollTo(0,0)});
+    if(returningFromConsultation){exploreConsultation=null;const link=app.querySelector('[data-ex-consultation]');link?.focus({preventScroll:true});link?.scrollIntoView({block:'center',behavior:'instant'});return;}if(location.hash.includes("life=1"))app.querySelector("#interpret-life")?.scrollIntoView({block:"start",behavior:"instant"});else {window.scrollTo(0,0);markRouteArrival(app,previousHash,destination);}});
   applyHomeRestLink(location.hash);
   render();
   window.appBoot?.ready();

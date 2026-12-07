@@ -1,4 +1,5 @@
 import {buttonRoleStyles} from './buttonDesignSystem.js';
+import {bindViewSwitch,disposeViewSwitch} from "./navigationMotion.js";
 import {readStore,writeWeek,newWeek,blankDay,changeType,summarize,energyWeek,addDays,monday,validDay,validWeek,effortLabel,effortHint,selectableEfforts} from './practiceStore.js';
 import {estimateRunningEnergy} from './gpsMeasurementEnergy.js';
 import {referencePeriod,projectHistory,compareHistory} from './practiceHistory.js';
@@ -12,7 +13,7 @@ export function createPracticeIntegration({storage=null,withWriteLock=async()=>(
   if(!mounted){
    const node=document.createElement('div');node.id='practice-surface';node.lang='ja';
    const scope=node.attachShadow({mode:'open'});
-   const style=document.createElement('style');style.textContent=PRACTICE_CSS+PRACTICE_HISTORY_CSS+PRACTICE_EN_CSS+PRACTICE_SCREEN_HELP_CSS+PRACTICE_REDESIGN_CSS+PRACTICE_REFINEMENT_CSS+PRACTICE_REVIEW_CSS+PRACTICE_DIRECT_EDIT_CSS+buttonRoleStyles('practice');
+   const style=document.createElement('style');style.textContent=PRACTICE_CSS+PRACTICE_HISTORY_CSS+PRACTICE_EN_CSS+PRACTICE_SCREEN_HELP_CSS+PRACTICE_REDESIGN_CSS+PRACTICE_REFINEMENT_CSS+PRACTICE_REVIEW_CSS+PRACTICE_DIRECT_EDIT_CSS+buttonRoleStyles('practice')+`:host{--rl-view-track:var(--bg);--rl-view-line:var(--line);--rl-view-selection:var(--soft);--rl-view-selected-line:var(--accent);--rl-view-ink:var(--ink);--rl-view-selected-ink:var(--accent);--rl-view-focus:var(--accent);}`;
    const main=document.createElement('main');main.innerHTML=PRACTICE_HTML;scope.append(style,main);
    locale=createPracticeLocale(scope,language);
    const controls=initialize(scope,storage,withWriteLock,readHistory,locale);refreshProfile=controls.refreshProfile;clearHistory=controls.clearHistory;openDate=controls.openDate;mounted=node;
@@ -22,8 +23,14 @@ export function createPracticeIntegration({storage=null,withWriteLock=async()=>(
   if(profileSnapshot!==nextProfile){refreshProfile(weightKg,ageBand);profileSnapshot=nextProfile;}
   mounted.dataset.theme=theme==='light'?'light':'dark';mounted.toggleAttribute('data-large',textSize==='large');
   host.replaceChildren(mounted);
+  const scope=mounted.shadowRoot;
+  for(const id of ['planNav']){
+   const group=scope.getElementById(id)?.parentElement;if(!group)continue;
+   disposeViewSwitch(group); // The same shadow tree may have been detached by an app render.
+   bindViewSwitch(group,{selector:'#planNav,#guideNav',scopeKey:group,styleRoot:scope,allow:()=>!scope.querySelector('main').inert});
+  }
   if(date&&requestedDate!==date){requestedDate=date;openDate?.(date);}
- },clearHistory(){requestedDate=null;clearHistory?.();},reset(){requestedDate=null;openDate=null;clearHistory?.();locale?.stop();locale=null;mounted=null;profileSnapshot=null;refreshProfile=null;clearHistory=null;}};
+ },clearHistory(){requestedDate=null;clearHistory?.();},reset(){requestedDate=null;openDate=null;clearHistory?.();locale?.stop();locale=null;for(const id of ['planNav'])disposeViewSwitch(mounted?.shadowRoot?.getElementById(id)?.parentElement);mounted=null;profileSnapshot=null;refreshProfile=null;clearHistory=null;}};
 }
 function initialize(scope,temporaryStorage,withWriteLock,readHistory,locale){
 const ask=message=>confirm(locale.text(message));

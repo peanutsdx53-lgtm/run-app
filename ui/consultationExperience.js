@@ -1,3 +1,4 @@
+import {bindViewSwitch} from "./navigationMotion.js";
 /* Consultation and sharing interface. No mutations of science, GPS or record stores. */
 import {BODY_REGION_VIEWS} from '../assets/bodyRegionVisuals.js';
 import {localizeConsultationAfterDraw,englishReportRecordContext} from './englishConsultationReport.js';
@@ -254,11 +255,13 @@ export function mountConsultation(host,source,entry={}){
  host.querySelectorAll('[data-share]').forEach(c=>c.addEventListener('change',draw));
  noteFields.forEach(k=>host.querySelector('#cp-'+k)?.addEventListener('input',draw));
  target.addEventListener('change',()=>{if(state.mode==='single')state.chosen=target.value;else state.periodDays=Number(target.value)===7?7:30;draw();});
- host.querySelectorAll('[data-switch]').forEach(b=>b.addEventListener('click',()=>{app.dataset.mobileView=b.dataset.switch;host.querySelectorAll('[data-switch]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});draw();window.scrollTo(0,0);}));
- host.querySelector('#cp-show-full').addEventListener('click',()=>{if(((document.querySelector('.main-frame')?.clientWidth||window.innerWidth)<=800))app.dataset.mobileView='preview';host.querySelector('#cp-report')?.scrollIntoView({block:'start',behavior:'smooth'});draw();});
+ const selectMobileView=view=>{app.dataset.mobileView=view;host.querySelectorAll('[data-switch]').forEach(x=>{const active=x.dataset.switch===view;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active));});};
+ host.querySelectorAll('[data-switch]').forEach(b=>b.addEventListener('click',()=>{selectMobileView(b.dataset.switch);draw();window.scrollTo(0,0);}));
+ host.querySelector('#cp-show-full').addEventListener('click',()=>{if(((document.querySelector('.main-frame')?.clientWidth||window.innerWidth)<=800))selectMobileView('preview');host.querySelector('#cp-report')?.scrollIntoView({block:'start',behavior:'smooth'});draw();});
  host.querySelector('#cp-print').addEventListener('click',()=>{draw();if(!host.querySelector('#cp-print').disabled)window.print();});
  window.addEventListener('resize',updateScale,{signal:hostSignal(host)});
- app.dataset.mobileView='edit';app.dataset.modePreview='single';options();draw();
+ selectMobileView('edit');app.dataset.modePreview='single';options();draw();
+ bindViewSwitch(host.querySelector('.cp-mobile-switch'),{selector:'button[data-switch]'});
 }
 function hostSignal(host){ // Reuse one abort controller per mounted host; listeners never keep old page alive.
  if(!host._consultationAbort)host._consultationAbort=new AbortController();return host._consultationAbort.signal;

@@ -1,0 +1,151 @@
+/* RunLoad visual material system — visual only; no semantic palette changes.
+   Controls may look translucent. Reading, science, warnings and editable
+   surfaces retain their original opaque backgrounds and semantic colors. */
+:root {
+ --rl-material-radius:20px;
+ --rl-material-edge:rgba(182,224,232,.19);
+ --rl-material-rim:rgba(220,249,255,.16);
+ --rl-material-shadow:0 10px 25px rgba(0,9,16,.32),0 2px 5px rgba(0,9,16,.2);
+ --rl-material-card-shadow:0 5px 16px rgba(0,9,16,.2),inset 0 1px 0 rgba(220,249,255,.065);
+ --rl-material-track-shadow:inset 0 1px 3px rgba(0,9,16,.22);
+ --rl-material-selection-shadow:0 3px 9px rgba(0,9,16,.25),inset 0 1px 0 rgba(220,249,255,.2);
+ --rl-material-selection-glint:rgba(220,249,255,.065);
+ --rl-material-opacity:94%;
+}
+:root[data-app-theme="light"] {
+ --rl-material-edge:rgba(48,91,80,.19);
+ --rl-material-rim:rgba(255,255,255,.97);
+ --rl-material-shadow:0 10px 28px rgba(23,51,59,.14),0 2px 6px rgba(23,51,59,.08);
+ --rl-material-card-shadow:0 4px 14px rgba(23,51,59,.065),inset 0 1px 0 rgba(255,255,255,.85);
+ --rl-material-track-shadow:inset 0 1px 3px rgba(23,51,59,.09);
+ --rl-material-selection-shadow:0 3px 9px rgba(23,51,59,.12),inset 0 1px 0 rgba(255,255,255,.85);
+ --rl-material-selection-glint:rgba(255,255,255,.22);
+}
+@media screen {
+ /* Explicit, top-level surfaces only. Do not style nested article cards,
+    selected inputs, disabled controls, or data-bearing graphic elements. */
+ :root #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-card,
+ :root #app .record-v3 .rv-panel,
+ :root #app .s2-page .s2-panel {
+  border-radius:var(--rl-material-radius);
+  box-shadow:var(--rl-material-card-shadow);
+ }
+ /* Preserve the edit grid's flat draggable card styling. */
+ :root #app .home-v3 .dashboard-custom-grid--editing .dashboard-widget-content>.hx-card {box-shadow:none;}
+ /* Desktop navigation remains docked and fully opaque. */
+ :root #app .app-shell>.sidebar .side-link.is-active {
+  box-shadow:inset 3px 0 var(--rl-theme-selected-border),var(--rl-material-selection-shadow)!important;
+  border-radius:14px;
+ }
+}
+@media screen and (max-width:800px) {
+ :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav[data-slide-navigation]:not([hidden]) {
+  /* Keep existing height, safe-area padding, grid, GPS hiding and z-order. */
+  background:var(--rl-theme-nav)!important;
+  border:1px solid var(--rl-material-edge)!important;
+  border-radius:24px 24px 0 0;
+  box-shadow:var(--rl-material-shadow),inset 0 1px 0 var(--rl-material-rim)!important;
+ }
+ @supports ((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))) {
+  :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav[data-slide-navigation]:not([hidden]) {
+   background:color-mix(in srgb,var(--rl-theme-nav) var(--rl-material-opacity),transparent)!important;
+   backdrop-filter:blur(20px) saturate(1.12);-webkit-backdrop-filter:blur(20px) saturate(1.12);
+  }
+ }
+ /* Inset the outer rail only at widths with room for all five controls.
+    Do not toggle geometry from JS readiness (would create layout feedback). */
+ @media (min-width:400px) {
+  :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav[data-slide-navigation]:not([hidden]) {
+   left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));width:auto;
+   border-radius:24px 24px 12px 12px;
+  }
+ }
+ :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav[data-slide-ready][data-slide-indicator]::before {
+  border-radius:18px;
+  background:var(--rl-theme-selected);
+  background-image:linear-gradient(155deg,var(--rl-material-selection-glint),transparent 68%);
+  box-shadow:var(--rl-material-selection-shadow);
+ }
+ /* The moving selection is the sole fill; legacy page-specific active
+    background must not remain beneath it during a drag. */
+ :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav[data-slide-ready][data-slide-indicator]>.mobile-link:is(.is-active,:hover) {
+  background:transparent!important;box-shadow:none!important;border-color:transparent!important;
+ }
+ /* The selected route is not indicated by color alone. */
+ :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav>.mobile-link.is-active {font-weight:800!important;text-decoration:underline;text-underline-offset:3px;}
+ :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav>.mobile-link:focus-visible {outline:3px solid var(--rl-theme-focus)!important;outline-offset:-3px!important;}
+}
+/* Existing narrow/large-text layout can require two rows (122px at 320px).
+   Preserve the final content/action above the fixed rail. */
+@media screen and (max-width:380px) {
+ :root.rl-text-large #app :is(.app-shell,.app-shell:has(#activity-result)):has(>.mobile-nav[data-slide-navigation]:not([data-slide-ready]):not([hidden]))>.main-frame>.main-content {
+  padding-bottom:max(calc(140px + env(safe-area-inset-bottom,0px)),8.75rem)!important;
+ }
+}
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more) {
+ :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav[data-slide-navigation]:not([hidden]) {
+  background:var(--rl-theme-nav)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  border-color:var(--rl-theme-control-border)!important;
+ }
+}
+@media (forced-colors:active) {
+ :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav[data-slide-navigation]:not([hidden]) {
+  background:Canvas!important;border-color:CanvasText!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav[data-slide-ready][data-slide-indicator]::before {background:Canvas!important;border:2px solid Highlight!important;box-shadow:none!important;}
+}
+
+/* Scroll feedback is binary, updated at most once per animation frame. No
+   blur/opacity animation or layout change during scrolling. */
+@media screen and (max-width:800px){
+ :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav[data-motion-scrolled]:not([hidden]){box-shadow:0 -8px 28px color-mix(in srgb,var(--rl-theme-text) 16%,transparent),inset 0 1px 0 var(--rl-material-rim)!important;}
+}
+@media(forced-colors:active){:root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav[data-motion-scrolled]:not([hidden]){box-shadow:none!important;}}
+
+/* Batch 5: the no-context learning entrance is ordinary content, not a
+   lesson's dark reading surface. Keep the existing lesson styling intact. */
+@media screen {
+ :root #app .app-shell:has(#learning-root > .card.stack[data-inquiry-localized]) {
+  background:var(--rl-theme-canvas);color:var(--rl-theme-text);
+ }
+ :root #app .app-shell:has(#learning-root > .card.stack[data-inquiry-localized]) > .main-frame {
+  background:var(--rl-theme-canvas);color:var(--rl-theme-text);
+ }
+ :root #app #learning-root > .card.stack[data-inquiry-localized] {
+  background:var(--rl-theme-surface);color:var(--rl-theme-text);
+  border-color:var(--rl-theme-divider);box-shadow:var(--rl-material-card-shadow);
+ }
+ :root #app #learning-root > .card.stack[data-inquiry-localized] :is(h1,p) {color:var(--rl-theme-text);}
+ :root #app #learning-root > .card.stack[data-inquiry-localized] > a.btn {
+  background:var(--rl-theme-subsurface);color:var(--rl-theme-text);
+  border:1px solid var(--rl-theme-control-border);min-height:44px;
+ }
+}
+/* Selection fill is the material indicator, not the legacy bright button.
+   Reset the old text-fill only while the indicator is actually available. */
+@media screen and (max-width:800px) {
+ :root #app .cp-app .cp-mobile-switch[data-slide-ready][data-slide-indicator] > button {
+  -webkit-text-fill-color:currentColor!important;
+ }
+}
+/* Empty/invalid legacy route panels still need the active theme. No scientific
+   text, route parameters, or fallback behavior are changed. */
+@media screen {
+ :root #app .app-shell:has([data-body-detail-source="saved-only"]) > .main-frame > .main-content,
+ :root #app .app-shell:has([data-gps-dynamic] > .gd-empty) > .main-frame > .main-content {
+  background:var(--rl-theme-canvas);color:var(--rl-theme-text);
+ }
+ :root #app [data-body-detail-source="saved-only"] {
+  background:var(--rl-theme-surface);color:var(--rl-theme-text);border-color:var(--rl-theme-divider);
+  box-shadow:var(--rl-material-card-shadow);
+ }
+ :root #app .main-content:has([data-body-detail-source="saved-only"]) .home-head h1,
+ :root #app [data-body-detail-source="saved-only"] :is(h2,p) {color:var(--rl-theme-text);}
+ :root #app [data-body-detail-source="saved-only"] > a.btn {
+  background:var(--rl-theme-subsurface);color:var(--rl-theme-text);border:1px solid var(--rl-theme-control-border);
+  -webkit-text-fill-color:currentColor;min-height:44px;
+ }
+ :root #app [data-body-detail-source="saved-only"] > a.btn.primary {
+  background:var(--rl-theme-action);color:var(--rl-theme-on-action);border-color:var(--rl-theme-action);
+ }
+}
