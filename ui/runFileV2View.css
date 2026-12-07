@@ -32,3 +32,234 @@
 
 /* Tighten entry controls without reducing list row spacing or touch targets. */
 .xv2-screen .xv2-context{gap:.5rem;padding:.7rem;margin-bottom:1.15rem}.xv2-screen .xv2-context-copy p{margin:.12rem 0}.xv2-screen .xv2-context-actions button{padding:.4rem .55rem;min-height:44px}.xv2-screen .xv2-discover h2{margin-bottom:.45rem}.xv2-fields{gap:.5rem}.xv2-fields button{min-height:54px;gap:.1rem;padding:.4rem .55rem}.xv2-fields button[aria-pressed=true]{padding-top:1.05rem}.xv2-filter-line{margin-top:.55rem;gap:.4rem}.xv2-screen .xv2-filter-line button{padding:.4rem .55rem}.xv2-legend{margin:.45rem 0 0}.xv2-screen .xv2-discover{margin-bottom:1rem}.xv2-screen .xv2-list-group{margin:1rem 0 1.5rem}
+
+/* Explore redesign: one reading surface; no decorative nested cards. */
+.xv2-screen {
+  --xv2-category:#197b72; --xv2-deep:#103c36; --xv2-tint:#ddefe9; --xv2-glow:#8ddbce;
+  --xv2-soft:color-mix(in srgb,var(--paper) 92%,var(--xv2-category));
+  --xv2-border:color-mix(in srgb,var(--line) 65%,transparent);
+  --xv2-shadow:0 8px 24px rgba(0,0,0,.10);
+  isolation:isolate;
+}
+.xv2-screen [data-field="A"],.xv2-screen[data-field="A"]{--xv2-category:#197b72;--xv2-deep:#103c36;--xv2-tint:#ddefe9;--xv2-glow:#8ddbce}
+.xv2-screen [data-field="B"],.xv2-screen[data-field="B"]{--xv2-category:#a24f34;--xv2-deep:#482c25;--xv2-tint:#f7e5db;--xv2-glow:#f5b59d}
+.xv2-screen [data-field="C"],.xv2-screen[data-field="C"]{--xv2-category:#306ca5;--xv2-deep:#1b344c;--xv2-tint:#e0edf9;--xv2-glow:#9cccf4}
+.xv2-screen [data-field="D"],.xv2-screen[data-field="D"]{--xv2-category:#745ca0;--xv2-deep:#372c4c;--xv2-tint:#eee8f7;--xv2-glow:#ceb9f1}
+.xv2-screen .xv2-top{min-height:48px;margin-bottom:1.1rem;padding:0 0 .35rem;border-bottom:1px solid var(--xv2-border)}
+.xv2-screen[data-xv2-page="index"] .xv2-top h1{font-size:clamp(1.65rem,6.5vw,2.15rem);letter-spacing:.01em}
+.xv2-screen .xv2-context{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem;padding:1rem 1.05rem;background:linear-gradient(120deg,var(--xv2-soft),var(--paper));border:1px solid var(--xv2-border);border-radius:18px;box-shadow:var(--xv2-shadow);margin-bottom:1.35rem}
+.xv2-screen .xv2-context-copy strong{font-size:.8rem;letter-spacing:.045em;color:var(--muted)}
+.xv2-screen .xv2-context-copy p{font-size:1.05rem;font-weight:650;margin:.25rem 0}
+.xv2-screen .xv2-context-copy small{font-size:.83rem}
+.xv2-screen .xv2-context-actions{justify-content:flex-end;gap:.5rem}
+.xv2-screen .xv2-context-actions button{flex:0 1 auto;min-height:44px}
+.xv2-screen .xv2-discover{padding:0;margin:0 0 1rem;background:transparent;border:0;box-shadow:none}
+.xv2-screen .xv2-search-line{display:flex;align-items:center;gap:.55rem;margin:0 0 .65rem;min-width:0}
+.xv2-screen .xv2-search{display:flex;align-items:center;gap:.55rem;flex:1;min-width:0;margin:0;padding:.2rem .7rem;background:var(--paper);border:1px solid var(--xv2-border);border-radius:28px;box-shadow:0 2px 9px rgba(0,0,0,.08)}
+.xv2-screen .xv2-search:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.xv2-screen .xv2-search svg{flex:none;color:var(--muted)}
+.xv2-screen .xv2-search input{flex:1;width:100%;min-width:0;min-height:44px;border:0!important;border-radius:0!important;outline:none!important;box-shadow:none!important;padding:.45rem 0!important;background:transparent!important;font-size:1rem}
+.xv2-screen .xv2-search input::placeholder{color:var(--muted);opacity:1}
+.xv2-screen [data-xv2-reset]{min-width:44px;border-radius:22px!important;padding:.55rem .75rem!important;background:var(--paper)}
+.xv2-screen .xv2-fields{display:flex;align-items:center;gap:.45rem;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:.3rem .18rem .65rem;max-width:100%;-webkit-overflow-scrolling:touch}
+.xv2-screen .xv2-fields button{position:relative;display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-height:44px;padding:.55rem .85rem!important;border-radius:24px!important;white-space:nowrap;gap:.3rem;scroll-snap-align:start;font-size:.85rem;box-shadow:none!important}
+.xv2-screen .xv2-fields button[aria-pressed=true]{padding-inline-start:1.65rem!important}
+.xv2-screen .xv2-fields button[aria-pressed=true]::before{position:absolute;inset-inline-start:.6rem;top:50%;transform:translateY(-50%);font-size:.8rem}
+.xv2-screen .xv2-filter-line{display:flex;align-items:center;gap:.6rem;margin:.15rem 0 .35rem;min-height:28px}
+.xv2-screen .xv2-filter-line [data-xv2-related-only]{border-radius:24px!important;font-size:.83rem;min-height:44px}
+.xv2-screen .xv2-count{font-size:.85rem;letter-spacing:.025em}
+.xv2-screen .xv2-legend{font-size:.76rem}
+.xv2-screen .xv2-list-group{margin:1.6rem 0 2rem}
+.xv2-screen .xv2-list-group>h2{display:flex;align-items:center;gap:.65rem;font-size:1.15rem;margin:0 0 .45rem;padding:.2rem 0}
+.xv2-screen .xv2-list-group>h2::before{content:"";width:5px;height:1.1em;border-radius:6px;background:var(--xv2-category);flex:none}
+.xv2-screen .xv2-rows{gap:0;border-top:1px solid var(--xv2-border)}
+#app .app-shell .main-content .xv2-screen .xv2-item,.xv2-screen .xv2-item{grid-template-columns:88px minmax(0,1fr) 24px;gap:.8rem;min-height:98px;padding:.8rem .1rem!important;border:0!important;border-bottom:1px solid var(--xv2-border)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:start}
+.xv2-screen .xv2-item:active{background:var(--xv2-soft)!important;transform:translateY(1px)}
+.xv2-screen .xv2-media{width:88px;height:66px;border-radius:10px;background:var(--xv2-tint);border:0!important}
+.xv2-screen .xv2-media[data-entry-kind=pending]{display:grid;place-items:center;background:linear-gradient(145deg,var(--xv2-tint),color-mix(in srgb,var(--xv2-tint) 65%,var(--xv2-category)))}
+.xv2-screen .xv2-media-placeholder{font-size:.9rem;font-weight:750;letter-spacing:.14em;color:var(--xv2-deep)}
+.xv2-screen .xv2-copy strong{font-size:1rem;font-weight:700;line-height:1.42}
+.xv2-screen .xv2-copy small{font-size:.84rem;line-height:1.45;margin-top:.23rem}
+.xv2-screen .xv2-end>span:last-child{font-size:1.35rem;color:var(--muted)}
+/* Reading pages: flat editorial hierarchy; figures retain their original scientific content. */
+.xv2-screen .xv2-article,.xv2-screen .xv2-supplement{font-size:1rem;line-height:1.85;min-width:0}
+.xv2-screen .xv2-hero{position:relative;isolation:isolate;overflow:hidden;min-width:0;padding:clamp(1.2rem,5vw,2.3rem);border-radius:20px;background:radial-gradient(ellipse at 95% -10%,color-mix(in srgb,var(--xv2-glow) 27%,transparent),transparent 60%),linear-gradient(145deg,var(--xv2-deep) 30%,color-mix(in srgb,var(--xv2-deep) 80%,var(--xv2-category)));color:#fff;box-shadow:0 9px 24px rgba(0,0,0,.14);margin-bottom:1.4rem}
+.xv2-screen .xv2-hero::before{content:"";position:absolute;z-index:-1;inset:auto -60px -100px auto;width:250px;height:250px;border:1px solid rgba(255,255,255,.14);border-radius:50%;box-shadow:0 0 0 26px rgba(255,255,255,.045),0 0 0 52px rgba(255,255,255,.025);pointer-events:none}
+.xv2-screen .xv2-hero h1{color:#fff;font-size:clamp(1.5rem,5.8vw,2.45rem);line-height:1.35;margin:.5rem 0 .6rem;font-weight:760;letter-spacing:-.02em;overflow-wrap:anywhere}
+.xv2-screen .xv2-hero .xv2-kicker{color:var(--xv2-glow);font-size:.82rem;font-weight:650;margin:0;line-height:1.5;letter-spacing:.05em}
+.xv2-screen .xv2-hero-question{color:#fff;opacity:.91;font-size:.96rem;line-height:1.65;margin:.7rem 0 0}
+.xv2-screen .xv2-hero-compact{padding:1.15rem 1.2rem}
+.xv2-screen .xv2-hero-compact h1{font-size:clamp(1.25rem,5vw,1.8rem);margin:.35rem 0}
+.xv2-screen .xv2-intro{font-size:1.03rem;line-height:1.85;margin:0 0 1.2rem;padding:0 .1rem;border:0;background:transparent;box-shadow:none}
+.xv2-screen .xv2-article p,.xv2-screen .xv2-supplement p{margin:0 0 .85rem}
+.xv2-screen .xv2-article p:last-child,.xv2-screen .xv2-supplement p:last-child{margin-bottom:0}
+.xv2-screen .xv2-article .xv2-hero p{margin-bottom:0}
+.xv2-screen .xv2-toc{display:grid;gap:.3rem;padding:.7rem 0;border-top:1px solid var(--xv2-border);border-bottom:1px solid var(--xv2-border);margin:1.3rem 0 1.6rem}
+.xv2-screen .xv2-toc a{display:flex;align-items:center;min-height:44px;gap:.55rem;color:var(--ink);font-size:.88rem;text-decoration:none;overflow-wrap:anywhere}
+.xv2-screen .xv2-toc a::before{content:"↳";color:var(--muted)}
+.xv2-screen .xv2-chapter{position:relative;margin:1.85rem 0 2.1rem;padding:0 0 .2rem;scroll-margin-top:1rem;background:none;border:0;box-shadow:none}
+.xv2-screen .xv2-chapter-num{display:block;font-size:.78rem;font-weight:750;letter-spacing:.15em;color:var(--muted);line-height:1.25}
+.xv2-screen .xv2-article .xv2-chapter h2,.xv2-screen .xv2-article .xv2-conclusion h2,.xv2-screen .xv2-article .xv2-reflection h2{border:0;padding:0;margin:.32rem 0 .8rem;font-size:clamp(1.18rem,4.7vw,1.5rem);line-height:1.4;letter-spacing:-.015em;overflow-wrap:anywhere}
+.xv2-screen .xv2-chapter>h2{padding-inline-start:.65rem!important;border-inline-start:4px solid var(--xv2-category)!important}
+.xv2-screen .xv2-article :is(ul,ol),.xv2-screen .xv2-supplement :is(ul,ol){padding-inline-start:1.4rem;margin:.6rem 0 1rem}
+.xv2-screen .xv2-article li,.xv2-screen .xv2-supplement li{margin:.2rem 0 .35rem}
+.xv2-screen .xv2-article figure,.xv2-screen .xv2-supplement figure{margin:1.15rem 0 1.3rem;max-width:100%;padding:0;background:none;border:0;box-shadow:none}
+.xv2-screen .xv2-article figure img{border-radius:12px;max-height:340px}
+.xv2-screen .xv2-article figure svg,.xv2-screen .xv2-supplement figure svg{border:1px solid var(--xv2-border);border-radius:14px}
+.xv2-screen .xv2-article figure figcaption,.xv2-screen .xv2-supplement figure figcaption{line-height:1.55;font-size:.83rem;padding:.3rem .1rem}
+.xv2-screen .xv2-conclusion{background:var(--xv2-soft);border-inline-start:4px solid var(--xv2-category);padding:1.05rem 1rem;margin:1.9rem 0;border-radius:0 14px 14px 0}
+.xv2-screen .xv2-reflection{padding:1.1rem 0;margin:1.8rem 0 1.5rem;border-block:1px solid var(--xv2-border)}
+.xv2-screen [data-v2-open-runfile]{display:block;width:100%;min-height:48px;border-radius:14px!important;margin-top:1rem;background:var(--xv2-deep)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid var(--xv2-deep)!important;font-weight:700;box-shadow:var(--xv2-shadow)}
+.xv2-screen .xv2-supplement-link{padding:0;margin:1.5rem 0}
+.xv2-screen .xv2-supplement-link h2{font-size:1.1rem;border:0;padding:0;margin:.4rem 0}
+.xv2-screen .xv2-supplement-link button{padding:.8rem .15rem!important;border-radius:0!important;color:var(--ink);background:transparent!important;border-bottom:1px solid var(--xv2-border)!important}
+.xv2-screen .xv2-sources{padding:.25rem 0;border-color:var(--xv2-border);font-size:.87rem}
+.xv2-screen .xv2-sources summary{display:flex;align-items:center;min-height:44px}
+/* Supplement never opens a fourth page. Only one extended explanation is expanded. */
+.xv2-screen .xv2-supplement>h2,.xv2-screen .xv2-extended>h2{font-size:1.2rem;margin:1.6rem 0 .7rem;line-height:1.45}
+.xv2-screen .xv2-inline-lesson{border-bottom:1px solid var(--xv2-border);background:transparent!important;padding:.15rem 0;margin:0;box-shadow:none!important;border-radius:0!important}
+.xv2-screen .xv2-inline-lesson>summary{display:flex;align-items:center;gap:.6rem;cursor:pointer;list-style:none;min-height:48px;font-weight:650;padding:.55rem .15rem;line-height:1.4}
+.xv2-screen .xv2-inline-lesson>summary::-webkit-details-marker{display:none}
+.xv2-screen .xv2-inline-lesson>summary::before{content:"▸";flex:none;color:var(--muted)}
+.xv2-screen .xv2-inline-lesson[open]>summary::before{content:"▾"}
+.xv2-screen [data-xv2-lesson-host] .lc-root{padding:0!important;max-width:none;margin:0;min-width:0;background:transparent;border:0;box-shadow:none}
+.xv2-screen [data-xv2-lesson-host] .lc-top{display:none}
+.xv2-screen [data-xv2-lesson-host] .lc-article{padding:.65rem 0 1rem!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;min-width:0}
+/* Run File: compact metadata band, flat numbered workflow, distinct text editor. */
+.xv2-screen .rfv2-context{background:linear-gradient(125deg,var(--xv2-soft),var(--paper));border:1px solid var(--xv2-border);border-radius:16px;padding:1rem;margin:0 0 1.35rem;box-shadow:var(--xv2-shadow)}
+.xv2-screen .rfv2-context-label{display:block;color:var(--muted);font-size:.78rem;margin:0 0 .4rem}
+.xv2-screen .rfv2-context h2{font-size:1.15rem;margin:0 0 .35rem;line-height:1.45}
+.xv2-screen .rfv2-context p{font-size:.86rem;line-height:1.6}
+.xv2-screen .rfv2-composer{gap:1rem;margin-bottom:1.4rem}
+.xv2-screen .rfv2-stage{display:grid;gap:.5rem;position:relative;margin:0;padding-inline-start:2.1rem}
+.xv2-screen .rfv2-stage h3{font-size:1rem;margin:0;line-height:1.4}
+.xv2-screen .rfv2-step-number{position:absolute;left:0;top:0;display:grid;place-items:center;width:1.55rem;height:1.55rem;border:0;background:var(--xv2-soft);color:var(--ink);font-weight:700}
+.xv2-screen .rfv2-stage button{border-radius:12px!important;min-height:48px;text-align:start}
+.xv2-screen .rfv2-text-section{padding:1rem 0 0;margin:.5rem 0 .6rem;border:0;border-top:1px solid var(--xv2-border);background:none;box-shadow:none;border-radius:0}
+.xv2-screen .rfv2-text-section textarea,.xv2-screen .rfv2-text-section [data-rfv2-preview]{display:block;box-sizing:border-box;width:100%;min-height:8.5rem;background:var(--paper);border:1px solid var(--xv2-border);border-radius:14px;padding:.85rem;line-height:1.7;font-size:1rem;resize:vertical;white-space:pre-wrap}
+.xv2-screen .rfv2-actions{grid-template-columns:1fr;gap:.55rem}
+.xv2-screen .rfv2-actions [data-rfv2-review]:not(:disabled){background:var(--xv2-deep)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:var(--xv2-deep)!important}
+.xv2-screen .rfv2-actions button{min-height:48px;border-radius:14px!important}
+.xv2-screen .rfv2-dialog{max-height:min(85dvh,46rem);border-radius:22px;padding:1.1rem;box-shadow:0 20px 55px rgba(0,0,0,.35)}
+.xv2-screen .rfv2-dialog::backdrop{background:rgba(0,0,0,.45)}
+@supports(backdrop-filter:blur(6px)){.xv2-screen .rfv2-dialog::backdrop{backdrop-filter:blur(6px)}}
+.xv2-screen .rfv2-options button{border-radius:12px!important;min-height:48px;text-align:start}
+.xv2-screen .xv2-note-list{gap:0}
+.xv2-screen .xv2-note{border:0;border-bottom:1px solid var(--xv2-border);padding:.8rem 0;border-radius:0;background:transparent;box-shadow:none}
+.xv2-screen .xv2-note p{white-space:pre-wrap}
+@media(max-width:360px){#app .app-shell .main-content .xv2-screen .xv2-item,.xv2-screen .xv2-item{grid-template-columns:68px minmax(0,1fr) 24px;gap:.6rem}.xv2-screen .xv2-media{width:68px;height:51px}.xv2-screen .xv2-hero{padding:1rem}.xv2-screen .rfv2-stage{padding-inline-start:1.85rem}}
+@media(min-width:600px){.xv2-screen .xv2-context{grid-template-columns:minmax(0,1fr) auto;align-items:center}.xv2-screen .xv2-list-group>h2{font-size:1.3rem}.xv2-screen .xv2-article,.xv2-screen .xv2-supplement{max-width:44rem;margin-inline:auto}.xv2-screen .rfv2-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.xv2-screen .xv2-item,.xv2-screen .xv2-fields button{transition:background-color .16s ease,transform .16s ease}.xv2-screen .xv2-hero{animation:xv2-in .18s ease-out}@keyframes xv2-in{from{opacity:.7;transform:translateY(4px)}to{opacity:1;transform:none}}}
+@media(forced-colors:active){.xv2-screen .xv2-hero,.xv2-screen .xv2-hero h1,.xv2-screen .xv2-hero p{color:CanvasText;background:Canvas}.xv2-screen .xv2-hero{border:1px solid CanvasText}.xv2-screen .xv2-hero::before{display:none}.xv2-screen .xv2-item{border-bottom:1px solid CanvasText!important}}
+.xv2-screen .xv2-hero:has(.xv2-hero-art){display:grid;grid-template-columns:minmax(0,1fr) minmax(78px,29%);gap:.8rem;align-items:center}
+.xv2-screen .xv2-hero-copy{min-width:0}
+.xv2-screen .xv2-hero-art{display:grid;place-items:center;min-width:0;aspect-ratio:1.18;background:rgba(255,255,255,.13);border-radius:12px;overflow:hidden}
+.xv2-screen .xv2-hero-art img{width:100%;height:100%;object-fit:contain;max-height:155px;display:block}
+@media(max-width:360px){.xv2-screen .xv2-hero:has(.xv2-hero-art){grid-template-columns:minmax(0,1fr);gap:.75rem}.xv2-screen .xv2-hero-art{width:96px;aspect-ratio:1.4}}
+.xv2-screen .xv2-page-label{flex:1;font-weight:650;color:var(--muted);font-size:.9rem}
+.xv2-screen .xv2-reading{display:block;position:sticky;top:0;z-index:2;width:100%;height:4px;appearance:none;border:0;overflow:hidden;background:var(--xv2-soft);border-radius:4px;margin:0 0 .8rem;pointer-events:none;color:var(--xv2-category)}
+.xv2-screen .xv2-reading::-webkit-progress-bar{background:var(--xv2-soft)}
+.xv2-screen .xv2-reading::-webkit-progress-value{background:var(--xv2-category)}
+.xv2-screen .xv2-reading::-moz-progress-bar{background:var(--xv2-category)}
+.xv2-screen .xv2-runfile-panel{padding:.8rem 0 1rem;border-block:1px solid var(--xv2-border);margin:0 0 1.35rem}
+.xv2-screen .xv2-runfile-panel>h2{font-size:1.1rem;margin:0 0 .5rem}
+.xv2-screen .xv2-runfile-panel>p{font-size:.87rem;color:var(--muted)}
+.xv2-screen .xv2-note-list{gap:.45rem}
+
+/* Embedded legacy lessons remain within the supplement and inherit the active theme. */
+.xv2-screen [data-xv2-lesson-host] .lc-root{--base:var(--rl-theme-canvas);--card:var(--rl-theme-surface);--line:var(--rl-theme-divider);--ink:var(--rl-theme-text);--muted:var(--rl-theme-muted);--accent:var(--rl-theme-action);color:var(--rl-theme-text)}
+.xv2-screen [data-xv2-lesson-host] .lc-root :is(.lc-panel,.lc-reading-intro,.lc-reading-example,.lc-reading-boundary){box-shadow:none;border-radius:0;border-inline:0;background:transparent}
+
+/* Single always-editable reflection; templates are optional aids, never a mode switch. */
+.xv2-screen .rfv2-composer .rfv2-hint,.xv2-screen .rfv2-personal-hint,.rfv2-dialog .rfv2-hint{font-size:.875rem;line-height:1.6;color:var(--muted,var(--rl-theme-muted,currentColor));margin:.15rem 0 .5rem}
+.xv2-screen .rfv2-text-section textarea{min-height:11rem;max-width:100%;resize:vertical;caret-color:var(--accent);color:var(--ink);-webkit-text-fill-color:currentColor}
+.xv2-screen .rfv2-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+.xv2-screen .rfv2-actions [data-rfv2-review]{width:100%}
+.rfv2-dialog .rfv2-confirm-text{white-space:pre-wrap;overflow-wrap:anywhere;border-block:1px solid var(--rl-theme-divider);padding:.8rem 0}
+
+.rfv2-dialog .rfv2-confirm-context{display:grid;gap:.3rem;min-width:0;margin:.75rem 0}
+.rfv2-dialog .rfv2-confirm-context strong,.rfv2-dialog .rfv2-confirm-context small{display:block;overflow-wrap:anywhere}
+.rfv2-dialog .rfv2-confirm-context small{font-size:.85rem;line-height:1.5;color:var(--rl-theme-muted,currentColor)}
+
+/* Quality iteration 1: give long titles room without removing editorial art. */
+.xv2-screen .xv2-hero h1{overflow-wrap:break-word;word-break:normal;text-wrap:balance}
+.xv2-screen .xv2-hero-question{text-wrap:pretty;overflow-wrap:break-word}
+@media (min-width:361px) and (max-width:480px){
+ .xv2-screen .xv2-hero:has(.xv2-hero-art){grid-template-columns:minmax(0,1fr) minmax(60px,22%);gap:.65rem}
+ .xv2-screen .xv2-hero-art{border-radius:10px}
+}
+/* Inline supplements already have an accessible disclosure title; do not render a second legacy page header. */
+.xv2-screen [data-xv2-lesson-host] .lc-root > .lc-top{display:none!important}
+
+/* Quality iteration 02: keyboard and low-motion feedback. Scope to Explore only. */
+.xv2-screen :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--rl-theme-focus,var(--accent))!important;outline-offset:3px}
+.xv2-screen h1[tabindex="-1"]:focus{outline:none}
+.xv2-screen .xv2-fields button:focus-visible{outline-offset:-3px}
+.xv2-screen .xv2-search input:focus-visible{outline:none!important}
+.xv2-screen .xv2-search:focus-within{outline:2px solid var(--rl-theme-focus,var(--accent));outline-offset:3px}
+.xv2-screen .xv2-context-copy .xv2-result-link{display:inline-flex;align-items:center;min-height:44px;padding-block:.15rem;text-underline-offset:.2em}
+@media(prefers-reduced-motion:reduce){.xv2-screen *,.xv2-screen *::before,.xv2-screen *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.xv2-screen .xv2-item:active{transform:none}}
+
+/* Quality iteration 03: editorial reading layouts, not new learning content. */
+.xv2-screen .xv2-article,.xv2-screen .xv2-supplement{--xv2-reading-accent:var(--xv2-category);--xv2-reading-rule:color-mix(in srgb,var(--xv2-category) 35%,var(--line));}
+:root[data-app-theme="dark"] .xv2-screen :is(.xv2-article,.xv2-supplement){--xv2-reading-accent:var(--xv2-glow)}
+/* Keep the title full width on phone-sized reading columns. Art accompanies the question, not the title. */
+@media(min-width:361px) and (max-width:600px){
+ .xv2-screen .xv2-article .xv2-hero:has(.xv2-hero-art){grid-template-columns:minmax(0,1fr) minmax(60px,24%);grid-template-areas:"kicker kicker" "title title" "question art";column-gap:.9rem;row-gap:.42rem;align-items:center}
+ .xv2-screen .xv2-article .xv2-hero:has(.xv2-hero-art) .xv2-hero-copy{display:contents}
+ .xv2-screen .xv2-article .xv2-hero:has(.xv2-hero-art) .xv2-kicker{grid-area:kicker}
+ .xv2-screen .xv2-article .xv2-hero:has(.xv2-hero-art) h1{grid-area:title;margin:.1rem 0 .15rem}
+ .xv2-screen .xv2-article .xv2-hero:has(.xv2-hero-art) .xv2-hero-question{grid-area:question;margin:0}
+ .xv2-screen .xv2-article .xv2-hero-art{grid-area:art;align-self:center}
+}
+.xv2-screen .xv2-intro{padding:.2rem 0 .2rem .85rem;border-inline-start:2px solid var(--xv2-reading-rule);margin:0 0 1.35rem}
+.xv2-screen .xv2-chapter>h2{padding-inline-start:.75rem!important;border-inline-start-color:var(--xv2-reading-accent)!important;text-wrap:pretty}
+.xv2-screen .xv2-chapter>h3{font-size:1.08rem;line-height:1.5;margin:1.05rem 0 .45rem;padding:.24rem 0 .24rem .65rem;border-inline-start:2px solid var(--xv2-reading-accent);font-weight:700;text-wrap:pretty}
+.xv2-screen .xv2-chapter>h3:first-of-type{margin-top:.85rem}
+/* Anatomy uses labeled reading blocks and separated list entries, not extra cards. */
+.xv2-screen [data-reading-kind="anatomy"] .xv2-chapter>ul{list-style-position:outside;padding-inline-start:1.25rem}
+.xv2-screen [data-reading-kind="anatomy"] .xv2-chapter>ul>li{padding:.6rem 0;margin:0;border-bottom:1px solid var(--xv2-border)}
+.xv2-screen [data-reading-kind="anatomy"] .xv2-chapter>ul>li:last-child{border-bottom:0}
+.xv2-screen [data-reading-kind="anatomy"] .xv2-chapter>ul>li::marker{color:var(--xv2-reading-accent)}
+.xv2-screen .xv2-article figure figcaption,.xv2-screen .xv2-supplement figure figcaption{border-inline-start:2px solid var(--xv2-reading-rule);padding:.15rem .65rem;margin:.55rem 0 0;text-wrap:pretty}
+/* Safety text stays in its original order, visible without tapping, and independent of category color. */
+.xv2-screen [data-reading-kind="safety"] .xv2-hero{background:var(--xv2-deep)}
+.xv2-screen [data-reading-kind="safety"] .xv2-chapter[data-reading-role="safety"]{background:var(--rl-theme-warning);color:var(--rl-theme-text);border-inline-start:3px solid var(--rl-theme-warning-border);padding:.9rem 1rem;margin:1.35rem 0;border-radius:0 12px 12px 0}
+.xv2-screen [data-reading-kind="safety"] .xv2-chapter[data-reading-role="safety"]>h2{border:0!important;padding:0!important;color:var(--rl-theme-warning-text)}
+/* Flat document treatment for supplementary text and inline disclosures. */
+.xv2-screen .xv2-supplement-body{border-inline-start:2px solid var(--xv2-reading-rule);padding:.2rem 0 .2rem .85rem;margin:0 0 1.3rem}
+.xv2-screen .xv2-extended>h2{margin:1.3rem 0 .65rem;padding-top:.75rem;border-top:1px solid var(--xv2-border)}
+.xv2-screen .xv2-inline-lesson>summary{padding:.7rem .15rem;gap:.75rem}
+.xv2-screen .xv2-inline-lesson[open]>summary{color:var(--xv2-reading-accent);border-bottom:1px solid var(--xv2-reading-rule)}
+.xv2-screen [data-xv2-lesson-host] .lc-root{line-height:1.7}
+@media(forced-colors:active){.xv2-screen [data-reading-kind="safety"] .xv2-chapter[data-reading-role="safety"]{border:1px solid CanvasText;background:Canvas;color:CanvasText}.xv2-screen [data-reading-kind="safety"] .xv2-chapter[data-reading-role="safety"]>h2{color:CanvasText}}
+/* English approved anatomy text uses a leading strong region label instead of h3.
+   Preserve its text/semantics and match the Japanese visual hierarchy. */
+.xv2-screen [data-reading-kind="anatomy"] .xv2-chapter>p>strong:first-child{display:block;font-size:1.08rem;line-height:1.5;margin:1.05rem 0 .45rem;padding:.24rem 0 .24rem .65rem;border-inline-start:2px solid var(--xv2-reading-accent);font-weight:700;text-wrap:pretty}
+
+/* Quality iteration 4: measured contrast on editorial gradients and editable fields.
+   Keep category hues, while the bright highlight cannot wash out the small label. */
+.xv2-screen .xv2-hero{background:radial-gradient(ellipse at 95% -10%,color-mix(in srgb,var(--xv2-glow) 16%,transparent),transparent 60%),linear-gradient(145deg,var(--xv2-deep) 30%,color-mix(in srgb,var(--xv2-deep) 80%,var(--xv2-category)))}
+.xv2-screen .xv2-hero .xv2-kicker{color:color-mix(in srgb,var(--xv2-glow) 48%,white)}
+.xv2-screen .xv2-hero-question{opacity:1}
+.xv2-screen [data-reading-kind="safety"] .xv2-hero{background:var(--xv2-deep)}
+/* Subtle decorative dividers are not suitable boundaries for an editable control. */
+.xv2-screen .xv2-search,.xv2-screen .rfv2-text-section textarea{border-color:var(--rl-theme-control-border,var(--accent));}
+.xv2-screen .rfv2-text-section textarea::placeholder{color:var(--muted);opacity:1;-webkit-text-fill-color:currentColor}
+@media(forced-colors:active){.xv2-screen .xv2-hero{background:Canvas;color:CanvasText}.xv2-screen .xv2-hero .xv2-kicker,.xv2-screen .xv2-hero h1,.xv2-screen .xv2-hero-question{color:CanvasText}.xv2-screen .xv2-search,.xv2-screen .rfv2-text-section textarea{border-color:CanvasText}}
+
+/* Quality iteration 05: readable wide-screen measure, with intact figure aspect ratios.
+   Use rem so increased text size does not force an artificially narrow reading column.
+   The phone layout, data, SVG source, and figure interaction remain unchanged. */
+@media(min-width:800px){
+ .xv2-screen :is(.xv2-article,.xv2-supplement)>:not(.xv2-hero){max-inline-size:40rem;box-sizing:border-box;margin-inline:auto}
+ .xv2-screen :is(.xv2-article,.xv2-supplement) figure{max-inline-size:32rem;box-sizing:border-box;margin-inline:auto}
+ .xv2-screen :is(.xv2-article,.xv2-supplement) figure>svg,.xv2-screen :is(.xv2-article,.xv2-supplement) figure [data-v2-demoviz]>svg,.xv2-screen :is(.xv2-article,.xv2-supplement) figure .lesson-stage>svg{height:auto;width:100%;box-sizing:border-box}
+ .xv2-screen [data-reading-kind="anatomy"] .diagramlist{grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem .8rem;padding-inline:0;margin-block:.65rem}
+ .xv2-screen [data-reading-kind="anatomy"] .diagramlist>li{padding:.2rem 0;margin:0}
+}
+
+/* Quality iteration 06: visible, local recovery states; disabled controls remain legible. */
+.xv2-screen :is([data-xv2-notice],[data-rfv2-status]):not(:empty),.xv2-screen [data-xv2-saved]>p[role="status"]{padding:.7rem .85rem;margin:.55rem 0 1rem;border-inline-start:3px solid var(--rl-theme-control-border,var(--accent));background:var(--rl-theme-surface,var(--panel));border-radius:.35rem;line-height:1.6;overflow-wrap:anywhere}
+.xv2-screen .rfv2-editor :is(button,textarea):disabled{background:var(--rl-theme-disabled,var(--panel))!important;color:var(--rl-theme-disabled-text,var(--muted))!important;-webkit-text-fill-color:currentColor!important;border-style:dashed!important;cursor:not-allowed;box-shadow:none!important}
+.xv2-screen [data-xv2-retry-notes]{min-height:44px;padding:.55rem .85rem;overflow-wrap:anywhere}

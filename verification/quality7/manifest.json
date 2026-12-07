@@ -1,0 +1,85 @@
+{
+  "base": "3626b32150280a1dacfdb20b47f335758dd06530",
+  "release": "20261207.nav13explore13svgq11",
+  "status": "candidate-not-approved-for-main",
+  "files": {
+    "index.html": {
+      "base_blob": "362688fa63a0b624ca8e329a0dc2d1c53d57758e",
+      "sha256": "db6c7cb78d9e537948e86f5759d5027d0a4b235e2b772a56c15a7412e43a617f"
+    },
+    "sw.js": {
+      "base_blob": "30522137b0402ae388452cb6e1e73c415c6df8d6",
+      "sha256": "e41ef21d8549dd5c28ec5c26eff522138dd2d05032e93e75be87743d892c35d6"
+    },
+    "ui/explorationV2Model.js": {
+      "base_blob": "5eab801900ef0971119f123dd47b9ccc396af786",
+      "sha256": "b58fa221444171d0a86644e65cca78f0661b1274dfcb9b74b941decda9405543"
+    },
+    "ui/explorationV2Screen.js": {
+      "base_blob": "44e258b25bc542d9ebddb10a136844946ba6f713",
+      "sha256": "ee1153a37c02f3d18cc37b4f91f70be65746359a5101dbed37eabfc74a23ac07"
+    },
+    "ui/runFileV2View.css": {
+      "base_blob": "7044cf58cc7fb1a1d463004c94a6fbcd6a1328a2",
+      "sha256": "fc08da944fdacd67dea3934538248eca1b7ad1ebe84e7d138b1066aeb9346f3f"
+    },
+    "ui/runFileV2View.js": {
+      "base_blob": "be82e12eb0c0cfc8a9b68f761eefa1fac40283eb",
+      "sha256": "fe49c9dd50a8d173b9dd6a9d1e585256c923b620d1e1b74b3894f306c35338ee"
+    },
+    "ui/runFileDraft.js": {
+      "base_blob": "20831c56b5ecbfc09596b6318a7f0313aed2ba51",
+      "sha256": "67fa7d1f3d230e9110f57d381855225810447920037bd35cfaf5f24bab0d1754"
+    },
+    "ui/buttonDesignSystem.js": {
+      "base_blob": "aa816ab242e13d3ca6108d9c133448bcf153c416",
+      "sha256": "8b4def0a2fc2d9e6d5be90384b012e9414279fe244f4313e533a9432e2f905b9"
+    },
+    "ui/explorationV2Figures.js": {
+      "base_blob": "75d1377eb3fa6da04ce31e72d56f3a27904c0dba",
+      "sha256": "6e63ef41cbd00fd8c9c8cebeb0652dd8837f54b1164cf0a55042ae91cac22c6c"
+    },
+    "ui/inquiryIntegration.js": {
+      "base_blob": "98c5a49108a7aa20470930843833a3de3e082a15",
+      "sha256": "7e1aea252ae942b0fd7e51a797225e90f6393ca1c55a5b46ed39939e078389f5"
+    },
+    "ui/learningContentView.css": {
+      "base_blob": "98b7c8f67649282046d7c542c385f5c86ace9a02",
+      "sha256": "0391b6895a2a1e83c534f0c608d5fa9a0d14a847612b922cbcc66ad8583138cf"
+    }
+  },
+  "quality_iteration": 11,
+  "previous_candidate_sha256": "3913c129d492c09487fbaae6d6b92aba6a332141ad386ae8fbb94a52303b1fc5",
+  "delta_from_previous": [
+    "index.html",
+    "sw.js",
+    "ui/explorationV2Figures.js",
+    "ui/inquiryIntegration.js",
+    "ui/learningContentView.css"
+  ],
+  "previous_verified_candidate_commit": "02b1f10f8f623958f78c2afae46066b191c511f0",
+  "integration": {
+    "navigation_base": "3626b32150280a1dacfdb20b47f335758dd06530",
+    "previous_published_aliases": [
+      "./ui/homeExperience.css?v=20261207.nav13",
+      "./ui/recordExperience.css?v=20261207.nav13",
+      "./ui/explorationContentView.css?v=20261207.nav13",
+      "./ui/runFileV2View.css?v=20261207.nav13",
+      "./ui/learningContentView.css?v=20261207.nav13",
+      "./ui/consultationExperience.css?v=20261207.nav13",
+      "./ui/navigationMotion.css?v=20261207.nav13",
+      "./ui/visualMaterial.css?v=20261207.nav13",
+      "./app.js?v=20261207.nav13",
+      "./pwa.js?v=20261207.nav13"
+    ],
+    "previous_quality_commit": "02b1f10f8f623958f78c2afae46066b191c511f0"
+  },
+  "svg_integration": {
+    "source": "RunLoad_SVG_統合候補_20261207.zip",
+    "patch_sha256": "6e8a7264b188b5156de0350b6b0512302bccfee460d737c7b21a523bbcb279ba",
+    "adopted_frames": 31,
+    "maintained": 157,
+    "not_applicable": 18,
+    "previous_run": 47820753810
+  }
+}
