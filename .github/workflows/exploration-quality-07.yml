@@ -1,4 +1,4 @@
-name: RunLoad exploration quality 07 candidate verification
+name: RunLoad exploration quality 08 candidate verification
 on:
   push:
     branches: [verify/exploration-quality-07-20261207]
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verify exact app tree against pinned main plus seven changed files
+      - name: Verify exact app tree against pinned main plus eight changed files
         run: |
           set -euo pipefail
           mkdir -p candidate evidence
@@ -73,6 +73,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: quality07-${{ matrix.engine }}-${{ matrix.kind }}-${{ github.sha }}
+          name: quality08-${{ matrix.engine }}-${{ matrix.kind }}-${{ github.sha }}
           path: evidence/
           if-no-files-found: error

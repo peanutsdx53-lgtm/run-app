@@ -34,7 +34,7 @@ export const BUTTON_ROLES = Object.freeze({
   ],
   secondary: [
    ".xc-root [data-xc-action='record']",
-   "[data-xv2-select-run]","[data-xv2-clear-run]","[data-xv2-runfile-list]","[data-xv2-interest-choose]","[data-rfv2-stage]","[data-rfv2-mode]","[data-xv2-note-edit]","[data-xv2-dialog-close]","[data-rfv2-close]",
+   "[data-xv2-select-run]","[data-xv2-clear-run]","[data-xv2-reset]","[data-xv2-retry-notes]","[data-xv2-runfile-list]","[data-xv2-interest-choose]","[data-rfv2-stage]","[data-rfv2-mode]","[data-xv2-note-edit]","[data-xv2-dialog-close]","[data-rfv2-close]",
    ".xc-root.atlas-index .xc-record-result",
    ".xc-root [data-xc-action='memories']",
    ".xc-root [data-xc-action='review-notes']",

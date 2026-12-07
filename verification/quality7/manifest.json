@@ -1,15 +1,15 @@
 {
   "base": "7aaa3f535ae3378dbed1280e85fbbf2253d4a2a8",
-  "release": "20261207.explore10quality6",
+  "release": "20261207.explore11quality8",
   "status": "candidate-not-approved-for-main",
   "files": {
     "index.html": {
       "base_blob": "718411211b769072b6de08be2f918840a004d789",
-      "sha256": "57a8e6bdabd910bdb65025a558699a0064f7d0f383e3219072516e0cd91880fd"
+      "sha256": "14b969b055a80fdd019ceae0402a667f0d800474575fbea2effb58b94ceb90a4"
     },
     "sw.js": {
       "base_blob": "5fbe3e58c27f70bd82693fb50e63164a47482d56",
-      "sha256": "77d090909d148231bfb13a9b65d329cb389da44303b83a8bacc97f0a516eef76"
+      "sha256": "9a9d16f32f48fe75c1a819a51548363b5d1aaa3b76233d7c0659c43d6240a190"
     },
     "ui/explorationV2Model.js": {
       "base_blob": "5eab801900ef0971119f123dd47b9ccc396af786",
@@ -30,15 +30,18 @@
     "ui/runFileDraft.js": {
       "base_blob": "20831c56b5ecbfc09596b6318a7f0313aed2ba51",
       "sha256": "67fa7d1f3d230e9110f57d381855225810447920037bd35cfaf5f24bab0d1754"
+    },
+    "ui/buttonDesignSystem.js": {
+      "base_blob": "33d29469178142042452a54922f86cf85825a4ab",
+      "sha256": "c00b9bf01b3febd8bb8b1d2963194fe6960fca347257547fe229cf97268a2ed9"
     }
   },
-  "quality_iteration": 6,
+  "quality_iteration": 8,
   "previous_candidate_sha256": "3913c129d492c09487fbaae6d6b92aba6a332141ad386ae8fbb94a52303b1fc5",
   "delta_from_previous": [
     "index.html",
     "sw.js",
-    "ui/explorationV2Screen.js",
-    "ui/runFileV2View.css",
-    "ui/runFileV2View.js"
-  ]
+    "ui/buttonDesignSystem.js"
+  ],
+  "previous_verified_candidate_commit": "380422af500213fa19243925893d7daa9d636953"
 }
