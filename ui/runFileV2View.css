@@ -50,3 +50,6 @@
 .xv2-screen .xv2-article>section:nth-of-type(2)>h2{color:var(--rl-theme-series-b,#a8c9ff)}.xv2-screen .xv2-article>section:nth-last-of-type(3)>h2{color:var(--rl-theme-focus,var(--reader-accent));background:var(--rl-theme-subsurface,var(--reader-soft));border-radius:0 6px 6px 0;padding-block:.55rem}.xv2-screen .rfv2-editor [data-rfv2-status]:empty,.xv2-screen [data-xv2-notice]:empty{display:none}.rfv2-hint{font-size:.85rem;color:var(--muted);margin:.5rem 0}.xv2-screen .rfv2-confirm-context{line-height:1.45}
 
 .xv2-screen .rfv2-actions{display:flex;justify-content:center;align-items:center}.xv2-screen .rfv2-actions [data-rfv2-review]{width:min(100%,20rem);margin:0 auto}.xv2-screen .rfv2-text-section textarea::placeholder{color:var(--rl-theme-muted);opacity:.8}
+/* Long English headings must wrap even when the app shell applies heading defaults. */
+#app .app-shell .main-content .xv2-screen :is(.xv2-article,.xv2-supplement) :is(h1,h2,h3){overflow-wrap:anywhere!important;white-space:normal!important;word-break:normal!important;min-width:0;max-width:100%}
+.xv2-screen :is(.xv2-article,.xv2-supplement){box-sizing:border-box;max-width:100%;padding-inline:clamp(6px,2.8vw,13px)}
