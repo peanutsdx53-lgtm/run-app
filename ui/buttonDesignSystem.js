@@ -207,7 +207,13 @@ function componentRoleStyles(scope){
   css+=q+'{'+body+'}';
   if(role!=='science')css+=q+':focus-visible{'+focus+'}';
   if(['calendar','recordCard','nav'].includes(role))css+=q+':is([aria-pressed="true"],[aria-current="page"],.selected,.is-active){border-color:var(--rl-theme-selected-border)!important;}';
-  if(role==='nav')css+=q+':is([aria-current="page"],.is-active){'+selected+'}';
+  if(role==='nav'){
+   css+=q+':is([aria-current="page"],.is-active){'+selected+'}';
+   // The important control contract owns the fill. When a measured sliding
+   // indicator exists, transfer that fill to the rail, not a second link.
+   const sliding=q+':is(.mobile-nav[data-slide-ready][data-slide-indicator]>.mobile-link)';
+   css+='@media screen and (max-width:800px){'+sliding+'{background:transparent!important;border-color:transparent!important;box-shadow:none!important;}'+sliding+':is([aria-current="page"],.is-active,[data-slide-preview]){color:var(--rl-theme-selected-text)!important;}'+sliding+':is([aria-current="page"],.is-active){text-decoration:underline!important;text-underline-offset:3px;}}';
+  }
   if(role==='help')css+=q+':is([aria-expanded="true"],details[open]>summary){'+selected+'}';
   if(role==='input'||role==='icon')css+=q+':is(:disabled,[aria-disabled="true"]){'+disabled+'opacity:1!important;}';
  }
@@ -239,6 +245,15 @@ export function buttonRoleStyles(scope){
   css+=q+' small:not([aria-hidden="true"]){font-size:var(--rl-control-small-font)!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;}';
   if(role==='choice'||card){
    css+=q+`:is([aria-pressed="true"],[aria-selected="true"],.is-selected,.active,.is-active,.is-on,.fu-chosen){${selected}box-shadow:inset 0 0 0 1px var(--rl-theme-selected-border)!important;font-weight:var(--rl-control-primary-weight)!important;}`;
+  }
+  // Only opt-in, measured view switches share the moving fill; ordinary
+  // choices (including anatomical selectors) and disabled controls keep their contract.
+  if(role==='choice'){
+   const switchSelector=scope==='document'?'.cp-mobile-switch[data-rl-view-switch]':scope==='practice'?'[data-rl-view-switch]':scope==='result'?'.rv4-mobile-tabs':null;
+   if(switchSelector){
+    const sliding=q+':is('+switchSelector+'[data-slide-ready][data-slide-indicator]>button):not(:disabled,[aria-disabled="true"],.e4-disabled)';
+    css+='@media screen and (max-width:800px){'+sliding+'{background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--rl-view-ink,var(--rl-theme-text))!important;}'+sliding+':is([aria-pressed="true"],[aria-selected="true"],.active,[data-slide-preview]){color:var(--rl-view-selected-ink,var(--rl-theme-selected-text))!important;}'+sliding+':is([aria-pressed="true"],[aria-selected="true"],.active){text-decoration:underline!important;text-underline-offset:3px;}}';
+   }
   }
   css+=q+`:is(:disabled,[aria-disabled="true"],.e4-disabled){${disabled}box-shadow:none!important;opacity:1!important;cursor:not-allowed!important;}`;
   css+=q+`:focus-visible{outline:3px solid var(--rl-theme-focus)!important;outline-offset:2px!important;}`;
