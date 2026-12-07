@@ -21,7 +21,7 @@
   content:"";position:absolute;pointer-events:none;z-index:-1;top:0;left:0;
   width:var(--slide-w);height:var(--slide-h);transform:translate3d(var(--slide-x),var(--slide-y),0);
   border-radius:17px;box-sizing:border-box;border:1px solid var(--rl-theme-selected-border);
-  background:var(--rl-theme-selected);background:linear-gradient(155deg,color-mix(in srgb,var(--rl-theme-selected) 89%,white),var(--rl-theme-selected) 62%);
+  background:var(--rl-control-choice-bg);
   box-shadow:var(--rl-nav-glass-shadow);transition:transform var(--rl-nav-motion),width var(--rl-nav-motion),height var(--rl-nav-motion);
  }
  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]>.mobile-link:is(.is-active,:hover){background:transparent!important;box-shadow:none!important;}

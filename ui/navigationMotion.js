@@ -21,7 +21,7 @@ const reduceMotion=()=>document.documentElement.classList.contains('rl-reduce-mo
 const visible=el=>el.getClientRects().length>0&&!el.closest('[hidden],[inert]');
 const enabled=el=>visible(el)&&!el.matches('[disabled],[aria-disabled="true"]');
 const active=el=>el.matches('[aria-current="page"],[aria-pressed="true"],[aria-selected="true"]');
-const keyOf=el=>el.getAttribute('href')||el.dataset.tab||el.dataset.switch||el.id||'';
+const keyOf=el=>el.getAttribute('href')||el.dataset.tab||el.dataset.switch||el.dataset.view||el.dataset.historyScope||el.dataset.recordSource||el.dataset.recordKind||el.id||'';
 const bodyExcluded='a,button,input,select,textarea,label,summary,details,svg,canvas,[contenteditable],[role="button"],[role="slider"],[role="dialog"],[data-no-swipe]';
 function blockedBody(target,area){
   if(!(target instanceof Element)||target.closest(bodyExcluded))return true;
@@ -100,7 +100,12 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
     const memory=handoffFor(scopeKey), handoff=memory.get(scopeKey);
     if(!single||!current){memory.delete(scopeKey);clearTimeout(settleTimer);clearPreview();paint(null);return;}
     if(handoff&&performance.now()-handoff.at>HANDOFF_MS)memory.delete(scopeKey);
-    else if(handoff&&keyOf(current.el)===handoff.target){memory.delete(scopeKey);clearTimeout(settleTimer);stateFor(scopeKey).set(scopeKey,keyOf(current.el));clearPreview();paint(current);return;}
+    else if(handoff&&keyOf(current.el)===handoff.target){memory.delete(scopeKey);clearTimeout(settleTimer);stateFor(scopeKey).set(scopeKey,keyOf(current.el));clearPreview();
+      // A local selection may replace the entire shadow subtree. Carry its
+      // visible starting geometry forward only when it fits the new rail.
+      const p=handoff.position;
+      if(initial&&surface&&p&&!reduceMotion()&&p.every(Number.isFinite)&&p[0]>=0&&p[1]>=0&&p[0]+p[2]<=group.clientWidth+2&&p[1]+p[3]<=group.clientHeight+2)drawSurface(p);
+      paint(current);return;}
     else if(handoff&&!initial&&keyOf(current.el)===handoff.from&&items.some(i=>keyOf(i.el)===handoff.target))return;
     else if(handoff)memory.delete(scopeKey);
     clearPreview();
@@ -116,7 +121,7 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
   function settle(item,from){
     const target=keyOf(item.el),previous=keyOf(from.el);
     if(!target||target===previous)return;
-    const memory=handoffFor(scopeKey);const next={target,from:previous,at:performance.now()};
+    const memory=handoffFor(scopeKey);const next={target,from:previous,at:performance.now(),position:surfacePosition?.slice()??null};
     memory.set(scopeKey,next);setPreview(item.el);
     // Commit only: establish the old computed pseudo transform before the
     // target geometry, then flush the new style. This avoids deferred WebKit
@@ -221,18 +226,19 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
 export function disposeSlideNavigation(group){bound.get(group)?.();bound.delete(group);}
 
 // Deliberate opt-in only. Reuses the original action of view-switch controls;
-// never binds inputs, filters, article chapters, save/share actions or anatomy.
+// only explicit, exclusive filter and anatomy-direction rails are added;
+// never bind inputs, article chapters, save/share actions or anatomy graphics.
 const SECONDARY_STYLE=`
  [data-slide-element]>[data-slide-surface]{display:none;}
 @media screen and (max-width:800px){
- :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]{position:relative;isolation:isolate;border-radius:18px;padding:3px;gap:4px;background:var(--rl-view-track,var(--rl-theme-subsurface));border:1px solid var(--rl-view-line,var(--rl-theme-control-border));box-shadow:var(--rl-material-track-shadow,inset 0 1px 2px #0001);}
+ :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]{position:relative;isolation:isolate;border-radius:18px;padding:3px;gap:4px;background:var(--rl-view-track,var(--rl-control-track));border:1px solid var(--rl-view-line,var(--rl-theme-control-border));box-shadow:var(--rl-material-track-shadow,inset 0 1px 2px #0001);}
  :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-gesture-allowed]{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;}
- :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]::before,:is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-element][data-slide-ready][data-slide-indicator]>[data-slide-surface]{content:'';position:absolute;pointer-events:none;z-index:-1;top:0;left:0;width:var(--slide-w);height:var(--slide-h);transform:translate3d(var(--slide-x),var(--slide-y),0);border-radius:13px;box-sizing:border-box;background:var(--rl-view-selection,var(--rl-theme-selected));border:1px solid var(--rl-view-selected-line,var(--rl-theme-selected-border));background-image:linear-gradient(155deg,var(--rl-material-selection-glint,transparent),transparent 68%);box-shadow:var(--rl-material-selection-shadow,0 3px 8px #0002,inset 0 1px 0 #fff4);transition:transform var(--rl-nav-motion,260ms cubic-bezier(.22,.8,.28,1)),width var(--rl-nav-motion,260ms cubic-bezier(.22,.8,.28,1)),height var(--rl-nav-motion,260ms cubic-bezier(.22,.8,.28,1));}
+ :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]::before,:is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-element][data-slide-ready][data-slide-indicator]>[data-slide-surface]{content:'';position:absolute;pointer-events:none;z-index:-1;top:0;left:0;width:var(--slide-w);height:var(--slide-h);transform:translate3d(var(--slide-x),var(--slide-y),0);border-radius:13px;box-sizing:border-box;background:var(--rl-view-selection,var(--rl-control-choice-bg));border:1px solid var(--rl-view-selected-line,var(--rl-theme-selected-border));background-image:linear-gradient(155deg,var(--rl-material-selection-glint,transparent),transparent 68%);box-shadow:var(--rl-material-selection-shadow,0 3px 8px #0002,inset 0 1px 0 #fff4);transition:transform var(--rl-nav-motion,260ms cubic-bezier(.22,.8,.28,1)),width var(--rl-nav-motion,260ms cubic-bezier(.22,.8,.28,1)),height var(--rl-nav-motion,260ms cubic-bezier(.22,.8,.28,1));}
  :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-element]::before{content:none!important;display:none!important;}
  :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-element][data-slide-ready][data-slide-indicator]>[data-slide-surface]{display:block;transition:none!important;}
  :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]>button{min-height:44px;background:transparent!important;box-shadow:none!important;border-color:transparent!important;color:var(--rl-view-ink,var(--rl-theme-text))!important;border-radius:12px;}
  :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]>button:is([aria-pressed=true],[data-slide-preview]){color:var(--rl-view-selected-ink,var(--rl-theme-selected-text))!important;}
- :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]>button[aria-pressed=true]{font-weight:750;text-decoration:underline;text-underline-offset:.18em;}
+ :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]>button[aria-pressed=true]{font-weight:800;text-decoration:none;}
  :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]>button:focus-visible{outline:2px solid var(--rl-view-focus,var(--rl-theme-focus));outline-offset:-3px;}
  :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch]):is([data-slide-dragging],[data-slide-initial])::before,:is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch]):is([data-slide-dragging],[data-slide-initial])>[data-slide-surface]{transition:none!important;}
  @media(prefers-reduced-motion:no-preference){:is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready]:not([data-slide-dragging])>button:active{scale:.98;transition:scale var(--rl-motion-press,120ms ease-out);}}
@@ -242,7 +248,7 @@ const SECONDARY_STYLE=`
  :root.rl-reduce-motion :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])::before,:root.rl-reduce-motion :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])>[data-slide-surface],:host-context(.rl-reduce-motion) :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])::before,:host-context(.rl-reduce-motion) :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])>[data-slide-surface]{transition:none!important;}
 @media(forced-colors:active){:is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]::before,:is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]>[data-slide-surface]{background:Canvas!important;border:2px solid Highlight!important;box-shadow:none!important;}:is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]>button[aria-pressed=true]{outline:2px solid Highlight!important;outline-offset:-3px;}}
 `;
-export function bindViewSwitch(group,{selector=':scope > button',scopeKey=group,allow=()=>true,styleRoot=group?.getRootNode()}={}){
+export function bindViewSwitch(group,{selector=':scope > button',scopeKey=group,allow=()=>true,styleRoot=group?.getRootNode(),useSurfaceElement=group?.matches('.cp-mobile-switch')}={}){
   if(!group||!styleRoot)return;
   const target=styleRoot.nodeType===9?styleRoot.head:styleRoot;
   if(!target.querySelector('style[data-rl-view-switch-style]')){
@@ -252,7 +258,7 @@ export function bindViewSwitch(group,{selector=':scope > button',scopeKey=group,
   group.setAttribute('data-rl-view-switch','');
   // Pass a simple selector to closest(); direct-child scope is enforced by the call site.
   const query=selector===':scope > button'?'button':selector;
-  return bindSlideNavigation(group,{selector:query,scopeKey,useSurfaceElement:group.matches('.cp-mobile-switch'),allow:()=>group.isConnected&&window.matchMedia('(max-width:800px)').matches&&!group.closest('[hidden],[inert]')&&!document.querySelector('[role=dialog][aria-modal=true], [data-gps-consent-overlay]')&&allow()});
+  return bindSlideNavigation(group,{selector:query,scopeKey,useSurfaceElement,allow:()=>group.isConnected&&window.matchMedia('(max-width:800px)').matches&&!group.closest('[hidden],[inert]')&&!document.querySelector('dialog[open],[role=dialog][aria-modal=true],[data-gps-consent-overlay]')&&!group.getRootNode().querySelector('dialog[open],[role=dialog][aria-modal=true]')&&allow()});
 }
 export function disposeViewSwitch(group){disposeSlideNavigation(group);group?.removeAttribute('data-rl-view-switch');}
 

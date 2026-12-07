@@ -2,6 +2,8 @@
    Controls may look translucent. Reading, science, warnings and editable
    surfaces retain their original opaque backgrounds and semantic colors. */
 :root {
+ --rl-control-track:#0b2330;
+ --rl-control-choice-bg:#24566a;
  --rl-material-radius:20px;
  --rl-material-edge:rgba(182,224,232,.19);
  --rl-material-rim:rgba(220,249,255,.16);
@@ -13,6 +15,8 @@
  --rl-material-opacity:94%;
 }
 :root[data-app-theme="light"] {
+ --rl-control-track:#eff3f1;
+ --rl-control-choice-bg:#b8ded0;
  --rl-material-edge:rgba(48,91,80,.19);
  --rl-material-rim:rgba(255,255,255,.97);
  --rl-material-shadow:0 10px 28px rgba(23,51,59,.14),0 2px 6px rgba(23,51,59,.08);
@@ -62,7 +66,7 @@
  }
  :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav[data-slide-ready][data-slide-indicator]::before {
   border-radius:18px;
-  background:var(--rl-theme-selected);
+  background:var(--rl-control-choice-bg);
   background-image:linear-gradient(155deg,var(--rl-material-selection-glint),transparent 68%);
   box-shadow:var(--rl-material-selection-shadow);
  }
@@ -72,7 +76,7 @@
   background:transparent!important;box-shadow:none!important;border-color:transparent!important;
  }
  /* The selected route is not indicated by color alone. */
- :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav>.mobile-link.is-active {font-weight:800!important;text-decoration:underline;text-underline-offset:3px;}
+ :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav>.mobile-link.is-active {font-weight:800!important;text-decoration:none;}
  :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav>.mobile-link:focus-visible {outline:3px solid var(--rl-theme-focus)!important;outline-offset:-3px!important;}
 }
 /* Existing narrow/large-text layout can require two rows (122px at 320px).
@@ -148,4 +152,10 @@
  :root #app [data-body-detail-source="saved-only"] > a.btn.primary {
   background:var(--rl-theme-action);color:var(--rl-theme-on-action);border-color:var(--rl-theme-action);
  }
+}
+
+/* Separate ordinary choice fills from their tracks. Do not recolor science,
+   alerts, data cards, native inputs or actual checked checkboxes. */
+@media screen{
+ :root[data-app-theme] #app :is(.cp-mobile-switch,.s2-choice-row,.rv4-tabs,.gps-v2-tabs,.gd-tabs){background:var(--rl-control-track);}
 }
