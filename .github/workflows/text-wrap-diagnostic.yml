@@ -1,0 +1,37 @@
+name: RunLoad line-break diagnostic
+on:
+  push:
+    branches: [verify/publication-files]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wrap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        lang: [ja, en]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Export exact application and install browser
+        run: |
+          python verification/export_candidate.py candidate "$GITHUB_OUTPUT"
+          python -m pip install playwright==1.65.1
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+      - name: Measure actual line fragments (diagnostic, not acceptance)
+        run: python verification/text_wrap_audit.py --candidate candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --out evidence/wrap
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wrap-${{ matrix.engine }}-${{ matrix.lang }}-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
