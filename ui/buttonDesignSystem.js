@@ -182,7 +182,7 @@ function componentRoleStyles(scope){
  const exclude=ordinary.length?':not(:is('+ordinary.join(',')+'))':'';
  let css='';
  const label='font-family:inherit!important;line-height:var(--rl-control-leading)!important;';
- const frame='box-sizing:border-box;border-radius:var(--rl-control-radius)!important;border:1px solid var(--rl-theme-control-border)!important;';
+ const frame='box-sizing:border-box;transition:none!important;border-radius:var(--rl-control-radius)!important;border:1px solid var(--rl-theme-control-border)!important;';
  const focus='outline:3px solid var(--rl-theme-focus)!important;outline-offset:2px!important;';
  for(const [role,list] of Object.entries(groups)){
   if(!list.length)continue;
@@ -228,7 +228,7 @@ export function buttonRoleStyles(scope){
   const compact=role==='choice'||role==='compact',card=role==='cardChoice';
   const type=role==='primary'?'primary':role==='danger'?'danger':'secondary';
   const height=card?'':`min-height:var(${role==='primary'?'--rl-control-primary-height':'--rl-control-height'})!important;`;
-  css+=q+`{--rl-control-role:${role};box-sizing:border-box;font-family:inherit!important;font-size:var(${compact?'--rl-control-small-font':'--rl-control-font'})!important;font-weight:var(${role==='primary'?'--rl-control-primary-weight':'--rl-control-weight'})!important;line-height:var(--rl-control-leading)!important;border-radius:var(--rl-control-radius)!important;border-style:solid!important;border-width:1px!important;${height}min-width:0;max-width:100%;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;text-decoration:none!important;box-shadow:none!important;${type==='primary'?primary:type==='danger'?danger:secondary}}`;
+  css+=q+`{--rl-control-role:${role};box-sizing:border-box;transition:none!important;font-family:inherit!important;font-size:var(${compact?'--rl-control-small-font':'--rl-control-font'})!important;font-weight:var(${role==='primary'?'--rl-control-primary-weight':'--rl-control-weight'})!important;line-height:var(--rl-control-leading)!important;border-radius:var(--rl-control-radius)!important;border-style:solid!important;border-width:1px!important;${height}min-width:0;max-width:100%;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;text-decoration:none!important;box-shadow:none!important;${type==='primary'?primary:type==='danger'?danger:secondary}}`;
   const textParts=' :is(span,b,strong,em):not([aria-hidden="true"],[class*="icon"],[class*="arrow"],[class*="badge"],[class*="marker"])';
   css+=q+textParts+'{font-size:inherit!important;font-weight:inherit!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;}';
   css+=q+' small:not([aria-hidden="true"]){font-size:var(--rl-control-small-font)!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;}';
@@ -252,7 +252,11 @@ export function buttonRoleStyles(scope){
  if(scope==='result')css+=`:host .rv4-view-tabs button{border-radius:999px!important;min-height:44px!important}
  :host([data-result-theme]) .rv4-app :is(.rv4-mobile-tabs,.rv4-view-tabs) button.active{border-width:1px!important}
  :host([data-result-theme]) .rv4-app .rv4-actions [data-download]:not(:disabled){${primary}}`;
- return css+componentRoleStyles(scope);
+ // Important declarations in this dedicated layer outrank unlayered legacy
+ // important rules, without escalating selectors on individual screens.
+ // Palette changes are instantaneous, preventing mismatched ink and background
+ // during selection, disabled-state and theme changes.
+ return '@layer rl-control-contract{'+css+componentRoleStyles(scope)+'}';
 }
 export function installButtonDesign(){
  if(document.querySelector('style[data-runload-button-design]'))return;
