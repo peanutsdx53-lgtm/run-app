@@ -13,7 +13,7 @@ export function createPracticeIntegration({storage=null,withWriteLock=async()=>(
   if(!mounted){
    const node=document.createElement('div');node.id='practice-surface';node.lang='ja';
    const scope=node.attachShadow({mode:'open'});
-   const style=document.createElement('style');style.textContent=PRACTICE_CSS+PRACTICE_HISTORY_CSS+PRACTICE_EN_CSS+PRACTICE_SCREEN_HELP_CSS+PRACTICE_REDESIGN_CSS+PRACTICE_REFINEMENT_CSS+PRACTICE_REVIEW_CSS+PRACTICE_DIRECT_EDIT_CSS+buttonRoleStyles('practice')+`:host{--rl-view-track:var(--bg);--rl-view-line:var(--line);--rl-view-selection:var(--soft);--rl-view-selected-line:var(--accent);--rl-view-ink:var(--ink);--rl-view-selected-ink:var(--accent);--rl-view-focus:var(--accent);}`;
+   const style=document.createElement('style');style.textContent=PRACTICE_CSS+PRACTICE_HISTORY_CSS+PRACTICE_EN_CSS+PRACTICE_SCREEN_HELP_CSS+PRACTICE_REDESIGN_CSS+PRACTICE_REFINEMENT_CSS+PRACTICE_REVIEW_CSS+PRACTICE_DIRECT_EDIT_CSS+buttonRoleStyles('practice')+`:host{--rl-view-track:var(--rl-control-track);--rl-view-line:var(--rl-theme-control-border);--rl-view-selection:var(--rl-control-choice-bg);--rl-view-selected-line:var(--rl-theme-selected-border);--rl-view-ink:var(--rl-theme-text);--rl-view-selected-ink:var(--rl-theme-selected-text);--rl-view-focus:var(--rl-theme-focus);}`;
    const main=document.createElement('main');main.innerHTML=PRACTICE_HTML;scope.append(style,main);
    locale=createPracticeLocale(scope,language);
    const controls=initialize(scope,storage,withWriteLock,readHistory,locale);refreshProfile=controls.refreshProfile;clearHistory=controls.clearHistory;openDate=controls.openDate;mounted=node;

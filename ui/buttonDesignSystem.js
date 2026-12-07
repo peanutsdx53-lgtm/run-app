@@ -208,11 +208,11 @@ function componentRoleStyles(scope){
   if(role!=='science')css+=q+':focus-visible{'+focus+'}';
   if(['calendar','recordCard','nav'].includes(role))css+=q+':is([aria-pressed="true"],[aria-current="page"],.selected,.is-active){border-color:var(--rl-theme-selected-border)!important;}';
   if(role==='nav'){
-   css+=q+':is([aria-current="page"],.is-active){'+selected+'}';
+   css+=q+':is([aria-current="page"],.is-active){'+choiceSelected+'font-weight:var(--rl-control-primary-weight)!important;text-decoration:none!important;}';
    // The important control contract owns the fill. When a measured sliding
    // indicator exists, transfer that fill to the rail, not a second link.
    const sliding=q+':is(.mobile-nav[data-slide-ready][data-slide-indicator]>.mobile-link)';
-   css+='@media screen and (max-width:800px){'+sliding+'{background:transparent!important;border-color:transparent!important;box-shadow:none!important;}'+sliding+':is([aria-current="page"],.is-active,[data-slide-preview]){color:var(--rl-theme-selected-text)!important;}'+sliding+':is([aria-current="page"],.is-active){text-decoration:underline!important;text-underline-offset:3px;}}';
+   css+='@media screen and (max-width:800px){'+sliding+'{background:transparent!important;border-color:transparent!important;box-shadow:none!important;}'+sliding+':is([aria-current="page"],.is-active,[data-slide-preview]){color:var(--rl-theme-selected-text)!important;}'+sliding+':is([aria-current="page"],.is-active){text-decoration:none!important;}}';
   }
   if(role==='help')css+=q+':is([aria-expanded="true"],details[open]>summary){'+selected+'}';
   if(role==='input'||role==='icon')css+=q+':is(:disabled,[aria-disabled="true"]){'+disabled+'opacity:1!important;}';
@@ -227,6 +227,7 @@ const color=(bg,ink,border)=>`background:var(${bg})!important;color:var(${ink})!
 const primary=color('--rl-theme-action','--rl-theme-on-action','--rl-theme-action');
 const secondary=color('--rl-theme-surface','--rl-theme-text','--rl-theme-control-border');
 const selected=color('--rl-theme-selected','--rl-theme-selected-text','--rl-theme-selected-border');
+const choiceSelected=color('--rl-control-choice-bg','--rl-theme-selected-text','--rl-theme-selected-border');
 const disabled=color('--rl-theme-disabled','--rl-theme-disabled-text','--rl-theme-control-border');
 const danger=color('--rl-theme-error','--rl-theme-error-text','--rl-theme-error-border');
 export function buttonRoleStyles(scope){
@@ -244,15 +245,15 @@ export function buttonRoleStyles(scope){
   css+=q+textParts+'{font-size:inherit!important;font-weight:inherit!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;}';
   css+=q+' small:not([aria-hidden="true"]){font-size:var(--rl-control-small-font)!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;}';
   if(role==='choice'||card){
-   css+=q+`:is([aria-pressed="true"],[aria-selected="true"],.is-selected,.active,.is-active,.is-on,.fu-chosen){${selected}box-shadow:inset 0 0 0 1px var(--rl-theme-selected-border)!important;font-weight:var(--rl-control-primary-weight)!important;}`;
+   css+=q+`:is([aria-pressed="true"],[aria-selected="true"],.is-selected,.active,.is-active,.is-on,.fu-chosen){${choiceSelected}box-shadow:inset 0 0 0 1px var(--rl-theme-selected-border)!important;font-weight:var(--rl-control-primary-weight)!important;}`;
   }
   // Only opt-in, measured view switches share the moving fill; ordinary
-  // choices (including anatomical selectors) and disabled controls keep their contract.
+  // choices and disabled controls keep their solid fallback contract.
   if(role==='choice'){
-   const switchSelector=scope==='document'?'.cp-mobile-switch[data-rl-view-switch]':scope==='practice'?'[data-rl-view-switch]':scope==='result'?'.rv4-mobile-tabs':null;
+   const switchSelector=scope==='document'?'.cp-mobile-switch[data-rl-view-switch]':scope==='practice'||scope==='history'?'[data-rl-view-switch]':scope==='result'?':is(.rv4-mobile-tabs,[data-rl-view-switch])':null;
    if(switchSelector){
     const sliding=q+':is('+switchSelector+'[data-slide-ready][data-slide-indicator]>button):not(:disabled,[aria-disabled="true"],.e4-disabled)';
-    css+='@media screen and (max-width:800px){'+sliding+'{background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--rl-view-ink,var(--rl-theme-text))!important;}'+sliding+':is([aria-pressed="true"],[aria-selected="true"],.active,[data-slide-preview]){color:var(--rl-view-selected-ink,var(--rl-theme-selected-text))!important;}'+sliding+':is([aria-pressed="true"],[aria-selected="true"],.active){text-decoration:underline!important;text-underline-offset:3px;}}';
+    css+='@media screen and (max-width:800px){'+sliding+'{background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--rl-view-ink,var(--rl-theme-text))!important;}'+sliding+':is([aria-pressed="true"],[aria-selected="true"],.active,[data-slide-preview]){color:var(--rl-view-selected-ink,var(--rl-theme-selected-text))!important;}'+sliding+':is([aria-pressed="true"],[aria-selected="true"],.active){text-decoration:none!important;}}';
    }
   }
   css+=q+`:is(:disabled,[aria-disabled="true"],.e4-disabled){${disabled}box-shadow:none!important;opacity:1!important;cursor:not-allowed!important;}`;
@@ -268,8 +269,8 @@ export function buttonRoleStyles(scope){
   :root[data-app-theme] #app .home-v3 .hx-start-actions>a{min-height:var(--rl-control-primary-height)!important}
   `;
  }
- // The front/back/sole selector is a pill-shaped segmented control, not an ordinary button.
- if(scope==='result')css+=`:host .rv4-view-tabs button{border-radius:999px!important;min-height:44px!important}
+ // The direction selector has generous touch targets, including its tap-only fallback.
+ if(scope==='result')css+=`:host .rv4-view-tabs button{border-radius:999px!important;min-height:50px!important}
  :host([data-result-theme]) .rv4-app :is(.rv4-mobile-tabs,.rv4-view-tabs) button.active{border-width:1px!important}
  :host([data-result-theme]) .rv4-app .rv4-actions [data-download]:not(:disabled){${primary}}`;
  // Important declarations in this dedicated layer outrank unlayered legacy

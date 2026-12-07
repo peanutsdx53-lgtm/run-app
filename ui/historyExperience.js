@@ -1,4 +1,7 @@
 import {buttonRoleStyles} from './buttonDesignSystem.js';
+import {bindViewSwitch,disposeViewSwitch} from './navigationMotion.js';
+const HISTORY_RAILS=[['.hx-scope','button[data-history-scope]'],['.hx-source-controls','button[data-record-source]'],['.segmented','button[data-record-kind]']];
+const disposeHistoryRails=root=>HISTORY_RAILS.forEach(([group])=>disposeViewSwitch(root.querySelector(group)));
 import {activityDuration,averagePaceSeconds,paceClock} from './activityDisplay.js';
 import {HISTORY_STYLES,HISTORY_LIGHT_STYLES} from "./historyInlineStyles.js?v=20261205.layout1";
 import {linkedReflectionNotes} from "./noteRunLink.js";
@@ -104,6 +107,7 @@ export function renderHistory(ui,rawRecords=[],options={}){const records=normali
 export function mountHistory(host,{records=[],connected=false,gpsReadFailed=false,onOpen=null,onAnnotate=null,onDeleteGps=null,onOpenReflection=null,reflectionData=null,reportLanguage="ja",ui=createHistoryUi()}={}){
  if(!host)return;
  const root=host.shadowRoot||host.attachShadow({mode:'open'});
+ disposeHistoryRails(root);
  root.innerHTML='<style data-history-inline-styles>'+HISTORY_STYLES+'\n/* Selected record card: maintain readable metadata over elevated teal fill. */\n.entry.selected .entry-caption{color:#e5f8fc}\n.entry.selected .entry-number small{color:#d1e8ef}\n'+"/* History shadow-root help shares Settings dimensions and appearance. */\n.hx-title-line .rl-screen-help{position:relative;flex:0 0 auto;margin-left:auto;z-index:40}\n.hx-title-line .rl-screen-help>summary{list-style:none;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid #579eab;border-radius:11px;background:#12485b;color:#cff8f5;font-size:20px;line-height:1;font-weight:850;cursor:pointer}\n.hx-title-line .rl-screen-help[open]>summary{border-color:#89e8e7;background:#176276}\n.hx-title-line .rl-screen-help>summary:focus-visible{outline:3px solid #a4f7ed;outline-offset:3px}\n.hx-title-line .rl-screen-help>p{position:absolute;top:calc(100% + 8px);right:0;width:min(320px,calc(calc(100 * var(--content-unit, 1vw)) - 38px));padding:13px 15px;margin:0;border:1px solid #5399aa;border-radius:12px;background:#0b3447;color:#e9fbff;box-shadow:0 15px 32px #001522c4;font-size:13px;line-height:1.75;z-index:41;overflow-wrap:anywhere;font-weight:450;letter-spacing:normal;text-align:left}\n"+'\n.selected-footer{scroll-margin-bottom:calc(110px + env(safe-area-inset-bottom))}.selected-footer.with-annotation{flex-wrap:wrap;gap:10px}.selected-footer.with-annotation>div{flex:1 1 180px;min-width:0}.selected-footer.with-annotation button{white-space:normal;min-height:44px;max-width:100%}@media (max-width:800px), print{@media(max-width:750px){.selected-footer.with-annotation{flex-direction:column;align-items:stretch}.selected-footer.with-annotation>div{flex:1 1 auto;width:100%}.selected-footer.with-annotation button{width:100%}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.selected-footer.with-annotation{flex-direction:column;align-items:stretch}.selected-footer.with-annotation>div{flex:1 1 auto;width:100%}.selected-footer.with-annotation button{width:100%}}}.hx-source-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 16px}.hx-source-controls button{min-height:44px;min-width:72px;padding:9px 14px;border:1px solid #427c8d;border-radius:11px;color:#d1ebf2;background:#12394b;font-weight:750}.hx-source-controls button.active{border-color:#5bd9dc;background:#155f70;color:#fff}.hx-record-source{display:inline-block;border:1px solid #428699;background:#164052;padding:2px 7px;border-radius:7px;font-size:11px;font-weight:700;line-height:1.55;vertical-align:middle}.hx-focus-source{font-size:12px;color:#b9dfe4;line-height:1.55}.hx-gps-delete{border:1px solid #c49a81;background:#392b31;color:#ffddc9;border-radius:11px;min-height:44px;padding:10px 13px;white-space:normal}.hx-gps-delete:focus-visible{outline:3px solid #ffe5bd;outline-offset:3px}.hx-focus-reflection{margin-top:12px;padding-top:10px;border-top:1px solid #356779;display:flex;flex-wrap:wrap;align-items:center;gap:8px;line-height:1.6;font-size:12px;color:#cdeef0}\n.hx-focus-reflection button{min-height:44px;padding:8px 12px;border-radius:9px;background:#155469;color:#eff;border:1px solid #65a8b4;cursor:pointer}\n.hx-focus-report{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:8px 12px;border:1px solid var(--rl-theme-control-border,#65a8b4);border-radius:10px;overflow-wrap:anywhere;color:inherit;font-weight:700;text-decoration:underline;text-align:center;box-sizing:border-box}.selected-footer:has(.hx-focus-report){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:10px;align-items:stretch}.selected-footer:has(.hx-focus-report)>div{grid-column:1/-1;width:100%}.selected-footer:has(.hx-focus-report) strong{white-space:normal;overflow-wrap:anywhere}.selected-footer:has(.hx-focus-report)>button,.selected-footer .hx-focus-report{width:100%;min-width:0;min-height:44px;white-space:normal;box-sizing:border-box}:host([data-history-theme="light"]) .selected-footer .hx-focus-report{background:var(--rl-theme-surface,#fff);color:var(--rl-theme-text,#18333e);-webkit-text-fill-color:currentColor;border-color:var(--rl-theme-control-border,#698590)}\n.hx-focus-reflection button:focus-visible{outline:3px solid #a4f7ed;outline-offset:3px}\n@media print{.hx-focus-reflection{display:none!important}}\n@media (max-width:800px), print{@media(max-width:420px){.hx-source-controls button{flex:1 1 0;min-width:0;padding:9px 6px}}}</style><div id="hx-view"></div>';
  // History is in a shadow root: page-level theme CSS cannot style its controls.
  // Preserve dark/secondary labels and only brighten the selected filter roles.
@@ -155,7 +159,12 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  :host([data-history-theme="light"]) .stage .hx-title-line .rl-screen-help[open]>summary{background:var(--rl-theme-selected)!important;border-color:var(--rl-theme-selected-border)!important}
  :host([data-history-theme="light"]) .stage .hx-title-line .rl-screen-help>p{background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;border-color:var(--rl-theme-control-border)!important;box-shadow:var(--rl-theme-shadow)!important}
  `;
- root.querySelector('style[data-history-inline-styles]').textContent+=buttonRoleStyles('history');
+ root.querySelector('style[data-history-inline-styles]').textContent+=`
+ @media screen{
+ :host([data-history-theme]) .stage .list-panel :is(.hx-scope,.hx-source-controls,.segmented){background:var(--rl-control-track);border:1px solid var(--rl-theme-control-border);border-radius:16px;padding:4px;gap:4px;}
+ :host([data-history-theme]) .stage .list-panel :is(.hx-scope,.hx-source-controls,.segmented)>button{min-height:50px!important;}
+ }
+ `+buttonRoleStyles('history');
 
  const themeRoot=host.ownerDocument.documentElement;
  host._historyThemeObserver?.disconnect();
@@ -166,7 +175,12 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  host._historyThemeObserver=themeObserver;
  const safeRecords=connected===true?normalizeRecords(records):[];
  const context={connected:connected===true,gpsReadFailed,onOpen,onAnnotate,onDeleteGps,onOpenReflection,reflectionData,reportLanguage};
- const draw=()=>root.querySelector('#hx-view').innerHTML=renderHistory(ui,safeRecords,context);
+ const railKeys=HISTORY_RAILS.map(()=>({}));
+ const draw=()=>{
+  disposeHistoryRails(root);
+  root.querySelector('#hx-view').innerHTML=renderHistory(ui,safeRecords,context);
+  HISTORY_RAILS.forEach(([group,selector],i)=>bindViewSwitch(root.querySelector(group),{selector,scopeKey:railKeys[i],styleRoot:root,useSurfaceElement:true,allow:()=>host.isConnected}));
+ };
  root.addEventListener('toggle',event=>{if(event.target?.matches?.('.hx-calendar-fold'))ui.calendarOpen=event.target.open;},true);
  root.addEventListener('click',event=>{
   const target=event.target.closest('button');if(!target)return;
@@ -187,7 +201,10 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
   else if('annotateRecord'in d){const choice=lookupRecord(filterRecords(safeRecords,ui),ui.selectedId);if(choice?.type==='run'&&typeof onAnnotate==='function')onAnnotate(choice.id,choice.sourceType);return;}
   else if('deleteGpsRecord'in d){const choice=lookupRecord(filterRecords(safeRecords,ui),ui.selectedId);if(choice?.type==='run'&&choice.sourceType==='GPS_V2'&&typeof onDeleteGps==='function')onDeleteGps(choice.id);return;}
   else return;
+  const focusKey=['historyScope','recordSource','recordKind'].find(k=>k in d);
+  const focusValue=focusKey?d[focusKey]:null;
   const y=window.scrollY;draw();window.scrollTo(0,y);
+  if(focusKey){const attr=focusKey.replace(/[A-Z]/g,c=>'-'+c.toLowerCase());[...root.querySelectorAll('button[data-'+attr+']')].find(b=>b.dataset[focusKey]===focusValue)?.focus({preventScroll:true});}
   if('selectId' in d&&ui.selectedId&&((document.querySelector('.main-frame')?.clientWidth||window.innerWidth)<=800)){
    const footer=root.querySelector('.selected-footer');
    footer?.scrollIntoView({block:'end',behavior:'instant'});

@@ -256,8 +256,8 @@
 :root[data-app-theme="light"] #app .cp-app .rl-screen-help>p{background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;border-color:var(--rl-theme-control-border)!important}
 /* A visible check indicator accompanies the active mode, without modifying labels. */
 .cp-app :is(.cp-mode-button.active,.cp-mobile-switch button.active){position:relative}
-.cp-app :is(.cp-mode-button.active,.cp-mobile-switch button.active)::after{content:"✓";font-weight:800;align-self:flex-end}
-.cp-app .cp-mobile-switch button.active::after{margin-inline-start:.35em}
+/* Selection uses one colored surface and its border, not a duplicate glyph. */
+.cp-app :is(.cp-mode-button.active,.cp-mobile-switch button.active)::after{content:none;}
 .cp-app :is(.cp-panel,.cp-preview-panel,.cp-mode-button,.cp-check,.cp-button,.cp-label){overflow-wrap:anywhere;min-width:0}
 .cp-app .cp-mode-button span,.cp-app .cp-panel h2,.cp-app .cp-preview-top h2{font-size:max(15px,.95rem)}
 .cp-app :is(.cp-mode-button small,.cp-label,.cp-check,.cp-panel p.cp-description,.cp-note,.cp-sensitive,.cp-preview-top p,.cp-source-banner,.cp-button,.cp-mobile-switch button){font-size:max(12px,.82rem)}
@@ -327,7 +327,7 @@
 
 :root #app .cp-app .cp-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;align-items:stretch}
 :root #app .cp-app .cp-mode-button{position:relative;display:grid;grid-template-rows:auto 1fr;align-content:center;justify-items:center;text-align:center;min-width:0;min-height:96px;height:auto;gap:.4rem;padding:1.45rem .5rem .65rem;overflow-wrap:break-word;word-break:normal;text-wrap:balance}
-:root #app .cp-app .cp-mode-button.active::after{position:absolute;top:.35rem;left:.45rem;right:auto;align-self:auto;line-height:1}
+
 :root[data-app-theme] #app .cp-app :is(.cp-mode-button.active,.cp-mobile-switch button.active){background:var(--rl-theme-selected)!important;color:var(--rl-theme-selected-text)!important;border-color:var(--rl-theme-selected-border)!important;-webkit-text-fill-color:var(--rl-theme-selected-text)!important;box-shadow:none}
 :root[data-app-theme] #app .cp-app .cp-mode-button.active :is(span,small){color:var(--rl-theme-selected-text)!important;-webkit-text-fill-color:var(--rl-theme-selected-text)!important}
 :root #app .cp-app .cp-mobile-switch button{min-width:0;min-height:44px;white-space:normal;text-align:center;overflow-wrap:break-word;word-break:normal}

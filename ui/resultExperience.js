@@ -315,7 +315,7 @@ export function mountResult(host,inputDraft={},options={}){
    const delta=r.value===null?'':(r.value>=100?'+':'')+format(r.value-100,1);
    return '<section class="rv4-card rv4-body" data-pane="body"><div class="rv4-card-heading"><span class="rv4-icon">'+icon('body')+'</span><div><h2>部位の文献参考値</h2></div></div>'
 
-    +'<div class="rv4-view-tabs">'+BODY_REGION_VIEWS.map(item=>'<button type="button" data-view="'+item.key+'" aria-pressed="'+(view===item.key)+'" class="'+(view===item.key?'active':'')+'">'+item.title+'</button>').join('')+'</div>'
+    +'<div class="rv4-view-tabs" role="group" aria-label="'+(english?'Body View':'人体図の表示方向')+'">'+BODY_REGION_VIEWS.map(item=>'<button type="button" data-view="'+item.key+'" aria-pressed="'+(view===item.key)+'" class="'+(view===item.key?'active':'')+'">'+item.title+'</button>').join('')+'</div>'
     +'<div class="rv4-native-region-selection"><select data-result-region-select aria-label="部位を選ぶ">'+v.paths.map(([id])=>'<option value="'+clean(id)+'" '+(id===chosen?'selected':'')+'>'+clean(data.find(x=>x.id===id)?.name||id)+'</option>').join('')+'</select></div>'
     +'<div class="rv4-body-content"><div class="rv4-body-figure"><span class="rv4-orbit"></span>'+svgMap()+'</div>'
     +'<div class="rv4-reading"><small>選択中の部位</small><h3>'+clean(r.name)+'</h3>'
