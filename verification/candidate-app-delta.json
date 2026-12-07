@@ -1,24 +1,14 @@
 {
-  "base": "603d35ac6c972f1ddf354170051c8fd1fadd0a48",
+  "base": "c4db341e6c946b71d6053c72f5e7c7bdd13e21c1",
   "sha256": {
-    "app.js": "cd38bd6481c21bda9ffd5a8da714073c1e439873749f1e37884df3682e2544a7",
-    "index.html": "4be809316b0ed4bc7128e3837d9593dd0e1a740bcbafa8b2cb7946cced4278a5",
-    "sw.js": "76a4b217d1c5d33982375e15cf5e535bec5452091c60c3cfd07075f719207b55",
-    "ui/consultationExperience.css": "11e2088efc27ec06df9cfb9ca5b8d9604f90c1cb4cf801f9f9b6f4ecd2b1d2ec",
-    "ui/explorationContentView.css": "417e31cb7e5173d95dcc612979a259aed62ee24adec84b29a6ac7203f77cd7d9",
-    "ui/explorationContentView.js": "a58e6d4c66ad8a19e71e4eebdcfb9a03c92a20986f6a3819a5da399e6735f013",
-    "ui/explorationEvidenceView.js": "d2d61e4c973367503b6a4eeb6143604f5c3ab98744a0260243aebbad2db4d194",
-    "ui/gpsReflectionScreen.js": "0c6d071dacce793000ab42ad29e7d54b09b4d1664f3683d304e0fec4d096f5e5",
-    "ui/homeExperience.css": "6c2a2a9d992f760c4c15c821e677ee05e7cdece7009ca88a1826ddc8cdbb681c",
-    "ui/homeExperience.js": "42d8253a18b02dff200f189a878886a56ffacf2039db7c1472bef8ad7d9eefa0",
-    "ui/inquiryIntegration.js": "49641943f8c8aa5258cb2f7c8607888b561a37767ce2b38f9b68d8c82e38c2f2",
-    "ui/inquiryNotes.js": "7926d675e6edf971d864ecbcbf21cfbe554d05e5c81886a6b948e2208214d795",
-    "ui/practiceExperience.js": "eb8b5299250dc01cbba146a29c5ad816af1d4ce4e73c08a2b8328d70dee1be36",
-    "ui/practiceLocale.js": "9a5e9de4958a49a0c9baa4edb0321aaaf3507235a5cc9ea9879948b7441a1580",
-    "ui/practiceMarkup.js": "63d3143ca318ce2650aaa3d3e3bd243044255f8b2135bf92092e6eb55cd42ca5",
-    "ui/recordExperience.css": "513190e690a06be901360f192d033f35424e5e2e3223f908814faf5b5e80c676",
-    "ui/recordExperience.js": "d9f48af891acdc6156aa1389c0273a14a1042ba00e12ff93d48d88e5ca706a7f",
-    "ui/runArticle.js": "bd0b1b41ea49488eecccc8a77c0eef379ed64eeba2f9c83064b7ca84fda6c663",
-    "ui/explorationCatalog.js": "ad8832919747ea3e804ff3e3cf6129919bd843e6f5c8d257d73e1b88078c0bba"
+    "index.html": "09d96cb4d4f387f2929faa82e96ccc153ab130d17fe3091db11f182d3daf14cc",
+    "sw.js": "3d9a0db66073cca4599b0db400ca7ff487ee882d76fa390bb0d6afa0bc3b3e0e",
+    "ui/explorationBodyArticles.js": "a0b9089bbd491be39f11b988564713e2440ab6523a2c9312a38be88b103fb21c",
+    "ui/explorationContentView.css": "145f6e1d0b56aa99ab10dad24732413c6f2ce6c5df23ae05f7bd9d9869c58123",
+    "ui/explorationContentView.js": "8d31572c92408bf141a69770ae9b4228ed39d59751438597ae2e46642b27f76c",
+    "ui/explorationRecordArticles.js": "cd8bc036d45db764b179ff4abb3962f09a5693d7dfee2470eae3d2a598cb0b38",
+    "ui/explorationRecoveryArticles.js": "034d22cecd04545cda7bcf1aced61e238bd01d5275bebc0db25fc3f5fc4bf3f5",
+    "ui/learningContentView.css": "776536a9e08c530672d279dac059d91083d011d950003bda3480d9f792c7ba26",
+    "ui/learningContentView.js": "e6986ccf776658de9558b9b9274507165005f9a15286d13f394493def920c2ef"
   }
 }
