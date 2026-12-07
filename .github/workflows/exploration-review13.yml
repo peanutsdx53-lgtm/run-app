@@ -1,0 +1,67 @@
+name: RunLoad comprehensive exploration quality evidence
+on:
+  push:
+    branches: [verify/exploration-quality-13-review-20261207]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        lang: [ja, en]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Export exact verified app
+        run: |
+          set -euo pipefail
+          mkdir -p candidate evidence
+          git archive HEAD | tar -xf - -C candidate
+          rm -rf candidate/.github candidate/verification
+          python - <<'PY'
+          import pathlib,hashlib,json,subprocess
+          app=pathlib.Path('candidate')
+          old='180069364bfb49712a6a238f6d5bfa9c671e447b'
+          files={p.relative_to(app).as_posix() for p in app.rglob('*') if p.is_file()}
+          expected={p for p in subprocess.check_output(['git','ls-tree','-r','--name-only',old],text=True).splitlines() if not p.startswith(('.github/','verification/'))}
+          assert files==expected and len(files)==316
+          for p in files:
+              assert (app/p).read_bytes()==subprocess.check_output(['git','show',old+':'+p]),p
+          pathlib.Path('evidence/app-sha256.json').write_text(json.dumps({p:hashlib.sha256((app/p).read_bytes()).hexdigest() for p in sorted(files)},indent=2))
+          PY
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.65.1
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+      - name: All exploration screens and controls
+        run: python verification/quality7/review13.py --candidate candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --out evidence/review
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality13-${{ matrix.engine }}-${{ matrix.lang }}-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
+  exact-source:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir candidate
+          git archive HEAD | tar -xf - -C candidate
+          rm -rf candidate/.github candidate/verification
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quality13-exact-app
+          path: candidate/
