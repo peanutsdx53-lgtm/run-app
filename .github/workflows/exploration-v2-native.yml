@@ -46,6 +46,9 @@ jobs:
           old="pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])"
           assert s.count(old)==1
           s=s.replace(old,"getattr(pw,__import__('os').environ['ENGINE']).launch()")
+          # Preserve browser errors even when initial fixture setup fails.
+          s=s.replace("lambda e:r['errors'].append(str(e))","lambda e:(r['errors'].append(str(e)),print('PAGE ERROR:',str(e),flush=True))")
+          s=s.replace("page.route('**/*',serve);page.goto('https://runload-test.invalid/');page.wait_for_function", "page.on('console',lambda m:print('CONSOLE:',m.type,m.text,flush=True) if m.type=='error' else None);page.on('requestfailed',lambda q:print('REQUEST FAILED:',q.url,q.failure,flush=True));page.route('**/*',serve);page.goto('https://runload-test.invalid/');page.wait_for_function")
           p.write_text(s)
           PY
           python verification/native_browser.py "$PWD" evidence/native.json
