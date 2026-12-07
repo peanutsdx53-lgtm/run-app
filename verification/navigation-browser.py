@@ -4,7 +4,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
 from threading import Thread
 from playwright.sync_api import sync_playwright
-import argparse,json,traceback,sys
+import argparse,json,traceback,sys,re
 p=argparse.ArgumentParser();p.add_argument('--candidate',type=Path,required=True);p.add_argument('--engine',choices=['chromium','webkit'],required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();out=a.out;out.mkdir(parents=True,exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
@@ -20,6 +20,15 @@ def wait_route(page,route,desktop=False):
  # Route hash changes before its render handler runs. Verify the newly rendered
  # active link, not merely the new hash. Settle selection before the next gesture.
  page.wait_for_timeout(300)
+def material(group,label):
+ # Real measured indicator, not a screenshot approximation or a synthetic style probe.
+ d=group.evaluate("""g=>{const transparent=c=>c==='transparent'||c==='rgba(0, 0, 0, 0)';const items=[...g.children].filter(e=>e.matches('a,button')&&!e.disabled&&e.getAttribute('aria-disabled')!=='true'&&e.getClientRects().length);const active=items.filter(e=>e.matches('[aria-current="page"],[aria-pressed="true"],[aria-selected="true"]'));const p=getComputedStyle(g,'::before'),r=g.getBoundingClientRect(),a=active[0]?.getBoundingClientRect();const m=p.transform==='none'?null:new DOMMatrixReadOnly(p.transform);const b=active[0]?getComputedStyle(active[0]):null;return {ready:g.hasAttribute('data-slide-ready')&&g.hasAttribute('data-slide-indicator'),active:active.length,items:items.length,fills:items.map(e=>getComputedStyle(e).backgroundColor),transparent:items.every(e=>transparent(getComputedStyle(e).backgroundColor)),indicator:p.backgroundColor,indicatorVisible:p.content!=='none'&&!transparent(p.backgroundColor)&&parseFloat(p.width)>0&&parseFloat(p.height)>0,alignment:a&&m?Math.abs(r.left+m.m41+parseFloat(p.width)/2-(a.left+a.width/2)):null,selectedDecoration:b?.textDecorationLine,selectedBackground:b?.backgroundColor};}""")
+ check(label+' exactly one selection',d['active']==1,d)
+ if d['ready']:
+  check(label+' sole visible sliding surface',d['transparent'] and d['indicatorVisible'] and d['alignment'] is not None and d['alignment']<=4 and 'underline' in (d['selectedDecoration'] or ''),d)
+ else:
+  check(label+' solid fallback selection',d['selectedBackground'] not in ['transparent','rgba(0, 0, 0, 0)',None],d)
+ return d['ready']
 def drag(page,start,end):
  b=start.bounding_box();t=end.bounding_box();assert b and t
  x=b['x']+b['width']/2;y=b['y']+b['height']/2;xx=t['x']+t['width']/2
@@ -43,6 +52,8 @@ try:
      if ready:
       color=nav.evaluate("e=>{const selected=e.querySelector('a[aria-current=page]'),b=getComputedStyle(e,'::before');return {activeBackground:getComputedStyle(selected).backgroundColor,activeInk:getComputedStyle(selected).color,indicatorBackground:b.backgroundColor}}")
       check(label+' selected link material has no separate opaque fill',color['activeBackground'] in ['rgba(0, 0, 0, 0)','transparent'],color)
+     check(label+' material readiness at standard width',width!=390 or ready)
+     material(nav,label+' mobile rail')
      if width==390:
       check(label+' slide allowed',nav.get_attribute('data-slide-gesture-allowed') is not None)
       drag(page,history,home);wait_route(page,'#/home');check(label+' mouse drag home',home.get_attribute('aria-current')=='page')
@@ -70,6 +81,19 @@ try:
     plan=page.locator('#practice-surface #planNav');guide=page.locator('#practice-surface #guideNav');plan.click();check(label+' direct plan view',plan.get_attribute('aria-pressed')=='true');guide.click();check(label+' guide tap',guide.get_attribute('aria-pressed')=='true')
     if width==390 and plan.evaluate('e=>e.parentElement.hasAttribute("data-slide-ready")'):
      drag(page,guide,plan);check(label+' practice switch drag',plan.get_attribute('aria-pressed')=='true')
+    page.wait_for_timeout(300)
+    if width==390:
+     check(label+' practice material ready',material(plan.locator('..'),label+' practice'))
+     page.evaluate('location.hash="#/consultation"');cp=page.locator('.cp-mobile-switch');cp.wait_for(state='visible',timeout=10000);page.wait_for_timeout(300)
+     edit=cp.locator('button[data-switch="edit"]');preview=cp.locator('button[data-switch="preview"]');preview.click();page.wait_for_timeout(300)
+     check(label+' consultation preview tap',preview.get_attribute('aria-pressed')=='true')
+     check(label+' consultation material ready',material(cp,label+' consultation'))
+     drag(page,preview,edit);page.wait_for_timeout(300);check(label+' consultation drag edit',edit.get_attribute('aria-pressed')=='true')
+     page.evaluate('location.hash="#/record"');page.locator('[data-draft="date"]').fill('2026-12-01');page.locator('[data-draft="distance"]').fill('5');page.locator('[data-draft="minutes"]').fill('30');page.locator('[data-manual-gait="RUNNING"]').click();page.locator('[data-open-record-review]').click();page.locator('[data-manual-run-save]').click();page.wait_for_url(re.compile(r'#/result\?record=run-v1-'));tabs=page.locator('.rv4-mobile-tabs');tabs.wait_for(state='visible',timeout=15000);page.wait_for_timeout(300)
+     fatigue=tabs.locator('[data-tab="fatigue"]');radar=tabs.locator('[data-tab="radar"]');fatigue.click();page.wait_for_timeout(300);check(label+' result fatigue tap',fatigue.get_attribute('aria-pressed')=='true')
+     check(label+' result material ready',material(tabs,label+' result'))
+     drag(page,fatigue,radar);page.wait_for_timeout(300);check(label+' result drag comparison',radar.get_attribute('aria-pressed')=='true')
+     page.evaluate('location.hash="#/practice"');page.wait_for_selector('#practice-surface');page.wait_for_timeout(300)
     check(label+' removed plan edit/review tabs stay removed',page.locator('#practice-surface #editTab,#practice-surface #reviewTab').count()==0)
     check(label+' no horizontal overflow',page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'))
     page.screenshot(path=str(out/(label+'.png')),full_page=False)
