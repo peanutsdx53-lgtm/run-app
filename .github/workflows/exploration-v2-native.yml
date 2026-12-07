@@ -6,6 +6,31 @@ on:
 permissions:
   contents: read
 jobs:
+  exact-source:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Export fixed publication and verification source
+        run: |
+          set -euo pipefail
+          git fetch origin main verify/publication-files
+          MAIN=7b497e8c34764969f0210507370390c7072c237b
+          VERIFY=0a9dab4891d2bbdb2028051424ee513106c62121
+          mkdir -p source-evidence
+          git archive --format=zip --output=source-evidence/main.zip "$MAIN"
+          git archive --format=zip --output=source-evidence/verify.zip "$VERIFY"
+          git ls-tree -r "$MAIN" > source-evidence/main-tree.txt
+          git ls-tree -r "$VERIFY" > source-evidence/verify-tree.txt
+          git rev-parse "$MAIN^{tree}" "$VERIFY^{tree}" > source-evidence/tree-sha.txt
+          (cd source-evidence && sha256sum main.zip verify.zip > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-source-${{ github.sha }}
+          path: source-evidence/
+          if-no-files-found: error
   candidate:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
