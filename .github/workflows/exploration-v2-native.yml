@@ -1,0 +1,58 @@
+name: Exploration V2 isolated native storage verification
+on:
+  push:
+    branches: [verify/exploration-v2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify and overlay exact candidate in isolated workspace
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          base64 -d verification/exploration-v2/batch3.zip.b64 > /tmp/exploration-candidate.zip
+          echo '57b7742472cfa6229d81a92b135754e60ac7852df6961913ea96492eacb5bc3c  /tmp/exploration-candidate.zip' | sha256sum -c -
+          unzip -o /tmp/exploration-candidate.zip
+          git rev-parse HEAD > evidence/tested-commit.txt
+          node --experimental-default-type=module verification/phase6.test.mjs > evidence/phase6.json
+          node --experimental-default-type=module verification/persistence.test.mjs > evidence/persistence.json
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.65.1
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+      - name: Execute native storage and browser matrix
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('verification/native_browser.py')
+          s=p.read_text()
+          old="pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])"
+          assert s.count(old)==1
+          s=s.replace(old,"getattr(pw,__import__('os').environ['ENGINE']).launch()")
+          p.write_text(s)
+          PY
+          python verification/native_browser.py "$PWD" evidence/native.json
+      - name: Save evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: exploration-v2-${{ matrix.engine }}-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
