@@ -15,6 +15,7 @@
    -webkit-backdrop-filter:blur(18px) saturate(1.15);backdrop-filter:blur(18px) saturate(1.15);
   }
  }
+ :root #app .app-shell>.mobile-nav[data-slide-navigation]>.mobile-link, :root #app .app-shell>.mobile-nav[data-slide-navigation]>.mobile-link *{-webkit-user-drag:none;}
  :root #app .app-shell>.mobile-nav[data-slide-gesture-allowed]{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;}
  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]::before{
   content:"";position:absolute;pointer-events:none;z-index:-1;top:0;left:0;
