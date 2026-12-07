@@ -215,7 +215,7 @@ export function mountResult(host,inputDraft={},options={}){
   '[data-rof-correct-reason]','[data-run-question-source]',
   '[data-run-question-text]'
  ]);
- let rendered=false;
+ let rendered=false,drawRevision=0;
  let exportDate=false,exportRof=false;
  const origin=sourceProvenance({gps:fromGps,saved:fromSaved});
  let chosen='BA-DISP-019',view='front',tab=options.showFatigue?'fatigue':options.showCompare?'radar':'body',showBodyNumbers=false;
@@ -452,6 +452,7 @@ export function mountResult(host,inputDraft={},options={}){
   label.style.setProperty('font-size',size+'px','important');
  };
  function draw(){
+  drawRevision++;
   const app=root.querySelector('.rv4-app');
   const openState=new Map(),draftState=new Map();
   let focusedDisclosure=null;
@@ -507,8 +508,13 @@ export function mountResult(host,inputDraft={},options={}){
   const redrawBody=(selector)=>{
    const y=window.scrollY,x=window.scrollX;
    draw();
+   const revision=drawRevision;
    root.querySelector(selector)?.focus({preventScroll:true});
-   window.scrollTo({top:y,left:x,behavior:'instant'});
+   const restore=()=>window.scrollTo({top:y,left:x,behavior:'instant'});
+   restore();
+   // English copy is applied by the document's mutation observer. Restore once
+   // before the next paint, after that localized layout has settled.
+   requestAnimationFrame(()=>{if(host.isConnected&&drawRevision===revision)restore()});
   };
   root.querySelector('[data-label-toggle]')?.addEventListener('click',()=>{showBodyNumbers=!showBodyNumbers;redrawBody('[data-label-toggle]')});
   root.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;const v=selectedView();if(!v.paths.some(x=>x[0]===chosen))chosen=v.paths[0][0];redrawBody('[data-view="'+view+'"]')}));
@@ -661,6 +667,7 @@ export function mountResult(host,inputDraft={},options={}){
  :host([data-result-theme="light"]) .rv4-app .rv4-header>.rv4-header-help>summary{background:var(--rl-theme-surface)!important;color:var(--rl-theme-action)!important;-webkit-text-fill-color:currentColor!important;border-color:var(--rl-theme-control-border)!important}
  :host([data-result-theme="light"]) .rv4-app .rv4-header>.rv4-header-help[open]>summary{background:var(--rl-theme-selected)!important;border-color:var(--rl-theme-selected-border)!important}
  :host([data-result-theme="light"]) .rv4-app .rv4-header>.rv4-header-help>p{background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;border-color:var(--rl-theme-control-border)!important;box-shadow:var(--rl-theme-shadow)!important}
+ :host{overflow-anchor:none}
  .rv4-body .rv4-region-outline{fill:none;stroke:#153b4b;stroke-width:1.15;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
  .rv4-body .rv4-region-outline.is-selected-outline{stroke:#f5ffff;stroke-width:2.6;filter:drop-shadow(0 0 1px #081e2b)}
  .rv4-body .rv4-native-region-selection{display:block;margin:12px 0 2px;padding:0;border:0;min-width:0}
