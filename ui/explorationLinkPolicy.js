@@ -1,13 +1,11 @@
 /* Strictly typed saved-record inquiry, without changing legacy notes. */
-import {parseLegacyOrTypedLink,encodeTypedRecordQuery} from './recordRef.js';
+import {parseLegacyOrTypedLink} from './recordRef.js';
+import {explorationV2Href} from './explorationV2Screen.js';
 
 const fail=(code,reason)=>({ok:false,code,reason});
 const ok=value=>({ok:true,value});
 
-export function explorationHref(ref,category,topic){
- if(typeof category!=='string'||!/^(0[1-7])$/.test(category)||typeof topic!=='string'||!topic.trim()||topic.length>90)throw new TypeError('Invalid exploration topic');
- return '#/exploration-tree?'+(ref?encodeTypedRecordQuery(ref)+'&':'')+'category='+encodeURIComponent(category)+'&topic='+encodeURIComponent(topic);
-}
+export function explorationHref(ref,topicId=null){return explorationV2Href(ref,topicId);}
 export function resolveExplorationContext(hash,{manual,gpsV2}={}){
  const parsed=parseLegacyOrTypedLink(hash,'exploration');
  if(!parsed.ok)return parsed;

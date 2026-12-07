@@ -60,7 +60,7 @@ const RESULT_ACTIONS_V2_STYLES="\n/* Result layout redesign: facts first, one se
 /** Only a validated, explicitly selected saved manual run may start a linked note. */
 export function resultReflectionEntry({saved=false,recordId=null,record=null}={}){
  if(!saved||!isRunId(recordId)||record?.id!==recordId||record?.source!=='manual'||record?.schema!==2||record?.type!=='run')return null;
- return explorationHref({sourceType:'MANUAL',recordId},'01','気付きと次の確認');
+ return explorationHref({sourceType:'MANUAL',recordId});
 }
 const RESULT_REFLECTION_ENTRY_STYLES=String.raw`
 .rv4-reflection-next{margin:12px 0 8px;padding:14px 16px;border:1px solid #4a8c9b;border-radius:15px;background:#0c2d3d;color:#eefbfc;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
