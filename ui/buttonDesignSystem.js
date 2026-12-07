@@ -19,7 +19,7 @@ export const BUTTON_ROLES = Object.freeze({
    '.cp-app .cp-button.primary','.ax-page [data-ax-save]',
    '.xc-root .atlas-search button','.lc-root .atlas-search button',
    '.xc-root .xc-reflect-unified button[data-xc-action="note"]','.lc-root button.atlas-primary',
-   '.fu-button.fu-primary'
+   '.fu-button.fu-primary','.dm-btn.dm-primary','.cj-screen [data-cj-save-insight]'
   ],
   secondary: [
    '.home-v3 .hx-start-secondary','.home-v3 .hx-reflection-latest .hx-condition-explore',
@@ -30,6 +30,9 @@ export const BUTTON_ROLES = Object.freeze({
    '.gps-v2 .gps-v2-secondary:not([data-gps-action="discard"])','.gps-v2 .gps-rof-link',
    '.ra-unified .ra-actions a','.fu-button.fu-secondary',
    '.ax-page [data-ax-retry]','.gd-reading-actions button','.gd-flag-actions button',
+   '.rr-page .rr-jump-scope','.gps-v2 .activity-knowledge-link','.dm-btn:not(.dm-primary):not(.dm-danger)',
+   '.xc-root .xc-keep-question','.xc-root [data-xc-action="compare"]','.xc-root [data-xc-action="past-note"]',
+   '.xc-root [data-xc-action="day"]','.xc-root [data-xc-action="goal-note"]','.xc-root .xc-hill-next',
    '.gps-history-tools-content .gps-history-backup-actions button:not([data-delete])',
    '.gps-history-tools-content .gps-history-backup-actions label'
   ],
@@ -42,7 +45,10 @@ export const BUTTON_ROLES = Object.freeze({
    '.gd-tabs button','.cp-app .cp-mobile-switch button',
    '.lc-root.atlas-detail .lc-options button','.lc-root.atlas-detail .lc-answers button',
    '.xc-root .relation-interest-grid button','.xc-root .relation-legend button',
-   '.xc-root .relation-review button'
+   '.xc-root .relation-review button','.cj-screen .cj-range button',
+   '.xc-root [data-xc-view]','.xc-root [data-xc-extra]','.xc-root [data-angle-choice]',
+   '.xc-root [data-ra-pattern]','.xc-root [data-ba-select]','.xc-root [data-rr-chapter]',
+   '.xc-root [data-xc-hill-chapter][aria-pressed]'
   ],
   cardChoice: ['.xc-root.atlas-index .atlas-field-card','.lc-root.atlas-index .atlas-field-card',
    '.cp-app .cp-mode-button','.record-v3 .rv-surface-tile','.record-v3 .rv-slope-tile',
@@ -50,7 +56,8 @@ export const BUTTON_ROLES = Object.freeze({
   compact: ['.home-v3 .dashboard-edit-trigger','.home-v3 .widget-edit-actions button',
    '.xc-root .xc-writing-unified button[data-xc-writing-add]','.inquiry-note-actions :is([data-gps-open],[data-gps-edit],[data-note-select],[data-note-edit])'],
   danger: ['.record-v3 [data-course-delete]','.record-v3 [data-course-confirm-delete]',
-   '.ax-page [data-ax-retract]','.gps-v2 [data-gps-action="discard"]',
+   '.ax-page [data-ax-retract]','.gps-v2 [data-gps-action="discard"]','.dm-btn.dm-danger',
+   '.cj-screen [data-cj-delete-insight]','.cj-screen [data-interpret-delete]',
    '.inquiry-note-actions :is([data-gps-delete],[data-note-delete])']
  },
  history: {
@@ -60,14 +67,14 @@ export const BUTTON_ROLES = Object.freeze({
   compact:['.link-button'], danger:['.hx-gps-delete']
  },
  result: {
-  primary:[],
-  secondary:['.rv4-reflection-next>a','.rv4-posthoc-entry','[data-gps-dynamic-gate]','.rv4-actions button'],
+  primary:['.rv4-actions [data-download]'],
+  secondary:['.rv4-reflection-next>a','.rv4-posthoc-entry','[data-gps-dynamic-gate]','.rv4-actions button:not([data-download])'],
   choice:['.rv4-mobile-tabs button','.rv4-view-tabs button','.rv4-gait-selector button','[data-result-gait]'],
   compact:['.rv4-body .rv4-figure-actions button','[data-rof-correct-save]','[data-run-question-save]']
  },
  practice: {
   primary:['#save','#example'],
-  secondary:['#openPlanTips','#historyClose','#reload','#discard','#guideEnd'],
+  secondary:['#openPlanTips','#historyClose','#reload','#discard','#guideEnd','#prev','#next'],
   choice:['#planNav','#guideNav','#historyManual','#historyGps','#tipTime','#tipFreq','#tipEffort','[data-exp]','[data-pattern]','[data-cat]'],
   compact:[],danger:['#delete']
  }
@@ -106,7 +113,9 @@ export function buttonRoleStyles(scope){
   `;
  }
  // The front/back/sole selector is a pill-shaped segmented control, not an ordinary button.
- if(scope==='result')css+=`:host .rv4-view-tabs button{border-radius:999px!important;min-height:44px!important}`;
+ if(scope==='result')css+=`:host .rv4-view-tabs button{border-radius:999px!important;min-height:44px!important}
+ :host([data-result-theme]) .rv4-app :is(.rv4-mobile-tabs,.rv4-view-tabs) button.active{border-width:1px!important}
+ :host([data-result-theme]) .rv4-app .rv4-actions [data-download]:not(:disabled){${primary}}`;
  return css;
 }
 export function installButtonDesign(){

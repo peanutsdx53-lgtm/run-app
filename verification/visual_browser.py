@@ -204,6 +204,14 @@ try:
       assert row['contrast']>=4.5,row
   print('PASS button computed role styles',len(report['button_styles']),flush=True)
   all_controls=[c for route in report.get('button_inventory',[]) for c in route['controls']]
+  mapped_mismatches=[]
+  for route in report.get('button_inventory',[]):
+   for c in route['controls']:
+    if c['role']=='unclassified':continue
+    if c['background']!=c['expectedBackground'] or c['ink']!=c['expectedInk'] or c['color']!=c['expectedInk'] or c['border']!='1px' or c['radius'] not in ('12px','999px') or c['weight'] not in ('700','800') or c['font']!=('14px' if c['role'] in ('choice','compact') else '16px') or (c['role']!='cardChoice' and c['height']<43.5):mapped_mismatches.append({'route':route['route'],**c})
+  report['button_inventory_mismatches']=mapped_mismatches
+  if mapped_mismatches:print('BUTTON INVENTORY MISMATCHES',json.dumps(mapped_mismatches[:20],ensure_ascii=False),flush=True)
+  assert not mapped_mismatches,{'count':len(mapped_mismatches),'first':mapped_mismatches[:4]}
   print('BUTTON INVENTORY',json.dumps({'routes':len(report.get('button_inventory',[])),'controls':len(all_controls),'mapped':sum(c['role']!='unclassified' for c in all_controls),'unclassified':sum(c['role']=='unclassified' for c in all_controls)}),flush=True)
   ctx.close();browser.close()
 except Exception as e:report['fatal']={'error':str(e),'traceback':traceback.format_exc()};print('FATAL',str(e),flush=True)
