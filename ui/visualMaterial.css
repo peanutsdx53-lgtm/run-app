@@ -68,7 +68,7 @@
  }
  /* The moving selection is the sole fill; legacy page-specific active
     background must not remain beneath it during a drag. */
- :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav[data-slide-ready][data-slide-indicator]>.mobile-link:is(.is-active,:hover) {
+ :root[data-app-theme] #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav[data-slide-navigation][data-slide-ready][data-slide-indicator]>a.mobile-link:is([aria-current="page"],.is-active,:hover) {
   background:transparent!important;box-shadow:none!important;border-color:transparent!important;
  }
  /* The selected route is not indicated by color alone. */
