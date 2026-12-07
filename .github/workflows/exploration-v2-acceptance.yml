@@ -1,0 +1,57 @@
+name: Exploration V2 acceptance
+on:
+  push:
+    branches: [verify/publication-files]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  content:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: New articles, identity, routes, and persistence contracts
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          node --experimental-default-type=module verification/phase6.test.mjs > evidence/phase6.json
+          node --experimental-default-type=module verification/persistence.test.mjs > evidence/persistence.json
+          node --experimental-default-type=module verification/integration.test.mjs > evidence/integration.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exploration-content-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Export exact tracked application
+        run: python verification/export_candidate.py candidate "$GITHUB_OUTPUT"
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.65.1
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+      - name: Real native storage and article matrix
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: python verification/native_browser.py candidate evidence/new-native.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exploration-native-${{ matrix.engine }}-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error

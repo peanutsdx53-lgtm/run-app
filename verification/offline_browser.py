@@ -177,7 +177,7 @@ def verify(base,browser,report,server,thread):
    img=page.locator('[data-context-help="surface-measures"] .lc-article img').first
    expect(img).to_be_visible();img.scroll_into_view_if_needed()
    img.evaluate("e=>e.decode()");assert urlsplit(img.evaluate('e=>e.src')).netloc==urlsplit(base).netloc
-   go('#/exploration-tree');expect(page.locator('.xc-groups [data-xc-topic]')).to_have_count(20);snap('inquiry')
+   go('#/exploration-tree');expect(page.locator('[data-xv2-list] [data-xv2-topic]')).to_have_count(22);snap('inquiry')
   check('B07_B08_B15_offline_articles_and_photo',articles)
   def language():
    go('#/settings');page.locator('[data-settings-language="en"]').locator('xpath=ancestor::details').evaluate('e=>e.open=true');page.locator('[data-settings-language="en"]').click();page.wait_for_function('document.documentElement.lang === "en"');go('#/learning?lesson=activity-types');visible('.lc-article');assert_eq(page.locator('.lc-root').get_attribute('lang'),'en');assert_origin_closed(base)

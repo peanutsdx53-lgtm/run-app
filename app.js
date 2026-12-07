@@ -3,7 +3,8 @@ import {mountUnifiedReflection} from './ui/runArticle.js';
 import {createPracticeIntegration} from './ui/practiceExperience.js';
 import {activityLesson,referenceKnowledge,createKnowledgeReturn} from './ui/knowledgeNavigation.js';
 import {eraseCurrentRecords} from "./ui/sessionReceiptCleanup.js";
-import {createInquiryIntegration,inquiryTopicId,inquiryHref} from './ui/inquiryIntegration.js';
+import {createInquiryIntegration,inquiryHref} from './ui/inquiryIntegration.js';
+import {isCurrentArticle} from './ui/explorationV2Model.js';
 import * as restDayStore from './ui/restDayStore.js';
 import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261202.2.13';
 import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261203.11';
@@ -608,13 +609,7 @@ function recordExtras(){
         {sourceNoteId,text,fromRunId,toRunId:record.id}));
       state.toast=saved.ok?'元の問いと今回の振り返りを関連づけて保存しました。':'振り返りを保存できません：'+saved.reason;
       if(saved.ok){
-       const selectedCategory=CATEGORIES.find(c=>c.id===saved.note.category);
-       const matchingTopic=selectedCategory?.topics.find(topic=>
-         inquiryTopicId(saved.note.category,topic)===saved.note.topicId);
-       // Never relabel a follow-up from a different topic as "distance and pace".
-       const topic=matchingTopic||selectedCategory?.topics[0]||'距離・時間・ペース';
-       location.hash='#/exploration-tree?record='+encodeURIComponent(record.id)+
-        '&category='+encodeURIComponent(saved.note.category)+'&topic='+encodeURIComponent(topic);
+       location.hash=inquiryHref({sourceType:'MANUAL',recordId:record.id},isCurrentArticle(saved.note.topicId)?saved.note.topicId:null);
       }
       render();
      },
@@ -711,7 +706,7 @@ function recordExtras(){
    historyExperience.mountHistory(app.querySelector("#activity-history"),{
     reflectionData:{readable:historyNoteState.canSave,notes:historyNoteState.notes,manualRuns:saved},reportLanguage:settingsUi.display.language,
     onOpenReflection:(id,sourceType)=>{if(sourceType==='MANUAL'&&manualRunStore.findManualRun(onboardStorage,id).record?.id===id){
-      location.hash=explorationLinkPolicy.explorationHref({sourceType:'MANUAL',recordId:id},'01','気付きと次の確認')+'&memories=1';
+      location.hash=inquiryHref({sourceType:'MANUAL',recordId:id})+'&memories=1';
     }},
     records:[...manualRunStore.toHistoryRows(saved),...(restDays.ok?restDays.records:[]),...gpsSummariesToHistoryRows(gpsV2Cache)],
     connected:saved.ok&&restDays.ok,gpsReadFailed:!gpsV2Cache.ok,ui:historyUi,

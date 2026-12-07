@@ -14,7 +14,7 @@ export const activityLesson='#/learning?lesson=activity-types&context=1';
 export function referenceKnowledge(ref,bodyId,kind){
  const k=regionKnowledge(bodyId);if(!k)return null;
  if(kind==='measure')return {href:'#/learning?lesson='+k.lesson+'&context=1',region:null};
- if(kind==='reference'||kind==='body')return {href:inquiryHref(ref,kind==='reference'?'reference-reading':'body-movement'),region:k.region};
+ if(kind==='reference'||kind==='body'){const n=Number(k.region.slice(1)),id=kind==='reference'?'reference-reading':n<=4?'body-movement':n<=7?'body-knee-lower-leg':'body-ankle-foot';return {href:inquiryHref(ref,id),region:k.region};}
  return null;
 }
 const page=h=>String(h||'').split('?')[0];

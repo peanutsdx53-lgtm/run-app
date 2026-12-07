@@ -63,7 +63,7 @@ try:
   for mins in ['32.5','30']:
    go('record');page.locator('[data-draft="date"]').fill('2026-12-01');page.locator('[data-draft="distance"]').fill('5');page.locator('[data-draft="minutes"]').fill(mins);page.locator('[data-manual-gait="RUNNING"]').click();page.locator('[data-open-record-review]').click();page.locator('[data-manual-run-save]').click();page.wait_for_url(re.compile(r'#/result\?record=run-v1-'));expect(page.locator('.rv4-distance strong')).to_be_visible();ids.append(page.url.split('record=')[1])
   go('result?record='+ids[-1]);annotation=page.locator('a[href^="#/annotation?"]').first.get_attribute('href');report['fixture']={'records':len(ids),'annotation':bool(annotation)}
-  go('exploration-tree');topics=page.locator('.xc-groups [data-xc-topic]').evaluate_all('es=>[...new Set(es.map(e=>e.dataset.xcTopic))]');assert len(topics)==20,topics
+  go('exploration-tree');topics=page.locator('[data-xv2-list] [data-xv2-topic]').evaluate_all('es=>[...new Set(es.map(e=>e.dataset.xv2Topic))]');assert len(topics)==22,topics
   go('learning');lessons=page.evaluate("async()=>[...(await import('./ui/learningContentView.js')).CONTEXT_LESSON_IDS]");assert len(lessons)==len(set(lessons))==21,lessons
   report['topics']=topics;report['lessons']=lessons
 
@@ -92,11 +92,11 @@ try:
   # Record-selected history and exploration filter area; article cards stay excluded.
   go('history');page.locator('[data-history-scope="all"]').click();page.locator('[data-select-id="'+ids[-1]+'"]').click()
   for c in conditions:scan('history-selected',c)
-  go('exploration-tree');page.locator('[data-xc-action="record"]').first.click()
+  go('exploration-tree');page.locator('[data-xv2-select-run]').first.click()
   for c in conditions:scan('exploration-record-dialog',c)
-  page.locator('.inquiry-dialog [data-run-index]').first.click()
+  page.locator('[data-xv2-run-index]').first.click()
   for c in conditions:scan('exploration-selected',c)
-  page.locator('[data-xc-action="memories"]').first.click()
+  page.locator('[data-xv2-runfile-list]').first.click()
   for c in conditions:scan('exploration-notes-dialog',c)
   ctx.close();browser.close()
 except Exception as e:report['fatal']={'error':str(e),'traceback':traceback.format_exc()};print('FATAL',str(e),flush=True)

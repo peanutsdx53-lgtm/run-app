@@ -32,7 +32,7 @@ try:
   for mins in ['32.5','30']:
    go('record');page.locator('[data-draft="date"]').fill('2026-12-01');page.locator('[data-draft="distance"]').fill('5');page.locator('[data-draft="minutes"]').fill(mins);page.locator('[data-manual-gait="RUNNING"]').click();page.locator('[data-open-record-review]').click();page.locator('[data-manual-run-save]').click();page.wait_for_url(re.compile(r'#/result\?record=run-v1-'));expect(page.locator('.rv4-distance strong')).to_be_visible();ids.append(page.url.split('record=')[1])
   go('result?record='+ids[-1]);annotation=page.locator('a[href^="#/annotation?"]').first.get_attribute('href');report['fixture']={'records':len(ids),'annotation':bool(annotation)}
-  go('exploration-tree');topics=page.locator('.xc-groups [data-xc-topic]').evaluate_all('es=>[...new Set(es.map(e=>e.dataset.xcTopic))]');assert len(topics)==20,topics
+  go('exploration-tree');topics=page.locator('[data-xv2-list] [data-xv2-topic]').evaluate_all('es=>[...new Set(es.map(e=>e.dataset.xv2Topic))]');assert len(topics)==22,topics
   go('learning');lessons=page.evaluate("async()=>[...(await import('./ui/learningContentView.js')).CONTEXT_LESSON_IDS]");assert len(lessons)==len(set(lessons))==21,lessons
   report['topics']=topics;report['lessons']=lessons
 
@@ -142,7 +142,7 @@ try:
     page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"');go(target)
     if tab:page.locator('[data-tab="'+tab+'"]').click();expect(page.locator('[data-tab="'+tab+'"]')).to_have_attribute('aria-pressed','true');page.wait_for_timeout(100)
     if topic:
-     page.locator('.xc-groups [data-xc-topic="'+topic+'"]').first.click();expect(page.locator('[data-xc-article="'+topic+'"]')).to_be_visible()
+     go('exploration-tree?article='+topic);expect(page.locator('[data-v2-article="'+topic+'"]')).to_be_visible()
     if lesson:
      help_view=page.locator(f'#learning-root [data-context-help="{lesson}"]')
      expect(help_view.locator('.lc-article')).to_be_visible(timeout=10000)
@@ -302,51 +302,29 @@ try:
   if mapped_mismatches:print('BUTTON INVENTORY MISMATCHES',json.dumps(mapped_mismatches[:20],ensure_ascii=False),flush=True)
   assert not mapped_mismatches,{'count':len(mapped_mismatches),'first':mapped_mismatches[:4]}
   print('BUTTON INVENTORY',json.dumps({'routes':len(report.get('button_inventory',[])),'controls':len(all_controls),'mapped':sum(c['role']!='unclassified' for c in all_controls),'unclassified':sum(c['role']=='unclassified' for c in all_controls)}),flush=True)
-  # Actual modal and advanced-choice routes (record contents stay untouched).
-  go('exploration-tree');page.locator('[data-xc-action="record"]').first.click();expect(page.locator('.inquiry-dialog[open]')).to_be_visible();audit_states('exploration-record-dialog','dialog');page.locator('.inquiry-dialog [data-close]').click()
-  page.locator('[data-xc-action="memories"]').first.click();expect(page.locator('.inquiry-dialog[open]')).to_be_visible();audit_states('exploration-notes-dialog','dialog');page.locator('.inquiry-dialog [data-close]').click()
-  # Explore index: actual no-record and selected-record discovery workflow.
-  go('exploration-tree')
-  expect(page.locator('.xc-record-tools .atlas-context')).to_be_visible()
-  expect(page.locator('.xc-record-tools .xc-notes-entry')).to_be_visible()
-  expect(page.locator('.xc-root.atlas-index .relation-legend')).to_have_count(0)
-  expect(page.locator('.xc-groups [data-xc-topic]')).to_have_count(20)
-  page.locator('[data-xc-field="A"]').click();expect(page.locator('[data-xc-field="A"]')).to_have_attribute('aria-pressed','true')
-  expect(page.locator('.xc-groups [data-xc-topic]')).to_have_count(4)
-  page.locator('[data-xc-field=""]').click();expect(page.locator('.xc-groups [data-xc-topic]')).to_have_count(20)
-  page.locator('[data-xc-action="record"]').first.click()
-  expect(page.locator('.inquiry-dialog [data-run-index]').first).to_be_visible()
-  page.locator('.inquiry-dialog [data-run-index]').first.click()
-  expect(page.locator('.xc-root.atlas-index .xc-record-result')).to_be_visible()
-  expect(page.locator('.xc-start .relation-interests')).to_be_visible()
-  expect(page.locator('.xc-start [data-xc-relation-filter]')).to_be_visible()
-  expect(page.locator('.xc-start .relation-legend')).to_have_count(0)
-  page.locator('[data-xc-relation-filter]').click()
-  expect(page.locator('[data-xc-relation-filter]')).to_have_attribute('aria-pressed','true')
-  expect(page.locator('[data-xc-field=""]')).to_have_attribute('aria-pressed','false')
-  assert 0 < page.locator('.xc-groups [data-xc-topic]').count() <= 20
-  page.locator('[data-xc-field=""]').click()
-  expect(page.locator('[data-xc-relation-filter]')).to_have_attribute('aria-pressed','false')
-  expect(page.locator('[data-xc-field=""]')).to_have_attribute('aria-pressed','true')
-  expect(page.locator('.xc-groups [data-xc-topic]')).to_have_count(20)
-  query=page.locator('[data-xc-search]')
-  query.fill('zzzz-no-match-123')
-  expect(page.locator('.xc-groups [data-xc-topic]')).to_have_count(0)
-  page.locator('[data-xc-field="A"]').click();page.locator('[data-xc-field=""]').click()
-  expect(query).to_have_value('zzzz-no-match-123')
-  query.fill('');expect(page.locator('.xc-groups [data-xc-topic]')).to_have_count(20)
-  page.locator('.relation-interests>summary').click()
-  expect(page.locator('[data-xc-interest]').first).to_be_visible()
-  page.locator('[data-xc-interest]').first.click()
-  expect(page.locator('[data-xc-interest]').first).to_have_attribute('aria-pressed','true')
-  audit_states('exploration-selected-filter','expanded')
-  page.locator('.relation-interests>summary').click()
-  for w in [320,390,430]:
-   page.set_viewport_size({'width':w,'height':844})
-   page.evaluate('document.documentElement.style.fontSize="100%"')
-   assert page.locator('.xc-record-tools .atlas-context-actions').evaluate("""e=>{const a=e.children[0].getBoundingClientRect(),b=e.children[1].getBoundingClientRect();return Math.abs(a.height-b.height)<=1&&Math.abs(a.width-b.width)<=1&&a.height>=44&&Math.abs(a.top-b.top)<=1}"""),w
-   scan('exploration-selected',(w,844,100))
-  print('PASS explore index: shared search/filter area, all fields reset, keyword retention, selected context and interest controls',flush=True)
+  # New 22-article discovery, selection and small-window Run File acceptance.
+  go('exploration-tree');expect(page.locator('[data-xv2-list] [data-xv2-topic]')).to_have_count(22)
+  if page.locator('[data-xv2-clear-run]').count():page.locator('[data-xv2-clear-run]').click()
+  expect(page.locator('[data-xv2-runfile-list]')).to_have_count(0)
+  page.locator('[data-xv2-group]').select_option('A');expect(page.locator('[data-xv2-topic]')).to_have_count(5)
+  page.locator('[data-xv2-group]').select_option('');expect(page.locator('[data-xv2-topic]')).to_have_count(22)
+  page.locator('[data-xv2-select-run]').click();expect(page.locator('dialog[open]')).to_be_visible();audit_states('exploration-record-dialog','dialog')
+  page.locator('[data-xv2-run-index]').first.click();expect(page.locator('[data-xv2-runfile-list]')).to_be_visible()
+  page.locator('[data-xv2-related-only]').click();expect(page.locator('[data-xv2-related-only]')).to_have_attribute('aria-pressed','true')
+  assert 0 < page.locator('[data-xv2-topic]').count() <= 22
+  page.locator('[data-xv2-related-only]').click();expect(page.locator('[data-xv2-topic]')).to_have_count(22)
+  query=page.locator('[data-xv2-search]');query.fill('zzzz-no-match-123');expect(page.locator('[data-xv2-topic]')).to_have_count(0)
+  page.locator('[data-xv2-group]').select_option('A');page.locator('[data-xv2-group]').select_option('');expect(query).to_have_value('zzzz-no-match-123');query.fill('');expect(page.locator('[data-xv2-topic]')).to_have_count(22)
+  page.locator('[data-xv2-interest-choose]').click();page.locator('[data-xv2-interest]').first.click();expect(page.locator('[data-xv2-interest]').first).to_have_attribute('aria-pressed','true');audit_states('exploration-interests','dialog');page.locator('[data-xv2-dialog-close]').click()
+  page.locator('[data-xv2-interest-only]').click();expect(page.locator('[data-xv2-topic]')).to_have_count(1);page.locator('[data-xv2-interest-only]').click()
+  for w in [320,390,430]:scan('exploration-selected',(w,844,100))
+  page.locator('[data-xv2-topic="running-effort"]').click();expect(page.locator('[data-v2-article="running-effort"]')).to_be_visible();expect(page.locator('[data-v2-references]')).not_to_have_attribute('open','');page.locator('[data-v2-supplement]').click();expect(page.locator('[data-v2-supplement-page]')).to_be_visible();page.locator('[data-xv2-back]').click();expect(page.locator('[data-v2-article]')).to_be_visible()
+  page.locator('[data-v2-open-runfile]').click();expect(page.locator('[data-rfv2-stage]')).to_have_count(3);page.locator('[data-rfv2-stage="0"]').click();expect(page.locator('dialog[open] [data-rfv2-choice]').first).to_be_visible();audit_states('runfile-small-window','dialog');page.locator('[data-rfv2-choice]').nth(1).click();expect(page.locator('dialog[open]')).to_have_count(0);scan('runfile-editor',(320,844,200));page.locator('[data-rfv2-review]').click();expect(page.locator('[data-rfv2-save]')).to_be_visible();page.locator('[data-rfv2-save]').click();expect(page.locator('[data-xv2-runfile-topic]')).to_be_visible();expect(page.locator('[data-xv2-saved] details')).to_be_visible();page.locator('[data-xv2-saved] summary').click();expect(page.locator('[data-xv2-saved] [data-user-authored]').first).to_be_visible();audit_states('runfile-saved','expanded')
+  page.locator('[data-xv2-back]').click();expect(page.locator('[data-v2-article="running-effort"]')).to_be_visible();expect(page.locator('[data-v2-open-runfile]')).to_be_focused();page.locator('[data-xv2-back]').click();expect(page.locator('[data-xv2-topic="distance-time-pace"]')).to_be_visible()
+  page.locator('[data-xv2-topic="distance-time-pace"]').click();page.locator('button[data-demo="1"]').click();expect(page.locator('button[data-demo="1"]')).to_have_attribute('aria-pressed','true');page.locator('[data-v2-references] summary').click();expect(page.locator('[data-v2-references]')).to_have_attribute('open','');page.locator('[data-v2-supplement]').click();page.locator('[data-xv2-back]').click();expect(page.locator('button[data-demo="1"]')).to_have_attribute('aria-pressed','true');expect(page.locator('[data-v2-references]')).to_have_attribute('open','');expect(page.locator('[data-v2-supplement]')).to_be_focused()
+  saved=page.evaluate("async()=>{const m=await import('./ui/inquiryNotes.js');return m.makeUi(localStorage).notes.find(x=>x.topicId==='running-effort')}");assert saved and saved['recordId'] in ids and saved['text']
+  go('result?record='+saved['recordId']+'&report=1');expect(page.locator('[data-run-file-memos]')).to_contain_text(saved['text'])
+  print('PASS explore 22 articles, discovery, supplemental return, preserved figure state, focus, optional run selection, small-window selection, native UI save and result Run File readback',flush=True)
   go('history');page.locator('[data-history-advanced]').click();audit_states('history-advanced','expanded')
   go('record-reflection');page.locator('[data-picker-toggle]').click();audit_states('body-picker','expanded')
   go('record-course');page.locator('[data-rv-grade="SUMMARY"]').click();audit_states('course-proportions','selected')

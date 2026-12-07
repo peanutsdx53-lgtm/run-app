@@ -2,11 +2,11 @@
 import {GPS_V2_DB,GPS_V2_DB_VERSION,GPS_V2_SUMMARIES,GPS_V2_DETAILS,
  GPS_V2_REFLECTION_CONTENT,GPS_V2_REFLECTION_EVENTS,
  readGpsV2Summaries,validGpsV2Summary,validGpsV2Pair} from './gpsReplayIndexedDbStore.js';
-import {EXPLORE_LEGACY,currentTopicId} from './inquiryTopics.js';
+import {currentArticleIds} from './explorationV2Model.js';
 import {normalizeRecordRef} from './recordRef.js';
 import {commitGpsV2ReflectionChange} from './gpsReplayIndexedDbStore.js';
 import {inspectGpsPrivateBackupSnapshot} from './gpsReflectionBackupScope.js';
-const inquiryTopics=new Set(Object.values(EXPLORE_LEGACY).map(x=>currentTopicId(x.id)));
+const inquiryTopics=new Set(currentArticleIds);
 // Explicit origin namespace within the already supported private note ID format.
 // No user text is encoded. The topic remains metadata; previous text is never retained.
 export function gpsInquiryTopic(noteId){

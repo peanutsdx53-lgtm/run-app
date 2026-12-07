@@ -22,6 +22,7 @@ export const BUTTON_ROLES = Object.freeze({
    "[data-gps-consent-confirm]",
    "[data-gps-v2-backup-confirm]",
    ".inquiry-dialog [data-confirm]:not([data-delete-confirm])",
+   "[data-xv2-commit]:not([data-xv2-delete-confirm])",
    ".btn.primary:not(.dashboard-edit-trigger)",
    '.home-v3 .hx-start-primary','.record-v3 .rv-main-button:not(.rl-record-return)',
    '.rr-page .rr-save','.record-v3 .rl-record-return','.cx-page .rl-record-return',
@@ -29,10 +30,11 @@ export const BUTTON_ROLES = Object.freeze({
    '.cp-app .cp-button.primary','.ax-page [data-ax-save]',
    '.xc-root .atlas-search button','.lc-root .atlas-search button',
    '.xc-root .xc-reflect-unified button[data-xc-action="note"]','.lc-root button.atlas-primary',
-   '.fu-button.fu-primary','.dm-btn.dm-primary','.cj-screen [data-cj-save-insight]'
+   '.fu-button.fu-primary','.dm-btn.dm-primary','.cj-screen [data-cj-save-insight]', '[data-v2-open-runfile]', '[data-rfv2-review]', '[data-rfv2-save]'
   ],
   secondary: [
    ".xc-root [data-xc-action='record']",
+   "[data-xv2-select-run]","[data-xv2-clear-run]","[data-xv2-runfile-list]","[data-xv2-interest-choose]","[data-rfv2-stage]","[data-rfv2-mode]","[data-xv2-note-edit]","[data-xv2-dialog-close]","[data-rfv2-close]",
    ".xc-root.atlas-index .xc-record-result",
    ".xc-root [data-xc-action='memories']",
    ".xc-root [data-xc-action='review-notes']",
@@ -88,6 +90,7 @@ export const BUTTON_ROLES = Object.freeze({
   ],
   choice: [
    ".xc-root [data-rr-choice]",
+   "[data-xv2-related-only]","[data-xv2-interest-only]","[data-xv2-interest]","[data-xv2-run-index]","[data-rfv2-choice]", ".xv2-screen [data-choice]", ".xv2-screen [data-demo]",
    ".xc-root [data-xc-choice]",
    ".xc-root [data-xc-region]",
    ".xc-root [data-xc-interest]",
@@ -130,6 +133,7 @@ export const BUTTON_ROLES = Object.freeze({
    '.xc-root .xc-writing-unified button[data-xc-writing-add]','.inquiry-note-actions :is([data-gps-open],[data-gps-edit],[data-note-select],[data-note-edit])'],
   danger: [
    ".inquiry-dialog [data-delete-confirm]",
+   "[data-xv2-note-delete]","[data-xv2-delete-confirm]",
    ".gps-reflect [data-gps-n-delete]",
    ".home-v3 [data-condition-delete-start]",
    ".home-v3 [data-condition-delete-confirm]",
@@ -161,13 +165,13 @@ export const BUTTON_ROLES = Object.freeze({
 export const COMPONENT_ROLES=Object.freeze({
  document:{
   nav:['.mobile-link','.side-link'],
-  back:['.rv-back','.rr-back','.cx-back','.cj-back','.ax-back','.gps-v2-back','.cp-back','.gd-back','.ra-file-back','.lc-back','.xc-back','.atlas-local-back','.lc-related-back'],
+  back:['[data-xv2-back]','.rv-back','.rr-back','.cx-back','.cj-back','.ax-back','.gps-v2-back','.cp-back','.gd-back','.ra-file-back','.lc-back','.xc-back','.atlas-local-back','.lc-related-back'],
   icon:['.hc-help','.hx-dialog-close','.hx-guide-close','.widget-drag-handle','[data-home-cal-help-close]','[data-home-cal-close]','[data-onboard-close]','.fu-doc-close','.inquiry-dialog [data-close]','[data-rof-v4-step]','[data-rv-step]','[data-rv-surface-step]','[data-flag-step]','.hx-practice-calendar [data-home-cal-date]:not(.hc-day):not(.hc-today)'],
   calendar:['.hc-day','[data-cj-day]','.hc-today','.hx-practice-calendar .hc-day','.inquiry-dialog [data-day]'],
   recordCard:['.rv-link','.hx-reflection-row','.rv-method-card'],
   recordRow:['.rr-row','.hx-title-button'],shortcut:['.hx-shortcut'],
   articleCard:['.atlas-entry-row','.rr-link'],
-  articleRow:['.atlas-row:not(.atlas-entry-row):not(.rr-link)','.atlas-linked-lesson','.ba-related-inline','[data-xc-connected]:not(.atlas-entry-row):not(.rr-link)','[data-lc-related]'],
+  articleRow:['.xv2-item','[data-v2-supplement]','[data-xv2-lesson]','.atlas-row:not(.atlas-entry-row):not(.rr-link)','.atlas-linked-lesson','.ba-related-inline','[data-xc-connected]:not(.atlas-entry-row):not(.rr-link)','[data-lc-related]'],
   science:['.rv4-anchor','.lc-bar-row','.cx-region-hit'],
   disclosure:['summary'],
   input:['select'],

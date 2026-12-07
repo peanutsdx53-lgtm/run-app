@@ -1,7 +1,7 @@
 import {findLinkableRun,linkedReflectionNotes} from './noteRunLink.js';
 import {readCourseDraft} from './explorationReadAdapter.js';
-import {CONTENT} from './explorationContent.js';
-import {currentTopicId} from './inquiryTopics.js';
+import {articleByTopic} from './explorationV2Model.js';
+const currentTopicId=id=>articleByTopic(id)?.topicId??null;
 import {activityDuration,averagePaceSeconds,paceClock} from './activityDisplay.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tx=(l,ja,en)=>l==='en'?en:ja;
@@ -9,7 +9,7 @@ export function assembleRunArticle(snapshot,id,language='ja'){
  const l=language==='en'?'en':'ja',t=(a,b)=>tx(l,a,b),scoped=linkedReflectionNotes(snapshot,id),run=findLinkableRun(snapshot?.manualRuns,id);
  if(scoped.status!=='ready'||!run)return {ok:false,status:scoped.status};
  if(scoped.notes.some(n=>typeof n.id!=='string'||!n.id||typeof n.text!=='string'||!n.text.trim())||new Set(scoped.notes.map(n=>n.id)).size!==scoped.notes.length)return {ok:false,status:'invalid-notes'};
- const title=n=>{const key=currentTopicId(n.topicId);return Object.hasOwn(CONTENT,key)?CONTENT[key].title[l==='en'?1:0]:t('テーマ未設定・旧メモ','Earlier note without a topic');};
+ const title=n=>articleByTopic(n.topicId)?.content[l].title||t('テーマ未設定','No topic');
  const rof=v=>Number.isInteger(v)&&v>=0&&v<=10?`${v} / 10`:t('未回答','Unanswered');
  const facts=[[t('距離','Distance'),`${run.distanceKm.toFixed(2)} km`],[t('経過時間','Elapsed time'),activityDuration(run.durationSeconds)],[t('平均ペース','Average pace'),`${paceClock(averagePaceSeconds(run.durationSeconds,run.distanceKm))} /km`]];
  const conditions=[];const d=run.draft||{},course=readCourseDraft(d);
@@ -50,7 +50,7 @@ export function makeUnifiedReflection(ref,record,notesState,gpsNotes,annotations
  if(manual)for(const [key,ja,en] of memoFields.slice(0,2))if(nonempty(d[key]))original.push({title:t(ja,en),text:d[key]});
  const linked=manual&&notesState?.canSave&&Array.isArray(notesState.notes)?notesState.notes.filter(n=>n?.recordId===record.id):[];
  const noteValid=linked.every(n=>nonempty(n.id)&&nonempty(n.text))&&new Set(linked.map(n=>n.id)).size===linked.length;
- const notes=manual&&noteValid?linked.map(n=>({id:n.id,topic:currentTopicId(n.topicId)||null,title:CONTENT[currentTopicId(n.topicId)]?.title[l==='en'?1:0]||t('テーマ未設定','No topic'),text:n.text,continued:typeof n.continuedFromNoteId==='string'&&!!n.continuedFromNoteId})):[];
+ const notes=manual&&noteValid?linked.map(n=>({id:n.id,topic:currentTopicId(n.topicId)||null,title:articleByTopic(n.topicId)?.content[l].title||t('テーマ未設定','No topic'),text:n.text,continued:typeof n.continuedFromNoteId==='string'&&!!n.continuedFromNoteId})):[];
  const gpsValid=!manual&&gpsNotes?.ok&&Array.isArray(gpsNotes.notes)&&gpsNotes.notes.every(n=>nonempty(n.noteId)&&nonempty(n.text))&&new Set(gpsNotes.notes.map(n=>n.noteId)).size===gpsNotes.notes.length;
  const conditions=[];
  if(manual){const base=assembleRunArticle({readable:true,notes:[],manualRuns:{ok:true,records:[record]}},record.id,l);if(base.ok)conditions.push(...base.conditions);}
@@ -64,7 +64,7 @@ export function unifiedReflectionMarkup(m,annotationHref=''){
  const dl=rows=>`<dl class="ra-facts">${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
  const texts=items=>items.map(n=>`<section class="ra-note"><h4>${esc(n.title)}</h4><p data-user-authored>${esc(n.text)}</p></section>`).join('');
  const groups=new Map();for(const n of m.notes){const key=n.topic||n.id;if(!groups.has(key))groups.set(key,{title:n.title,items:[]});groups.get(key).items.push(n);}
- const content=m.notesOk?(m.manual?(m.notes.length?[...groups.values()].map(g=>`<section class="ra-note"><h4>${esc(g.title)}</h4>${g.items.map(n=>`${n.continued?`<p class="ra-muted">${t('結果から以前の問いを振り返ったメモ','Follow-up to an earlier question from results')}</p>`:''}<p data-user-authored>${esc(n.text)}</p>`).join('<hr>')}</section>`).join(''):`<p>${t('探究メモはまだありません。','No exploration notes yet.')}</p>`):(m.gpsNotes.length?m.gpsNotes.map((n,i)=>`<section class="ra-note"><h4>${n.topicId?esc(CONTENT[currentTopicId(n.topicId)]?.title[m.language==='en'?1:0]||t('探究メモ','Exploration note'))+' · '+t('探究','Explore'):t('結果のメモ','Result note')+' '+(i+1)}</h4><p data-user-authored>${esc(n.text)}</p></section>`).join(''):`<p>${t('メモはまだありません。','No notes yet.')}</p>`)):`<p role="alert">${t('メモを読み取れません。記録なしとは判断しません。','Notes unavailable; this does not mean there are no notes.')}</p>`;
+ const content=m.notesOk?(m.manual?(m.notes.length?[...groups.values()].map(g=>`<section class="ra-note"><h4>${esc(g.title)}</h4>${g.items.map(n=>`${n.continued?`<p class="ra-muted">${t('結果から以前の問いを振り返ったメモ','Follow-up to an earlier question from results')}</p>`:''}<p data-user-authored>${esc(n.text)}</p>`).join('<hr>')}</section>`).join(''):`<p>${t('探究メモはまだありません。','No exploration notes yet.')}</p>`):(m.gpsNotes.length?m.gpsNotes.map((n,i)=>`<section class="ra-note"><h4>${n.topicId?esc(articleByTopic(n.topicId)?.content[m.language].title||t('探究メモ','Exploration note'))+' · '+t('探究','Explore'):t('結果のメモ','Result note')+' '+(i+1)}</h4><p data-user-authored>${esc(n.text)}</p></section>`).join(''):`<p>${t('メモはまだありません。','No notes yet.')}</p>`)):`<p role="alert">${t('メモを読み取れません。記録なしとは判断しません。','Notes unavailable; this does not mean there are no notes.')}</p>`;
  const date=m.language==='ja'&&/^\d{4}-\d{2}-\d{2}$/.test(m.date)?m.date.replace(/-/g,'/'):m.date;
  const annotations=m.annotationsOk?(m.annotations.length?texts(m.annotations):`<p>${t('補完メモはありません。','No supplemental notes.')}</p>`):`<p role="alert">${t('補完メモを確認できません。','Supplemental notes unavailable.')}</p>`;
  const noteActions=`<div class="ra-actions"><a href="${esc(noteHref)}">${t('探究メモを追加','Add an exploration note')} ›</a>${(!m.manual||m.notesOk&&m.notes.length)?`<a href="${esc(noteHref+'&memories=1')}">${t('探究メモを確認・修正','Review or edit exploration notes')} ›</a>`:''}${m.manual?'':`<a href="${esc(href)}">${t('結果のメモを確認・修正','Review or edit result notes')} ›</a>`}</div>`;

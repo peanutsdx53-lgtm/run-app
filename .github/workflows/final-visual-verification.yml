@@ -27,7 +27,7 @@ jobs:
           python verification/export_candidate.py candidate "$GITHUB_OUTPUT"
           git diff --name-only -z "$MAIN_SHA" HEAD -- . ':(exclude).github' ':(exclude)verification' > evidence/app-path-delta
           python verification/verify_candidate_delta.py "$MAIN_SHA"
-          find candidate -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
+          find candidate -type f -name '*.js' -print0 | xargs -0 -r -n1 node --experimental-default-type=module --check
           printf '%s\n' "$MAIN_SHA" > evidence/main-sha.txt
       - uses: actions/upload-artifact@v4
         with:

@@ -270,7 +270,7 @@ export const WALK_JOG_REGISTRY=deepFreeze({
     "sourceSha256": "d0e418a186bdc4b36b8c31e6ce218257471aa1337c10dc3342ee14c5895df60f",
     "supplementSha256": [],
     "sourceLocation": "Fig. 5 & text PDF p5 (printed p254)",
-    "sourceUrl": null,
+    "sourceUrl": "https://doi.org/10.32226/jjbse.2002_008",
     "citationJa": "川本ほか（2002）バイオメカニクス研究 6(4), 250–258",
     "citationEn": "Kawamoto et al. (2002), Biomechanics Research 6(4), 250–258",
     "metricJa": "最大脛骨ねじれモーメント",
