@@ -27,9 +27,11 @@ jobs:
       - name: Navigation and existing exploration unit tests
         run: |
           set -euo pipefail
+          FAILED=0
           for f in navigation-motion integration phase6 persistence; do
-            node --experimental-default-type=module "verification/$f.test.mjs" | tee "evidence/$f.log"
+            node --experimental-default-type=module "verification/$f.test.mjs" | tee "evidence/$f.log" || FAILED=1
           done
+          test "$FAILED" = 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -43,7 +45,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        kind: [native, visual-ja, visual-en, offline, wrap-ja, wrap-en, navigation]
+        kind: [native, exploration-native, visual-ja, visual-en, offline, wrap-ja, wrap-en, navigation]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -70,8 +72,9 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$KIND" == native ]]; then
-            python verification/native_browser.py candidate evidence/exploration-native.json
             python verification/native/run_native_acceptance.py candidate evidence/manifest.json --engine "$ENGINE" --file-count "$COUNT" --release "$RELEASE" --out evidence/native.json
+          elif [[ "$KIND" == exploration-native ]]; then
+            python verification/native_browser.py candidate evidence/exploration-native.json
           elif [[ "$KIND" == offline ]]; then
             python verification/offline_browser.py --candidate candidate --engine "$ENGINE" --out evidence/offline
           elif [[ "$KIND" == wrap-* ]]; then

@@ -12,6 +12,14 @@ server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(a.candida
 Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}/';rows=[];errors=[]
 def check(name,value,detail=None):
  rows.append({'name':name,'pass':bool(value),'detail':detail});print(name,bool(value),detail,flush=True)
+def wait_route(page,route,desktop=False):
+ page.wait_for_function('(r)=>location.hash===r',arg=route,timeout=10000)
+ nav='.side-nav' if desktop else '.mobile-nav'
+ active_route='#/record-start' if not desktop and route=='#/record' else route
+ page.locator(f'{nav} a[href="{active_route}"][aria-current="page"]').wait_for(state='visible',timeout=10000)
+ # Route hash changes before its render handler runs. Verify the newly rendered
+ # active link, not merely the new hash. Settle selection before the next gesture.
+ page.wait_for_timeout(300)
 def drag(page,start,end):
  b=start.bounding_box();t=end.bounding_box();assert b and t
  x=b['x']+b['width']/2;y=b['y']+b['height']/2;xx=t['x']+t['width']/2
@@ -27,26 +35,35 @@ try:
     page.goto(url+'#/home');page.wait_for_selector('.app-shell',timeout=25000);page.wait_for_timeout(300);check(label+' boot',page.locator('.main-content').count()==1)
     nav=page.locator('.mobile-nav');home=nav.locator('a[href="#/home"]');history=nav.locator('a[href="#/history"]')
     if width<800:
-     history.tap();page.wait_for_function('location.hash==="#/history"');check(label+' tap history',history.get_attribute('aria-current')=='page');page.wait_for_timeout(300)
+     history.tap();wait_route(page,'#/history');check(label+' tap history',history.get_attribute('aria-current')=='page')
      ready=nav.get_attribute('data-slide-ready') is not None
      check(label+' narrow fallback or single-row indicator',not ready or nav.get_attribute('data-slide-indicator') is not None)
+     if ready:
+      color=nav.evaluate("e=>{const selected=e.querySelector('a[aria-current=page]'),b=getComputedStyle(e,'::before');return {activeBackground:getComputedStyle(selected).backgroundColor,activeInk:getComputedStyle(selected).color,indicatorBackground:b.backgroundColor}}")
+      check(label+' selected link material has no separate opaque fill',color['activeBackground'] in ['rgba(0, 0, 0, 0)','transparent'],color)
      if width==390:
       check(label+' slide allowed',nav.get_attribute('data-slide-gesture-allowed') is not None)
-      drag(page,history,home);page.wait_for_function('location.hash==="#/home"');check(label+' mouse drag home',home.get_attribute('aria-current')=='page')
+      drag(page,history,home);wait_route(page,'#/home');check(label+' mouse drag home',home.get_attribute('aria-current')=='page')
       if a.engine=='chromium':
+       page.wait_for_selector('.mobile-nav[data-slide-gesture-allowed]')
+       page.evaluate("""()=>{window.__navTrace=[];for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','click'])document.addEventListener(type,e=>{if(window.__navTrace.length<100)window.__navTrace.push({type:e.type,pointer:e.pointerType,x:e.clientX,y:e.clientY,target:e.target.closest?.('a')?.getAttribute('href'),dragging:!!document.querySelector('.mobile-nav[data-slide-dragging]'),hash:location.hash});},{capture:true,passive:true});}""")
        cdp=c.new_cdp_session(page);b=home.bounding_box();d=history.bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2;xx=d['x']+d['width']/2
        cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
-       for i in range(1,11):cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+(xx-x)*i/10,'y':y}]})
-       cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});cdp.detach();page.wait_for_function('location.hash==="#/history"');check(label+' actual touch drag history',history.get_attribute('aria-current')=='page')
+       for i in range(1,11):
+        cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+(xx-x)*i/10,'y':y}]});page.wait_for_timeout(20)
+       cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});cdp.detach();
+       try:wait_route(page,'#/history')
+       finally:(out/(label+'-touch.json')).write_text(json.dumps(page.evaluate('window.__navTrace'),ensure_ascii=False,indent=2))
+       check(label+' actual touch drag history',history.get_attribute('aria-current')=='page')
       # A vertical pointer sequence must not navigate.
       current=page.evaluate('location.hash');b=nav.locator('a[aria-current=page]').bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2
       page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+3,y-46,steps=8);page.mouse.up();page.wait_for_timeout(400);check(label+' vertical gesture does not navigate',page.evaluate('location.hash')==current)
       # Swiping is deliberately restricted on editing pages.
-      page.evaluate('location.hash="#/record"');page.wait_for_timeout(300);check(label+' input route drag blocked',nav.get_attribute('data-slide-gesture-allowed') is None)
+      page.evaluate('location.hash="#/record"');wait_route(page,'#/record');check(label+' input route drag blocked',nav.get_attribute('data-slide-gesture-allowed') is None)
      if motion=='reduce' and ready:
-      page.evaluate('location.hash="#/home"');page.wait_for_timeout(300);check(label+' reduced selection motion',nav.evaluate('e=>getComputedStyle(e,"::before").transitionDuration').split(',')[0].strip()=='0s')
+      page.evaluate('location.hash="#/home"');wait_route(page,'#/home');check(label+' reduced selection motion',nav.evaluate('e=>getComputedStyle(e,"::before").transitionDuration').split(',')[0].strip()=='0s')
     else:
-     page.locator('.side-nav a[href="#/history"]').click();page.wait_for_function('location.hash==="#/history"');check(label+' desktop nav',True)
+     page.locator('.side-nav a[href="#/history"]').click();wait_route(page,'#/history',desktop=True);check(label+' desktop nav',True)
     page.evaluate('location.hash="#/practice"');page.wait_for_selector('#practice-surface');page.wait_for_timeout(300)
     plan=page.locator('#practice-surface #planNav');guide=page.locator('#practice-surface #guideNav');plan.click();check(label+' direct plan view',plan.get_attribute('aria-pressed')=='true');guide.click();check(label+' guide tap',guide.get_attribute('aria-pressed')=='true')
     if width==390 and plan.evaluate('e=>e.parentElement.hasAttribute("data-slide-ready")'):
