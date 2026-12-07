@@ -1,13 +1,12 @@
 {
-  "base": "0e08e73cb12df0f055d697ee34934d0d36ba9b9d",
+  "base": "7aaa3f535ae3378dbed1280e85fbbf2253d4a2a8",
   "sha256": {
-    "index.html": "a12f13b004a77a2987520121a48f2c32ae6ef2b441f1036854992ea65aaea11d",
-    "sw.js": "5f51b8e37adce2a991aea789f8fb3c7698b763c7ef146c0baef7ec3df3cd2729",
-    "ui/buttonDesignSystem.js": "833ecd90050f981bb9d49434d634e39d020182688ba0065aab5c5cc192d60395",
-    "ui/explorationV2Host.js": "65708cf01583a5acdd62cd9e4ab85f209aab79af98e10f44e2c190f8eacb9bf5",
-    "ui/explorationV2Screen.js": "ac016d8dabecc12833374b6c2dbd123e46f17f64ee22afea9addf5485adbd56e",
-    "ui/inquiryIntegration.js": "c5cc4f766e45414c07769912e7c213477b934c1f62e17f9cf7d47c95f63bcabe",
-    "ui/runFileV2View.css": "0c97e672cac6b00547056654635ac023de98f8e5a2c16d1b542a837aef363d21",
-    "ui/runFileV2View.js": "e49c82a10610314fe745596b7878343248ad4c985abf3fe013e3c65ed6ccda88"
+    "index.html": "2f0f712cb45a7dcc03706c639b22367685ca77e0dc8f64ebc6572a7027823e3b",
+    "sw.js": "8abe19d334f55357da795bf0bd5808a743786c716e3f90c3fe4511b8618b1ba7",
+    "ui/buttonDesignSystem.js": "0a3b1acbab05e19de6dac272905d75ce4c35bfc382972d55c0fb75454ddcc870",
+    "ui/explorationV2Screen.js": "c823769d0b0c5514cc69744f8cffceddc5f9e75f6f4fb62ea108c2b5625903e3",
+    "ui/runFileDraft.js": "1267e2ecc8fb01791466b2f48c26852bbd94f5343fce2b0a75dc0ff4e2e32f1d",
+    "ui/runFileV2View.css": "17b4a36188b493634cef8b5edae7d4c37ed574aa39d87dc133e83fdbce7f9c07",
+    "ui/runFileV2View.js": "fbf8791a3abe65749c4c0e164636dbb768360e925c30610ad8dbda1504235c90"
   }
 }
