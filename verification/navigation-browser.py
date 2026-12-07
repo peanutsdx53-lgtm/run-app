@@ -71,6 +71,33 @@ try:
       # A vertical pointer sequence must not navigate.
       current=page.evaluate('location.hash');b=nav.locator('a[aria-current=page]').bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2
       page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+3,y-46,steps=8);page.mouse.up();page.wait_for_timeout(400);check(label+' vertical gesture does not navigate',page.evaluate('location.hash')==current)
+      # All five primary routes must be valid gesture origins and destinations.
+      # Use real mouse pointer events in both engines, rather than assigning hashes
+      # to simulate the navigation being tested.
+      primary=['#/home','#/record-start','#/history','#/exploration-tree','#/settings']
+      def link(route):return nav.locator(f'a[href="{route}"]')
+      for origin in primary:
+       for destination in primary:
+        if origin==destination:continue
+        if page.evaluate('location.hash')!=origin:
+         link(origin).tap();wait_route(page,origin)
+        check(label+' origin allowed '+origin+' -> '+destination,nav.get_attribute('data-slide-gesture-allowed') is not None)
+        drag(page,link(origin),link(destination));wait_route(page,destination)
+        check(label+' directed drag '+origin+' -> '+destination,link(destination).get_attribute('aria-current')=='page')
+      if a.engine=='chromium':
+       # Real emulated touch pointer sequence from every primary origin.
+       cdp=c.new_cdp_session(page)
+       try:
+        for i,origin in enumerate(primary):
+         destination=primary[(i+1)%len(primary)]
+         if page.evaluate('location.hash')!=origin:link(origin).tap();wait_route(page,origin)
+         b=link(origin).bounding_box();d=link(destination).bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2;xx=d['x']+d['width']/2
+         cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+         for step in range(1,11):
+          cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+(xx-x)*step/10,'y':y}]});page.wait_for_timeout(20)
+         cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});wait_route(page,destination)
+         check(label+' touch origin '+origin+' -> '+destination,link(destination).get_attribute('aria-current')=='page')
+       finally:cdp.detach()
       # Swiping is deliberately restricted on editing pages.
       page.evaluate('location.hash="#/record"');wait_route(page,'#/record');check(label+' input route drag blocked',nav.get_attribute('data-slide-gesture-allowed') is None)
      if motion=='reduce' and ready:

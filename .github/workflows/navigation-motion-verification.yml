@@ -17,7 +17,7 @@ jobs:
       - name: Verify exact scope and application bytes
         run: |
           set -euo pipefail
-          BASE=7aaa3f535ae3378dbed1280e85fbbf2253d4a2a8
+          BASE=2f5e2faf6b9847788dee42ae27db0df1c15de818
           git fetch origin main
           test "$(git rev-parse FETCH_HEAD)" = "$BASE"
           python verification/export_candidate.py candidate "$GITHUB_OUTPUT"

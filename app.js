@@ -563,7 +563,7 @@ function recordExtras(){
  if(page==="learning")inquiryIntegration.mountLearn(app.querySelector('#learning-root'),location.hash);
  if(page==="exploration-tree")inquiryIntegration.mountExplore(app.querySelector('#inquiry-root'),location.hash,knowledgeReturn.takeRegion(location.hash));
  inquiryIntegration.paintNavigation();
- bindSlideNavigation(app.querySelector(".mobile-nav"),{selector:"a.mobile-link",scrollFeedback:true,allow:()=>["home","history"].includes(currentPage())&&!onboardingState.open&&!app.querySelector("[role=dialog][aria-modal=true], [data-gps-consent-overlay]")&&!app.querySelector(".home-v3 [data-home-editable=true]")});
+ bindSlideNavigation(app.querySelector(".mobile-nav"),{selector:"a.mobile-link",scrollFeedback:true,allow:()=>mobileNav.some(([path])=>path===currentPage())&&!onboardingState.open&&!app.querySelector('dialog[open],[role=dialog][aria-modal=true],[data-home-overlay],[data-gps-overlay],[data-gps-consent-overlay],.rfv2-editor,.home-v3 [data-home-editable=true]')});
  if(['learning','exploration-tree'].includes(page)){
    const journey=knowledgeReturn.active(location.hash);
    if(journey){const back=document.createElement('button');back.type='button';back.className='inquiry-return knowledge-return';back.dataset.inquiryLocalized='';back.textContent=settingsUi.display.language==='en'?'← Return to '+(journey.result?'results':journey.origin.startsWith('#/measurement')?'GPS setup':'entry'):'← '+(journey.result?'結果':journey.origin.startsWith('#/measurement')?'GPS測定の準備':'入力画面')+'に戻る';back.addEventListener('click',()=>{location.hash=journey.origin;});app.querySelector(page==='learning'?'#learning-root':'#inquiry-root')?.before(back);}
