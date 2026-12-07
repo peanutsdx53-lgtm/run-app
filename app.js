@@ -1,3 +1,4 @@
+import {installButtonDesign} from './ui/buttonDesignSystem.js';
 import {mountUnifiedReflection} from './ui/runArticle.js';
 import {createPracticeIntegration} from './ui/practiceExperience.js';
 import {activityLesson,referenceKnowledge,createKnowledgeReturn} from './ui/knowledgeNavigation.js';
@@ -9,6 +10,7 @@ import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261203.11';
 import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
 (async function appMain(){
   "use strict";
+  installButtonDesign();
   // Load independent screen modules concurrently instead of a 48-request serial waterfall.
   // No stored data is read or written by this import stage.
   const [

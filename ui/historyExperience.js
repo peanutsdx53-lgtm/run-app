@@ -1,3 +1,4 @@
+import {buttonRoleStyles} from './buttonDesignSystem.js';
 import {activityDuration,averagePaceSeconds,paceClock} from './activityDisplay.js';
 import {HISTORY_STYLES,HISTORY_LIGHT_STYLES} from "./historyInlineStyles.js?v=20261205.layout1";
 import {linkedReflectionNotes} from "./noteRunLink.js";
@@ -154,6 +155,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  :host([data-history-theme="light"]) .stage .hx-title-line .rl-screen-help[open]>summary{background:var(--rl-theme-selected)!important;border-color:var(--rl-theme-selected-border)!important}
  :host([data-history-theme="light"]) .stage .hx-title-line .rl-screen-help>p{background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;border-color:var(--rl-theme-control-border)!important;box-shadow:var(--rl-theme-shadow)!important}
  `;
+ root.querySelector('style[data-history-inline-styles]').textContent+=buttonRoleStyles('history');
 
  const themeRoot=host.ownerDocument.documentElement;
  host._historyThemeObserver?.disconnect();
