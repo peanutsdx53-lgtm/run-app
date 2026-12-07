@@ -48,10 +48,10 @@ export const BUTTON_ROLES = Object.freeze({
    '.cp-app .cp-mode-button','.record-v3 .rv-surface-tile','.record-v3 .rv-slope-tile',
    '.environment-v4 .e4-chip','.fu-language-option'],
   compact: ['.home-v3 .dashboard-edit-trigger','.home-v3 .widget-edit-actions button',
-   '.xc-root .xc-writing-unified button[data-xc-writing-add]','.inquiry-dialog .inquiry-note-actions button:not([data-delete])'],
+   '.xc-root .xc-writing-unified button[data-xc-writing-add]','.inquiry-note-actions :is([data-gps-open],[data-gps-edit],[data-note-select],[data-note-edit])'],
   danger: ['.record-v3 [data-course-delete]','.record-v3 [data-course-confirm-delete]',
    '.ax-page [data-ax-retract]','.gps-v2 [data-gps-action="discard"]',
-   '.gps-v2 [data-gps-action="finish-confirm"]']
+   '.inquiry-note-actions :is([data-gps-delete],[data-note-delete])']
  },
  history: {
   primary:['.selected-footer [data-open-record]','.selected-footer [data-annotate-record]'],
@@ -80,7 +80,7 @@ const disabled=color('--rl-theme-disabled','--rl-theme-disabled-text','--rl-them
 const danger=color('--rl-theme-error','--rl-theme-error-text','--rl-theme-error-border');
 export function buttonRoleStyles(scope){
  const groups=BUTTON_ROLES[scope];if(!groups)throw new Error('Unknown button style scope');
- const prefix=scope==='document'?':root[data-app-theme] :is(#app,.onboard-dialog) ':':host ';
+ const prefix=scope==='document'?':root[data-app-theme] :is(#app,.onboard-dialog,.inquiry-dialog) ':':host ';
  let css='';
  for(const [role,list] of Object.entries(groups)){
   if(!list.length)continue;
@@ -97,7 +97,7 @@ export function buttonRoleStyles(scope){
  }
  // Rich choice labels keep their own icon/description size and wrap behavior.
  if(scope==='document'){
-  css+=`:root[data-app-theme] #app .cp-app .cp-mode-button>span{font-size:var(--rl-control-font)!important;font-weight:var(--rl-control-weight)!important}
+  css+=`:root[data-app-theme] #app .cp-app .cp-mode-button>span{font-size:var(--rl-control-font)!important;font-weight:inherit!important}
   :root[data-app-theme] #app .cp-app .cp-mode-button>small{font-size:var(--rl-control-small-font)!important}
   :root[data-app-theme] #app :is(.cp-mode-button.active,.rv-surface-tile.is-selected) :is(span,small,strong,b){color:inherit!important;-webkit-text-fill-color:currentColor!important}
   :root[data-app-theme] #app .record-v3 .rv-step-slope .rv-choice{padding-inline:4px!important}
