@@ -76,6 +76,33 @@ try:
   # Actual application article routes, all topics and lessons, at normal and stress widths.
   for topic in topics:run('inquiry-'+topic,'exploration-tree',[(390,844,100),(320,844,200)],topic=topic)
   for lesson in lessons:run('lesson-'+lesson,'learning?lesson='+lesson,[(390,844,100),(320,844,200)],lesson=lesson)
+  # Recording refinement acceptance: check actual UI and exact ordering.
+  page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
+  go('record')
+  expect(page.locator('.activity-knowledge-copy')).to_have_count(0)
+  expect(page.locator('[data-activity-knowledge]')).to_be_visible()
+  go('record-course')
+  choices=page.locator('.rv-step-slope [data-rv-grade]')
+  expect(choices).to_have_count(4)
+  assert choices.evaluate_all('es=>es.map(e=>e.dataset.rvGrade)')==['UNKNOWN','FLAT','SUMMARY','SECTIONS']
+  if a.lang=='ja':
+   for width in [320,360,375,390,414,430]:
+    page.set_viewport_size({'width':width,'height':844})
+    assert choices.evaluate_all('es=>new Set(es.map(e=>Math.round(e.getBoundingClientRect().top))).size')==1,('slope horizontal',width)
+  page.set_viewport_size({'width':390,'height':844})
+  choices.nth(1).click();expect(choices.nth(1)).to_have_attribute('aria-pressed','true')
+  go('record-reflection')
+  transfer=page.locator('[data-append-name]')
+  expect(transfer).to_have_count(1)
+  assert transfer.evaluate("""e=>!!e.closest('.cx-main-card')&&!!(e.compareDocumentPosition(document.querySelector('#cx-bodyObservation'))&Node.DOCUMENT_POSITION_FOLLOWING)""")
+  page.locator('#cx-bodyObservation').fill('Existing observation')
+  page.locator('[data-picker-toggle]').click()
+  page.locator('[data-picker-id]').first.click()
+  expect(transfer).to_be_enabled();transfer.click()
+  expect(transfer).to_be_disabled()
+  result=page.locator('#cx-bodyObservation').input_value()
+  assert result.startswith('Existing observation') and '気になった部位：' in result,result
+  print('PASS recording refinements: removed copy, Japanese four choices, region transfer order and preserved text',flush=True)
   ctx.close();browser.close()
 except Exception as e:report['fatal']={'error':str(e),'traceback':traceback.format_exc()};print('FATAL',str(e),flush=True)
 finally:

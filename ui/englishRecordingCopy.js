@@ -1,7 +1,6 @@
 /* English text for manual recording, course selection, draft validation,
  * review, steps and mixed running/walking. All validation rules unchanged. */
 export const ENGLISH_RECORDING_COPY=Object.freeze({
- "実際の歩き方・走り方に合う種目を選びます。":"Choose the activity that matches how you moved.",
  "活動種目の違いを知る":"Learn about activity types",
  "保存する内容と出所を確認する": "Review What Will Be Saved and Its Source",
  "保存可否と出所を確認する": "Review Save Availability and Source",
