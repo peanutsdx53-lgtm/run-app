@@ -33,6 +33,7 @@ export const BUTTON_ROLES = Object.freeze({
   ],
   secondary: [
    ".xc-root [data-xc-action='record']",
+   ".xc-root.atlas-index .xc-record-result",
    ".xc-root [data-xc-action='memories']",
    ".xc-root [data-xc-action='review-notes']",
    ".xc-root [data-xc-action='reveal']",
