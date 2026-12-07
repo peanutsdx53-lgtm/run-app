@@ -1,0 +1,64 @@
+{
+  "base": "2f5e2faf6b9847788dee42ae27db0df1c15de818",
+  "release": "20261207.nav11explore12q10",
+  "status": "candidate-not-approved-for-main",
+  "files": {
+    "index.html": {
+      "base_blob": "e405c030ceb4798af247a9ee8792a10e64898e66",
+      "sha256": "4a0cccc7607443850290698e831a21bf9a756109967024ea50fa6af2dce1aa1e"
+    },
+    "sw.js": {
+      "base_blob": "c2719ff338287469d8e84b42d7435079b5a11fdb",
+      "sha256": "75ea0ca8539f2e72cd7d3dc7c9489b55cee85a562a315137c454eed287154ddb"
+    },
+    "ui/explorationV2Model.js": {
+      "base_blob": "5eab801900ef0971119f123dd47b9ccc396af786",
+      "sha256": "b58fa221444171d0a86644e65cca78f0661b1274dfcb9b74b941decda9405543"
+    },
+    "ui/explorationV2Screen.js": {
+      "base_blob": "44e258b25bc542d9ebddb10a136844946ba6f713",
+      "sha256": "ee1153a37c02f3d18cc37b4f91f70be65746359a5101dbed37eabfc74a23ac07"
+    },
+    "ui/runFileV2View.css": {
+      "base_blob": "7044cf58cc7fb1a1d463004c94a6fbcd6a1328a2",
+      "sha256": "fc08da944fdacd67dea3934538248eca1b7ad1ebe84e7d138b1066aeb9346f3f"
+    },
+    "ui/runFileV2View.js": {
+      "base_blob": "be82e12eb0c0cfc8a9b68f761eefa1fac40283eb",
+      "sha256": "fe49c9dd50a8d173b9dd6a9d1e585256c923b620d1e1b74b3894f306c35338ee"
+    },
+    "ui/runFileDraft.js": {
+      "base_blob": "20831c56b5ecbfc09596b6318a7f0313aed2ba51",
+      "sha256": "67fa7d1f3d230e9110f57d381855225810447920037bd35cfaf5f24bab0d1754"
+    },
+    "ui/buttonDesignSystem.js": {
+      "base_blob": "aa816ab242e13d3ca6108d9c133448bcf153c416",
+      "sha256": "8b4def0a2fc2d9e6d5be90384b012e9414279fe244f4313e533a9432e2f905b9"
+    }
+  },
+  "quality_iteration": 10,
+  "previous_candidate_sha256": "3913c129d492c09487fbaae6d6b92aba6a332141ad386ae8fbb94a52303b1fc5",
+  "delta_from_previous": [
+    "index.html",
+    "sw.js",
+    "ui/buttonDesignSystem.js",
+    "ui/explorationV2Model.js"
+  ],
+  "previous_verified_candidate_commit": "fdbc968194673a61d9c01c26d3c5720338ce6fa0",
+  "integration": {
+    "navigation_base": "2f5e2faf6b9847788dee42ae27db0df1c15de818",
+    "previous_published_aliases": [
+      "./ui/homeExperience.css?v=20261207.nav11",
+      "./ui/recordExperience.css?v=20261207.nav11",
+      "./ui/explorationContentView.css?v=20261207.nav11",
+      "./ui/runFileV2View.css?v=20261207.nav11",
+      "./ui/learningContentView.css?v=20261207.nav11",
+      "./ui/consultationExperience.css?v=20261207.nav11",
+      "./ui/navigationMotion.css?v=20261207.nav11",
+      "./ui/visualMaterial.css?v=20261207.nav11",
+      "./app.js?v=20261207.nav11",
+      "./pwa.js?v=20261207.nav11"
+    ],
+    "old_quality_commit": "fdbc968194673a61d9c01c26d3c5720338ce6fa0"
+  }
+}
