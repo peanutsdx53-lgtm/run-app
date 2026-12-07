@@ -1,0 +1,78 @@
+name: RunLoad exploration quality 07 candidate verification
+on:
+  push:
+    branches: [verify/exploration-quality-07-20261207]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        kind: [native, offline, visual-ja, visual-en, wrap-ja, wrap-en]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact app tree against pinned main plus seven changed files
+        run: |
+          set -euo pipefail
+          mkdir -p candidate evidence
+          git archive HEAD | tar -xf - -C candidate
+          rm -rf candidate/.github candidate/verification
+          python - <<'PYCODE'
+          import hashlib,json,pathlib,subprocess
+          m=json.load(open('verification/quality7/manifest.json'))
+          root=pathlib.Path('candidate')
+          base=m['base']
+          names=subprocess.check_output(['git','ls-tree','-r','--name-only',base],text=True).splitlines()
+          expected={n for n in names if not n.startswith(('.github/','verification/'))}
+          actual={p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}
+          assert expected==actual,(expected-actual,actual-expected)
+          for n in sorted(actual):
+            b=(root/n).read_bytes();d=hashlib.sha256(b).hexdigest()
+            if n in m['files']:assert d==m['files'][n]['sha256'],n
+            else:assert b==subprocess.check_output(['git','show',base+':'+n]),n
+          pathlib.Path('evidence/manifest.json').write_text(json.dumps({n:hashlib.sha256((root/n).read_bytes()).hexdigest() for n in sorted(actual)},indent=2))
+          print('APP_FILES',len(actual),'DELTA_FILES',len(m['files']))
+          PYCODE
+          find candidate -type f -name '*.js' -print0 | xargs -0 -r -n1 node --experimental-default-type=module --check
+          mkdir candidate/verification
+          cp verification/quality7/*.mjs candidate/verification/
+          for f in candidate/verification/*.mjs; do node --experimental-default-type=module "$f" > "evidence/$(basename "$f").json"; done
+          rm -rf candidate/verification
+          node verification/quality7/static_cache.cjs candidate > evidence/cache-inventory.json
+      - name: Install browser engine
+        run: |
+          python -m pip install playwright==1.65.1
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+      - name: Run browser acceptance
+        env:
+          ENGINE: ${{ matrix.engine }}
+          KIND: ${{ matrix.kind }}
+        run: |
+          set -euo pipefail
+          if [[ "$KIND" == native ]]; then
+            python verification/quality7/native_browser.py candidate evidence/native.json 2>&1 | tee evidence/native.log
+          elif [[ "$KIND" == offline ]]; then
+            python verification/quality7/offline_browser.py --candidate candidate --engine "$ENGINE" --out evidence/offline
+          elif [[ "$KIND" == wrap-* ]]; then
+            python verification/quality7/text_wrap_audit.py --candidate candidate --engine "$ENGINE" --lang "${KIND#wrap-}" --out evidence/wrap
+          else
+            python verification/quality7/visual_browser.py --candidate candidate --engine "$ENGINE" --lang "${KIND#visual-}" --out evidence/visual
+          fi
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality07-${{ matrix.engine }}-${{ matrix.kind }}-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
