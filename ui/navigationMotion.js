@@ -78,7 +78,15 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
     const target=keyOf(item.el),previous=keyOf(from.el);
     if(!target||target===previous)return;
     const memory=handoffFor(scopeKey);const next={target,from:previous,at:performance.now()};
-    memory.set(scopeKey,next);setPreview(item.el);paint(item);
+    memory.set(scopeKey,next);setPreview(item.el);
+    // Commit only: establish the old computed pseudo transform before the
+    // target geometry, then flush the new style. This avoids deferred WebKit
+    // pseudo-element transitions when the view's own click handler redraws.
+    // Never force style/layout on the continuous pointermove path.
+    const flush=group.isConnected&&group.hasAttribute('data-slide-indicator')&&!reduceMotion()&&typeof getComputedStyle==='function';
+    if(flush)void getComputedStyle(group,'::before').transform;
+    paint(item);
+    if(flush)void getComputedStyle(group,'::before').transform;
     clearTimeout(settleTimer);settleTimer=setTimeout(()=>{if(memory.get(scopeKey)===next)memory.delete(scopeKey);refresh();},HANDOFF_MS);
   }
   function cancel(suppress=false,restore=true){const g=gesture;gesture=null;clearPreview();if(g&&(g.locked||suppress===true))clickBlockUntil=performance.now()+350;
