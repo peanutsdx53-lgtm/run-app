@@ -1,4 +1,4 @@
-import {restoreResultSelection,regionKnowledge} from './knowledgeNavigation.js';
+import {restoreResultSelection} from './knowledgeNavigation.js';
 import {activityDuration,averagePaceSeconds,paceClock,comparisonDifference,comparisonRecordDetails,comparisonRecordLabels} from './activityDisplay.js';
 import {BODY_REGION_VIEWS} from '../assets/bodyRegionVisuals.js';
 import {bodyReferenceRow,bodyReferenceEngineId,bodyReferenceColor,bodyReferenceScale,BODY_REFERENCE_GRADIENT,renderBodyReferenceLabels,referenceReliefDefs,referenceReliefOverlays,bodyReferenceSilhouetteClipDef} from './bodyReferencePresentation.js';
@@ -218,7 +218,7 @@ export function mountResult(host,inputDraft={},options={}){
  let rendered=false;
  let exportDate=false,exportRof=false;
  const origin=sourceProvenance({gps:fromGps,saved:fromSaved});
- let chosen='BA-DISP-019',view='front',tab=options.showFatigue?'fatigue':options.showCompare?'radar':'body',picker=false,showBodyNumbers=false;
+ let chosen='BA-DISP-019',view='front',tab=options.showFatigue?'fatigue':options.showCompare?'radar':'body',showBodyNumbers=false;
  const distance=positive(draft.distance),h=number(draft.hours),m=number(draft.minutes),s=number(draft.seconds);
  const duration=h===null&&m===null&&s===null?null:(h??0)*60+(m??0)+(s??0)/60;
  const recordedSeconds=fromSaved&&Number.isInteger(options.record?.durationSeconds)?options.record.durationSeconds:duration>0?Math.round(duration*60):null;
@@ -258,12 +258,7 @@ export function mountResult(host,inputDraft={},options={}){
   view=BODY_REGION_VIEWS.find(v=>v.paths.some(([id])=>id===chosen))?.key||view;
  }
  const recordKey=fromGps?'GPS_V2:'+gps.id:fromSaved?'MANUAL:'+options.recordId:null;
- if(recordKey){({chosen,view,tab,picker,showBodyNumbers}=restoreResultSelection(options.knowledgeState,recordKey,{chosen,view,tab,picker,showBodyNumbers}));}
- const knowledgeLinks=()=>{
-  if(!options.onKnowledge||!recordKey||!regionKnowledge(chosen))return '';
-  const en=document.documentElement.lang==='en';
-  return '<div class="rv4-knowledge-links" data-inquiry-localized><button type="button" data-result-knowledge="reference"><span>'+(en?'Understand reference values':'参考値の見方')+'</span><span aria-hidden="true">→</span></button><button type="button" data-result-knowledge="body"><span>'+(en?'Learn about this body region':'この部位を知る')+'</span><span aria-hidden="true">→</span></button></div>';
- };
+ if(recordKey){({chosen,view,tab,showBodyNumbers}=restoreResultSelection(options.knowledgeState,recordKey,{chosen,view,tab,showBodyNumbers}));}
  const current=()=>data.find(x=>x.id===chosen)||data[0];
  const selectedView=()=>BODY_REGION_VIEWS.find(x=>x.key===view)||BODY_REGION_VIEWS[0];
  const svgMap=()=>{
@@ -277,11 +272,16 @@ export function mountResult(host,inputDraft={},options={}){
       '" tabindex="0" role="button" aria-label="'+clean(label)+'：'+reading+
       '" aria-pressed="'+(id===chosen)+'"><title>'+clean(label)+'：'+reading+'</title></path>'+referenceReliefOverlays(path,'rv4',tone.state)+'</g>';
    }).join('');
+   // The original path geometry is unchanged. Draw all boundaries after every fill and relief overlay.
+   const outline=(id,path,selected=false)=>'<path d="'+path+'" class="rv4-region-outline'+(selected?' is-selected-outline':'')+'" data-region-outline="'+clean(id)+'" aria-hidden="true" pointer-events="none" vector-effect="non-scaling-stroke"/>';
+   const borders=v.paths.map(([id,path])=>outline(id,path)).join('');
+   const selectedPath=v.paths.find(([id])=>id===chosen);
+   const selection=selectedPath?outline(selectedPath[0],selectedPath[1],true):'';
    return '<svg class="rv4-body-svg" viewBox="70 10 160 430" role="group" aria-label="'+v.title+'の身体図と部位別参考値">'+
       '<defs><linearGradient id="rv4skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#22687e"/>'+
       '<stop offset="1" stop-color="#09283a"/></linearGradient>'+referenceReliefDefs('rv4')+bodyReferenceSilhouetteClipDef(v,'rv4')+'</defs>'+
       '<g class="rv4-silhouette" fill="url(#rv4skin)">'+v.silhouette+'</g>'+
-      '<g clip-path="url(#rv4-silhouette-clip)">'+paths+'</g><path class="rv4-silhouette-outline" d="'+outerBoundary+'" />'+(showBodyNumbers?renderBodyReferenceLabels(v,reference?.rows||[]):'')+
+      '<g clip-path="url(#rv4-silhouette-clip)">'+paths+'<g class="rv4-region-boundaries" aria-hidden="true" pointer-events="none">'+borders+'</g></g><path class="rv4-silhouette-outline" d="'+outerBoundary+'" /><g class="rv4-selected-boundary" clip-path="url(#rv4-silhouette-clip)" aria-hidden="true" pointer-events="none">'+selection+'</g>'+(showBodyNumbers?renderBodyReferenceLabels(v,reference?.rows||[]):'')+
       '</svg>';
   };
  const nav=()=>{
@@ -306,7 +306,7 @@ export function mountResult(host,inputDraft={},options={}){
    '<p>'+clean(evidence.note)+'</p>';
   return '<details class="rv4-details rv4-region-evidence" data-region-evidence="'+clean(selected.id)+'">'+
    '<summary><span class="rv4-icon">'+icon('memo')+'</span><span><strong>文献の根拠と条件</strong><small>'+clean(badge)+'</small></span><b>⌄</b></summary>'+
-   '<div class="rv4-note">'+entry+'</div>'+((options.onKnowledge&&recordKey&&regionKnowledge(chosen)&&reference?.activity==='RUNNING')?'<div class="rv4-knowledge-links" data-inquiry-localized><button type="button" data-result-knowledge="measure"><span>'+(document.documentElement.lang==='en'?'Learn about the running research measure':'ランニング研究の測定量を学ぶ')+'</span><span aria-hidden="true">→</span></button></div>':'')+'</details>';
+   '<div class="rv4-note">'+entry+'</div>'+'</details>';
  };
  const supplementalNote=()=>['WALK','JOGGING'].includes(reference?.activity)?'<p class="rv4-scale-note" data-wj-supplemental>'+clean(document.documentElement.lang==='en'?(fromGps?'Supplemental reference outside the thesis evaluation. Saved GPS summary values retain their calculation version.':'Supplemental reference outside the thesis evaluation. Values are calculated using the current model from recorded speed.'):(fromGps?'卒論評価範囲外の補助参考値です。GPS概要値は保存時の計算版を保持します。':'卒論評価範囲外の補助参考値です。記録速度から現行モデルで算出します。'))+'</p>':'';
  const body=()=>{if(!hasInput)return '<section class="rv4-card rv4-body rv4-empty-card" data-pane="body"><div class="rv4-card-heading"><span class="rv4-icon">'+icon('body')+'</span><div><h2>部位の文献参考値</h2></div></div><p class="rv4-empty-note">記録後に参考値を表示します。</p></section>';
@@ -315,6 +315,7 @@ export function mountResult(host,inputDraft={},options={}){
    return '<section class="rv4-card rv4-body" data-pane="body"><div class="rv4-card-heading"><span class="rv4-icon">'+icon('body')+'</span><div><h2>部位の文献参考値</h2></div></div>'
 
     +'<div class="rv4-view-tabs">'+BODY_REGION_VIEWS.map(item=>'<button type="button" data-view="'+item.key+'" aria-pressed="'+(view===item.key)+'" class="'+(view===item.key?'active':'')+'">'+item.title+'</button>').join('')+'</div>'
+    +'<div class="rv4-native-region-selection"><select data-result-region-select aria-label="部位を選ぶ">'+v.paths.map(([id])=>'<option value="'+clean(id)+'" '+(id===chosen?'selected':'')+'>'+clean(data.find(x=>x.id===id)?.name||id)+'</option>').join('')+'</select></div>'
     +'<div class="rv4-body-content"><div class="rv4-body-figure"><span class="rv4-orbit"></span>'+svgMap()+'</div>'
     +'<div class="rv4-reading"><small>選択中の部位</small><h3>'+clean(r.name)+'</h3>'
     +'<div class="rv4-big-score" data-reference-region="'+clean(r.id)+'">'+(r.value===null?'—':format(r.value,1))+'</div>'
@@ -324,14 +325,13 @@ export function mountResult(host,inputDraft={},options={}){
       '<div class="rv4-reference-scale-section"><div class="rv4-scale" style="background-image:'+BODY_REFERENCE_GRADIENT+';background-color:#66C4B5" role="img" aria-label="部位ごとの文献参考値の色目盛り。左端60、中央は文献基準100、右端140。色は数値の相対的な違いを示します。">'+
       '<span class="rv4-scale-ref"></span>'+(scale?'<span class="rv4-scale-current" style="left:'+scale.position.toFixed(2)+'%"></span>':'')+'</div>'+
       '<div class="rv4-scale-labels"><span>60</span><span>100</span><span>140</span></div>'+
-      '<div class="rv4-scale-note" data-reference-scale-meaning>部位ごとに研究の基準を100とした参考値です。色は基準との差を示し、本人の負荷・危険度の測定値ではありません。</div>'+
+      '<div class="rv4-scale-note" data-reference-scale-meaning>色は部位ごとの文献基準100との差を表します。<br>本人の負荷・危険度の測定値ではありません。</div>'+
       (scale?.clipped?'<div class="rv4-scale-note">色は60〜140で表示します。参考値は変更しません。</div>':'')+'</div>')
-     +'<div class="rv4-figure-actions"><span>タップで部位を確認</span><button type="button" data-label-toggle aria-pressed="'+showBodyNumbers+'">'+(showBodyNumbers?'数値を隠す':'図に数値を表示')+'</button></div><div class="rv4-region-selection"><button type="button" class="rv4-picker" data-picker-toggle aria-expanded="'+picker+'"><span>部位を選ぶ</span><span aria-hidden="true">⌄</span></button></div>'
-    +(picker?'<div class="rv4-choices">'+v.paths.map(([id])=>{const n=data.find(x=>x.id===id);return '<button type="button" data-region="'+id+'" aria-pressed="'+(id===chosen)+'" class="'+(id===chosen?'active':'')+'">'+clean(n?.name||id)+'</button>'}).join('')+'</div>':'')
+     +'<div class="rv4-figure-actions"><span>タップで部位を確認</span><button type="button" data-label-toggle aria-pressed="'+showBodyNumbers+'">'+(showBodyNumbers?'数値を隠す':'図に数値を表示')+'</button></div>'
     +(fromGps&&gps.detailSaved&&['RUNNING','JOGGING','WALK'].includes(gps.activity)?
        '<div class="rv4-gps-gate"><div><small>GPSコースと身体の変化</small><strong>フラッグ地点の参考値を振り返る</strong><span>コース上の地点・速度・人体図を連動表示します</span></div><a data-gps-dynamic-gate href="#/dynamic-result?record='+encodeURIComponent(gps.id)+'">動的結果を見る ›</a></div>':'')
 
-    +supplementalNote()+knowledgeLinks()+evidencePanel()+referenceHelp()+'</section>';
+    +supplementalNote()+referenceHelp()+evidencePanel()+'</section>';
   };
 
  const fatigueScaleRow=(phase,value)=>{
@@ -429,7 +429,7 @@ export function mountResult(host,inputDraft={},options={}){
   if(!hasInput)return '';
   const reason=reference?.reason==='MIXED_GAIT_NOT_QUANTIFIED'?'走歩混在は単一活動として数値化しません。':reference?.reason==='GAIT_NOT_SELECTED'?'活動種別が未選択のため部位別値は表示しません。':'この速度条件で算出可能な部位別文献参考値はありません。';
   const detail=reference?.count?'活動種別：'+clean(ACTIVITY_LABELS[reference.activity]||'未設定')+'。平均速度：'+format(reference.speedMps,2)+' m/s。文献条件に合う'+reference.count+'/12部位のみ算出。路面・勾配は数値補正していません。':reason;
-  return '<details class="rv4-method-disclosure"><summary style="font-size:clamp(12px,0.8125rem,18px)!important;line-height:1.6;overflow-wrap:anywhere"><span class="rv4-method-label" style="font-size:clamp(12px,0.8125rem,18px)!important;line-height:1.6;min-width:0;overflow-wrap:anywhere">文献参考値の条件と限界</span> <span class="rv4-disclosure-chevron" aria-hidden="true">⌄</span></summary><p>'+detail+' この色は各部位自身の文献基準100との差を示し、危険度や部位間の順位ではありません。個人の身体負荷を直接測定した値ではありません。</p></details>';
+  return '<details class="rv4-method-disclosure"><summary style="font-size:clamp(12px,0.8125rem,18px)!important;line-height:1.6;overflow-wrap:anywhere"><span class="rv4-method-label" style="font-size:clamp(12px,0.8125rem,18px)!important;line-height:1.6;min-width:0;overflow-wrap:anywhere">参考値の見方・限界</span> <span class="rv4-disclosure-chevron" aria-hidden="true">⌄</span></summary><p>100はその部位の研究基準です。例えば120は、同じ文献指標の基準値に対して1.2倍の参考値を表します。</p><p>'+detail+' この色は各部位自身の文献基準100との差を示し、危険度や部位間の順位ではありません。個人の身体負荷を直接測定した値ではありません。</p></details>';
  };
  const resultActions=()=>!hasInput&&!options.annotationLink?'':'<div class="rv4-actions"><details class="rv4-export-menu"><summary><span>操作</span><span class="rv4-export-chevron" aria-hidden="true"></span></summary><div class="rv4-export-options">'+
    (options.annotationLink?'<a class="rv4-posthoc-entry" data-posthoc-entry href="'+clean(options.annotationLink)+'">記録に情報を追加（任意）</a>':'')+
@@ -503,14 +503,21 @@ export function mountResult(host,inputDraft={},options={}){
    const reason=root.querySelector('[data-rof-correct-reason]')?.value||'';
    options.onCorrectRof?.(phase,raw===''?null:Number(raw),{timeBasis,assessedAt,reason});
   });
-  root.querySelector('[data-label-toggle]')?.addEventListener('click',()=>{showBodyNumbers=!showBodyNumbers;draw();root.querySelector('[data-label-toggle]')?.focus({preventScroll:true})});
-   root.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;const v=selectedView();if(!v.paths.some(x=>x[0]===chosen))chosen=v.paths[0][0];picker=false;draw();root.querySelector('[data-view="'+view+'"]')?.focus({preventScroll:true})}));
-  root.querySelectorAll('[data-region]').forEach(b=>{const select=()=>{
-   const id=b.dataset.region,fromSvg=!!b.closest('svg');
-   chosen=id;draw();
-   // Redraw replaces the focused node. Restore its equivalent, not the page body.
-   const selector=fromSvg?'.rv4-body-svg [data-region="'+id+'"]':'.rv4-choices [data-region="'+id+'"]';
+  // Local anatomy interactions stay on the current result and preserve the viewport.
+  const redrawBody=(selector)=>{
+   const y=window.scrollY,x=window.scrollX;
+   draw();
    root.querySelector(selector)?.focus({preventScroll:true});
+   window.scrollTo({top:y,left:x,behavior:'instant'});
+  };
+  root.querySelector('[data-label-toggle]')?.addEventListener('click',()=>{showBodyNumbers=!showBodyNumbers;redrawBody('[data-label-toggle]')});
+  root.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;const v=selectedView();if(!v.paths.some(x=>x[0]===chosen))chosen=v.paths[0][0];redrawBody('[data-view="'+view+'"]')}));
+  root.querySelector('[data-result-region-select]')?.addEventListener('change',e=>{
+   const id=e.currentTarget.value;if(!selectedView().paths.some(([key])=>key===id))return;
+   chosen=id;redrawBody('[data-result-region-select]');
+  });
+  root.querySelectorAll('.rv4-body-svg [data-region]').forEach(b=>{const select=()=>{
+   chosen=b.dataset.region;redrawBody('.rv4-body-svg [data-region="'+chosen+'"]');
   };b.addEventListener('click',select);b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}})});
   // Accept taps on the SVG itself when a thin/nonconvex region is hit but the
   // browser targets the SVG container instead of its path.
@@ -533,7 +540,7 @@ export function mountResult(host,inputDraft={},options={}){
       const ranked=parts.map(path=>({path,d:distance(path)})).sort((a,b)=>a.d-b.d);
       if(ranked[0]?.d<=12)hit=ranked[0].path;
     }
-    if(hit){chosen=hit.dataset.region;draw();root.querySelector('.rv4-body-svg [data-region="'+chosen+'"]')?.focus({preventScroll:true})}
+    if(hit){chosen=hit.dataset.region;redrawBody('.rv4-body-svg [data-region="'+chosen+'"]')}
   });
   // Invisible accessible tap targets supplement narrow multi-contour official paths;
   // no official region geometry or scientific data is modified.
@@ -556,7 +563,7 @@ export function mountResult(host,inputDraft={},options={}){
     dot.setAttribute('data-tap-region',path.dataset.region);
     dot.setAttribute('aria-hidden','true');
     dot.style.cursor='pointer';
-    dot.addEventListener('click',e=>{e.stopPropagation();chosen=path.dataset.region;draw();root.querySelector('.rv4-body-svg [data-region="'+chosen+'"]')?.focus({preventScroll:true})});
+    dot.addEventListener('click',e=>{e.stopPropagation();chosen=path.dataset.region;redrawBody('.rv4-body-svg [data-region="'+chosen+'"]')});
     liveSvg.append(dot);
   });
   root.querySelector('[data-run-question-save]')?.addEventListener('click',()=>{
@@ -584,9 +591,7 @@ export function mountResult(host,inputDraft={},options={}){
       root.querySelector('[data-reference-compare-region]')?.focus({preventScroll:true});
     }
   });
-  root.querySelectorAll('[data-result-knowledge]').forEach(b=>b.addEventListener('click',()=>options.onKnowledge?.(b.dataset.resultKnowledge,{chosen,view,tab,picker,showBodyNumbers,compareId,openEvidence:root.querySelector('.rv4-region-evidence')?.open===true})));
   root.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;draw();root.querySelector('[data-tab="'+tab+'"]')?.focus({preventScroll:true})}));
-  root.querySelector('[data-picker-toggle]')?.addEventListener('click',()=>{picker=!picker;draw();root.querySelector('[data-picker-toggle]')?.focus({preventScroll:true})});
   root.querySelector('[data-print]')?.addEventListener('click',()=>window.print());
   root.querySelector('[data-download]')?.addEventListener('click',saveCard);
  }
@@ -656,6 +661,15 @@ export function mountResult(host,inputDraft={},options={}){
  :host([data-result-theme="light"]) .rv4-app .rv4-header>.rv4-header-help>summary{background:var(--rl-theme-surface)!important;color:var(--rl-theme-action)!important;-webkit-text-fill-color:currentColor!important;border-color:var(--rl-theme-control-border)!important}
  :host([data-result-theme="light"]) .rv4-app .rv4-header>.rv4-header-help[open]>summary{background:var(--rl-theme-selected)!important;border-color:var(--rl-theme-selected-border)!important}
  :host([data-result-theme="light"]) .rv4-app .rv4-header>.rv4-header-help>p{background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;border-color:var(--rl-theme-control-border)!important;box-shadow:var(--rl-theme-shadow)!important}
+ .rv4-body .rv4-region-outline{fill:none;stroke:#153b4b;stroke-width:1.15;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+ .rv4-body .rv4-region-outline.is-selected-outline{stroke:#f5ffff;stroke-width:2.6;filter:drop-shadow(0 0 1px #081e2b)}
+ .rv4-body .rv4-native-region-selection{display:block;margin:12px 0 2px;padding:0;border:0;min-width:0}
+ .rv4-body .rv4-native-region-selection select{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;padding:10px 12px;border-radius:11px;border:1px solid #65a4b0;background:#103e50;color:#e9ffff;color-scheme:dark;font:inherit;line-height:1.4}
+ .rv4-body .rv4-native-region-selection select:focus-visible{outline:2px solid #a8fff0;outline-offset:2px}
+ .rv4-body .rv4-method-disclosure p+p{margin-top:8px}
+ :host([data-result-theme="light"]) .rv4-body .rv4-native-region-selection select{color-scheme:light;background:var(--rl-theme-surface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border)}
+ :host([data-result-theme="light"]) .rv4-body .rv4-region-outline.is-selected-outline{stroke:#ffffff;filter:drop-shadow(0 0 1px #061d2d)}
+ @media print{.rv4-body .rv4-native-region-selection{display:none!important}}
 `+'</style><div class="rv4-app"></div>';
  // Keep the visible label in sync when the user changes document font scale
  // while the result is open. Disconnect a previous observer on remount.

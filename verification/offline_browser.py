@@ -130,8 +130,20 @@ def verify(base,browser,report,server,thread):
    page.locator('[data-tab="radar"]').click();visible('[data-compare-select]');select=page.locator('[data-compare-select]');select.select_option(value=urls[0].split('record=')[1]);visible('.rv4-compare-summary');assert '30秒' in page.locator('#activity-result').locator('.rv4-frame').inner_text();snap('compare')
   check('B06_compare_saved_records',compare)
   def reference():
-   page.locator('[data-tab="body"]').click();page.locator('[data-view="sole"]').click();page.locator('[data-result-knowledge="reference"]').click();visible('.knowledge-return');page.locator('.knowledge-return').click();expect(page.locator('[data-view="sole"]')).to_have_attribute('aria-pressed','true');snap('reference')
-  check('B04_B05_result_knowledge_return',reference)
+   page.locator('[data-tab="body"]').click();page.locator('[data-view="sole"]').click()
+   url_before=page.url
+   region_select=page.locator('[data-result-region-select]')
+   visible('[data-result-region-select]')
+   options=region_select.locator('option').evaluate_all('es=>es.map(e=>e.value)')
+   assert len(options)==3
+   region_select.select_option(options[-1]);expect(page.locator('.rv4-big-score')).to_have_attribute('data-reference-region',options[-1])
+   page.locator('.rv4-body .rv4-method-disclosure summary').click();expect(page.locator('.rv4-body .rv4-method-disclosure')).to_have_attribute('open','')
+   page.locator('.rv4-region-evidence summary').click();expect(page.locator('.rv4-region-evidence')).to_have_attribute('open','')
+   assert page.url==url_before
+   expect(page.locator('[data-view="sole"]')).to_have_attribute('aria-pressed','true')
+   expect(page.locator('.rv4-body [data-result-knowledge]')).to_have_count(0)
+   snap('reference')
+  check('B04_B05_result_local_reference_guidance',reference)
   def reopen():
    nonlocal page
    page.close();page=ctx.new_page();page.set_default_timeout(18000);page.on('pageerror',lambda e:errors.append(str(e)));page.goto(urls[1],wait_until='load',timeout=30000);visible('.rv4-distance strong');assert '5.00' in page.locator('.rv4-distance strong').inner_text();assert_origin_closed(base);go('#/history');visible('#app')

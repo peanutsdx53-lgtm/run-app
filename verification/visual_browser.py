@@ -103,6 +103,40 @@ try:
   result=page.locator('#cx-bodyObservation').input_value()
   assert result.startswith('Existing observation') and '気になった部位：' in result,result
   print('PASS recording refinements: removed copy, Japanese four choices, region transfer order and preserved text',flush=True)
+  # Result body: exact official geometry, topmost outline, native selection and same-screen explanation.
+  page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
+  go('result?record='+ids[-1]);page.locator('[data-tab="body"]').click()
+  result_url=page.url
+  selector=page.locator('[data-result-region-select]')
+  expect(selector).to_be_visible()
+  expect(page.locator('.rv4-choices, .rv4-body [data-result-knowledge], .rv4-body [data-picker-toggle]')).to_have_count(0)
+  for view_key in ['front','back','sole']:
+   page.locator('[data-view="'+view_key+'"]').click()
+   values=selector.locator('option').evaluate_all('es=>es.map(e=>e.value)')
+   assert len(values)>=3 and len(values)==len(set(values)),values
+   assert page.locator('.rv4-region-boundaries [data-region-outline]').count()==len(values)
+   for region_id in values:
+    selector.scroll_into_view_if_needed()
+    page.evaluate('''()=>{const el=document.querySelector('#activity-result').shadowRoot.querySelector('[data-result-region-select]');window.scrollTo(0,window.scrollY+el.getBoundingClientRect().top-120)}''')
+    before=page.evaluate('window.scrollY')
+    assert before>0,before
+    selector.select_option(region_id)
+    page.wait_for_timeout(100)
+    assert page.url==result_url and abs(page.evaluate('window.scrollY')-before)<=4,(region_id,before,page.evaluate('window.scrollY'))
+    expect(selector).to_have_value(region_id)
+    expect(page.locator('.rv4-big-score')).to_have_attribute('data-reference-region',region_id)
+    outline=page.locator('.rv4-selected-boundary .is-selected-outline')
+    expect(outline).to_have_count(1)
+    expect(outline).to_have_attribute('data-region-outline',region_id)
+    assert outline.evaluate("""e=>{const r=e.getRootNode(),p=r.querySelector('.rv4-region[data-region="'+e.dataset.regionOutline+'"]'),s=getComputedStyle(e);return e.getAttribute('d')===p.getAttribute('d')&&s.stroke!=='none'&&parseFloat(s.strokeWidth)>=2&&s.pointerEvents==='none'&&e.getAttribute('vector-effect')==='non-scaling-stroke'}""")
+   page.locator('[data-label-toggle]').click();expect(page.locator('[data-label-toggle]')).to_have_attribute('aria-pressed','true')
+   page.locator('[data-label-toggle]').click()
+  page.locator('.rv4-body .rv4-method-disclosure summary').click()
+  expect(page.locator('.rv4-body .rv4-method-disclosure')).to_have_attribute('open','')
+  page.locator('.rv4-region-evidence summary').click()
+  expect(page.locator('.rv4-region-evidence')).to_have_attribute('open','')
+  assert page.url==result_url
+  print('PASS result refinement: 12 region outlines, native selection, viewport stability, local reference guidance',flush=True)
   ctx.close();browser.close()
 except Exception as e:report['fatal']={'error':str(e),'traceback':traceback.format_exc()};print('FATAL',str(e),flush=True)
 finally:
