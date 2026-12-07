@@ -32,7 +32,10 @@ def material(group,label):
 def drag(page,start,end):
  b=start.bounding_box();t=end.bounding_box();assert b and t
  x=b['x']+b['width']/2;y=b['y']+b['height']/2;xx=t['x']+t['width']/2
- page.mouse.move(x,y);page.mouse.down();page.mouse.move(xx,y,steps=12);page.mouse.up()
+ page.mouse.move(x,y);page.wait_for_timeout(20);page.mouse.down()
+ for i in range(1,13):
+  page.mouse.move(x+(xx-x)*i/12,y);page.wait_for_timeout(15)
+ page.mouse.up()
 try:
  with sync_playwright() as pw:
   browser=getattr(pw,a.engine).launch()
@@ -82,7 +85,11 @@ try:
         if page.evaluate('location.hash')!=origin:
          link(origin).tap();wait_route(page,origin)
         check(label+' origin allowed '+origin+' -> '+destination,nav.get_attribute('data-slide-gesture-allowed') is not None)
-        drag(page,link(origin),link(destination));wait_route(page,destination)
+        page.evaluate("""()=>{window.__directedTrace=[];if(window.__directedTraceHandler)for(const type of ['pointerdown','pointermove','pointerup','pointercancel','pointerleave','lostpointercapture','dragstart','click','hashchange'])window.removeEventListener(type,window.__directedTraceHandler,true);window.__directedTraceHandler=e=>{const g=document.querySelector('.mobile-nav');if(window.__directedTrace.length<120)window.__directedTrace.push({type:e.type,x:e.clientX,y:e.clientY,target:e.target.closest?.('a')?.getAttribute('href'),dragging:g?.hasAttribute('data-slide-dragging'),preview:g?.querySelector('[data-slide-preview]')?.getAttribute('href'),allowed:g?.hasAttribute('data-slide-gesture-allowed'),hash:location.hash});};for(const type of ['pointerdown','pointermove','pointerup','pointercancel','pointerleave','lostpointercapture','dragstart','click','hashchange'])window.addEventListener(type,window.__directedTraceHandler,true);}""")
+        drag(page,link(origin),link(destination))
+        try:wait_route(page,destination)
+        except Exception:
+         print('DIRECTED_DRAG_DIAGNOSTIC',label,origin,destination,page.evaluate('window.__directedTrace'),flush=True);raise
         check(label+' directed drag '+origin+' -> '+destination,link(destination).get_attribute('aria-current')=='page')
       if a.engine=='chromium':
        # Real emulated touch pointer sequence from every primary origin.
