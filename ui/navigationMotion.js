@@ -194,7 +194,7 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
   }
   attach(group,'bar');
   // Native HTML link dragging can cancel a mouse pointer gesture on the rail.
-  group.addEventListener('dragstart',e=>{if(gesture&&allow())e.preventDefault();},{signal:controller.signal});
+  group.addEventListener('dragstart',e=>{if(group.matches('.mobile-nav')&&e.target.closest?.('a.mobile-link')||gesture&&allow())e.preventDefault();},{signal:controller.signal});
   if(body){body.setAttribute('data-slide-body','');attach(body,'body');}
   group.setAttribute('data-slide-navigation','');
   if(scrollFeedback){

@@ -77,6 +77,8 @@ try:
       # All five primary routes must be valid gesture origins and destinations.
       # Use real mouse pointer events in both engines, rather than assigning hashes
       # to simulate the navigation being tested.
+      check(label+' mobile links disable native HTML dragging',nav.evaluate("g=>[...g.querySelectorAll('a.mobile-link')].every(a=>a.draggable===false)"))
+      check(label+' native dragstart is cancelled even without a live gesture',nav.evaluate("g=>!g.querySelector('a.mobile-link').dispatchEvent(new Event('dragstart',{bubbles:true,cancelable:true}))"))
       primary=['#/home','#/record-start','#/history','#/exploration-tree','#/settings']
       def link(route):return nav.locator(f'a[href="{route}"]')
       for origin in primary:

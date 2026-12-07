@@ -1,8 +1,10 @@
 {
   "base": "2f5e2faf6b9847788dee42ae27db0df1c15de818",
   "sha256": {
-    "app.js": "23992e3326ec03a7521c48b504303023f8c48276f8a1fc53904e79ce5dcabfcb",
-    "index.html": "777eb85f288895df05abef943378ec8f9e23763871134823062af8582f8add3f",
-    "sw.js": "fa0360acd6f55bd753efcdf0f0bbd794f7da6dab2fd3e9e7e4f5c1e0600880ef"
+    "app.js": "a540e6dea79fd221ca1ecd61ebb30fed7a1163bc4b73651443e6de2630bcd6bf",
+    "index.html": "106db8bb935d95588b859ecb4c67869c5ddab5e051f395c3d0a2a3a05b8b8152",
+    "sw.js": "32148fedd51465101b719b4a9f3e9b508bb6af3780d415161b9d7632f8c6e301",
+    "ui/navigationMotion.js": "0d553ce1182c308fcbc667740dab9eeb92d61a42988d199182c07415a328f61d",
+    "ui/navigationMotion.css": "490c258125c7a58d463c2287cf327082f1373c42f3f7f0f0a8089bd19d6bff8c"
   }
 }
