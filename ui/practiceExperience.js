@@ -1,3 +1,4 @@
+import {buttonRoleStyles} from './buttonDesignSystem.js';
 import {readStore,writeWeek,newWeek,blankDay,changeType,summarize,energyWeek,addDays,monday,validDay,validWeek,effortLabel,effortHint,selectableEfforts} from './practiceStore.js';
 import {estimateRunningEnergy} from './gpsMeasurementEnergy.js';
 import {referencePeriod,projectHistory,compareHistory} from './practiceHistory.js';
@@ -11,7 +12,7 @@ export function createPracticeIntegration({storage=null,withWriteLock=async()=>(
   if(!mounted){
    const node=document.createElement('div');node.id='practice-surface';node.lang='ja';
    const scope=node.attachShadow({mode:'open'});
-   const style=document.createElement('style');style.textContent=PRACTICE_CSS+PRACTICE_HISTORY_CSS+PRACTICE_EN_CSS+PRACTICE_SCREEN_HELP_CSS+PRACTICE_REDESIGN_CSS+PRACTICE_REFINEMENT_CSS+PRACTICE_REVIEW_CSS+PRACTICE_DIRECT_EDIT_CSS;
+   const style=document.createElement('style');style.textContent=PRACTICE_CSS+PRACTICE_HISTORY_CSS+PRACTICE_EN_CSS+PRACTICE_SCREEN_HELP_CSS+PRACTICE_REDESIGN_CSS+PRACTICE_REFINEMENT_CSS+PRACTICE_REVIEW_CSS+PRACTICE_DIRECT_EDIT_CSS+buttonRoleStyles('practice');
    const main=document.createElement('main');main.innerHTML=PRACTICE_HTML;scope.append(style,main);
    locale=createPracticeLocale(scope,language);
    const controls=initialize(scope,storage,withWriteLock,readHistory,locale);refreshProfile=controls.refreshProfile;clearHistory=controls.clearHistory;openDate=controls.openDate;mounted=node;

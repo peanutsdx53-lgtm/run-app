@@ -175,6 +175,24 @@ try:
   page.locator('.selected-footer [data-open-record]').click();expect(page.locator('.rv4-distance strong')).to_be_visible();assert page.url.endswith('record='+ids[-1])
   expect(page.locator('[data-result-reflection-entry] a')).to_be_visible()
   print('PASS history two actions: equal row, exact record navigation, Run File retained in results',flush=True)
+  # Explicit role contract: actual computed values, ordinary and shadow controls.
+  report['button_styles']=[]
+  for theme in ['dark','light']:
+   for route,selectors in [('home',['.hx-start-primary','.hx-start-secondary']),('record',['.rv-main-button:not(.rl-record-return)','.rv-gait-options button']),('record-course',['.rv-step-slope .rv-choice']),('practice',['#planNav','#guideNav']),('settings',['.s2-choice-row button']),('consultation',['.cp-mode-button','.cp-mobile-switch button']),('result?record='+ids[-1],['.rv4-view-tabs button','.rv4-reflection-next>a'])]:
+    page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"');go(route)
+    # Use the saved app theme and synchronize host theme selectors for the measurement.
+    page.evaluate("""t=>{document.documentElement.dataset.appTheme=t;document.querySelectorAll('[data-result-theme]').forEach(e=>e.dataset.resultTheme=t);document.querySelectorAll('[data-history-theme]').forEach(e=>e.dataset.historyTheme=t);document.querySelectorAll('practice-app,[data-theme]').forEach(e=>{if(e.shadowRoot)e.dataset.theme=t})}""",theme)
+    page.wait_for_timeout(100)
+    for selector in selectors:
+     loc=page.locator(selector).first
+     if not loc.count() or not loc.is_visible():continue
+     row=loc.evaluate("""e=>{const s=getComputedStyle(e),b=e.getBoundingClientRect(),r=getComputedStyle(document.documentElement),token=n=>r.getPropertyValue(n).trim();const probe=document.createElement('span');probe.style.color=token('--rl-theme-text');document.body.append(probe);const role=s.getPropertyValue('--rl-control-role').trim(),state=e.disabled||e.getAttribute('aria-disabled')==='true'?'disabled':e.getAttribute('aria-pressed')==='true'||e.getAttribute('aria-selected')==='true'||e.classList.contains('active')||e.classList.contains('is-selected')?'selected':'normal';const resolve=n=>{probe.style.color=token(n);return getComputedStyle(probe).color};const expected=state==='disabled'?['--rl-theme-disabled','--rl-theme-disabled-text']:state==='selected'&&['choice','cardChoice'].includes(role)?['--rl-theme-selected','--rl-theme-selected-text']:role==='primary'?['--rl-theme-action','--rl-theme-on-action']:role==='danger'?['--rl-theme-error','--rl-theme-error-text']:['--rl-theme-surface','--rl-theme-text'];const result={role,state,font:s.fontSize,weight:s.fontWeight,radius:s.borderTopLeftRadius,border:s.borderTopWidth,height:b.height,background:s.backgroundColor,color:s.color,ink:s.webkitTextFillColor,expectedBackground:resolve(expected[0]),expectedInk:resolve(expected[1]),rootFont:r.fontSize,text:e.innerText.slice(0,80)};probe.remove();return result}""")
+     row.update({'theme':theme,'route':route,'selector':selector});report['button_styles'].append(row)
+     assert row['role'] in ['primary','secondary','choice','cardChoice','compact','danger'],row
+     assert row['height']>=43.5 and row['radius'] in ['12px','999px'],row
+     assert row['background']==row['expectedBackground'] and row['color']==row['expectedInk'] and row['ink']==row['expectedInk'],row
+     assert abs(float(row['font'].removesuffix('px'))-float(row['rootFont'].removesuffix('px'))*(.875 if row['role'] in ['choice','compact'] else 1))<.15,row
+  print('PASS button computed role styles',len(report['button_styles']),flush=True)
   ctx.close();browser.close()
 except Exception as e:report['fatal']={'error':str(e),'traceback':traceback.format_exc()};print('FATAL',str(e),flush=True)
 finally:

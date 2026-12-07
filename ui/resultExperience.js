@@ -1,3 +1,4 @@
+import {buttonRoleStyles} from './buttonDesignSystem.js';
 import {restoreResultSelection} from './knowledgeNavigation.js';
 import {activityDuration,averagePaceSeconds,paceClock,comparisonDifference,comparisonRecordDetails,comparisonRecordLabels} from './activityDisplay.js';
 import {BODY_REGION_VIEWS} from '../assets/bodyRegionVisuals.js';
@@ -682,7 +683,7 @@ export function mountResult(host,inputDraft={},options={}){
  :host([data-result-theme="light"]) .rv4-body .rv4-native-region-selection select{color-scheme:light;background:var(--rl-theme-surface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border)}
  :host([data-result-theme="light"]) .rv4-body .rv4-region-outline.is-selected-outline{stroke:#ffffff;filter:drop-shadow(0 0 1px #061d2d)}
  @media print{.rv4-body .rv4-native-region-selection{display:none!important}}
-`+'</style><div class="rv4-app"></div>';
+`+buttonRoleStyles('result')+'</style><div class="rv4-app"></div>';
  // Keep the visible label in sync when the user changes document font scale
  // while the result is open. Disconnect a previous observer on remount.
  host._resultFontObserver?.disconnect();
