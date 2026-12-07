@@ -1,0 +1,89 @@
+name: RunLoad navigation and existing application verification
+on:
+  push:
+    branches: [verify/navigation-motion-20261207]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact scope and application bytes
+        run: |
+          set -euo pipefail
+          BASE=7aaa3f535ae3378dbed1280e85fbbf2253d4a2a8
+          git fetch origin main
+          test "$(git rev-parse FETCH_HEAD)" = "$BASE"
+          python verification/export_candidate.py candidate "$GITHUB_OUTPUT"
+          git diff --name-only -z "$BASE" HEAD -- . ':(exclude).github' ':(exclude)verification' > evidence/app-path-delta
+          python verification/verify_candidate_delta.py "$BASE"
+          find candidate -type f -name '*.js' -print0 | xargs -0 -r -n1 node --experimental-default-type=module --check
+      - name: Navigation and existing exploration unit tests
+        run: |
+          set -euo pipefail
+          for f in navigation-motion integration phase6 persistence; do
+            node --experimental-default-type=module "verification/$f.test.mjs" | tee "evidence/$f.log"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: static-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        kind: [native, visual-ja, visual-en, offline, wrap-ja, wrap-en, navigation]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Export exact application and install browser
+        id: app
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          set -euo pipefail
+          python verification/export_candidate.py candidate "$GITHUB_OUTPUT"
+          python -m pip install playwright==1.65.1
+          python -m playwright install --with-deps "$ENGINE"
+      - name: Browser verification
+        env:
+          ENGINE: ${{ matrix.engine }}
+          KIND: ${{ matrix.kind }}
+          COUNT: ${{ steps.app.outputs.file_count }}
+          RELEASE: ${{ steps.app.outputs.release }}
+        run: |
+          set -euo pipefail
+          if [[ "$KIND" == native ]]; then
+            python verification/native_browser.py candidate evidence/exploration-native.json
+            python verification/native/run_native_acceptance.py candidate evidence/manifest.json --engine "$ENGINE" --file-count "$COUNT" --release "$RELEASE" --out evidence/native.json
+          elif [[ "$KIND" == offline ]]; then
+            python verification/offline_browser.py --candidate candidate --engine "$ENGINE" --out evidence/offline
+          elif [[ "$KIND" == wrap-* ]]; then
+            python verification/text_wrap_audit.py --candidate candidate --engine "$ENGINE" --lang "${KIND#wrap-}" --out evidence/wrap
+          elif [[ "$KIND" == navigation ]]; then
+            python verification/navigation-browser.py --candidate candidate --engine "$ENGINE" --out evidence/navigation
+          else
+            python verification/visual_browser.py --candidate candidate --engine "$ENGINE" --lang "${KIND#visual-}" --out evidence/visual
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-${{ matrix.engine }}-${{ matrix.kind }}-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error

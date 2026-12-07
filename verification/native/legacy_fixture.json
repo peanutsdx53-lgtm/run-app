@@ -1,0 +1,312 @@
+{
+  "format": "gps-records-backup-v2",
+  "version": 2,
+  "summaries": [
+    {
+      "schema": 2,
+      "id": "gps-v2-12345678-1234-4234-8234-123456789ab1",
+      "activity": "WALK",
+      "date": "2026-12-01",
+      "createdAt": "2026-12-05T14:03:19.242Z",
+      "distanceKm": 0.03,
+      "activeSeconds": 20,
+      "accepted": 3,
+      "rejected": 0,
+      "detailSaved": true,
+      "energyEstimate": null,
+      "finalReference": {
+        "state": "REFERENCE_ONLY",
+        "speedMps": 1.5,
+        "modelVersion": "2026-09-30.v1.3",
+        "semanticVersion": "mobile-walk-jog-reference-v1.3",
+        "source": "activity-reference/mobileWalkJogSpeedModel/v1.3",
+        "regions": [
+          {
+            "regionId": "R01",
+            "value": 100,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R02",
+            "value": 100,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R03",
+            "value": 100,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R04",
+            "value": 100,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R05",
+            "value": 100,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R06",
+            "value": 100,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R07",
+            "value": 100,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R08",
+            "value": 100,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R09",
+            "value": 100,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R10",
+            "value": 100,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R11",
+            "value": 100,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R12",
+            "value": 100,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          }
+        ]
+      }
+    },
+    {
+      "schema": 2,
+      "id": "gps-v2-12345678-1234-4234-8234-123456789ab2",
+      "activity": "JOGGING",
+      "date": "2026-12-01",
+      "createdAt": "2026-12-05T14:03:19.245Z",
+      "distanceKm": 0.06,
+      "activeSeconds": 20,
+      "accepted": 3,
+      "rejected": 0,
+      "detailSaved": true,
+      "energyEstimate": null,
+      "finalReference": {
+        "state": "REFERENCE_ONLY",
+        "speedMps": 3,
+        "modelVersion": "2026-09-30.v1.3",
+        "semanticVersion": "mobile-walk-jog-reference-v1.3",
+        "source": "activity-reference/mobileWalkJogSpeedModel/v1.3",
+        "regions": [
+          {
+            "regionId": "R01",
+            "value": 134.22459893048128,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R02",
+            "value": 102.55503950103616,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R03",
+            "value": 106.56520002282714,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R04",
+            "value": 114.20560747663554,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R05",
+            "value": 102.4390243902439,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R06",
+            "value": 112.96770886724757,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R07",
+            "value": 98.03765496536118,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R08",
+            "value": 109.3616658132787,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R09",
+            "value": 105.10036870135191,
+            "calculationState": "CALCULATED",
+            "reasonCode": null
+          },
+          {
+            "regionId": "R10",
+            "value": null,
+            "calculationState": "NOT_CALCULABLE",
+            "reasonCode": "OUTSIDE_AUTHORIZED_ROUTE"
+          },
+          {
+            "regionId": "R11",
+            "value": null,
+            "calculationState": "NOT_CALCULABLE",
+            "reasonCode": "OUTSIDE_AUTHORIZED_ROUTE"
+          },
+          {
+            "regionId": "R12",
+            "value": null,
+            "calculationState": "NOT_CALCULABLE",
+            "reasonCode": "OUTSIDE_AUTHORIZED_ROUTE"
+          }
+        ]
+      }
+    }
+  ],
+  "details": [
+    {
+      "schema": 2,
+      "id": "gps-v2-12345678-1234-4234-8234-123456789ab1",
+      "route": [
+        {
+          "lat": 35,
+          "lon": 139,
+          "km": 0,
+          "t": 1700000000000,
+          "breakBefore": false,
+          "ele": null,
+          "altitudeAccuracy": null,
+          "altitudeQuality": "missing",
+          "activity": "WALK"
+        },
+        {
+          "lat": 35.0001,
+          "lon": 139,
+          "km": 0.015,
+          "t": 1700000010000,
+          "breakBefore": false,
+          "ele": null,
+          "altitudeAccuracy": null,
+          "altitudeQuality": "missing",
+          "activity": "WALK"
+        },
+        {
+          "lat": 35.0002,
+          "lon": 139,
+          "km": 0.03,
+          "t": 1700000020000,
+          "breakBefore": false,
+          "ele": null,
+          "altitudeAccuracy": null,
+          "altitudeQuality": "missing",
+          "activity": "WALK"
+        }
+      ],
+      "speedPoints": [
+        {
+          "t": 1700000000000,
+          "km": 0,
+          "breakBefore": false
+        },
+        {
+          "t": 1700000010000,
+          "km": 0.015,
+          "breakBefore": false
+        },
+        {
+          "t": 1700000020000,
+          "km": 0.03,
+          "breakBefore": false
+        }
+      ],
+      "flags": [],
+      "trackSimplified": false
+    },
+    {
+      "schema": 2,
+      "id": "gps-v2-12345678-1234-4234-8234-123456789ab2",
+      "route": [
+        {
+          "lat": 35,
+          "lon": 139,
+          "km": 0,
+          "t": 1700000000000,
+          "breakBefore": false,
+          "ele": null,
+          "altitudeAccuracy": null,
+          "altitudeQuality": "missing",
+          "activity": "JOGGING"
+        },
+        {
+          "lat": 35.0001,
+          "lon": 139,
+          "km": 0.03,
+          "t": 1700000010000,
+          "breakBefore": false,
+          "ele": null,
+          "altitudeAccuracy": null,
+          "altitudeQuality": "missing",
+          "activity": "JOGGING"
+        },
+        {
+          "lat": 35.0002,
+          "lon": 139,
+          "km": 0.06,
+          "t": 1700000020000,
+          "breakBefore": false,
+          "ele": null,
+          "altitudeAccuracy": null,
+          "altitudeQuality": "missing",
+          "activity": "JOGGING"
+        }
+      ],
+      "speedPoints": [
+        {
+          "t": 1700000000000,
+          "km": 0,
+          "breakBefore": false
+        },
+        {
+          "t": 1700000010000,
+          "km": 0.03,
+          "breakBefore": false
+        },
+        {
+          "t": 1700000020000,
+          "km": 0.06,
+          "breakBefore": false
+        }
+      ],
+      "flags": [],
+      "trackSimplified": false
+    }
+  ]
+}
