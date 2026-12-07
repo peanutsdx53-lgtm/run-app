@@ -137,13 +137,25 @@ def verify(base,browser,report,server,thread):
    options=region_select.locator('option').evaluate_all('es=>es.map(e=>e.value)')
    assert len(options)==3
    region_select.select_option(options[-1]);expect(page.locator('.rv4-big-score')).to_have_attribute('data-reference-region',options[-1])
-   page.locator('.rv4-body .rv4-method-disclosure summary').click();expect(page.locator('.rv4-body .rv4-method-disclosure')).to_have_attribute('open','')
+   page.locator('.rv4-body .rv4-reference-help summary').click();expect(page.locator('.rv4-body .rv4-reference-help')).to_have_attribute('open','')
    page.locator('.rv4-region-evidence summary').click();expect(page.locator('.rv4-region-evidence')).to_have_attribute('open','')
    assert page.url==url_before
    expect(page.locator('[data-view="sole"]')).to_have_attribute('aria-pressed','true')
    expect(page.locator('.rv4-body [data-result-knowledge]')).to_have_count(0)
    snap('reference')
   check('B04_B05_result_local_reference_guidance',reference)
+  def run_file():
+   for i in range(2):
+    page.goto(urls[i],wait_until='load');visible('.rv4-distance strong')
+    expect(page.locator('[data-result-condition]')).to_have_count(0)
+    page.locator('[data-result-reflection-entry] a').click()
+    visible('[data-run-file-record]');visible('[data-run-file-memos]')
+    expect(page.locator('[data-run-file-memos]')).to_contain_text('検証記録A' if i==0 else '検証記録B')
+    expect(page.locator('[data-run-file-memos]')).not_to_contain_text('検証記録B' if i==0 else '検証記録A')
+    page.locator('.ra-file-back').click();visible('.rv4-distance strong')
+    assert page.url==urls[i]
+   snap('run-file-return')
+  check('B04_run_file_exact_record_and_notes_offline',run_file)
   def reopen():
    nonlocal page
    page.close();page=ctx.new_page();page.set_default_timeout(18000);page.on('pageerror',lambda e:errors.append(str(e)));page.goto(urls[1],wait_until='load',timeout=30000);visible('.rv4-distance strong');assert '5.00' in page.locator('.rv4-distance strong').inner_text();assert_origin_closed(base);go('#/history');visible('#app')

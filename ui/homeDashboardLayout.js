@@ -10,7 +10,7 @@ export const HOME_DASHBOARD_WIDGETS=Object.freeze([
   {id:"shortcuts",title:"クイックアクセス",defaultSize:"full"},
   {id:"trend",title:"記録の移り変わり",defaultSize:"full"},
   {id:"discovery",title:"探究の続き",defaultSize:"full"},
-  {id:"reflection",title:"走行の振り返り",defaultSize:"full"}
+  {id:"reflection",title:"ランファイル",defaultSize:"full"}
 ]);
 const IDS=HOME_DASHBOARD_WIDGETS.map(w=>w.id);
 const IS_ID=new Set(IDS);

@@ -1,9 +1,13 @@
 {
-  "base": "6e2e541a541509e3757211b06c225c0ea320e252",
+  "base": "1617284f551a7b2bc96599783d9fd6403bc33950",
   "sha256": {
-    "ui/resultExperience.js": "103d81ebe38a8a28989efa7b7a8c87fea63d3f58a0327f74450c55a0c6750ade",
-    "ui/englishResultCopy.js": "837dee6c6fb6a1908eee46f793b3431ce334f672cc9b63c70d6096f52d457080",
-    "index.html": "f72a54cb7b65c776c715164d5d5dc3a4c8da78e57e588d2b10eedaad33a296d5",
-    "sw.js": "0c3e4719f1248d66f1732b539b4305cce56837ecf58d1cf089fbd036ef4c658f"
+    "ui/resultExperience.js": "767c31498f13e99041ce25cf4e334667e0f9f8e4234accdbf0bfa5e5fe0eaa1f",
+    "ui/runArticle.js": "d8e420b95fe4457abd080b244c1b6228f5c12f33ffd848b97350a32f6ba3346a",
+    "ui/homeExperience.js": "ed79c0d33a27d5e0fc9890f6c546ff68ba7f67813e265503cff61a0e72d1fe53",
+    "ui/homeDashboardLayout.js": "234720a7edeff9f7eb77cea21d4dec02254c80a5f4782548c761bb9dcfc2a231",
+    "app.js": "4fb4d6441961aafed9d1d8514b32a8edd260fe4d799b44f5565b0aa0a737a9cb",
+    "ui/englishResultCopy.js": "fd01df792b7718921a851833de47d004a8c3484a31fde621d4b90d0c05e85d3f",
+    "index.html": "d6fc73da3f2203204412324952d52ebcdb8400da5ef64fd475d2812a20a036c0",
+    "sw.js": "c0bc1cb00f4b5f1a7cc50e35698fe03d780522166aed3d1c3b45c960bdbd6c74"
   }
 }

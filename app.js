@@ -368,7 +368,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
   if(!w||(!visible&&!editing))return "";
   const idx=current.order.indexOf(id);
   const editorIsEnglish=settingsUi.display.language==="en";
-  const englishWidgetNames={calendar:"Training calendar",latest:"Latest Activity",condition:"Condition",topics:"Milestones",shortcuts:"Quick Access",trend:"Changes in Activity Records",discovery:"Continue Exploring",reflection:"Run reflections"};
+  const englishWidgetNames={calendar:"Training calendar",latest:"Latest Activity",condition:"Condition",topics:"Milestones",shortcuts:"Quick Access",trend:"Changes in Activity Records",discovery:"Continue Exploring",reflection:"Run Files"};
   const widgetEditName=editorIsEnglish?(englishWidgetNames[id]||translateUiText(w.title)):w.title;
   const hiddenLabel=visible?"":(editorIsEnglish?" (Hidden)":" （非表示）");
   const editingControls=editing?`<div class="dashboard-widget-controls" role="group" aria-label="${esc(widgetEditName)}${editorIsEnglish?" editing controls":"の編集"}">
@@ -576,7 +576,7 @@ function recordExtras(){
     if(saved){
      resultExperience.mountResult(host,{}, {gpsSummary:saved,...resultKnowledgeOptions({sourceType:'GPS_V2',recordId:saved.id},location.hash),annotationLink:annotationEditor.editorLink({sourceType:'GPS_V2',recordId:saved.id}),showFatigue:params.get('view')==='fatigue',...resultPostHocOptions({sourceType:'GPS_V2',recordId:saved.id},host)});
      if(gpsNotesUi.recordId!==saved.id)Object.assign(gpsNotesUi,{recordId:saved.id,loaded:null,selectedId:null,draft:null,busy:false,notice:''});
-     host.insertAdjacentHTML('afterend',`<p class="ra-result-entry"><a href="#/result?gps=${encodeURIComponent(saved.id)}&amp;report=1">${settingsUi.display.language==='en'?'Read run reflection':'走行の振り返りを読む'} ›</a></p>`+gpsNoteScreen.renderGpsNotes(gpsNotesUi));
+     host.insertAdjacentHTML('afterend',gpsNoteScreen.renderGpsNotes(gpsNotesUi));
     }
     else host.innerHTML='<div class="gd-empty">指定されたGPS記録がありません。</div>';
    }else{
