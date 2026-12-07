@@ -365,3 +365,21 @@
 
  .xv2-screen .xv2-article figure :is(.rl-art,.rl-list) svg{border:0;border-radius:0;background:transparent}
 .xv2-screen .xv2-media .rl-thumb,.xv2-screen .xv2-hero-art .rl-thumb{display:block;width:100%;height:100%;max-height:9rem}
+
+/* Q23: semantic figure marks, scoped to affected educational components. */
+.lc-root.atlas-detail .q23-split-mark{stroke:#17333b;stroke-width:2}
+:root[data-app-theme="dark"] .lc-root.atlas-detail .q23-split-mark{stroke:#17333b;stroke-width:2}
+.lc-root.atlas-detail .q23-work-area{stroke:var(--rl-course);stroke-width:2;stroke-linejoin:round}
+.lc-root.atlas-detail .q23-extension-mark{stroke:#17333b;stroke-width:2}
+:root[data-app-theme="dark"] .lc-root.atlas-detail .q23-extension-mark{stroke:#17333b;stroke-width:2}
+.lc-root.atlas-detail .q23-slope-mark{stroke:#17333b;stroke-width:2}
+:root[data-app-theme="dark"] .lc-root.atlas-detail .q23-slope-mark{stroke:#f2fafc;stroke-width:2}
+.lc-root.atlas-detail .lc-interaction svg .q23-sole-mark,.lc-root.atlas-detail .lc-worked-svg .q23-sole-mark{fill:#14675e;stroke:#fff;stroke-width:1.5}
+.lc-root.atlas-detail .lc-interaction svg .q23-sole-number,.lc-root.atlas-detail .lc-worked-svg .q23-sole-number{fill:#fff}
+:root[data-app-theme="dark"] .lc-root.atlas-detail .lc-interaction svg g[fill="#98501a"]{fill:#ffc18c}
+:root[data-app-theme="dark"] .lc-root.atlas-detail .lc-interaction svg g[fill="#14675e"]{fill:#83e3ce}
+.lc-root .rl-tracked-phase{display:block;position:relative;max-width:100%;width:min(100%,394px);margin-inline:auto;aspect-ratio:320/260}
+.lc-root .rl-tracked-phase img{display:block;width:100%;height:100%;max-height:none;object-fit:contain}
+.lc-root .rl-tracked-phase .rl-tracked-overlay{position:absolute;inset:0;width:100%;height:100%;background:transparent;pointer-events:none;max-height:none}
+
+:root[data-app-theme="dark"] .lc-root.atlas-detail .lc-interaction svg circle.q23-sole-mark,:root[data-app-theme="dark"] .lc-root.atlas-detail .lc-worked-svg circle.q23-sole-mark{stroke:#fff;stroke-width:2}

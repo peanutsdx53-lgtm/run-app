@@ -13,7 +13,8 @@ for(const a of EXPLORATION_V2.articles){assert.equal(parseExplorationV2Route(exp
 
 
 for(const selector of ['[data-xv2-reset]','[data-xv2-retry-notes]']){assert.equal(BUTTON_ROLES.document.secondary.filter(s=>s===selector).length,1);assert.equal(Object.values(BUTTON_ROLES.document).flat().filter(s=>s===selector).length,1);assert(buttonRoleStyles('document').includes(selector));}
-const moved=new Set(['A05','B06','C03','C05']);let placementChecks=0;
+// B06 now has a distinct overview figure in chapter 1; its strength figure remains in chapter 2.
+const moved=new Set(['A05','C03','C05']);let placementChecks=0;
 for(const a of EXPLORATION_V2.articles)for(const lang of ['ja','en']){
  const html=renderArticle(a.topicId,{language:lang,canWrite:true,figureForPart:(id,i)=>'<figure data-test-part="'+i+'"></figure>'});
  const chapters=[...html.matchAll(/<section class="xv2-chapter"[^>]*>([\s\S]*?)<\/section>/g)].map(x=>x[1]);

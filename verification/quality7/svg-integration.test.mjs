@@ -6,7 +6,7 @@ import {provisionalFigures} from '../ui/explorationV2Figures.js';
 import {renderArticle} from '../ui/explorationV2Model.js';
 const hash=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
 assert.equal(hash('assets/bodyRegionVisuals.js'),'1b76ac3fbc0d005137f8b8a9e573b8e0167b1082ab2afff1093d46bc853395f1');
-for(const [p,h] of Object.entries({"ui/explorationV2Figures.js":"6e63ef41cbd00fd8c9c8cebeb0652dd8837f54b1164cf0a55042ae91cac22c6c","ui/inquiryIntegration.js":"7e1aea252ae942b0fd7e51a797225e90f6393ca1c55a5b46ed39939e078389f5","ui/learningContentView.css":"0391b6895a2a1e83c534f0c608d5fa9a0d14a847612b922cbcc66ad8583138cf"}))assert.equal(hash(p),h,p);
+for(const [p,h] of Object.entries({"ui/explorationV2Figures.js":"080e5c22f15b920fe52a0c6827b730d67e394d7e0aa78ac3330f51af9376125c","ui/inquiryIntegration.js":"7e1aea252ae942b0fd7e51a797225e90f6393ca1c55a5b46ed39939e078389f5","ui/learningContentView.css":"c9ff36a2f032ecb832253da747f3c509eaf3ef6e0a95a8941ba672559114828b"}))assert.equal(hash(p),h,p);
 let articles=0,thumbs=0,assets=0,svgNames=0;
 for(const lang of ['ja','en']){
  const f=provisionalFigures(lang);

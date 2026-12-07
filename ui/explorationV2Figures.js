@@ -1,5 +1,12 @@
 // Article SVG candidate. Existing body geometry, motion images and binding API preserved.
 import {BODY_REGION_VIEWS} from '../assets/bodyRegionVisuals.js';
+// Separate annotation layer. Coordinates are derived from the unchanged protected shoe transforms.
+// The artwork is not redrawn, recoloured, or cropped.
+export function trackedPhaseMarkup(frame,alt=''){
+ const centers=[[194,219],[154,222],[87,212],[147,181]], [x,y]=centers[frame]||centers[0];
+ const safe=String(alt).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ return `<span class="rl-tracked-phase"><img src="./assets/editorial/body-study-phase${frame}.svg" alt="${safe}" width="320" height="260"><svg class="rl-tracked-overlay" viewBox="0 0 320 260" aria-hidden="true" focusable="false"><circle cx="${x}" cy="${y}" r="22" fill="none" stroke="#fff" stroke-width="5"/><circle cx="${x}" cy="${y}" r="22" fill="none" stroke="#17333b" stroke-width="2" stroke-dasharray="5 3"/><path d="M${x+16} ${y-16}L${x+27} ${y-28}" stroke="#17333b" stroke-width="2"/><circle cx="${x+33}" cy="${y-33}" r="12" fill="#fff" stroke="#17333b" stroke-width="2"/><text x="${x+33}" y="${y-29}" text-anchor="middle" font-size="13" font-weight="700" fill="#17333b">A</text></svg></span>`;
+}
 export function provisionalFigures(lang='ja'){
 const tr=(j,e)=>lang==='en'?e:j;const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const tx=(x,y,t,cls='')=>`<text x="${x}" y="${y}" class="svgtext ${cls}" text-anchor="middle">${esc(t)}</text>`;
@@ -122,7 +129,11 @@ const RL=(()=>{
 
   if(['B01','B02','B03'].includes(id))return bodymap(id)+tissues(id);
   if(id==='B05')return fig(tr('筋肉の働きと、痛みに気づく時点','Muscle action and when soreness is noticed'),soreness(),tr('時点や場所だけでは原因を決められません。','Timing and location alone cannot identify the cause.'));
-  if(id==='B06')return fig(tr('身体を支える・地面を押す・姿勢を保つ','Support, push off and balance'),tile([[clock,tr('準備運動','Warm-up'),tr('その日の運動に備える','Prepare for this session')],[calendar,tr('筋力練習','Strength training'),tr('継続して身体能力を養う','Build capacity over time')]]));
+  if(id==='B06')return fig(tr('走る動きの三つの観点','Three aspects of running movement'),tile([
+    [path('M12 54H68M40 18V48M31 39L40 48L49 39',c,'none',4)+path('M28 12H52V21H28Z',k,p),tr('支える','Support'),tr('片脚で身体を支える','Support the body on one leg')],
+    [path('M10 54H70M24 22L50 45M42 43L50 45L49 36',w,'none',4)+path('M53 39L64 27M56 27H64V35',c,'none',4),tr('地面を押す','Push against the ground'),tr('力を地面に伝える','Transfer force to the ground')],
+    [path('M12 54H68M40 15V48M24 30H56M24 30L16 38M56 30L64 38',c,'none',4)+dot(40,14,5,k),tr('姿勢を保つ','Maintain balance'),tr('関節・筋肉・姿勢の調整','Joint motion, muscle action and posture')]
+  ]),tr('働きを示す記号で、姿勢や練習の指示ではありません。','Conceptual symbols, not form or exercise instructions.'));
 
   if(id==='C02')return fig(tr('路面を見る三つの視点','Three surface properties'),lessonDemo('surface',[tr('硬さ','Hardness'),tr('凹凸','Unevenness'),tr('濡れ','Wetness')]),tr('一つの性質で安全性は決まりません。','One property alone cannot determine safety.'));
   if(id==='C03')return fig(tr('場所と距離の測り方','Where and how distance is measured'),lessonDemo('place',[tr('道路','Road'),tr('競技場','Track'),tr('屋内走路','Indoor track'),tr('トレッドミル','Treadmill')]),tr('同じ距離でも、走る環境や測り方は異なります。','The same distance can involve different surroundings and measurement methods.'));
@@ -135,7 +146,8 @@ const RL=(()=>{
   if(id==='C05')return fig(tr('靴の三つの部分','Three parts of a shoe'),lessonDemo('shoe',[tr('上部','Upper'),tr('中間','Midsole'),tr('底面','Outsole')]),tr('上から、足を包む部分、クッションを担う層、地面に触れる底です。形や厚さは製品によって異なります。','From top to bottom: the upper wraps the foot, the midsole cushions, and the outsole meets the ground. Shapes and thicknesses vary.'));
   return null;
  }
- return {muscle,sleep,week,hill,wet,surface,place,arch,pace,humid,shoe,thumb,main}
+ const conditioningPurpose=()=>fig(tr('準備運動と筋力練習の目的の違い','Different purposes of warm-up and strength training'),tile([[clock,tr('準備運動','Warm-up'),tr('その日の運動に備える','Prepare for this session')],[calendar,tr('筋力練習','Strength training'),tr('継続して身体能力を養う','Build capacity over time')]]));
+ return {muscle,sleep,week,hill,wet,surface,place,arch,pace,humid,shoe,thumb,main,conditioningPurpose}
 })();
 
 function pace(n){return RL.pace(n)}
@@ -145,14 +157,14 @@ function bodymap(id){let configs={B01:[['front',[[1,180,217],[3,175,263]]],['bac
 
 function lessonDemo(kind,labels){return `<div class="lesson-demo" data-kind="${kind}"><div class="demo" role="group" aria-label="${tr('場面を切り替える','Choose a scene')}">${labels.map((x,i)=>`<button type="button" data-choice="${i}" aria-pressed="${i===0}">${esc(x)}</button>`).join('')}</div><div class="lesson-stage" aria-live="polite">${lessonScene(kind,0)}</div></div>`;}
 function lessonScene(kind,n){if(["arch","wet","humid","surface","place","week","shoe"].includes(kind))return RL[kind](n);
- if(kind==='phase'||kind==='strike'){const phases=[tr('接地：支持期の始まり','Contact: stance begins'),tr('支持中：体重を支える','Stance: support'),tr('離地直前：足から力を伝える','Before toe-off: transmit force'),tr('遊脚：次の接地へ脚を運ぶ','Swing: move towards next contact')];const strikes=[tr('踵寄りが先に触れる例','Heel area contacts first'),tr('中央付近が先に触れる例','Midfoot area contacts first'),tr('前足部寄りが先に触れる例','Forefoot area contacts first')];const caption=(kind==='phase'?phases:strikes)[n];return `<img src="./assets/editorial/body-study-${kind}${n}.svg" alt="${esc(caption)}" style="width:100%;max-height:none;display:block;border-radius:8px"><p class="lesson-caption">${esc(caption)}</p>`;}
+ if(kind==='phase'||kind==='strike'){const phases=[tr('接地：支持期の始まり','Contact: stance begins'),tr('支持中：体重を支える','Stance: support'),tr('離地直前：足から力を伝える','Before toe-off: transmit force'),tr('遊脚：次の接地へ脚を運ぶ','Swing: move towards next contact')];const strikes=[tr('踵寄りが先に触れる例','Heel area contacts first'),tr('中央付近が先に触れる例','Midfoot area contacts first'),tr('前足部寄りが先に触れる例','Forefoot area contacts first')];const caption=(kind==='phase'?phases:strikes)[n];return `${kind==='phase'?trackedPhaseMarkup(n,caption+tr('（Aの印が付いた足）',' (tracked foot marked A)')):`<img src="./assets/editorial/body-study-${kind}${n}.svg" alt="${esc(caption)}" style="width:100%;max-height:none;display:block;border-radius:8px">`}<p class="lesson-caption">${esc(caption)}</p>`;}
  return '';
 }
-function secondDiagram(id){if(id==='B04')return fig(tr('最初に接地する場所の違い','Different initial contact locations'),lessonDemo('strike',[tr('踵寄り','Rearfoot'),tr('中央付近','Midfoot'),tr('前足部寄り','Forefoot')]),tr('接地様式の例。推奨・採点ではありません。','Examples, not recommendations or a score.'));if(id==='B03')return fig(tr('アーチの形の変化','How arch shape can change'),lessonDemo('arch',[tr('荷重前の例','Before loading'),tr('荷重時の例','Under load')]),tr('大きさは説明用です。','Illustrative, not quantitative.'));if(id==='C04')return fig(tr('濡れと風の影響','Wetness and wind'),lessonDemo('wet',[tr('乾いた衣服','Dry clothing'),tr('濡れた衣服と風','Wet / windy')]),tr('冷えの仕組みの概念図。体温予測ではありません。','Conceptual cooling illustration, not a body-temperature prediction.'));return '';}
+function secondDiagram(id){if(id==='B06')return RL.conditioningPurpose();if(id==='B04')return fig(tr('最初に接地する場所の違い','Different initial contact locations'),lessonDemo('strike',[tr('踵寄り','Rearfoot'),tr('中央付近','Midfoot'),tr('前足部寄り','Forefoot')]),tr('接地様式の例。推奨・採点ではありません。','Examples, not recommendations or a score.'));if(id==='B03')return fig(tr('アーチの形の変化','How arch shape can change'),lessonDemo('arch',[tr('荷重前の例','Before loading'),tr('荷重時の例','Under load')]),tr('大きさは説明用です。','Illustrative, not quantitative.'));if(id==='C04')return fig(tr('濡れと風の影響','Wetness and wind'),lessonDemo('wet',[tr('乾いた衣服','Dry clothing'),tr('濡れた衣服と風','Wet / windy')]),tr('冷えの仕組みの概念図。体温予測ではありません。','Conceptual cooling illustration, not a body-temperature prediction.'));return '';}
 
 function diagram(id){const revised=RL.main(id);if(revised!==null)return revised;let s='',label='',cap=''; switch(id){
 case 'A02':return fig(tr('配分を変えてみる','Explore pacing patterns'),`<div data-v2-demoviz aria-live="polite">${pace(0)}</div>`,tr('合計・平均が同じでも区間の時間は変わります。','Different splits can have the same total and average.'),chips([tr('一定','Even'),tr('序盤速め','Fast start'),tr('序盤控えめ','Gentle start')]));
-case 'B04':return fig(tr('一歩の動きを追う','Explore a stride'),lessonDemo('phase',[tr('接地','Contact'),tr('支持中','Stance'),tr('離地直前','Before toe-off'),tr('遊脚','Swing')]),tr('緑の靴の脚を追います。代表的な動作の模式図であり、時間・角度の計測値ではありません。','Follow the green shoe. Illustrative phases, not measured timings or angles.'));
+case 'B04':return fig(tr('一歩の動きを追う','Explore a stride'),lessonDemo('phase',[tr('接地','Contact'),tr('支持中','Stance'),tr('離地直前','Before toe-off'),tr('遊脚','Swing')]),tr('Aの印が付いた靴の脚を追います。代表的な動作の模式図であり、時間・角度の計測値ではありません。','Follow the shoe marked A. Illustrative phases, not measured timings or angles.'));
 case 'B07':return ''; // Safety is immediate plain text, no game or simulated triage.
 case 'C01':return fig(tr('坂の向きを変えてみる','Explore slope direction'),`<div data-v2-demoviz aria-live="polite">${hill(0)}</div>`,tr('勾配の概念図。実測値・負荷推定ではありません。','A schematic, not a measurement or load estimate.'),chips([tr('上り','Uphill'),tr('平地','Level'),tr('下り','Downhill')]));
 case 'C04':return fig(tr('湿度と汗の蒸発','Humidity and sweat evaporation'),lessonDemo('humid',[tr('比較的乾いた空気','Drier air'),tr('湿度の高い空気','Humid air')]),tr('矢印は蒸発の説明用。量・WBGT・安全性の算出ではありません。','Arrows are illustrative; no evaporation rate, WBGT or safety calculation.'));
