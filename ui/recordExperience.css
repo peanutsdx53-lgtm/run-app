@@ -1122,6 +1122,11 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
 }
 
 
-:root #app .rv-course .rv-condition-pair .rv-step-slope .rv-choice-row.rv-four{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root #app .rv-course .rv-condition-pair .rv-step-slope{container-type:inline-size}
+:root #app .rv-course .rv-condition-pair .rv-step-slope .rv-choice-row.rv-four{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@container (max-width:13rem){:root #app .rv-course .rv-condition-pair .rv-step-slope .rv-choice-row.rv-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* English labels require room for whole words; avoid uneven final rows at enlarged sizes. */
+@container (max-width:21rem){html[lang="en"] #app .rv-course .rv-condition-pair .rv-step-slope .rv-choice-row.rv-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:9rem){html[lang="en"] #app .rv-course .rv-condition-pair .rv-step-slope .rv-choice-row.rv-four{grid-template-columns:minmax(0,1fr)}}
 :root #app .rv-course .rv-step-surface .rv-choice-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:350px){:root #app .rv-course .rv-step-surface .rv-choice-row{grid-template-columns:minmax(0,1fr)}}

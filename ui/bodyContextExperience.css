@@ -261,3 +261,7 @@
 /* readable disabled transfer; the native disabled state is unchanged. */
 :root[data-app-theme="dark"] #app .cx-page .cx-transfer button:disabled{opacity:1;background:var(--rl-theme-disabled)!important;color:#b7cbd2!important;-webkit-text-fill-color:currentColor!important;border-color:#789ba8!important;box-shadow:none!important;cursor:not-allowed}
 :root[data-app-theme="dark"] #app .cx-page .cx-transfer button:disabled span{color:inherit!important;-webkit-text-fill-color:inherit!important}
+
+/* Keep the explicit transfer action adjacent to the region picker, before the note fields. */
+.cx-page .cx-main-card > .cx-transfer{margin-top:12px;min-width:0;box-shadow:none}
+.cx-page .cx-main-card > .cx-transfer button{white-space:normal;overflow-wrap:normal;line-height:1.4}
