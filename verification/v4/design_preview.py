@@ -308,6 +308,9 @@ try:
    action_style=page.evaluate("""()=>{const u=getComputedStyle(document.querySelector('[data-course-use]')),d=getComputedStyle(document.querySelector('[data-course-delete]'));return {use:u.backgroundColor,delete:d.backgroundColor,decoration:d.textDecorationLine}}""")
    assert action_style['use']!='rgba(0, 0, 0, 0)' and action_style['delete']=='rgba(0, 0, 0, 0)' and action_style['decoration']=='underline',action_style
    report['course_action_style']=action_style
+   subpanels=page.locator('.rv-course-conditions .rv-condition-pair>section.rv-panel,.rv-course-summary .rv-summary-line').evaluate_all("""els=>els.map(n=>{const s=getComputedStyle(n);return {cls:n.className,bg:s.backgroundColor,border:s.borderLeftWidth}})""")
+   assert len(subpanels)==5 and all(n['bg']=='rgba(0, 0, 0, 0)' and n['border']=='0px' for n in subpanels),subpanels
+   report['course_subpanels']=subpanels
    page.screenshot(path=str(out/'course-selected.png'),animations='disabled')
    page.locator('[data-course-delete]').click()
    expect(page.locator('[data-course-confirm-delete]')).to_be_visible()

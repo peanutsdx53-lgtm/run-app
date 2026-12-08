@@ -367,3 +367,16 @@
   background:transparent!important;box-shadow:none!important;
  }
 }
+
+/* A step is the card. Subsections for slope and surface use the same paper. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .main-content .record-v3.rv-course.rv-proposed-desk .rv-course-grid.rv-course-flow>section.rv-course-conditions .rv-condition-pair>section.rv-panel{
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  padding:.45rem 0!important;min-width:0;
+ }
+ :root[data-app-theme] #app .main-content .record-v3.rv-course.rv-proposed-desk .rv-course-grid.rv-course-flow>section.rv-course-conditions .rv-condition-pair>section.rv-step-slope{
+  border-bottom:1px solid var(--rl-v4-edge)!important;padding-bottom:1rem!important;
+ }
+ :root[data-app-theme] #app .main-content .record-v3.rv-course.rv-proposed-desk .rv-course-grid.rv-course-flow>section.rv-course-conditions .rv-condition-pair>section.rv-panel::before,
+ :root[data-app-theme] #app .main-content .record-v3.rv-course.rv-proposed-desk .rv-course-grid.rv-course-flow>section.rv-course-conditions .rv-condition-pair>section.rv-panel::after{display:none}
+}
