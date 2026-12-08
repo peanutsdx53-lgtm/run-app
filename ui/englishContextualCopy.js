@@ -407,8 +407,8 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
   const day={日:'Sunday',月:'Monday',火:'Tuesday',水:'Wednesday',木:'Thursday',金:'Friday',土:'Saturday'};
   return day[m[1]];
  }
- if(element?.matches?.('[data-history-system-caption]')&&(m=s.match(/^走行時間 ([0-9:]+)\s*・\s*ペース ([0-9:—]+) \/km$/)))
-  return 'Duration '+m[1]+' · Pace '+m[2]+' /km';
+ if(element?.matches?.('[data-history-system-caption]')&&(m=s.match(/^走行時間 ([0-9:]+)\s*・\s*ペース ([0-9:—]+)\s+\/km$/)))
+  return 'Duration '+m[1]+' · Pace '+m[2]+'\u00a0/km';
  if((element?.matches?.('.focus-panel h3,.selected-footer strong'))&&
   (m=s.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日[の　](.+)$/))){
   const activity={'ランニング':'Running','ジョギング':'Jogging','ウォーキング':'Walking',

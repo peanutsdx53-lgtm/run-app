@@ -194,3 +194,31 @@
 @media(forced-colors:active) {
  :root #app .home-v3 .hx-latest-fig>div {border-bottom:1px solid CanvasText;}
 }
+
+/* V4 UX-002/014: single outer course card; use whitespace and row
+   separators inside it. Keep the two distinct actions and confirmation. */
+:root #app .record-v3.rv-course .rv-course-setup .rv-course-select-strip{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ padding:8px 0 0;border-radius:0;
+}
+:root #app .record-v3.rv-course .rv-course-setup .rv-preset-list{
+ gap:0;max-height:none;
+}
+:root #app .record-v3.rv-course .rv-course-setup .rv-preset-item{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ border-top:1px solid var(--rl-theme-divider)!important;border-radius:0;
+ padding:12px 0;gap:10px;
+}
+:root #app .record-v3.rv-course .rv-preset-actions [data-course-use]{
+ background:var(--rl-theme-action)!important;color:var(--rl-theme-on-action)!important;
+ border:1px solid var(--rl-theme-action)!important;-webkit-text-fill-color:currentColor!important;
+ min-height:44px;
+}
+:root #app .record-v3.rv-course .rv-preset-actions [data-course-delete]{
+ background:transparent!important;color:var(--rl-theme-error-text)!important;
+ border:1px solid var(--rl-theme-error-border)!important;-webkit-text-fill-color:currentColor!important;
+ min-height:44px;
+}
+@media(forced-colors:active){
+ :root #app .record-v3.rv-course .rv-preset-actions button{forced-color-adjust:auto;}
+}
