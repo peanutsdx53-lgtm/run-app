@@ -359,3 +359,11 @@
  :root[data-app-theme] #app .record-v3.rv-course .rv-course-confirm{flex-basis:100%;min-width:0}
  :root[data-app-theme] #app .record-v3.rv-course .rv-block-heading h2{min-width:0;overflow-wrap:anywhere}
 }
+
+/* Override the legacy light-theme nested-surface rule at its full specificity. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme="light"] #app .main-content .record-v3.rv-course.rv-proposed-desk .rv-course-grid.rv-course-flow>section.rv-course-setup :is(.rv-course-select-strip,.rv-preset-list,.rv-preset-item,.rv-inline-preset-tools),
+ :root[data-app-theme="light"] #app .main-content .record-v3.rv-course.rv-proposed-desk .rv-course-grid.rv-course-flow>section.rv-course-summary :is(.rv-summary-line,.rv-commit-group){
+  background:transparent!important;box-shadow:none!important;
+ }
+}

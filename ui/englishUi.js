@@ -407,6 +407,11 @@ export function translateUiText(text,context={}){
  // exact-phrase mapping and context-specific scientific terms remain intact.
  const keyed=translateOptInActionText(trimmed,context);
  if(keyed!==null)return raw.replace(trimmed,keyed);
+ // System-generated course summary fragments need their local grammar and
+ // consistent labels, even when the general dictionary has a matching word.
+ if(!context.attribute&&e?.matches?.('[data-rv-preset-grade],[data-rv-preset-surface],[data-rv-summary-slope],[data-rv-summary-surface],[data-rv-course-count]')){
+  const local=translateContextualText(trimmed,context);if(local!==null)return raw.replace(trimmed,local);
+ }
  const exact=Object.prototype.hasOwnProperty.call(ENGLISH_UI_TEXT,trimmed)?ENGLISH_UI_TEXT[trimmed]:null;
  const translated=exact??translateContextualText(trimmed,context);
  return translated===null?raw:raw.replace(trimmed,translated);
