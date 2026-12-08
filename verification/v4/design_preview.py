@@ -17,6 +17,7 @@ p.add_argument('--exploration-focus',action='store_true')
 p.add_argument('--material-focus',action='store_true')
 p.add_argument('--run-cards-focus',action='store_true')
 p.add_argument('--journal-focus',action='store_true')
+p.add_argument('--record-name-focus',action='store_true')
 a=p.parse_args()
 root=a.candidate.resolve();out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
 class Handler(SimpleHTTPRequestHandler):
@@ -79,7 +80,7 @@ try:
   targets={'home':'home','result':'result?record='+ids[-1],'history':'history','record':'record','exploration':'exploration-tree','settings':'settings'}
   if a.focused:targets={k:v for k,v in targets.items() if k in ('home','history')}
   if a.result_focus:targets={'result':'result?record='+ids[-1]}
-  if a.exploration_focus or a.run_cards_focus or a.journal_focus:targets={}
+  if a.exploration_focus or a.run_cards_focus or a.journal_focus or a.record_name_focus:targets={}
   if a.material_focus:targets={'home':'home','history':'history','record':'record','record-method':'record-start','course':'record-course'}
   for name,route in targets.items():
    go(route)
@@ -127,9 +128,7 @@ try:
     expect(page.locator('[data-ra-panel="'+tab+'"]')).to_be_visible()
     expect(page.locator('[data-ra-panel]:not([hidden])')).to_have_count(1)
     page.screenshot(path=str(out/('journal-warm-'+tab+'.png')),animations='disabled')
-    journal.evaluate("e=>e.dataset.journalPalette='cool'")
-    page.screenshot(path=str(out/('journal-cool-'+tab+'.png')),animations='disabled')
-    journal.evaluate("e=>delete e.dataset.journalPalette")
+
    for w,scale in [(390,100),(320,100),(320,200),(430,100),(768,100)]:
     page.set_viewport_size({'width':w,'height':844});page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale)
     for tab in ['record','fatigue','notes']:
@@ -258,6 +257,76 @@ try:
    expect(reviewed).to_have_count(len(topics))
    expect(nav).to_have_count(0)
    report['exploration_actions']={'related_topics':topics,'unrelated':unrelated_id,'direct_entry':True,'switch_and_return':True,'navigation_cleared':True}
+  if a.record_name_focus:
+   title='記録ファイル' if a.lang=='ja' else 'Record File'
+   note='探究メモ' if a.lang=='ja' else 'Exploration notes'
+   write='探究メモを書く' if a.lang=='ja' else 'Write an exploration note'
+   go('home')
+   home=page.locator('.hx-reflection-card')
+   expect(home).to_contain_text(title)
+   home.locator('a[href*="record='+ids[-1]+'&report=1"]').first.click()
+   expect(page.locator('.ra-unified h1')).to_have_text(title)
+   go('result?record='+ids[-1])
+   entry=page.locator('[data-result-reflection-entry]')
+   expect(entry).to_be_visible()
+   expect(entry).to_contain_text(title)
+   entry.locator('a').click();expect(page.locator('.ra-unified h1')).to_have_text(title)
+   go('history');page.locator('[data-history-scope="all"]').click()
+   page.locator('[data-select-id="'+ids[-1]+'"]').click()
+   link=page.locator('[data-history-record-file]')
+   expect(link).to_be_visible()
+   expect(link).to_have_attribute('href','#/result?record='+ids[-1]+'&report=1')
+   link.click();expect(page.locator('.ra-unified h1')).to_have_text(title)
+   go('exploration-tree?source=manual&record='+ids[-1])
+   context=page.locator('.xv2-context')
+   expect(context.locator('[data-xv2-record-file]')).to_have_attribute('href','#/result?record='+ids[-1]+'&report=1')
+   expect(context.locator('[data-xv2-runfile-list]')).to_have_text(note)
+   context.screenshot(path=str(out/'record-file-exploration-entry.png'))
+   context.locator('[data-xv2-runfile-list]').click()
+   expect(page.locator('.xv2-runfile-panel h2')).to_have_text(note)
+   page.locator('[data-xv2-runfile-list]').click()
+   article=page.locator('[data-xv2-topic="distance-time-pace"]')
+   expect(article).to_be_visible();article.click()
+   expect(page.locator('[data-v2-open-runfile]')).to_have_text(write)
+   page.locator('[data-v2-open-runfile]').click()
+   expect(page.locator('.xv2-screen h1')).to_have_text(write)
+   draft='V4 自分のペースを振り返る。'
+   page.locator('[data-rfv2-text]').fill(draft)
+   page.locator('[data-rfv2-review]').click()
+   page.locator('[data-rfv2-save]').click()
+   expect(page.locator('.xv2-saved-section')).to_contain_text(draft)
+   page.locator('[data-xv2-back]').click();expect(page.locator('[data-v2-article="distance-time-pace"]')).to_be_visible()
+   page.locator('[data-xv2-back]').click()
+   expect(context).to_be_visible()
+   page.locator('[data-xv2-record-file]').click()
+   expect(page.locator('.ra-unified h1')).to_have_text(title)
+   page.locator('[data-ra-tab="notes"]').click()
+   expect(page.locator('[data-ra-panel="notes"]')).to_contain_text(draft)
+   page.screenshot(path=str(out/'record-file-saved-note.png'),animations='disabled')
+   go('result?record='+ids[0]+'&report=1')
+   expect(page.locator('.ra-unified h1')).to_have_text(title)
+   page.locator('[data-ra-tab="notes"]').click()
+   expect(page.locator('[data-ra-panel="notes"]')).not_to_contain_text(draft)
+   go('exploration-tree?source=manual&record='+ids[-1]+'&memories=1')
+   saved=page.locator('.xv2-saved-section')
+   expect(saved).to_contain_text(draft)
+   edit=saved.locator('[data-xv2-note-edit]').first
+   if not edit.is_visible():saved.locator('summary').click()
+   edit.click()
+   page.locator('[data-xv2-revise]').fill(draft+' 再確認。')
+   page.locator('[data-xv2-commit]').click()
+   expect(saved).to_contain_text(draft+' 再確認。')
+   delete=saved.locator('[data-xv2-note-delete]').first
+   if not delete.is_visible():saved.locator('summary').click()
+   delete.click();page.locator('[data-xv2-dialog-close]').click()
+   expect(saved).to_contain_text(draft+' 再確認。')
+   delete.click();page.locator('[data-xv2-delete-confirm]').click()
+   expect(saved).not_to_contain_text(draft)
+   go('result?record='+ids[-1]+'&report=1')
+   expect(page.locator('.ra-unified h1')).to_have_text(title)
+   page.locator('[data-ra-tab="notes"]').click()
+   expect(page.locator('[data-ra-panel="notes"]')).not_to_contain_text(draft)
+   report['record_name_actions']='home/result/history/explore links; article save, return, read, cross-record isolation, edit, cancel and delete'
   if a.result_focus:
    go('result?record='+ids[-1])
    hero=page.locator('.rv4-hero')

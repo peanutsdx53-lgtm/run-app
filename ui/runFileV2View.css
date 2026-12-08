@@ -307,3 +307,9 @@
 :is(.xv2-screen,.rfv2-dialog[data-inquiry-localized]) .xv2-run-value b{font-size:1rem;white-space:nowrap;line-height:1.3}
 :is(.xv2-screen,.rfv2-dialog[data-inquiry-localized]) .xv2-run-value em{font-style:normal;font-size:.72rem;white-space:nowrap}
 .rfv2-dialog[data-inquiry-localized] .xv2-dialog-body>button[data-xv2-run-index]{padding:.75rem;min-width:0;border-radius:var(--rl-v4-inner-radius)}
+
+/* Distinguish record-file navigation from the optional article-note editor. */
+.xv2-screen .xv2-context-links{display:flex;flex-wrap:wrap;gap:.25rem .9rem;align-items:center}
+.xv2-screen .xv2-context-links .xv2-result-link{flex:0 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.xv2-screen .xv2-context-links [data-xv2-record-file]{font-weight:750}
+.xv2-screen .xv2-context-links a:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
