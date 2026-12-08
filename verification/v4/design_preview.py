@@ -16,6 +16,7 @@ p.add_argument('--result-focus',action='store_true')
 p.add_argument('--exploration-focus',action='store_true')
 p.add_argument('--material-focus',action='store_true')
 p.add_argument('--run-cards-focus',action='store_true')
+p.add_argument('--journal-focus',action='store_true')
 a=p.parse_args()
 root=a.candidate.resolve();out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
 class Handler(SimpleHTTPRequestHandler):
@@ -62,7 +63,7 @@ try:
   targets={'home':'home','result':'result?record='+ids[-1],'history':'history','record':'record','exploration':'exploration-tree','settings':'settings'}
   if a.focused:targets={k:v for k,v in targets.items() if k in ('home','history')}
   if a.result_focus:targets={'result':'result?record='+ids[-1]}
-  if a.exploration_focus or a.run_cards_focus:targets={}
+  if a.exploration_focus or a.run_cards_focus or a.journal_focus:targets={}
   if a.material_focus:targets={'home':'home','history':'history','record':'record','record-method':'record-start','course':'record-course'}
   for name,route in targets.items():
    go(route)
@@ -93,6 +94,38 @@ try:
    page.wait_for_timeout(150)
    page.screenshot(path=str(out/(name+'.png')),animations='disabled',full_page=False)
    if name=='home':page.locator('.hx-latest').screenshot(path=str(out/'home-metrics.png'),animations='disabled')
+  if a.journal_focus:
+   go('result?record='+ids[-1]+'&report=1')
+   journal=page.locator('[data-unified-reflection]');expect(journal).to_be_visible()
+   expect(journal.locator('.ra-cover-facts>div')).to_have_count(3)
+   for tab in ['record','fatigue','notes']:
+    page.locator('[data-ra-tab="'+tab+'"]').click()
+    expect(page.locator('[data-ra-panel="'+tab+'"]')).to_be_visible()
+    expect(page.locator('[data-ra-panel]:not([hidden])')).to_have_count(1)
+    page.screenshot(path=str(out/('journal-warm-'+tab+'.png')),animations='disabled')
+    journal.evaluate("e=>e.dataset.journalPalette='cool'")
+    page.screenshot(path=str(out/('journal-cool-'+tab+'.png')),animations='disabled')
+    journal.evaluate("e=>delete e.dataset.journalPalette")
+   for w,scale in [(390,100),(320,100),(320,200),(430,100),(768,100)]:
+    page.set_viewport_size({'width':w,'height':844});page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale)
+    for tab in ['record','fatigue','notes']:
+     page.locator('[data-ra-tab="'+tab+'"]').click()
+     data=journal.evaluate("""e=>({width:e.clientWidth,scroll:e.scrollWidth,items:[...e.querySelectorAll('.ra-cover-facts dd,.ra-tabs button')].map(n=>({w:n.clientWidth,s:n.scrollWidth}))})""")
+     report.setdefault('journal',[]).append({'w':w,'scale':scale,'tab':tab,**data})
+     assert data['scroll']<=data['width']+2 and all(n['s']<=n['w']+2 for n in data['items']),(w,scale,tab,data)
+   page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
+   # Unanswered must not be plotted as 0; verify the real renderer for 0,5,10 and missing.
+   result=page.evaluate("""async()=>{const m=await import('./ui/runArticle.js');const out=[];for(const pair of [[0,5],[10,0],[null,5],[5,null],[null,null],[5,5]]){const d=document.createElement('div');d.innerHTML=m.fatigueReflectionMarkup(...pair,document.documentElement.lang);out.push({pair,dots:d.querySelectorAll('.ra-scale-dot').length,change:d.querySelector('.ra-change strong').textContent,unanswered:d.querySelectorAll('.ra-unanswered').length});}return out}""")
+   assert all(r['dots']==sum(v is not None for v in r['pair']) and r['unanswered']==sum(v is None for v in r['pair']) for r in result),result
+   report['fatigue_cases']=result
+   # Actual mounted specimen with recorded answers, using the production read-only renderer.
+   page.locator('[data-ra-tab="fatigue"]').click()
+   page.evaluate("""async()=>{const m=await import('./ui/runArticle.js');document.querySelector('[data-ra-panel="fatigue"]').innerHTML=m.fatigueReflectionMarkup(2,5,document.documentElement.lang)}""")
+   page.screenshot(path=str(out/'journal-warm-fatigue-example.png'),animations='disabled')
+   journal.evaluate("e=>e.dataset.journalPalette='cool'")
+   page.screenshot(path=str(out/'journal-cool-fatigue-example.png'),animations='disabled')
+   report['example']='Synthetic read-only fatigue rendering, not a saved record'
+   go('history');page.locator('[data-history-scope="all"]').click();expect(page.locator('[data-select-id]')).to_have_count(2)
   if a.run_cards_focus:
    go('history');page.locator('[data-history-scope="all"]').click()
    row=page.locator('[data-select-id="'+ids[-1]+'"]')
