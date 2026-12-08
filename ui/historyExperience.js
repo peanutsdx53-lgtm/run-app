@@ -173,6 +173,26 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  :host([data-history-theme]) .stage .list-panel :is(.hx-scope,.hx-source-controls,.segmented){background:var(--rl-control-track);border:1px solid var(--rl-theme-control-border);border-radius:16px;padding:4px;gap:4px;}
  :host([data-history-theme]) .stage .list-panel :is(.hx-scope,.hx-source-controls,.segmented)>button{min-height:50px!important;}
  }
+ 
+ @media screen and (forced-colors:none){
+  :host([data-history-theme]) .stage{background:var(--rl-v4-canvas);color:var(--rl-v4-ink)}
+  :host([data-history-theme]) .stage :is(.surface,.hero,.focus-panel){
+   background:var(--rl-v4-surface);border-color:var(--rl-v4-edge);border-radius:var(--rl-v4-radius);
+   box-shadow:var(--rl-v4-shadow);
+  }
+  :host([data-history-theme]) .stage .surface::after,:host([data-history-theme]) .stage .hero::before{display:none}
+  :host([data-history-theme]) .stage .ridge{opacity:.18}
+  :host([data-history-theme]) .stage .hero-title strong{color:var(--rl-v4-ink)}
+  :host([data-history-theme]) .stage :is(.stat-label,.stat-sub,.stat strong em){color:var(--rl-v4-muted)}
+  :host([data-history-theme]) .stage .timeline{gap:6px}
+  :host([data-history-theme]) .stage .entry:not(.selected):not(:hover){
+   background:var(--rl-v4-surface);border-color:var(--rl-v4-control);border-radius:var(--rl-v4-inner-radius);box-shadow:none;color:var(--rl-v4-ink);
+  }
+  :host([data-history-theme]) .stage .entry:not(.selected) .datebox{
+   background:var(--rl-v4-detail);border-color:var(--rl-v4-edge);color:var(--rl-v4-ink);
+  }
+  :host([data-history-theme]) .stage .entry:not(.selected) :is(.entry-caption,.entry-type,.datebox span,.entry-number small,.hx-entry-month){color:var(--rl-v4-muted)}
+ }
  `+buttonRoleStyles('history');
 
  const themeRoot=host.ownerDocument.documentElement;

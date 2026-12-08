@@ -1,4 +1,4 @@
-name: V4 exploration opened article flags
+name: V4 B+ material adoption and existing B1 operations
 on:
   push:
     branches: ['verify/ux-ui-v4-20261208']
@@ -31,11 +31,11 @@ jobs:
           mkdir app evidence
           git archive HEAD | tar -xf - -C app
           rm -rf app/verification app/.github
-          python verification/v4/design_preview.py --candidate app --out evidence --theme "${{ matrix.theme }}" --variant candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --exploration-focus
+          python verification/v4/design_preview.py --candidate app --out evidence --theme "${{ matrix.theme }}" --variant candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --material-focus --focused
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v4-exploration-opened-${{ matrix.engine }}-${{ matrix.lang }}-${{ matrix.theme }}
+          name: v4-material-${{ matrix.engine }}-${{ matrix.lang }}-${{ matrix.theme }}
           path: evidence
           if-no-files-found: warn
           retention-days: 14

@@ -244,3 +244,55 @@
   background:var(--rl-v4-canvas)!important;
  }
 }
+
+/* V4 B+ application: everyday dashboard, ordered history, quiet input.
+   Keep semantic controls, selected fills and figures on their original tokens. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .app-shell:has(:is(.home-v3,#activity-history,.record-v3:is(.rv-method,.rv-manual,.rv-course)))>.main-frame,
+ :root[data-app-theme] #app .app-shell:has(:is(.home-v3,#activity-history,.record-v3:is(.rv-method,.rv-manual,.rv-course)))>.main-frame>.main-content{
+  background:var(--rl-v4-canvas)!important;
+ }
+ /* Dashboard: one gentle directional highlight, not a texture on every card. */
+ :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-card:not(.hx-condition,.hx-achievement){
+  background:var(--rl-v4-surface);border-color:var(--rl-v4-edge);
+  border-radius:var(--rl-v4-radius);box-shadow:var(--rl-v4-shadow);color:var(--rl-v4-ink);
+ }
+ :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-latest{
+  background:linear-gradient(125deg,var(--rl-v4-glint),transparent 65%),var(--rl-v4-surface);
+ }
+ :root[data-app-theme] #app .home-v3 .hx-latest::before,
+ :root[data-app-theme] #app .home-v3 .hx-latest .hx-orbit{display:none}
+ :root[data-app-theme] #app .home-v3 .hx-latest::after{
+  width:55%;height:3px;box-shadow:none;background:linear-gradient(90deg,var(--rl-v4-accent),transparent);
+ }
+ :root[data-app-theme] #app .home-v3 .hx-latest-fig>div{
+  background:transparent;border:0;box-shadow:none;
+ }
+ :root[data-app-theme] #app .home-v3 .hx-latest-fig :is(small,em){color:var(--rl-v4-muted)}
+ :root[data-app-theme] #app .home-v3 .hx-latest-fig strong{color:var(--rl-v4-ink)}
+ :root[data-app-theme] #app .home-v3 .dashboard-custom-grid--editing .dashboard-widget-content>.hx-card{box-shadow:none}
+ /* Input: no competing decoration near fields. Course panels carry step numbers. */
+ :root[data-app-theme] #app .record-v3.rv-manual .rv-manual-grid>.rv-panel,
+ :root[data-app-theme] #app .record-v3.rv-course .rv-course-flow>.rv-panel{
+  background:var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;
+  border-radius:var(--rl-v4-radius);box-shadow:var(--rl-v4-shadow)!important;
+ }
+ :root[data-app-theme] #app .record-v3:is(.rv-manual,.rv-course) .rv-panel::before{display:none}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-condition-pair>.rv-panel{
+  background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;
+ }
+ :root[data-app-theme] #app .record-v3.rv-course .rv-flow-rail>span{
+  background:var(--rl-v4-detail)!important;border-color:var(--rl-v4-edge)!important;
+  border-radius:var(--rl-v4-inner-radius);color:var(--rl-v4-ink);
+ }
+ :root[data-app-theme] #app .record-v3.rv-course :is(.rv-step-index,.rv-flow-rail b){
+  background:var(--rl-v4-detail)!important;color:var(--rl-v4-accent)!important;
+ }
+ :root[data-app-theme] #app .record-v3.rv-method .rv-method-cards>a.rv-method-card:not(.is-unavailable){
+  background:linear-gradient(145deg,var(--rl-v4-glint),transparent 70%),var(--rl-v4-surface)!important;
+  border-color:var(--rl-v4-control)!important;border-radius:var(--rl-v4-radius);
+  color:var(--rl-v4-ink);box-shadow:var(--rl-v4-shadow)!important;
+ }
+ :root[data-app-theme] #app .record-v3.rv-method .rv-method-cards>a.rv-method-card:not(.is-unavailable)::before{display:none}
+ :root[data-app-theme] #app .record-v3.rv-method .rv-method-cards>a.rv-method-card:not(.is-unavailable) small{color:var(--rl-v4-muted)}
+}
