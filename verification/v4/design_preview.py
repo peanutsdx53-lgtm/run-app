@@ -21,6 +21,7 @@ p.add_argument('--record-name-focus',action='store_true')
 p.add_argument('--settings-focus',action='store_true')
 p.add_argument('--remaining-focus',action='store_true')
 p.add_argument('--course-focus',action='store_true')
+p.add_argument('--gps-review-focus',action='store_true')
 a=p.parse_args()
 root=a.candidate.resolve();out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
 class Handler(SimpleHTTPRequestHandler):
@@ -36,6 +37,9 @@ try:
  with sync_playwright() as pw:
   browser=getattr(pw,a.engine).launch(headless=True)
   ctx=browser.new_context(viewport={'width':390,'height':844},has_touch=True,locale=a.lang,color_scheme=a.theme,user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1',service_workers='allow')
+  if a.gps_review_focus:
+   # Test-only geolocation provider. No real location or external map requests.
+   ctx.add_init_script("""(()=>{let callback=null;const geo=navigator.geolocation;Object.defineProperty(geo,'watchPosition',{value:(ok)=>{callback=ok;return 1}});Object.defineProperty(geo,'clearWatch',{value:()=>{callback=null}});window.__v4Point=(lat,lon)=>{if(!callback)throw Error('GPS watch not active');callback({timestamp:Date.now(),coords:{latitude:lat,longitude:lon,accuracy:5,altitude:null,altitudeAccuracy:null}})};})()""")
   page=ctx.new_page();page.set_default_timeout(10000)
   ctx.route(re.compile(r'^https?://(?!'+re.escape(urlsplit(base).netloc)+r'(?:/|$))'),lambda r:r.abort())
   page.on('pageerror',lambda e:report['errors'].append(str(e)))
@@ -83,7 +87,7 @@ try:
   targets={'home':'home','result':'result?record='+ids[-1],'history':'history','record':'record','exploration':'exploration-tree','settings':'settings'}
   if a.focused:targets={k:v for k,v in targets.items() if k in ('home','history')}
   if a.result_focus:targets={'result':'result?record='+ids[-1]}
-  if a.exploration_focus or a.run_cards_focus or a.journal_focus or a.record_name_focus or a.settings_focus or a.remaining_focus or a.course_focus:targets={}
+  if a.exploration_focus or a.run_cards_focus or a.journal_focus or a.record_name_focus or a.settings_focus or a.remaining_focus or a.course_focus or a.gps_review_focus:targets={}
   if a.material_focus:targets={'home':'home','history':'history','record':'record','record-method':'record-start','course':'record-course'}
   for name,route in targets.items():
    go(route)
@@ -276,6 +280,54 @@ try:
    expect(reviewed).to_have_count(len(topics))
    expect(nav).to_have_count(0)
    report['exploration_actions']={'related_topics':topics,'unrelated':unrelated_id,'direct_entry':True,'switch_and_return':True,'navigation_cleared':True}
+  if a.gps_review_focus:
+   go('gps-review')
+   expect(page.locator('[data-gps-action="save"]')).to_have_count(0)
+   go('measurement')
+   page.locator('[data-gps-action="start"]').click()
+   page.locator('[data-gps-consent-confirm]').click()
+   expect(page.locator('[data-gps-live-page]')).to_have_attribute('data-phase','running')
+   page.evaluate("window.__v4Point(35,135)")
+   page.wait_for_timeout(2700)
+   page.evaluate("window.__v4Point(35.00015,135)")
+   expect(page.locator('[data-gps-distance]')).to_have_text('0.02')
+   page.screenshot(path=str(out/'gps-measuring.png'),animations='disabled')
+   page.locator('[data-gps-action="pause"]').click()
+   expect(page.locator('[data-gps-live-page]')).to_have_attribute('data-phase','paused')
+   page.screenshot(path=str(out/'gps-paused.png'),animations='disabled')
+   page.locator('[data-gps-action="finish"]').click()
+   page.locator('[data-gps-action="finish-cancel"]').click()
+   expect(page.locator('[data-gps-live-page]')).to_have_attribute('data-phase','paused')
+   page.locator('[data-gps-action="finish"]').click()
+   page.locator('[data-gps-action="finish-confirm"]').click()
+   expect(page.locator('[data-gps-review]')).to_be_visible()
+   expect(page.locator('.gps-review-metric')).to_have_count(3)
+   expect(page.locator('[data-gps-save-route]')).not_to_be_checked()
+   page.locator('[data-gps-surface]').select_option('track')
+   page.locator('[data-gps-note]').fill('V4 simulated activity')
+   page.locator('[data-gps-save-route]').check()
+   expect(page.locator('[data-route-consent-status]')).not_to_contain_text('初期設定' if a.lang=='ja' else 'default')
+   page.locator('[data-gps-save-route]').uncheck()
+   expect(page.locator('[data-gps-save-route]')).not_to_be_checked()
+   for w,scale in [(390,100),(320,100),(320,200),(430,100),(768,100),(1280,100)]:
+    page.set_viewport_size({'width':w,'height':844});page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale)
+    page.wait_for_timeout(100)
+    data=page.locator('[data-gps-review]').evaluate("""e=>({w:e.clientWidth,s:e.scrollWidth,panels:[...e.querySelectorAll('.gps-v35-panel')].map(n=>({w:n.clientWidth,s:n.scrollWidth,bg:getComputedStyle(n).backgroundColor})),sub:[...e.querySelectorAll('.gps-review-facts dl>div,.gps-review-surface,.gps-review-save .sv4-review')].map(n=>({w:n.clientWidth,s:n.scrollWidth,bg:getComputedStyle(n).backgroundColor,border:getComputedStyle(n).borderLeftWidth})),metrics:[...e.querySelectorAll('.gps-review-metric dd')].map(n=>({w:n.clientWidth,s:n.scrollWidth}))})""")
+    assert data['s']<=data['w']+2 and all(n['s']<=n['w']+2 for n in data['panels']+data['sub']+data['metrics']),(w,scale,data)
+    assert all(n['bg']=='rgba(0, 0, 0, 0)' and n['border']=='0px' for n in data['sub']),(w,scale,data)
+    report.setdefault('gps_review_layout',[]).append({'width':w,'scale':scale,**data})
+   page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
+   for section in ['facts','subjective','save']:
+    page.locator('.gps-review-'+section).evaluate("e=>e.scrollIntoView({block:'start'})")
+    page.wait_for_timeout(150)
+    page.screenshot(path=str(out/('gps-review-'+section+'.png')),animations='disabled')
+   page.locator('[data-gps-action="save"]').click()
+   page.wait_for_url(re.compile(r'#/result\?gps='))
+   gpsid=page.url.split('gps=')[1]
+   go('history');page.locator('[data-history-scope="all"]').click()
+   expect(page.locator('[data-select-id="'+gpsid+'"]')).to_be_visible()
+   expect(page.locator('[data-select-id]')).to_have_count(3)
+   report['gps_review_actions']='synthetic location only; start, pause, finish cancel/confirm, subjective surface/memo, opt in/out, save, original runs retained'
   if a.course_focus:
    go('record-course')
    name=page.locator('[data-draft="courseName"]')
