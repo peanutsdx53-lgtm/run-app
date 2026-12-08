@@ -432,18 +432,6 @@
  :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-meta-intro{background:transparent!important;border:0!important;color:var(--rl-v4-muted);padding-inline:0}
 }
 
-/* Legacy light theme's compound :is() selector also styles these as cards.
-   Override only the two now-flat subsections, not the pending transfer state. */
-@media screen and (forced-colors:none){
- :root[data-app-theme="light"] #app .app-shell .main-frame .main-content .record-v3.environment-v4 .e4-panel .e4-summary,
- :root[data-app-theme="light"] #app .app-shell .main-frame .main-content .record-v3.gait-v4 .g4-panel .g4-runwalk{
-   background:transparent!important;border:0!important;border-top:1px solid var(--rl-v4-edge)!important;box-shadow:none!important;
- }
- :root[data-app-theme="light"] #app .app-shell .main-frame .main-content .record-v3:is(.environment-v4,.gait-v4) :is(.e4-panel,.g4-panel){
-   background:var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;box-shadow:var(--rl-v4-shadow)!important;
- }
-}
-
 /* V4 legacy ownership cleanup, manual entry only. The control contract owns
    enabled/selected/disabled controls; native inputs and warning colors remain.
    This is a cascade repair, not an approved new palette. */
@@ -482,3 +470,13 @@
  }
 }
 @media(prefers-contrast:more){#app :is(.cx-page,.rv4-page[data-rof-v4-root]){--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}}
+
+/* Ordinary gait/environment controls: shared material ownership. Retain
+   the warning, applied/pending state, and proportion-chart color contracts. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app :is(.gait-v4,.environment-v4){
+  --rl-control-rest-shadow:0 1px 3px color-mix(in srgb,var(--rl-theme-text) 9%,transparent),inset 0 1px 0 var(--rl-material-rim);
+  --rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border),var(--rl-material-selection-shadow);
+ }
+}
+@media(prefers-contrast:more){#app :is(.gait-v4,.environment-v4){--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}}
