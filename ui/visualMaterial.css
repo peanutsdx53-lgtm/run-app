@@ -495,3 +495,44 @@
  :root:not(.rl-reduce-motion) #app :is(.home-v3 .hx-start-primary,.record-v3.rv-manual .rv-main-button):not(:disabled,[aria-disabled="true"]):active{scale:.985;}
 }
 @media(prefers-contrast:more){:root,:root[data-app-theme="light"]{--rl-v4-elevation:none;--rl-v4-hero:none;--rl-v4-canvas-wash:none;--rl-v4-pattern:transparent;--rl-v4-shadow:none;}}
+
+/* B+ material pass 2: compact metric group and a quiet condition feature.
+   Card-local palette: do not recolor the condition history or editor. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-condition{
+  --condition-surface:#233346;--condition-raised:#2c3c51;--condition-text:#f1f5fb;--condition-secondary:#c5d0e0;
+  --condition-line:#8494ac;--condition-accent:#d4d9fb;--condition-on-accent:#25324c;--condition-selected:#394964;
+  background:linear-gradient(145deg,#314159,#233346 64%),var(--condition-surface);
+  border-color:var(--condition-line);box-shadow:var(--rl-v4-shadow);
+ }
+ :root[data-app-theme="light"] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-condition{
+  --condition-surface:#f3f5fa;--condition-raised:#e8edf6;--condition-text:#29394d;--condition-secondary:#4d5c72;
+  --condition-line:#8492ad;--condition-accent:#455780;--condition-on-accent:#fff;--condition-selected:#dce4f3;
+  background:linear-gradient(145deg,#fff,#eef1f8 68%),var(--condition-surface);
+ }
+ :root[data-app-theme] #app .home-v3 .hx-condition .hx-right{box-shadow:0 2px 5px #15274022,inset 0 1px 0 #ffffff35;}
+ :root[data-app-theme] #app .home-v3 .hx-condition .hx-condition-explore{margin-top:12px;min-width:0;white-space:normal;overflow-wrap:anywhere;}
+ :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-latest:has(.hx-latest-fig){min-height:0;height:auto;padding-block:12px;}
+ :root[data-app-theme] #app .home-v3 .hx-latest .hx-latest-fig{
+  gap:0;margin-top:9px;max-width:none;border:1px solid var(--rl-v4-edge);border-radius:12px;
+  background:var(--rl-v4-detail);box-shadow:var(--rl-material-track-shadow);overflow:hidden;
+ }
+ :root[data-app-theme] #app .home-v3 .hx-latest-fig>div{padding:7px 5px;gap:3px;flex:1 1 0;min-inline-size:0;border-radius:0;}
+ :root[data-app-theme] #app .home-v3 .hx-latest-fig>div+div{border-inline-start:1px solid var(--rl-v4-edge);}
+ :root[data-app-theme] #app .home-v3 .hx-latest-fig small{min-block-size:1.25em;max-inline-size:100%;overflow-wrap:anywhere;}
+ :root[data-app-theme] #app .home-v3 .hx-latest-fig+.hx-condition-explore{margin-top:9px;}
+ @container latest-run (max-width:18rem){
+  :root[data-app-theme] #app .home-v3 .hx-latest-fig>div{flex:1 1 100%;flex-direction:row;align-items:center;justify-content:space-between;padding:7px 10px;gap:6px;}
+  :root[data-app-theme] #app .home-v3 .hx-latest-fig small{flex:1 1 0;min-inline-size:0;justify-content:flex-start;text-align:start;}
+  :root[data-app-theme] #app .home-v3 .hx-latest-fig>div+div{border-inline-start:0;border-top:1px solid var(--rl-v4-edge);}
+ }
+ /* Empty required fields use a quieter warm outline. Real entered invalid
+    values retain the original error border; native invalid state stays intact. */
+ :root[data-app-theme="light"] #app .record-v3.rv-manual .rv-primary{--rl-manual-required-edge:#946d64;}
+ :root[data-app-theme="light"] #app .record-v3.rv-manual .rv-primary [data-required-ok="false"]>.rv-unit-input:has(input:placeholder-shown){border-color:var(--rl-manual-required-edge)!important;}
+ :root[data-app-theme="light"] #app .record-v3.rv-manual .rv-primary .rv-gait-entry[data-required-ok="false"]{border-top-color:var(--rl-manual-required-edge)!important;}
+}
+@media(prefers-contrast:more){
+ :root[data-app-theme="light"] #app .record-v3.rv-manual .rv-primary{--rl-manual-required-edge:var(--rl-theme-error-border);}
+ :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-condition{background:var(--condition-surface);box-shadow:none;}
+}
