@@ -340,10 +340,19 @@ try:
    expect(page.locator('[data-xv2-field="A"]')).to_have_attribute('aria-pressed','true')
    expect(page.locator('[data-xv2-related-only]')).to_have_attribute('aria-pressed','true')
    expect(saved_details).to_have_attribute('open','')
+   expect(page.locator('.xv2-screen .xv2-run-card')).to_have_count(1)
    expect(page.locator('[data-xv2-count]')).to_have_text(count)
    expect(page.locator('[data-xv2-record-file]')).to_be_focused()
    assert abs(page.evaluate('scrollY')-y_before)<=4,(y_before,page.evaluate('scrollY'))
    page.screenshot(path=str(out/'exploration-return-restored.png'),animations='disabled')
+   for w,scale in [(390,100),(320,100),(320,200),(430,100),(768,100),(1280,100)]:
+    page.set_viewport_size({'width':w,'height':844});page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale)
+    page.wait_for_timeout(90)
+    layout=context.evaluate('''e=>({width:e.clientWidth,scroll:e.scrollWidth,links:[...e.querySelectorAll('.xv2-context-links a,.xv2-context-actions button')].map(n=>({width:n.clientWidth,scroll:n.scrollWidth,height:n.getBoundingClientRect().height}))})''')
+    assert layout['scroll']<=layout['width']+2 and all(n['scroll']<=n['width']+2 and n['height']>=44 for n in layout['links']),(w,scale,layout)
+    report.setdefault('exploration_index_layout',[]).append({'w':w,'scale':scale,**layout})
+   page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
+   report['round_trip']='search, category, related filter, memo disclosure, scroll and focus restored; one run summary'
    # Detour to another record must discard the restoration.
    go('result?record='+ids[0]+'&report=1')
    expect(page.locator('.ra-unified h1')).to_have_text(title)
