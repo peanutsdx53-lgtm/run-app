@@ -292,6 +292,16 @@ try:
    expect(page.locator('#week button')).to_have_count(7)
    page.screenshot(path=str(out/'practice-before-actions.png'),animations='disabled')
    check_surface('practice-week','.pr-week')
+   # At ordinary widths use the familiar seven-day calendar; when narrow
+   # or zoomed, keep a single-column fallback without sacrificing target size.
+   for w,scale,columns in [(430,100,7),(320,100,1),(320,200,1)]:
+    page.set_viewport_size({'width':w,'height':844});page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale)
+    page.wait_for_timeout(100)
+    layout=page.locator('#week').evaluate("""e=>({tops:[...new Set([...e.children].map(b=>Math.round(b.getBoundingClientRect().top)))],widths:[...e.children].map(b=>b.getBoundingClientRect().width),scroll:e.scrollWidth,client:e.clientWidth})""")
+    assert len(layout['tops'])==(1 if columns==7 else 7) and layout['scroll']<=layout['client']+2,(w,scale,layout)
+    if columns==7:assert min(layout['widths'])>=44,(w,layout)
+    report.setdefault('week_layout',[]).append({'w':w,'scale':scale,**layout})
+   page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
    page.locator('#week [data-day="0"]').click()
    page.locator('#kind').select_option('rest')
    page.locator('#save').click()
@@ -305,6 +315,7 @@ try:
    page.locator('#guideNav').click();expect(page.locator('#guidePane')).to_be_visible()
    page.screenshot(path=str(out/'practice-guide.png'),animations='disabled')
    page.locator('#planNav').click();expect(page.locator('#planPane')).to_be_visible()
+   page.wait_for_timeout(350)
    page.evaluate('window.scrollTo(0,0)')
    page.screenshot(path=str(out/'practice-plan.png'),animations='disabled')
    go('measurement')
@@ -328,6 +339,8 @@ try:
    page.locator('[data-share="notes"]').check()
    page.locator('[data-switch="preview"]').click()
    expect(page.locator('[data-report-purpose]')).to_have_text('V4 PRIVATE TEST')
+   page.wait_for_timeout(350)
+   expect(page.locator('[data-switch="preview"]')).to_have_attribute('aria-pressed','true')
    page.screenshot(path=str(out/'consultation-preview.png'),animations='disabled')
    page.locator('[data-switch="edit"]').click()
    page.locator('[data-share="notes"]').uncheck()

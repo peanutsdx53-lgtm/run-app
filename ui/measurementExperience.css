@@ -500,3 +500,9 @@
  :root[data-app-theme] #app .gps-v2 :is(.gps-live-prep-grid label,.gps-prestart-scope,.gps-live-checkbox span,.gps-rof-link span){min-width:0;overflow-wrap:anywhere}
  :root[data-app-theme] #app .gps-v2 .gps-live-prep-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
 }
+
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .gps-v2 .gps-live-prep :is(.gps-activity-surface,.gps-activity-icon,.gps-screen-awake-pref:not(:has(input:checked))){background:var(--rl-v4-detail);border-color:var(--rl-v4-control);box-shadow:none;color:var(--rl-v4-ink)}
+ :root[data-app-theme] #app .gps-v2 .gps-live-prep .gps-activity-surface small,
+ :root[data-app-theme] #app .gps-v2 .gps-live-prep .gps-screen-awake-pref:not(:has(input:checked)) small{color:var(--rl-v4-muted)}
+}

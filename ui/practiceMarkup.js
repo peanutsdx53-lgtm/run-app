@@ -92,6 +92,14 @@ export const PRACTICE_DIRECT_EDIT_CSS=`
  :host([data-theme]) .pr-save{margin-top:1rem}
  :host([data-theme]) .workspace{margin-top:.8rem}
  :host([data-theme]) :is(.pr-week,#editPanel,#reviewPanel,.pr-save,.pr-guide-picker) h2::before{display:none}
- @container(max-width:26rem){:host([data-theme]) .pr-week .week{grid-template-columns:minmax(0,1fr);gap:4px}:host([data-theme]) .pr-week .week button{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center;text-align:start;justify-items:start;gap:.5rem;padding:.5rem .7rem;min-height:44px}:host([data-theme]) .pr-week .week button span{justify-self:end;text-align:end;overflow-wrap:anywhere}}
+ @container(max-width:22.99rem){:host([data-theme]) .pr-week .week{grid-template-columns:minmax(0,1fr);gap:4px}:host([data-theme]) .pr-week .week button{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center;text-align:start;justify-items:start;gap:.5rem;padding:.5rem .7rem;min-height:44px}:host([data-theme]) .pr-week .week button span{justify-self:end;text-align:end;overflow-wrap:anywhere}}
+}
+
+@media screen and (forced-colors:none){
+ @container(min-width:23rem){:host([data-theme]:not([data-large])) .pr-week .week{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+ :host([data-theme]:not([data-large])) .pr-week .week button{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:82px;min-width:0;padding:.35rem .1rem;gap:3px}
+ :host([data-theme]:not([data-large])) .pr-week .week button small{font-size:.69rem;white-space:nowrap}
+ :host([data-theme]:not([data-large])) .pr-week .week button span{font-size:.72rem;line-height:1.3;overflow-wrap:anywhere}}
+ :host([data-large][data-theme]) .pr-week .week{grid-template-columns:minmax(0,1fr)}
 }
 `;
