@@ -395,7 +395,8 @@
  }
  .xv2-screen[data-xv2-page=index] .xv2-item .xv2-media{grid-column:1;grid-row:1;width:45px;height:34px}
  .xv2-screen[data-xv2-page=index] .xv2-item .xv2-copy{grid-column:1/-1;grid-row:2}
- .xv2-screen[data-xv2-page=index] .xv2-item .xv2-copy>strong{font-size:.875rem}
+ .xv2-screen[data-xv2-page=index] .xv2-item .xv2-copy>strong{font-size:min(.875rem,8cqi)}
+ .xv2-screen[data-xv2-page=index] .xv2-list-group>h2{font-size:min(1.12rem,8cqi)}
  .xv2-screen[data-xv2-page=index] .xv2-item .xv2-end{grid-column:2;grid-row:1;align-self:center}
 }
 .xv2-screen[data-xv2-page=index] .xv2-context-copy .xv2-context-links{
