@@ -19,6 +19,7 @@ p.add_argument('--run-cards-focus',action='store_true')
 p.add_argument('--journal-focus',action='store_true')
 p.add_argument('--record-name-focus',action='store_true')
 p.add_argument('--settings-focus',action='store_true')
+p.add_argument('--remaining-focus',action='store_true')
 a=p.parse_args()
 root=a.candidate.resolve();out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
 class Handler(SimpleHTTPRequestHandler):
@@ -81,7 +82,7 @@ try:
   targets={'home':'home','result':'result?record='+ids[-1],'history':'history','record':'record','exploration':'exploration-tree','settings':'settings'}
   if a.focused:targets={k:v for k,v in targets.items() if k in ('home','history')}
   if a.result_focus:targets={'result':'result?record='+ids[-1]}
-  if a.exploration_focus or a.run_cards_focus or a.journal_focus or a.record_name_focus or a.settings_focus:targets={}
+  if a.exploration_focus or a.run_cards_focus or a.journal_focus or a.record_name_focus or a.settings_focus or a.remaining_focus:targets={}
   if a.material_focus:targets={'home':'home','history':'history','record':'record','record-method':'record-start','course':'record-course'}
   for name,route in targets.items():
    go(route)
@@ -274,6 +275,69 @@ try:
    expect(reviewed).to_have_count(len(topics))
    expect(nav).to_have_count(0)
    report['exploration_actions']={'related_topics':topics,'unrelated':unrelated_id,'direct_entry':True,'switch_and_return':True,'navigation_cleared':True}
+  if a.remaining_focus:
+   report['remaining_layout']=[]
+   def check_surface(route,selector):
+    surface=page.locator(selector).first
+    expect(surface).to_be_visible()
+    for w,scale in [(390,100),(320,100),(320,200),(430,100),(768,100),(1280,100)]:
+     page.set_viewport_size({'width':w,'height':844});page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale)
+     page.wait_for_timeout(80)
+     data=surface.evaluate("""e=>({w:e.clientWidth,s:e.scrollWidth,bg:getComputedStyle(e).backgroundColor,radius:getComputedStyle(e).borderRadius,overflow:[...e.querySelectorAll('*')].filter(n=>n.clientWidth>0&&n.scrollWidth>n.clientWidth+3&&n.getClientRects().length).map(n=>({tag:n.tagName,cls:String(n.className).slice(0,80),w:n.clientWidth,s:n.scrollWidth})).slice(0,10)})""")
+     report['remaining_layout'].append({'route':route,'width':w,'scale':scale,**data})
+     assert data['s']<=data['w']+2,(route,w,scale,data)
+     assert data['bg']==('rgb(248, 250, 252)' if a.theme=='light' else 'rgb(32, 49, 66)'),(route,w,scale,data)
+    page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
+   go('practice')
+   expect(page.locator('#week button')).to_have_count(7)
+   page.screenshot(path=str(out/'practice-before-actions.png'),animations='disabled')
+   check_surface('practice-week','.pr-week')
+   page.locator('#week [data-day="0"]').click()
+   page.locator('#kind').select_option('rest')
+   page.locator('#save').click()
+   expect(page.locator('#status')).not_to_have_text('')
+   expect(page.locator('#week [data-day="0"]')).to_have_attribute('aria-pressed','true')
+   page.reload(wait_until='load')
+   expect(page.locator('#week button')).to_have_count(7)
+   page.locator('#week [data-day="0"]').click()
+   expect(page.locator('#kind')).to_have_value('rest')
+   check_surface('practice-edit','#editPanel')
+   page.locator('#guideNav').click();expect(page.locator('#guidePane')).to_be_visible()
+   page.screenshot(path=str(out/'practice-guide.png'),animations='disabled')
+   page.locator('#planNav').click();expect(page.locator('#planPane')).to_be_visible()
+   page.evaluate('window.scrollTo(0,0)')
+   page.screenshot(path=str(out/'practice-plan.png'),animations='disabled')
+   go('measurement')
+   expect(page.locator('[data-gps-live-page]')).to_have_attribute('data-phase','ready')
+   check_surface('gps-prepare','.gps-live-prep')
+   page.locator('[data-gps-goal-mode]').select_option('distance')
+   goal=page.locator('[data-gps-goal-value]')
+   expect(goal).to_be_visible()
+   goal.fill('0');expect(page.locator('[data-gps-action="start"]')).to_be_disabled()
+   goal.fill('3');expect(page.locator('[data-gps-action="start"]')).to_be_enabled()
+   page.locator('[data-gps-goal-mode]').select_option('free')
+   expect(page.locator('[data-gps-action="start"]')).to_be_enabled()
+   page.evaluate('window.scrollTo(0,0)')
+   page.screenshot(path=str(out/'gps-preparation.png'),animations='disabled')
+   go('consultation')
+   expect(page.locator('#cp-target')).to_be_visible()
+   check_surface('consultation-edit','.cp-panel')
+   for field in ['rof','condition','course','notes']:expect(page.locator('[data-share="'+field+'"]')).not_to_be_checked()
+   page.locator('#cp-purpose').fill('V4 PRIVATE TEST')
+   expect(page.locator('[data-output-section="notes"]').first).to_be_hidden()
+   page.locator('[data-share="notes"]').check()
+   page.locator('[data-switch="preview"]').click()
+   expect(page.locator('[data-report-purpose]')).to_have_text('V4 PRIVATE TEST')
+   page.screenshot(path=str(out/'consultation-preview.png'),animations='disabled')
+   page.locator('[data-switch="edit"]').click()
+   page.locator('[data-share="notes"]').uncheck()
+   expect(page.locator('[data-output-section="notes"]').first).to_be_hidden()
+   page.locator('[data-mode-button="period"]').click()
+   expect(page.locator('[data-mode-button="period"]')).to_have_attribute('aria-pressed','true')
+   page.locator('[data-mode-button="single"]').click()
+   page.evaluate('window.scrollTo(0,0)')
+   page.screenshot(path=str(out/'consultation-edit.png'),animations='disabled')
+   report['remaining_actions']='weekly rest plan save/reload, guide switch, GPS goal validation without actual measurement, explicit consultation note inclusion and removal, period switch'
   if a.settings_focus:
    go('settings')
    settings=page.locator('.s2-page')

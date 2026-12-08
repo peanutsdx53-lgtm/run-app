@@ -75,4 +75,23 @@ export const PRACTICE_DIRECT_EDIT_CSS=`
 .pr-review-more{margin-top:.75rem}
 #kind{width:100%;min-height:44px;font:inherit}
 #planNav,#guideNav{min-height:44px;white-space:normal;overflow-wrap:break-word;word-break:normal}
+
+/* V4 B+: weekly planner. Keep the native seven-day layout and original plan states. */
+@media screen and (forced-colors:none){
+ :host([data-theme]){--bg:var(--rl-v4-canvas);--card:var(--rl-v4-surface);--ink:var(--rl-v4-ink);--muted:var(--rl-v4-muted);--line:var(--rl-v4-edge);--accent:var(--rl-v4-accent);--soft:var(--rl-v4-detail)}
+ :host([data-theme]) :is(.pr-week,#editPanel,#reviewPanel,.pr-save,.pr-guide-picker){background:var(--rl-v4-surface);border:1px solid var(--rl-v4-edge);border-radius:var(--rl-v4-radius);padding:.9rem;box-shadow:var(--rl-v4-shadow);min-width:0}
+ :host([data-theme]) .pr-week{background:linear-gradient(130deg,var(--rl-v4-glint),transparent 65%),var(--rl-v4-surface)}
+ :host([data-theme]) .pr-week>.row{flex-wrap:wrap;gap:.4rem;min-width:0}
+ :host([data-theme]) .pr-week h2{margin:0;font-size:1.15rem}
+ :host([data-theme]) .pr-week #range{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ :host([data-theme]) .week button:not([aria-pressed=true]){background:var(--rl-v4-detail);border-color:var(--rl-v4-control);box-shadow:none}
+ :host([data-theme]) .week button[aria-pressed=true]{background:var(--rl-theme-selected);color:var(--rl-theme-selected-text);border-color:var(--rl-theme-selected-border);box-shadow:inset 0 0 0 1px var(--rl-theme-selected-border)}
+ :host([data-theme]) .week button[aria-pressed=true] small{color:inherit}
+ :host([data-theme]) .metrics>div{background:var(--rl-v4-detail);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+ :host([data-theme]) :is(.pr-purpose,.pr-planning-help){padding:.75rem;border:1px solid var(--rl-v4-edge);border-radius:14px;background:var(--rl-v4-surface)}
+ :host([data-theme]) .pr-save{margin-top:1rem}
+ :host([data-theme]) .workspace{margin-top:.8rem}
+ :host([data-theme]) :is(.pr-week,#editPanel,#reviewPanel,.pr-save,.pr-guide-picker) h2::before{display:none}
+ @container(max-width:26rem){:host([data-theme]) .pr-week .week{grid-template-columns:minmax(0,1fr);gap:4px}:host([data-theme]) .pr-week .week button{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center;text-align:start;justify-items:start;gap:.5rem;padding:.5rem .7rem;min-height:44px}:host([data-theme]) .pr-week .week button span{justify-self:end;text-align:end;overflow-wrap:anywhere}}
+}
 `;

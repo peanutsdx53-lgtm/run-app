@@ -323,3 +323,8 @@
  :root #app .home-v3 .hx-reflection-card .hx-reflection-preview{background:var(--hj-panel);color:var(--hj-ink);border-radius:8px;padding:.65rem .75rem;margin:0;overflow-wrap:anywhere}
  :root #app .home-v3 .hx-reflection-card .hx-reflection-latest .hx-condition-explore{border:1px solid var(--hj-control);background:var(--hj-panel);color:var(--hj-ink);border-radius:10px;min-height:44px;text-decoration:none}
 }
+
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .app-shell:has(:is(#practice-root,[data-measurement-v2],[data-gps-review],#consultation-root))>.main-frame,
+ :root[data-app-theme] #app .app-shell:has(:is(#practice-root,[data-measurement-v2],[data-gps-review],#consultation-root))>.main-frame>.main-content{background:var(--rl-v4-canvas)!important}
+}

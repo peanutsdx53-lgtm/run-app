@@ -480,3 +480,23 @@
 /* Failed map tiles are presentation-only: keep route, current position, flags,
    network warning and attribution visible. Successful tiles remain unchanged. */
 .gps-v2 .gps-map-tiles img[data-gps-tile-failed]{visibility:hidden}
+
+/* V4 B+: calm preparation; live numbers take priority. No timing, permission,
+   location, status-dot, save-scope or scientific calculation changes. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .gps-v2 .gps-v35-panel{background:var(--rl-v4-surface);border:1px solid var(--rl-v4-edge);border-radius:var(--rl-v4-radius);box-shadow:var(--rl-v4-shadow);color:var(--rl-v4-ink)}
+ :root[data-app-theme] #app .gps-v2 .gps-live-section-head h2{color:var(--rl-v4-ink)}
+ :root[data-app-theme] #app .gps-v2 .gps-live-section-head>b{background:var(--rl-v4-detail);color:var(--rl-v4-accent);border:1px solid var(--rl-v4-edge);box-shadow:none}
+ :root[data-app-theme] #app .gps-v2 .gps-live-steps span:not(.is-current){background:var(--rl-v4-detail);color:var(--rl-v4-muted);border:1px solid var(--rl-v4-edge);box-shadow:none}
+ :root[data-app-theme] #app .gps-v2 .gps-live-steps span:not(.is-current) b{color:inherit}
+ :root[data-app-theme] #app .gps-v2 .gps-live-steps span.is-current{background:var(--rl-theme-selected);color:var(--rl-theme-selected-text);border-color:var(--rl-theme-selected-border);text-decoration:none;box-shadow:inset 0 0 0 1px var(--rl-theme-selected-border)}
+ :root[data-app-theme] #app .gps-v2 .gps-live-steps span.is-current b{color:inherit}
+ :root[data-app-theme] #app .gps-v2 .gps-live-time{background:var(--rl-v4-detail);border:1px solid var(--rl-v4-edge);border-radius:14px;padding:.9rem .65rem;color:var(--rl-v4-ink)}
+ :root[data-app-theme] #app .gps-v2 .gps-live-time small{color:var(--rl-v4-muted)}
+ :root[data-app-theme] #app .gps-v2 .gps-live-time strong{color:var(--rl-v4-ink);font-variant-numeric:tabular-nums}
+ :root[data-app-theme] #app .gps-v2 .gps-v35-metrics>div{background:var(--rl-v4-detail);border:1px solid var(--rl-v4-edge);border-radius:12px;box-shadow:none;min-width:0}
+ :root[data-app-theme] #app .gps-v2 .gps-v35-metrics>div>strong{color:var(--rl-v4-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+ :root[data-app-theme] #app .gps-v2 .gps-v35-metrics>div>:is(span,small){color:var(--rl-v4-muted)}
+ :root[data-app-theme] #app .gps-v2 :is(.gps-live-prep-grid label,.gps-prestart-scope,.gps-live-checkbox span,.gps-rof-link span){min-width:0;overflow-wrap:anywhere}
+ :root[data-app-theme] #app .gps-v2 .gps-live-prep-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
+}
