@@ -1,0 +1,78 @@
+"""Same-origin old public release -> exact V4 candidate, isolated synthetic data."""
+import argparse,json,re,threading,hashlib
+from pathlib import Path
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from playwright.sync_api import sync_playwright,expect
+p=argparse.ArgumentParser();p.add_argument('--old',type=Path,required=True);p.add_argument('--candidate',type=Path,required=True);p.add_argument('--engine',choices=['chromium','webkit'],required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
+a.out.mkdir(parents=True,exist_ok=True)
+root=[a.old.resolve()]
+class Handler(SimpleHTTPRequestHandler):
+ def __init__(self,*args,**kw):super().__init__(*args,directory=str(root[0]),**kw)
+ def log_message(self,*args):pass
+ def end_headers(self):self.send_header('Cache-Control','no-store');super().end_headers()
+server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+base=f'http://127.0.0.1:{server.server_port}/'
+report={'engine':a.engine,'old':'20261208.uxv4preview2','candidate':'20261209.uxv4r1','errors':[]}
+worker="""async()=>{const w=navigator.serviceWorker.controller;if(!w)return null;return new Promise((resolve,reject)=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(null)},1500);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.release||null)};try{w.postMessage({type:'RUNNING_APP_GET_RELEASE'},[ch.port2])}catch(e){clearTimeout(timer);ch.port1.close();reject(e)}})}"""
+snapshot="""async()=>{const keys=['running-app-v2-course-presets-v1','running-app-v2-display-preferences-v1','running-app-v2-user-profile-v1'];const local=Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]));const manual=await new Promise((resolve,reject)=>{const req=indexedDB.open('running-app-v2-manual-authoritative-v1');req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result;const tx=db.transaction('envelopes','readonly');const q=tx.objectStore('envelopes').get('current');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);tx.oncomplete=()=>db.close()}});return {local,manual}}"""
+def wait_release(page,expected):
+ page.wait_for_function('async expected=>await ('+worker+')()===expected',arg=expected,timeout=60000)
+stopped=False
+try:
+ with sync_playwright() as pw:
+  browser=getattr(pw,a.engine).launch(headless=True);ctx=browser.new_context(viewport={'width':390,'height':844},has_touch=True,locale='ja',service_workers='allow')
+  ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1:)'),lambda route:route.abort())
+  page=ctx.new_page();page.set_default_timeout(15000)
+  page.on('pageerror',lambda e:report['errors'].append(str(e)))
+  def go(route):
+   target=base+'#/'+route
+   page.goto(target,wait_until='load')
+   expect(page.locator('main.main-content')).to_be_visible()
+   page.wait_for_timeout(250)
+  go('home');expect(page.locator('.onboard-dialog')).to_be_visible()
+  page.locator('[data-onboard-language="ja"]').click();page.locator('[data-onboard-next]').click()
+  page.locator('[data-onboard-terms]').check();page.locator('[data-onboard-privacy]').check();page.locator('[data-onboard-next]').click()
+  page.locator('[data-onboard-next]').click();page.locator('[data-onboard-next]').click();page.locator('[data-onboard-skip-profile]').click()
+  expect(page.locator('.onboard-dialog')).to_have_count(0)
+  wait_release(page,report['old'])
+  go('settings');theme=page.locator('[data-settings-theme="light"]')
+  if not theme.is_visible():theme.locator('xpath=ancestor::details').locator('summary').click()
+  theme.click();expect(page.locator('html')).to_have_attribute('data-app-theme','light')
+  go('record');page.locator('[data-draft="date"]').fill('2026-12-01');page.locator('[data-draft="distance"]').fill('5');page.locator('[data-draft="minutes"]').fill('30');page.locator('[data-manual-gait="RUNNING"]').click()
+  go('record-reflection');page.locator('[data-draft="memo"]').fill('V4 migration synthetic memo')
+  go('record-course');page.locator('[data-draft="courseName"]').fill('V4 migration course');page.locator('[data-rv-grade="FLAT"]').click();page.locator('[data-rv-surface-mode="SINGLE"]').click();page.locator('[data-rv-surface="track"]').click();page.locator('[data-course-save]').click()
+  go('record');page.locator('[data-open-record-review]').click();page.locator('[data-manual-run-save]').click();page.wait_for_url(re.compile(r'#/result\?record=run-v1-'))
+  rid=page.url.split('record=')[1];go('history');page.locator('[data-history-scope="all"]').click();expect(page.locator('[data-select-id="'+rid+'"]')).to_be_visible()
+  before=page.evaluate(snapshot);assert before['manual'] and 'V4 migration synthetic memo' in json.dumps(before['manual']) and 'V4 migration course' in before['local']['running-app-v2-course-presets-v1']
+  root[0]=a.candidate.resolve()
+  page.evaluate("async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()}")
+  wait_release(page,report['candidate'])
+  # Some WebKit environments do not deliver controllerchange promptly.
+  # Exercise the application's documented foreground handshake as well.
+  page.wait_for_timeout(1000)
+  report['notice_before_foreground']=page.locator('#app-update-notice').is_visible()
+  if not report['notice_before_foreground']:
+   page.evaluate("window.dispatchEvent(new Event('focus'))")
+  expect(page.locator('#app-update-notice')).to_be_visible(timeout=20000)
+  report['notice_after_foreground']=True
+  assert page.evaluate(snapshot)==before
+  page.locator('#app-update-notice button').first.click()
+  page.wait_for_function("document.querySelector('script[src*=\"app.js?v=20261209.uxv4r1\"]')!==null",timeout=30000)
+  wait_release(page,report['candidate'])
+  go('history');page.locator('[data-history-scope="all"]').click();expect(page.locator('[data-select-id="'+rid+'"]')).to_be_visible()
+  assert page.evaluate(snapshot)==before
+  expect(page.locator('html')).to_have_attribute('data-app-theme','light')
+  go('record-course');page.locator('[data-course-open="pick"]').click();expect(page.locator('[data-course-dialog="pick"] [data-user-authored]')).to_have_text('V4 migration course');page.locator('[data-course-dialog="pick"] [data-course-close]').click()
+  report['cache_keys']=page.evaluate('caches.keys()');assert len([k for k in report['cache_keys'] if k.startswith('running-app-ui-shell-')])==1 and any(report['candidate'] in k for k in report['cache_keys'])
+  # Stop the actual HTTP origin, not just a simulated offline state.
+  server.shutdown();server.server_close();thread.join(timeout=5);stopped=True
+  go('history');page.reload(wait_until='load');page.locator('[data-history-scope="all"]').click();expect(page.locator('[data-select-id="'+rid+'"]')).to_be_visible()
+  assert page.evaluate(snapshot)==before
+  wait_release(page,report['candidate'])
+  report['record_id']=rid;report['retained_snapshot_sha256']=hashlib.sha256(json.dumps(before,sort_keys=True).encode()).hexdigest();report['passed']=True
+  ctx.close();browser.close()
+finally:
+ if not stopped:server.shutdown();server.server_close()
+ (a.out/'update.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+assert not report['errors'],report['errors']

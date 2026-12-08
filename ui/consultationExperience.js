@@ -217,12 +217,13 @@ export function mountConsultation(host,source,entry={}){
   const s=Math.max(.30,Math.min(.88,width/794));host.style.setProperty('--paper-scale',s.toFixed(4));
   // The screen preview must not cut off user-entered consultation text.
   // Keep the existing scale and printed A4 rules; expand only overlong preview sheets.
-  host.querySelectorAll('.cp-paper-scale').forEach(sheet=>{
-   const paper=sheet.querySelector('.cp-paper');if(!paper)return;
-   paper.style.height='1123px';
-   const needed=Math.max(1123,paper.scrollHeight);
-   paper.style.height=needed+'px';
-   sheet.style.height=Math.ceil(needed*s)+'px';
+  const sheets=[...host.querySelectorAll('.cp-paper-scale')]
+   .map(sheet=>({sheet,paper:sheet.querySelector('.cp-paper')})).filter(entry=>entry.paper);
+  for(const {paper} of sheets)paper.style.height='1123px';
+  const heights=sheets.map(({paper})=>Math.max(1123,paper.scrollHeight));
+  sheets.forEach(({sheet,paper},i)=>{
+   paper.style.height=heights[i]+'px';
+   sheet.style.height=Math.ceil(heights[i]*s)+'px';
   });
  };
  const options=()=>{const old=state.chosen;target.innerHTML='';if(state.mode==='single'){
@@ -256,7 +257,15 @@ export function mountConsultation(host,source,entry={}){
  noteFields.forEach(k=>host.querySelector('#cp-'+k)?.addEventListener('input',draw));
  target.addEventListener('change',()=>{if(state.mode==='single')state.chosen=target.value;else state.periodDays=Number(target.value)===7?7:30;draw();});
  const selectMobileView=view=>{app.dataset.mobileView=view;host.querySelectorAll('[data-switch]').forEach(x=>{const active=x.dataset.switch===view;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active));});};
- host.querySelectorAll('[data-switch]').forEach(b=>b.addEventListener('click',()=>{selectMobileView(b.dataset.switch);draw();window.scrollTo(0,0);}));
+ host.querySelectorAll('[data-switch]').forEach(b=>b.addEventListener('click',()=>{
+  const view=b.dataset.switch;
+  if(app.dataset.mobileView===view)return;
+  selectMobileView(view);
+  // The report is already current: inputs, scope changes and print own redraws.
+  // Refit the newly visible paper without rebuilding its contents on selection.
+  if(view==='preview')requestAnimationFrame(()=>{if(host.isConnected&&app.dataset.mobileView===view)updateScale();});
+  window.scrollTo(0,0);
+ }));
  host.querySelector('#cp-show-full').addEventListener('click',()=>{if(((document.querySelector('.main-frame')?.clientWidth||window.innerWidth)<=800))selectMobileView('preview');host.querySelector('#cp-report')?.scrollIntoView({block:'start',behavior:'smooth'});draw();});
  host.querySelector('#cp-print').addEventListener('click',()=>{draw();if(!host.querySelector('#cp-print').disabled)window.print();});
  window.addEventListener('resize',updateScale,{signal:hostSignal(host)});

@@ -34,8 +34,9 @@
 .record-v3 input::placeholder{color:#789eac}
 .record-v3 .rv-date{margin-top:18px}
 .record-v3 .rv-numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:18px}
-.record-v3 .rv-unit-input{display:flex;align-items:center;min-width:0;gap:5px;min-height:61px;background:#082a3b;border:1px solid #6695a3;border-radius:12px;padding:5px 11px}
+.record-v3 .rv-unit-input{display:flex;align-items:center;min-width:0;gap:5px;min-height:61px;background:var(--rl-material-input,#082a3b);box-shadow:var(--rl-material-input-shadow,none);border:1px solid #6695a3;border-radius:12px;padding:5px 11px}
 .record-v3 .rv-unit-input input{width:100%;min-width:0;padding:4px 0;border:0;background:transparent;color:#fff;font-size:clamp(1.35rem,calc(3 * var(--content-unit, 1vw)),1.85rem);font-weight:850;font-variant-numeric:tabular-nums;outline:none}
+.record-v3.rv-manual .rv-unit-input:focus-within{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
 .record-v3 .rv-unit-input input::-webkit-inner-spin-button{-webkit-appearance:none}
 .record-v3 .rv-unit-input em{font-size:.77rem;font-style:normal;color:#bfdae4;white-space:nowrap;flex-shrink:0}
 .record-v3 .rv-derived:not([hidden]){display:flex;flex-wrap:wrap;gap:4px 12px;min-width:0;overflow-wrap:anywhere}
@@ -475,7 +476,12 @@
 .record-v3 .rv-section-title .rv-required-heading{color:#ffdfae;font-weight:750}
 .record-v3 .rv-required-progress{font-size:12px;line-height:1.5;margin:8px 0 15px}
 
-.record-v3 [data-required-field][data-required-ok="false"]>.rv-unit-input input{border-color:#bf9973}
+.record-v3.rv-manual [data-required-field][data-required-ok="false"]>.rv-unit-input{
+ border-color:var(--rl-theme-error-border);
+}
+:root[data-app-theme="dark"] .record-v3.rv-manual [data-required-field][data-required-ok="false"]>.rv-unit-input:has(input:placeholder-shown){
+ border-color:var(--rl-manual-required-edge,var(--rl-theme-warning-border));
+}
 .record-v3 .rv-gait-entry[data-required-ok="false"]{border-color:#a98258}
 .record-v3 .rv-field>span{display:flex;align-items:center;gap:8px}
 /* Course-name label and optional/required explanation must reflow independently. */
@@ -1047,9 +1053,10 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
 :root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(h1,h2,h3,h4,strong,b,label,.rv-section-fields label,.rv-field,.rv-method-card,.rv-commit-label,.g4-field-title,.e4-label-text,.rv-flow-rail>span){color:var(--rl-theme-text)}
 :root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(p,small,em,.rv-muted,.rv-hint,.rv-derived,.rv-summary-line span,.rv-block-label span,.rv-inline-preset-status strong,.rv-empty-mini,.rv-surface-tile span:last-child,.g4-bar-title,.g4-bar-legend,.e4-label,.e4-label-text,.e4-help,[data-e4-notice]){color:var(--rl-theme-muted)}
 @media print,(forced-colors:active){
-:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-link,.rv-unit-input,.rl-date-control,.e4-temperature,.g4-step-input,.g4-number,.rv-back,.rv-method-unavailable,.rv-surface-mix){background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;border-color:var(--rl-theme-control-border)!important;box-shadow:none!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-link,.rl-date-control,.e4-temperature,.g4-step-input,.g4-number,.rv-back,.rv-method-unavailable,.rv-surface-mix){background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;border-color:var(--rl-theme-control-border)!important;box-shadow:none!important}
 }
-:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-link,.rv-unit-input,.rl-date-control,.e4-temperature,.g4-step-input,.g4-number,.rv-back,.rv-method-unavailable,.rv-surface-mix):not(:where(:is(.gait-v4,.environment-v4) :is(.g4-step-input,.g4-number,.e4-temperature,.rv-back))){background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;border-color:var(--rl-theme-control-border)!important;box-shadow:none!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-link,.rl-date-control,.e4-temperature,.g4-step-input,.g4-number,.rv-back,.rv-method-unavailable,.rv-surface-mix):not(:where(:is(.gait-v4,.environment-v4) :is(.g4-step-input,.g4-number,.e4-temperature,.rv-back))){background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;border-color:var(--rl-theme-control-border)!important;box-shadow:none!important}
+:root[data-app-theme="light"] #app .record-v3.rv-manual .rv-unit-input{background:var(--rl-material-input,var(--rl-theme-surface));color:var(--rl-theme-text);border-color:var(--rl-theme-control-border);box-shadow:var(--rl-material-input-shadow,none)}
 :root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-link-icon,.rv-step-index,.rv-flow-rail b,.rv-commit-label b,.e4-stage-label){background:var(--rl-theme-subsurface)!important;color:var(--rl-theme-action)!important;border-color:var(--rl-theme-control-border)!important;box-shadow:none}
 :root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-chevron,.rv-method-mark,.rl-date-icon,.rv-surface-tile b,.rv-surface-tile span:last-child){color:var(--rl-theme-action)!important}
 :root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) .rv-method-manual .rv-method-mark{color:var(--rl-theme-warning-text)!important}
@@ -1088,7 +1095,7 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
 :root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-slope-flat,.rv-mix-flat){background:var(--rl-theme-series-b)!important}
 :root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-mix,.g4-bar){background:var(--rl-theme-figure)!important;border:1px solid var(--rl-theme-control-border)}
 :root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) .rv-surface-mix{--surface-color-0:#14675e!important;--surface-color-1:#345d91!important;--surface-color-2:#99561c!important;--surface-color-3:#74458b!important}
-:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(button,input,select,textarea,a,summary):focus-visible{outline:3px solid var(--rl-theme-focus)!important;outline-offset:2px}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(button,input,select,textarea,a,summary):not(.rv-manual .rv-unit-input input):focus-visible{outline:3px solid var(--rl-theme-focus)!important;outline-offset:2px}
 :root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rl-screen-help,.rv-screen-help)>p{background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;border-color:var(--rl-theme-control-border)!important;box-shadow:var(--rl-theme-shadow)!important}
 /* findings from the enlarged text and saved course review. */
 :root[data-app-theme="light"] #app .record-v3.rv-course .rv-section-progress{background:var(--rl-theme-subsurface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border)}
@@ -1154,3 +1161,26 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
 @container (max-width:9rem){html[lang="en"] #app .rv-course .rv-condition-pair .rv-step-slope .rv-choice-row.rv-four{grid-template-columns:minmax(0,1fr)}}
 :root #app .rv-course .rv-step-surface .rv-choice-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:350px){:root #app .rv-course .rv-step-surface .rv-choice-row{grid-template-columns:minmax(0,1fr)}}
+
+/* Switch columns with the space left for the labels, including text zoom. */
+.record-v3.rv-manual .rv-primary { container: manual-options / inline-size; }
+@container manual-options (max-width: 18rem) {
+ .record-v3 .rv-gait-options { grid-template-columns: minmax(0,1fr); }
+}
+.record-v3 .rv-gait-options button,
+.record-v3 .rv-course-save-actions button { text-wrap: balance; }
+:root[lang="ja"] .record-v3 .rv-course-save-actions [data-course-save]{word-break:keep-all!important;overflow-wrap:normal!important}
+
+.record-v3 .activity-knowledge-link>span[aria-hidden=true]{flex:none;color:currentColor;font-size:.78em}
+@container manual-options (max-width:17rem){
+ .record-v3 .activity-knowledge-link>span{max-width:100%;text-wrap:balance}
+}
+.record-v3.rv-manual .rv-numbers{gap:12px}
+.record-v3.rv-manual .rv-unit-input:focus-within{outline-offset:1px}
+.record-v3 .rv-numbers .rv-field{display:grid;grid-template-rows:auto 1fr;align-items:stretch}
+.record-v3 .rv-derived>span{display:inline-flex;align-items:baseline;gap:.35em;flex-wrap:wrap}
+.record-v3 .rv-derived strong,.record-v3 .rv-unit-input em{white-space:nowrap;font-variant-numeric:tabular-nums}
+@container manual-options (max-width:11rem){
+ .record-v3.rv-manual .rv-numbers{grid-template-columns:minmax(0,1fr)}
+ .record-v3 .rv-derived:not([hidden]){display:grid}
+}

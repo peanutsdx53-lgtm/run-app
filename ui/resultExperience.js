@@ -289,7 +289,7 @@ export function mountResult(host,inputDraft={},options={}){
  const nav=()=>{
   const english=document.documentElement.lang==='en';
   const names=english?[['body','Body'],['fatigue','Fatigue'],['radar','Compare']]:[['body','身体'],['fatigue','疲労感'],['radar','過去と比較']];
-  return '<div class="rv4-mobile-tabs" role="group" aria-label="'+(english?'Switch Result Views':'結果の表示切替')+'">'+names.map(([k,label])=>'<button type="button" data-tab="'+k+'" aria-pressed="'+(tab===k)+'" class="'+(tab===k?'active':'')+'">'+label+'</button>').join('')+'</div>';
+  return '<div class="rv4-mobile-tabs" role="group" aria-label="'+(english?'Switch Result Views':'結果の表示切替')+'">'+names.map(([k,label])=>'<button type="button" data-tab="'+k+'" aria-pressed="'+(tab===k)+'" class="'+(tab===k?'active':'')+'"><span class="rv4-tab-label">'+label+'</span></button>').join('')+'</div>';
  };
   const evidencePanel=()=>{
   if(!fromSaved&&!fromGps)return '';
@@ -369,16 +369,26 @@ export function mountResult(host,inputDraft={},options={}){
  +responseHistory()+'</div></details></section>';
  const radar=()=>{
   const activityName=r=>ACTIVITY_LABELS[gaitOf(r)]||'活動種別不明';
-  const labels=comparisonRecordLabels(choices,activityName);
+  const labels=comparisonRecordLabels(choices,activityName,(_record,activity)=>activity);
+
   const selectedSequence=labels.find(r=>r.id===compareId)?.sequence;
-  const optionsHtml=choices.map((r,i)=>'<option value="'+clean(r.id)+'"'+(compareId===r.id?' selected':'')+'>'+clean(labels[i].label)+(gaitOf(r)===gaitOf(options.record)?'':'（活動種別が異なる）')+'</option>').join('');
-  const selector=fromSaved&&choices.length?'<label class="rv4-compare-label" for="rv4-compare-select">比較する記録</label><select id="rv4-compare-select" data-compare-select><option value="">記録を選ぶ</option>'+optionsHtml+'</select>':'';
+  const comparisonFacts=r=>'<span class="rv4-compare-facts">'+comparisonRecordDetails(r,activityName(r))
+   .split(' ・ ').map(part=>'<span>'+clean(part)+'</span>').join('')+'</span>';
+  const english=document.documentElement.lang==='en';
+  const englishActivities={RUNNING:'Running',JOGGING:'Jogging',WALK:'Walking'};
+  const optionsHtml=choices.map((r,i)=>{
+   const {label,sequence}=labels[i],gait=gaitOf(r);
+   const caption=english?[sequence?'Record '+sequence:null,r.date,englishActivities[gait]||'Activity Type Unknown'].filter(Boolean).join(' · '):label;
+   const difference=gait===gaitOf(options.record)?'':english?' (Different Activity Type)':'（活動種別が異なる）';
+   return '<option value="'+clean(r.id)+'"'+(compareId===r.id?' selected':'')+'>'+clean(caption+difference)+'</option>';
+  }).join('');
+  const selector=fromSaved&&choices.length?'<label class="rv4-compare-label" for="rv4-compare-select">'+(english?'Compare with a record':'比較する記録')+'</label><select id="rv4-compare-select" data-compare-select><option value="">'+(english?'Choose a record':'記録を選ぶ')+'</option>'+optionsHtml+'</select>':'';
   // Reference values are re-evaluated from both saved records using the current model.
   // This is not a stored historical output snapshot from the original run date.
   const regionCmp=fromSaved&&other?compareBodyReferenceRows(
     options.record,other,reference,calculateActivityReference(other),bodyReferenceEngineId(chosen)):null;
   // The compared record may share a date or be later than the selected record.
-   const provenance=fromSaved&&other?'<div class="rv4-compare-summary" aria-label="比較中の記録"><div><small>比較する記録</small><strong>'+clean(other.date)+(selectedSequence?' · '+(document.documentElement.lang==='en'?'Record ':'記録')+clean(selectedSequence):'')+'</strong><span>'+clean(comparisonRecordDetails(other,activityName(other)))+'</span></div><div><small>今回の記録</small><strong>'+clean(options.record.date)+'</strong><span>'+clean(comparisonRecordDetails(options.record,activityName(options.record)))+'</span></div></div>':'';
+   const provenance=fromSaved&&other?'<div class="rv4-compare-summary" aria-label="比較中の記録"><div><small>比較する記録</small><strong>'+clean(other.date)+(selectedSequence?' · '+(document.documentElement.lang==='en'?'Record ':'記録')+clean(selectedSequence):'')+'</strong>'+comparisonFacts(other)+'</div><div><small>今回の記録</small><strong>'+clean(options.record.date)+'</strong>'+comparisonFacts(options.record)+'</div></div>':'';
    const regionCmpView=fromSaved&&other&&comparison?.status==='ready'?'<section class="rv4-region-compare" aria-label="同一部位の文献参考値比較">'+
     '<div class="rv4-region-compare-heading"><h3>部位の文献参考値</h3><span>同一部位</span></div>'+
     '<label class="rv4-region-compare-picker">比較する部位 <select data-reference-compare-region aria-label="文献参考値を比較する部位">'+
@@ -687,6 +697,41 @@ export function mountResult(host,inputDraft={},options={}){
  :host([data-result-theme="light"]) .rv4-body .rv4-region-outline.is-selected-outline{stroke:#ffffff;filter:drop-shadow(0 0 1px #061d2d)}
  @media print{.rv4-body .rv4-native-region-selection{display:none!important}}
 
+
+@media screen{
+ :host .rv4-app :is(.rv4-card-heading h2,.rv4-card-heading h3,.rv4-card-heading p,.rv4-region-compare-heading h3,.rv4-region-compare-method summary,.rv4-method-label){
+  overflow-wrap:normal;word-break:normal;text-wrap:balance;
+ }
+}
+
+@media screen{
+ :host .rv4-app .rv4-compare-summary>div{display:grid;grid-template-rows:auto auto 1fr;gap:.28rem;min-width:0}
+ :host .rv4-app .rv4-compare-summary .rv4-compare-facts{
+  display:grid;grid-template-columns:repeat(2,max-content);gap:.24rem .55rem;
+  justify-content:start;border-top:1px solid var(--rl-v4-edge);padding-top:.3rem;font-variant-numeric:tabular-nums;
+ }
+ :host .rv4-app .rv4-compare-summary .rv4-compare-facts>span{white-space:nowrap}
+ :host .rv4-app .rv4-hero .rv4-hero-report{padding:.65rem .75rem}
+ :host .rv4-app .rv4-frame .rv4-card[data-pane]{border-radius:var(--rl-v4-radius)}
+ :host .rv4-app .rv4-hero .rv4-run-details,:host .rv4-app .rv4-hero .rv4-hero-sources{border-radius:10px}
+ @container result-tabs (max-width:20rem){
+  :host .rv4-app .rv4-compare-summary .rv4-compare-facts{grid-template-columns:1fr}
+ }
+ @container result-tabs (max-width:13rem){
+  :host .rv4-app .rv4-compare-summary{grid-template-columns:1fr}
+ }
+ @container result-run (max-width:11rem){
+  :host .rv4-app .rv4-hero .rv4-measures :is(.rv4-distance,.rv4-secondary>div){flex-wrap:wrap}
+  :host .rv4-app .rv4-hero .rv4-measures small{flex-basis:100%}
+ }
+}
+
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ :host-context(:root:not(.rl-reduce-motion)) .rv4-app .rv4-hero-sources[open]>.rv4-hero-source-grid{
+  animation:rv4-sources-arrival 125ms ease-out;
+ }
+}
+@keyframes rv4-sources-arrival{from{opacity:.82}to{opacity:1}}
 /* B+ result: report-like hierarchy, softly framed disclosure groups.
    Decorative light and arc are static, behind the data, not a data encoding. */
 @media screen and (forced-colors:none){
@@ -698,11 +743,11 @@ export function mountResult(host,inputDraft={},options={}){
   box-shadow:var(--rl-v4-shadow);
  }
  :host .rv4-app .rv4-hero:before{
-  height:3px;background:linear-gradient(90deg,var(--rl-v4-accent) 0%,var(--rl-v4-accent) 12%,transparent 65%);
+  height:1px;background:linear-gradient(90deg,var(--rl-material-rim),transparent 65%);
  }
  :host .rv4-app .rv4-hero-glow{
   top:0;right:0;width:min(244px,70%);height:210px;border-radius:0;
-  background:repeating-radial-gradient(circle at 100% 0%,transparent 0 23px,var(--rl-v4-pattern,var(--rl-v4-orbit)) 24px 25px,transparent 26px 38px);
+  background:repeating-radial-gradient(circle at 100% 0%,transparent 0 23px,color-mix(in srgb,var(--rl-v4-pattern,var(--rl-v4-orbit)) 78%,transparent) 24px 25px,transparent 26px 38px);
   mask-image:radial-gradient(ellipse at 100% 0%,#000 10%,transparent 72%);
   transform:none;pointer-events:none;z-index:-1;
  }
@@ -711,7 +756,28 @@ export function mountResult(host,inputDraft={},options={}){
  :host .rv4-app .rv4-hero :is(.rv4-distance small,.rv4-secondary small,.rv4-distance>span,.rv4-secondary em,.rv4-date){
   color:var(--rl-v4-muted);
  }
- :host .rv4-app .rv4-hero .rv4-secondary>div{border-color:var(--rl-v4-edge)}
+ :host .rv4-app .rv4-hero-left{container:result-run / inline-size}
+ :host .rv4-app .rv4-hero .rv4-measures{
+  display:grid;grid-template-columns:1.12fr 1fr 1fr;gap:0;align-items:stretch;
+  border:1px solid var(--rl-metric-rule,var(--rl-v4-edge));border-radius:12px;
+  background:var(--rl-v4-detail);overflow:hidden;
+ }
+ :host .rv4-app .rv4-hero .rv4-secondary{display:contents}
+ :host .rv4-app .rv4-hero .rv4-measures :is(.rv4-distance,.rv4-secondary>div){
+  min-width:0;padding:8px;align-content:end;
+ }
+ :host .rv4-app .rv4-hero .rv4-secondary>div{border-inline-start:1px solid var(--rl-metric-rule,var(--rl-v4-edge))}
+ :host .rv4-app .rv4-hero .rv4-measures strong{font-size:1.08rem;letter-spacing:0;line-height:1.3;white-space:nowrap}
+ :host .rv4-app .rv4-hero .rv4-distance>span{font-size:.72rem;margin-inline-start:.25em;white-space:nowrap}
+ :host .rv4-app .rv4-hero .rv4-measures small{margin-bottom:3px}
+ @container result-run (max-width:17.5rem){
+  :host .rv4-app .rv4-hero .rv4-measures{grid-template-columns:1fr}
+  :host .rv4-app .rv4-hero .rv4-measures .rv4-distance{white-space:nowrap}
+  :host .rv4-app .rv4-hero .rv4-measures small{display:inline-block;margin:0 auto 0 0;white-space:normal}
+  :host .rv4-app .rv4-hero .rv4-measures :is(.rv4-distance,.rv4-secondary>div){display:flex;align-items:baseline;gap:.3rem;padding:6px 9px}
+  :host .rv4-app .rv4-hero .rv4-secondary>div{border-inline-start:0;border-block-start:1px solid var(--rl-metric-rule,var(--rl-v4-edge))}
+ }
+
  :host .rv4-app .rv4-hero .rv4-hero-report{
   background:var(--rl-v4-detail);border:1px solid var(--rl-v4-edge);
   border-radius:var(--rl-v4-inner-radius);box-shadow:none;

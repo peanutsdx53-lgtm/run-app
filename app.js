@@ -333,7 +333,11 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
   };
   return `<svg class="nav-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name==="record-start"?"record":name]||shapes.home}</svg>`;
 };
-  const navHtml=(items,page,mobile)=>items.map(([path,label])=>`<a class="${mobile?"mobile-link":"side-link"} ${page===path?"is-active":""}" href="#/${path}" data-ui-copy-key="nav.${path}" data-ui-action-kind="navigate" ${mobile?'draggable="false"':""} ${page===path?'aria-current="page"':""}><span class="nav-icon">${navIcon(path)}</span>${path==="practice"&&settingsUi.display.language==="en"?"Practice":label}</a>`).join("");
+  const navHtml=(items,page,mobile)=>items.map(([path,label])=>{
+    const title=path==="practice"&&settingsUi.display.language==="en"?"Practice":label;
+    const text=mobile?`<span class="mobile-label" data-ui-copy-key="nav.${path}">${title}</span>`:title;
+    return `<a class="${mobile?"mobile-link":"side-link"} ${page===path?"is-active":""}" href="#/${path}" data-ui-copy-key="nav.${path}" data-ui-action-kind="navigate" ${mobile?'draggable="false"':""} ${page===path?'aria-current="page"':""}><span class="nav-icon">${navIcon(path)}</span>${text}</a>`;
+  }).join("");
   // Optional screen-specific guidance. Does not write user data.
   function homeScreenGuide(){
     if(!homeUi.guideOpen)return '<section id="home-screen-guide" hidden aria-label="ホーム画面の使い方"></section>';
@@ -527,10 +531,15 @@ function recordExtras(){
         onKnowledge(kind,snapshot){const target=referenceKnowledge(ref,snapshot.chosen,kind);if(!target)return;
           openKnowledge(target.href,{origin,result:{...snapshot,recordKey},region:target.region,focus:kind});}};
     }
+    let historyReturn=null;
+    function openFromHistory(destination,id,action){
+      historyReturn={origin:location.hash,destination,id,action,scroll:window.scrollY};
+      location.hash=destination;
+    }
     let lastRenderedHash="";
     function render(){
       lastRenderedHash=location.hash;
-      disposeSlideNavigation(app.querySelector(".mobile-nav"));
+      const oldShell=app.querySelector(":scope > .app-shell");
       disposeSlideNavigation(app.querySelector(".cp-mobile-switch"));
       disposeViewSwitch(app.querySelector(".ra-tabs"));
       const oldResultRoot=app.querySelector("#activity-result")?.shadowRoot;
@@ -558,7 +567,39 @@ function recordExtras(){
  const gpsConsentMarkup=gpsConsentAction&&page==="measurement"
    ?`<div class="gps-consent-backdrop" data-gps-consent-overlay><section class="gps-consent-dialog" role="dialog" aria-modal="true" aria-labelledby="gps-consent-title" aria-describedby="gps-consent-description gps-consent-interruption"><div class="gps-consent-symbol" aria-hidden="true">⌖</div><h2 id="gps-consent-title">${gpsConsentAction==="resume"?"位置情報の取得を再開しますか？":"位置情報を使用しますか？"}</h2><p id="gps-consent-description">現在地・経路・取得可能な標高を計測に使います。地図の表示範囲はOpenStreetMapへ伝わります。経路の保存は終了後に選択します。</p><div class="gps-consent-interruption" id="gps-consent-interruption" role="note"><strong>画面ロック・アプリ切り替え時の動作</strong><p>ロック・アプリ切り替えで<b>タイマーとGPSは自動で一時停止</b>します。戻っても自動再開せず、再開時に再確認が必要です。停止中の時間・距離は加算しません。</p></div><div class="gps-consent-actions"><button type="button" data-gps-consent-cancel class="gps-v2-button gps-v2-secondary">使用しない</button><button type="button" data-gps-consent-confirm class="gps-v2-button gps-v2-primary">${gpsConsentAction==="resume"?"許可して再開":"許可して開始"}</button></div></section></div>` : "";
  const languageNotice='';
- app.innerHTML=`<div class="app-shell ${page==="consultation"?"cp-app":""}" data-mobile-view="edit" data-mode-preview="single"><aside class="sidebar"><nav class="side-nav" aria-label="メニュー">${navHtml(desktopNav,navPage,false)}</nav></aside><div class="main-frame"><header class="topbar" hidden aria-hidden="true"></header><main class="main-content">${languageNotice}${state.toast?`<div class="toast-notice">${esc(state.toast)}</div>`:""}${detailContent}</main></div><nav class="mobile-nav" aria-label="スマートフォンのメニュー">${navHtml(mobileNav,page==="condition"?"home":["record","record-start","record-review","record-course","record-rof","record-more","record-compare","record-reflection","record-environment","measurement","gps-review","gps-rof"].includes(page)?"record-start":page,true)}</nav></div>${onboardingState.open?onboardingView():""}${gpsConsentMarkup}`;
+ const pageMarkup=document.createElement("template");
+ pageMarkup.innerHTML=`<div class="app-shell ${page==="consultation"?"cp-app":""}" data-mobile-view="edit" data-mode-preview="single" data-nav-language="${settingsUi.display.language}"><aside class="sidebar"><nav class="side-nav" aria-label="メニュー">${navHtml(desktopNav,navPage,false)}</nav></aside><div class="main-frame"><header class="topbar" hidden aria-hidden="true"></header><main class="main-content">${languageNotice}${state.toast?`<div class="toast-notice" role="status">${esc(state.toast)}</div>`:""}${detailContent}</main></div><nav class="mobile-nav" aria-label="スマートフォンのメニュー">${navHtml(mobileNav,page==="condition"?"home":["record","record-start","record-review","record-course","record-rof","record-more","record-compare","record-reflection","record-environment","measurement","gps-review","gps-rof"].includes(page)?"record-start":page,true)}</nav></div>${onboardingState.open?onboardingView():""}${gpsConsentMarkup}`;
+ if(!oldShell){
+   app.replaceChildren(pageMarkup.content);
+ }else{
+   const nextShell=pageMarkup.content.firstElementChild;
+   const currentRail=oldShell.querySelector(".mobile-nav");
+   const nextRail=nextShell.querySelector(".mobile-nav");
+   const languageChanged=oldShell.dataset.navLanguage!==nextShell.dataset.navLanguage;
+   if(languageChanged){
+     oldShell.dataset.navLanguage=nextShell.dataset.navLanguage;
+     currentRail.setAttribute("aria-label",nextRail.getAttribute("aria-label"));
+   }
+   // Keep the rail and its painted selection attached while route content changes.
+   // The link elements own focus and a continuous indicator on slow route reads.
+   for(const nextLink of nextRail.querySelectorAll("a.mobile-link")){
+     const link=[...currentRail.querySelectorAll("a.mobile-link")].find(a=>a.hash===nextLink.hash);
+     if(!link)continue;
+     if(languageChanged)link.querySelector(".mobile-label").textContent=nextLink.querySelector(".mobile-label").textContent;
+     const selected=nextLink.hasAttribute("aria-current");
+     link.classList.toggle("is-active",selected);
+     if(selected){if(!link.hasAttribute("aria-current"))link.setAttribute("aria-current","page");}
+     else link.removeAttribute("aria-current");
+   }
+   oldShell.className=nextShell.className;
+   oldShell.dataset.mobileView=nextShell.dataset.mobileView;
+   oldShell.dataset.modePreview=nextShell.dataset.modePreview;
+   oldShell.querySelector(".sidebar").replaceWith(nextShell.querySelector(".sidebar"));
+   oldShell.querySelector(".main-frame").replaceWith(nextShell.querySelector(".main-frame"));
+   while(oldShell.nextSibling)oldShell.nextSibling.remove();
+   nextShell.remove();
+   app.append(pageMarkup.content);
+ }
  if(page!=="practice")practiceIntegration.clearHistory();
  if(page==="practice")practiceIntegration.mount(app.querySelector("#practice-root"),{...settingsUi.display,weightKg:settingsUi.profile.weightKg,ageBand:settingsUi.profile.ageBand,date:new URLSearchParams(location.hash.split("?")[1]||"").get("date")});
  if(page==="learning")inquiryIntegration.mountLearn(app.querySelector('#learning-root'),location.hash);
@@ -722,16 +763,16 @@ function recordExtras(){
     connected:saved.ok&&restDays.ok,gpsReadFailed:!gpsV2Cache.ok,ui:historyUi,
     onOpen:(id,sourceType)=>{
       if(sourceType==='GPS_V2'&&gpsV2Cache.ok&&gpsV2Cache.records.some(r=>r.id===id)){
-        location.hash='#/result?gps='+encodeURIComponent(id);
+        openFromHistory('#/result?gps='+encodeURIComponent(id),id,'open');
       }else if(sourceType==='MANUAL'&&id.startsWith('run-v1-')){
-        selectedRunId=id;location.hash='#/result?record='+encodeURIComponent(id);
+        selectedRunId=id;openFromHistory('#/result?record='+encodeURIComponent(id),id,'open');
       }
     },
     onAnnotate:(id,sourceType)=>{
       if(sourceType==='GPS_V2'&&gpsV2Cache.ok&&gpsV2Cache.records.some(r=>r.id===id))
-        location.hash=annotationEditor.editorLink({sourceType:'GPS_V2',recordId:id});
+        openFromHistory(annotationEditor.editorLink({sourceType:'GPS_V2',recordId:id}),id,'annotate');
       else if(sourceType==='MANUAL'&&id.startsWith('run-v1-'))
-        location.hash=annotationEditor.editorLink({sourceType:'MANUAL',recordId:id});
+        openFromHistory(annotationEditor.editorLink({sourceType:'MANUAL',recordId:id}),id,'annotate');
     },
     onDeleteGps:async id=>{
       if(!gpsV2Cache.ok||!gpsV2Cache.records.some(r=>r.id===id))return;
@@ -1167,6 +1208,13 @@ function recordExtras(){
   window.addEventListener('mousedown',()=>{reviewMousePressed=true;reviewFocusEpoch++;},true);
   window.addEventListener('mouseup',()=>{reviewMousePressed=false;},true);
   window.addEventListener('blur',()=>{reviewPointers.clear();reviewMousePressed=false;reviewFocusEpoch++;});
+  function focusSaveFailure(){
+    const notice=app.querySelector('[data-save-failure]');
+    if(!notice)return;
+    notice.tabIndex=-1;
+    notice.focus({preventScroll:true});
+    notice.scrollIntoView({block:'nearest',behavior:'instant'});
+  }
   function keepReviewControlVisible(target){
     if(reviewPointerBusy()||currentPage()!=='record-review'||!target?.isConnected||document.activeElement!==target||
        !matchMedia('(max-width:800px)').matches)return;
@@ -1392,7 +1440,7 @@ function recordExtras(){
             location.hash='#/result?record='+encodeURIComponent(stableId);return;
           }
           manualSaveNotice=saved.code==='REQUEST_CONFLICT'?'前回の保存操作に別の入力内容があります。履歴を確認してください。':'保存の結果を確認できません。入力内容は保持しています。履歴を確認してから、前回の保存を再試行してください。';
-          const y=window.scrollY;render();window.scrollTo(0,y);return;
+          render();focusSaveFailure();return;
         }
         clearManualSaveIdentity();
         inquiryIntegration.acceptSavedRun({sourceType:'MANUAL',recordId:saved.record.id});
@@ -2108,6 +2156,7 @@ function recordExtras(){
     // Seal the outgoing host as well, before any asynchronous record read.
     const outgoingInquiry=app.querySelector('#inquiry-root');
     if(outgoingInquiry){outgoingInquiry.hidden=true;outgoingInquiry.replaceChildren();}
+    app.querySelector('main')?.setAttribute('aria-busy','true');
     await canonical.refresh();
     if(currentPage()==='exploration-tree')gpsV2Cache=await gpsV2.readGpsV2Summaries();
     if(location.hash!==destination)return;
@@ -2118,6 +2167,19 @@ function recordExtras(){
     returnedKnowledge=knowledgeReturn.take(destination);
     const previousHash=lastRenderedHash;
     render();state.toast='';
+    if(historyReturn&&destination===historyReturn.origin){
+      const saved=historyReturn;historyReturn=null;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(location.hash!==destination)return;
+        const root=app.querySelector('#activity-history')?.shadowRoot;
+        const row=root&&[...root.querySelectorAll('[data-select-id]')].find(node=>node.dataset.selectId===saved.id);
+        const action=historyUi.selectedId===saved.id?root?.querySelector(saved.action==='open'?'[data-open-record]':'[data-annotate-record]'):null;
+        (action||row)?.focus({preventScroll:true});
+        window.scrollTo(0,saved.scroll);
+      }));
+      return;
+    }
+    if(historyReturn&&destination!==historyReturn.destination)historyReturn=null;
     if(returnedKnowledge){const saved=returnedKnowledge;returnedKnowledge=null;requestAnimationFrame(()=>{if(location.hash!==destination)return;const focus=saved.result?app.querySelector('#activity-result')?.shadowRoot?.querySelector('[data-result-knowledge="'+saved.focus+'"]'):app.querySelector('[data-activity-knowledge]');focus?.focus({preventScroll:true});window.scrollTo(0,saved.scroll);});return;}
     const inquiryPosition=inquiryIntegration.takeReturnPosition(destination);
     if(inquiryPosition){requestAnimationFrame(()=>{if(location.hash!==destination)return;const links=[...app.querySelectorAll('#inquiry-root [data-xc-lesson]')].filter(el=>el.dataset.xcLesson===inquiryPosition.lesson);const link=links[inquiryPosition.linkIndex]??links[0];window.scrollTo(0,inquiryPosition.scroll);if(link&&link.getClientRects().length&&!link.closest('[hidden]')){link.focus({preventScroll:true});if(Number.isFinite(inquiryPosition.anchorTop))window.scrollTo(0,window.scrollY+link.getBoundingClientRect().top-inquiryPosition.anchorTop);}});return;}

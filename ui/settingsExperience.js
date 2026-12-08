@@ -93,7 +93,7 @@ export function renderSettings({profile,display,notice='',dataUi}){
  const motionOptions=`<div class="s2-choice-row" role="group" aria-label="画面の動き"><button type="button" data-settings-motion="system" aria-pressed="${d.motion==='system'}">端末に合わせる</button><button type="button" data-settings-motion="reduce" aria-pressed="${d.motion==='reduce'}">動きを抑える</button></div>`;
  const languageOptions=`<div class="s2-choice-row" role="group" aria-label="表示言語 / Display language"><button type="button" data-settings-language="ja" aria-pressed="${d.language!=='en'}">日本語</button><button type="button" data-settings-language="en" aria-pressed="${d.language==='en'}">English</button></div>`;
  const purposeChoices=choice(purposeOptions,p.purpose);
- const profileForm=`<div class="s3-profile-intro"><p>入力した項目は端末内に保存します。自動送信はありません。</p></div>
+ const profileForm=`<div class="s3-profile-intro"><p>入力した項目は端末内に保存します。<br>自動送信はありません。</p></div>
  <form data-settings-profile-form class="s3-profile-form">
  <div class="s3-field s3-full"><label for="s3-nickname">表示名</label><input id="s3-nickname" name="nickname" maxlength="40" autocomplete="nickname" value="${escape(p.nickname)}" placeholder="例：ランナー / 未入力でもOK"></div>
  <div class="s3-field s3-full s4-purpose-field"><label for="s4-purpose">走る目的</label><div class="s4-purpose-select"><span class="s4-purpose-icon" aria-hidden="true">↗</span><select id="s4-purpose" name="purpose">${purposeChoices}</select><span class="s4-purpose-chevron" aria-hidden="true"></span></div><p class="s4-purpose-help">選択肢は必要なときだけ表示します。</p></div>

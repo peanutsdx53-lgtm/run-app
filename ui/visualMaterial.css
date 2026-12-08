@@ -12,7 +12,7 @@
  --rl-material-track-shadow:inset 0 1px 3px rgba(0,9,16,.22);
  --rl-material-selection-shadow:0 3px 9px rgba(0,9,16,.25),inset 0 1px 0 rgba(220,249,255,.2);
  --rl-material-selection-glint:rgba(220,249,255,.065);
- --rl-material-opacity:94%;
+ --rl-material-opacity:98%;
 }
 :root[data-app-theme="light"] {
  --rl-control-track:#eff3f1;
@@ -45,15 +45,15 @@
 @media screen and (max-width:800px) {
  :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav[data-slide-navigation]:not([hidden]) {
   /* Keep existing height, safe-area padding, grid, GPS hiding and z-order. */
-  background:var(--rl-theme-nav)!important;
+  background:var(--rl-material-nav,var(--rl-theme-nav))!important;
   border:1px solid var(--rl-material-edge)!important;
   border-radius:24px 24px 0 0;
   box-shadow:var(--rl-material-shadow),inset 0 1px 0 var(--rl-material-rim)!important;
  }
  @supports ((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))) {
   :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav[data-slide-navigation]:not([hidden]) {
-   background:color-mix(in srgb,var(--rl-theme-nav) var(--rl-material-opacity),transparent)!important;
-   backdrop-filter:blur(20px) saturate(1.12);-webkit-backdrop-filter:blur(20px) saturate(1.12);
+   background:color-mix(in srgb,var(--rl-material-nav,var(--rl-theme-nav)) var(--rl-material-opacity),transparent)!important;
+   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   }
  }
  /* Inset the outer rail only at widths with room for all five controls.
@@ -227,23 +227,68 @@
    science, warning, selection, figure or series colors for decoration. */
 :root{
  --rl-v4-canvas:#111c29;--rl-v4-surface:#203142;--rl-v4-detail:#182737;
- --rl-v4-edge:#42596b;--rl-v4-control:#789ba8;--rl-v4-ink:#f1f9fc;--rl-v4-muted:#bfd7df;
+ --rl-v4-edge:#42596b;--rl-metric-rule:#62798d;--rl-v4-control:#789ba8;--rl-v4-ink:#f1f9fc;--rl-v4-muted:#bfd7df;
  --rl-v4-accent:#83d5df;--rl-v4-glint:#83d5df12;--rl-v4-orbit:#a8c9ff0c;
  --rl-v4-shadow:0 12px 28px #030a1455,0 2px 5px #030a1433,inset 0 1px 0 #d4edff14;
- --rl-v4-elevation:linear-gradient(150deg,#2a4054 0%,#203142 52%,#1d2c3d 100%);
- --rl-v4-hero:radial-gradient(ellipse at 100% 0%,#91c9f52b,transparent 58%),linear-gradient(145deg,#2d465c,#203142 65%);
+ --rl-v4-elevation:linear-gradient(155deg,#26384b,#203142 54%,#1e2e40);
+ --rl-v4-hero:radial-gradient(ellipse at 96% 0%,#95bdf43a,transparent 62%),linear-gradient(137deg,#314760,#203142 78%);
  --rl-v4-canvas-wash:radial-gradient(ellipse at 90% 0%,#274056 0%,#111c29 70%);
- --rl-v4-pattern:#b8d9ff19;--rl-v4-radius:20px;--rl-v4-inner-radius:12px;
+ --rl-v4-pattern:#b8d9ff23;--rl-home-arc-end:25.4px;--rl-v4-radius:20px;--rl-v4-inner-radius:12px;
 }
 :root[data-app-theme="light"]{
  --rl-v4-canvas:#e8edf2;--rl-v4-surface:#f8fafc;--rl-v4-detail:#e8eef4;
- --rl-v4-edge:#c3ced8;--rl-v4-control:#6b8392;--rl-v4-ink:#17333b;--rl-v4-muted:#4c676b;
+ --rl-v4-edge:#c3ced8;--rl-metric-rule:#9baebf;--rl-v4-control:#6b8392;--rl-v4-ink:#17333b;--rl-v4-muted:#4c676b;
  --rl-v4-accent:#14675e;--rl-v4-glint:#14675e0b;--rl-v4-orbit:#345d910a;
  --rl-v4-shadow:0 10px 24px #28425d18,0 2px 5px #28425d12,inset 0 1px 0 #fff;
- --rl-v4-elevation:linear-gradient(145deg,#fff 0%,#f8fafc 46%,#edf2f7 100%);
- --rl-v4-hero:radial-gradient(ellipse at 100% 0%,#a4bfdd55,transparent 60%),linear-gradient(145deg,#fff,#edf3f8 75%);
+ --rl-v4-elevation:linear-gradient(155deg,#fdfefe,#f3f6fa 62%,#edf2f7);
+ --rl-v4-hero:radial-gradient(ellipse at 96% 0%,#9bb9df69,transparent 62%),linear-gradient(137deg,#f4f8fd,#e6eef8 86%);
  --rl-v4-canvas-wash:radial-gradient(ellipse at 90% 0%,#d4e1ee 0%,#e8edf2 72%);
- --rl-v4-pattern:#345d9117;
+ --rl-v4-pattern:#345d9120;--rl-home-arc-end:25.7px;
+}
+/* Screen material for named button roles. Semantic theme colors stay available
+   to links, selected rails, warnings and the scientific renderers. */
+@media screen and (forced-colors:none) and (prefers-contrast:no-preference){
+ :root[data-app-theme]{
+  --rl-material-nav:#142434;
+  --rl-button-primary-fill:#a3c1ee;
+  --rl-button-primary-ink:#102238;
+  --rl-button-primary-edge:#b8d1f6;
+  --rl-button-primary-glint:linear-gradient(170deg,#d1e2ff,#a3c1ee 58%,#8fadda);
+  --rl-button-primary-shadow:inset 0 1px 0 #e7f0ff,0 3px 7px #07101e69;
+  --rl-button-review-fill:#b7b8e8;
+  --rl-button-review-edge:#d0cef9;
+  --rl-button-review-glint:linear-gradient(151deg,#d8d8fb,#b7b8e8 58%,#a3a7da);
+  --rl-button-quiet-fill:#24374a;
+  --rl-button-quiet-edge:#7895ad;
+  --rl-material-input:#172636;
+  --rl-manual-required-edge:#b49983;
+  --rl-material-input-shadow:inset 0 1px 3px #050c1760;
+ }
+ :root[data-app-theme="light"]{
+  --rl-material-nav:#f5f8fc;
+  --rl-button-primary-fill:#315588;
+  --rl-button-primary-ink:#fff;
+  --rl-button-primary-edge:#345686;
+  --rl-button-primary-glint:linear-gradient(170deg,#41699f,#315588 58%,#29456e);
+  --rl-button-primary-shadow:inset 0 1px 0 #edf5ff47,0 3px 7px #243d6336;
+  --rl-button-review-fill:#554d83;
+  --rl-button-review-edge:#534a7e;
+  --rl-button-review-glint:linear-gradient(151deg,#695e98,#554d83 60%,#43406f);
+  --rl-button-quiet-fill:#edf3fa;
+  --rl-button-quiet-edge:#657b91;
+  --rl-material-input:#f4f8fc;
+  --rl-material-input-shadow:inset 0 1px 3px #253c5b21;
+ }
+ /* Record File carries its own paper and retains the established control palette. */
+ .ra-unified,.hx-reflection-card{
+  --rl-button-primary-fill:initial;
+  --rl-button-primary-ink:initial;
+  --rl-button-primary-edge:initial;
+  --rl-button-primary-glint:initial;
+  --rl-button-primary-shadow:initial;
+  --rl-button-quiet-fill:initial;
+  --rl-button-quiet-edge:initial;
+ }
 }
 /* First adoption: shared saved-result renderer only. Dynamic GPS routes and figure palettes are unchanged. */
 @media screen and (forced-colors:none){
@@ -265,13 +310,17 @@
   background:var(--rl-v4-elevation,none),var(--rl-v4-surface);border-color:var(--rl-v4-edge);
   border-radius:var(--rl-v4-radius);box-shadow:var(--rl-v4-shadow);color:var(--rl-v4-ink);
  }
+ /* Keep the preview2 arc across the hero; the opaque metric plate and
+    action surface interrupt the pattern wherever the user reads. */
  :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-latest:not(.hx-condition,.hx-achievement){
-  background:radial-gradient(ellipse at 100% 0%,var(--rl-v4-pattern),transparent 60%),repeating-radial-gradient(circle at 104% -28%,transparent 0 23px,var(--rl-v4-pattern) 24px 25px,transparent 26px 42px),var(--rl-v4-hero,none),var(--rl-v4-surface);
+  background:repeating-radial-gradient(circle at 104% -28%,
+   transparent 0 23px,var(--rl-v4-pattern) 24px var(--rl-home-arc-end),transparent 27px 42px),
+   var(--rl-v4-hero,none),var(--rl-v4-surface);
  }
  :root[data-app-theme] #app .home-v3 .hx-latest::before,
  :root[data-app-theme] #app .home-v3 .hx-latest .hx-orbit{display:none}
  :root[data-app-theme] #app .home-v3 .hx-latest::after{
-  width:55%;height:3px;box-shadow:none;background:linear-gradient(90deg,var(--rl-v4-accent),transparent);
+  width:52%;height:1px;box-shadow:none;background:linear-gradient(90deg,var(--rl-material-rim),transparent);
  }
  :root[data-app-theme] #app .home-v3 .hx-latest-fig>div{
   background:transparent;border:0;box-shadow:none;
@@ -450,7 +499,7 @@
  }
  :root[data-app-theme] #app .record-v3.rv-manual .rv-manual-grid>.rv-panel{
   background:var(--rl-v4-elevation,none),var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;border-radius:var(--rl-v4-radius);
-  box-shadow:var(--rl-v4-shadow),inset 0 1px 0 var(--rl-material-rim)!important;
+  box-shadow:var(--rl-v4-shadow)!important;
  }
  :root[data-app-theme] #app .record-v3.rv-manual .rv-primary>.rv-choice-row{
   background:var(--rl-v4-detail)!important;border:0!important;box-shadow:var(--rl-material-track-shadow)!important;
@@ -489,11 +538,6 @@
 }
 @media(prefers-contrast:more){#app :is(.gait-v4,.environment-v4){--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}}
 
-/* B+ material pass 1: opt-in tactile feedback, not a global animation. */
-@media screen and (forced-colors:none) and (prefers-reduced-motion:no-preference){
- :root:not(.rl-reduce-motion) #app :is(.home-v3 .hx-start-primary,.record-v3.rv-manual .rv-main-button):not(:disabled,[aria-disabled="true"]){transition:scale 120ms ease-out!important;}
- :root:not(.rl-reduce-motion) #app :is(.home-v3 .hx-start-primary,.record-v3.rv-manual .rv-main-button):not(:disabled,[aria-disabled="true"]):active{scale:.985;}
-}
 @media(prefers-contrast:more){:root,:root[data-app-theme="light"]{--rl-v4-elevation:none;--rl-v4-hero:none;--rl-v4-canvas-wash:none;--rl-v4-pattern:transparent;--rl-v4-shadow:none;}}
 
 /* B+ material pass 2: compact metric group and a quiet condition feature.
@@ -502,29 +546,29 @@
  :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-condition{
   --condition-surface:#233346;--condition-raised:#2c3c51;--condition-text:#f1f5fb;--condition-secondary:#c5d0e0;
   --condition-line:#8494ac;--condition-accent:#d4d9fb;--condition-on-accent:#25324c;--condition-selected:#394964;
-  background:linear-gradient(145deg,#314159,#233346 64%),var(--condition-surface);
+  background:linear-gradient(145deg,#344460,#233346 76%),var(--condition-surface);
   border-color:var(--condition-line);box-shadow:var(--rl-v4-shadow);
  }
  :root[data-app-theme="light"] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-condition{
   --condition-surface:#f3f5fa;--condition-raised:#e8edf6;--condition-text:#29394d;--condition-secondary:#4d5c72;
   --condition-line:#8492ad;--condition-accent:#455780;--condition-on-accent:#fff;--condition-selected:#dce4f3;
-  background:linear-gradient(145deg,#fff,#eef1f8 68%),var(--condition-surface);
+  background:linear-gradient(145deg,#f4f6fd,#e9edf7 80%),var(--condition-surface);
  }
  :root[data-app-theme] #app .home-v3 .hx-condition .hx-right{box-shadow:0 2px 5px #15274022,inset 0 1px 0 #ffffff35;}
  :root[data-app-theme] #app .home-v3 .hx-condition .hx-condition-explore{margin-top:12px;min-width:0;white-space:normal;overflow-wrap:anywhere;}
  :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-latest:has(.hx-latest-fig){min-height:0;height:auto;padding-block:12px;}
  :root[data-app-theme] #app .home-v3 .hx-latest .hx-latest-fig{
-  gap:0;margin-top:9px;max-width:none;border:1px solid var(--rl-v4-edge);border-radius:12px;
+  gap:0;margin-top:9px;max-width:none;border:1px solid var(--rl-metric-rule);border-radius:12px;
   background:var(--rl-v4-detail);box-shadow:var(--rl-material-track-shadow);overflow:hidden;
  }
  :root[data-app-theme] #app .home-v3 .hx-latest-fig>div{padding:7px 5px;gap:3px;flex:1 1 0;min-inline-size:0;border-radius:0;}
- :root[data-app-theme] #app .home-v3 .hx-latest-fig>div+div{border-inline-start:1px solid var(--rl-v4-edge);}
+ :root[data-app-theme] #app .home-v3 .hx-latest-fig>div+div{border-inline-start:1px solid var(--rl-metric-rule);}
  :root[data-app-theme] #app .home-v3 .hx-latest-fig small{min-block-size:1.25em;max-inline-size:100%;overflow-wrap:anywhere;}
  :root[data-app-theme] #app .home-v3 .hx-latest-fig+.hx-condition-explore{margin-top:9px;}
  @container latest-run (max-width:18rem){
   :root[data-app-theme] #app .home-v3 .hx-latest-fig>div{flex:1 1 100%;flex-direction:row;align-items:center;justify-content:space-between;padding:7px 10px;gap:6px;}
   :root[data-app-theme] #app .home-v3 .hx-latest-fig small{flex:1 1 0;min-inline-size:0;justify-content:flex-start;text-align:start;}
-  :root[data-app-theme] #app .home-v3 .hx-latest-fig>div+div{border-inline-start:0;border-top:1px solid var(--rl-v4-edge);}
+  :root[data-app-theme] #app .home-v3 .hx-latest-fig>div+div{border-inline-start:0;border-top:1px solid var(--rl-metric-rule);}
  }
  /* Empty required fields use a quieter warm outline. Real entered invalid
     values retain the original error border; native invalid state stays intact. */
@@ -533,6 +577,20 @@
  :root[data-app-theme="light"] #app .record-v3.rv-manual .rv-primary .rv-gait-entry[data-required-ok="false"]{border-top-color:var(--rl-manual-required-edge)!important;}
 }
 @media(prefers-contrast:more){
- :root[data-app-theme="light"] #app .record-v3.rv-manual .rv-primary{--rl-manual-required-edge:var(--rl-theme-error-border);}
+ :root[data-app-theme] #app .record-v3.rv-manual .rv-primary{--rl-manual-required-edge:var(--rl-theme-error-border);}
  :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-condition{background:var(--condition-surface);box-shadow:none;}
+}
+
+/* Room for longer, intact values and units within narrow stacked metrics. */
+@container latest-run (max-width:11rem){
+ :root[data-app-theme] #app .home-v3 .hx-latest-fig>div{flex-direction:column;align-items:flex-start}
+}
+:root[data-app-theme] #app .home-v3 .hx-latest-fig small{text-wrap:balance}
+:root[data-app-theme] #app .app-shell>.main-frame>.main-content{
+ scroll-margin-block-end:var(--rl-nav-clearance,0px);
+}
+@media screen and (max-width:800px){
+ :root[data-app-theme] #app .app-shell:has(>.mobile-nav:not([hidden]))>.main-frame>.main-content{
+  padding-bottom:max(100px,calc(var(--rl-nav-clearance,76px) + 16px))!important;
+ }
 }

@@ -89,6 +89,8 @@ const unifiedStyle=`<style>.ra-unified{max-width:48rem;margin:auto;padding:1rem;
 /* A quiet notebook margin, no decorative texture behind the text. */
 .ra-unified .ra-journal-cover{background-image:linear-gradient(135deg,color-mix(in srgb,var(--ra-paper-accent) 8%,transparent),transparent 64%)}
 
+
+.ra-unified{container:run-file / inline-size}
 .ra-unified .ra-file-sheet{padding:0;border:0;background:transparent;box-shadow:none}
 .ra-unified .ra-journal-cover{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--ra-paper-accent) 9%,transparent),transparent 65%),var(--ra-paper);border:1px solid var(--ra-line);padding:1rem;box-shadow:var(--rl-v4-shadow);margin-bottom:.85rem}
 .ra-journal-cover:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--ra-paper-accent);pointer-events:none}
@@ -97,10 +99,32 @@ const unifiedStyle=`<style>.ra-unified{max-width:48rem;margin:auto;padding:1rem;
 .ra-unified .ra-activity-title{font-size:1.55rem;line-height:1.35;margin:0 0 .35rem}
 .ra-unified .ra-source-pill{border:1px solid var(--ra-control);padding:2px 8px;border-radius:7px;color:var(--ra-muted)}
 .ra-unified .ra-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,6.5rem),1fr));gap:.6rem;margin:.7rem 0 0}
-.ra-unified .ra-cover-facts>div{padding:.6rem 0 0;border-top:1px solid var(--ra-line)}
+.ra-unified .ra-journal-cover{container:journal-run / inline-size}
+.ra-unified .ra-cover-facts{gap:0;grid-template-columns:repeat(3,minmax(0,1fr));border-block-start:1px solid var(--ra-line)}
+.ra-unified .ra-cover-facts>div{min-width:0;padding:.6rem .45rem 0}
+.ra-unified .ra-cover-facts>div:first-child{padding-inline-start:0}
+.ra-unified .ra-cover-facts>div+div{border-inline-start:1px solid var(--ra-line)}
+@container journal-run (max-width:18rem){
+ .ra-unified .ra-cover-facts{grid-template-columns:1fr}
+ .ra-unified .ra-cover-facts>div{display:flex;align-items:baseline;justify-content:space-between;gap:.45rem;padding:.35rem 0}
+ .ra-unified .ra-cover-facts>div+div{border-inline-start:0;border-block-start:1px solid var(--ra-line)}
+}
 .ra-unified dt,.ra-unified .ra-muted{font-size:.84rem;color:var(--ra-muted)}
+
+@container journal-run (max-width:11rem){
+ .ra-unified .ra-cover-facts>div{display:grid;justify-content:start;gap:2px}
+}
+.ra-unified .ra-file-header,.ra-unified .ra-journal-cover,.ra-unified .ra-page-card{
+ --ra-panel-edge:var(--ra-line);
+}
+.ra-unified .ra-file-header h1{text-wrap:balance;overflow-wrap:normal}
+.ra-unified .ra-page-card{border-color:var(--ra-panel-edge)}
 .ra-unified .ra-cover-facts dd{font-size:1.22rem;line-height:1.4;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ra-unified .ra-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:var(--ra-panel);border:1px solid var(--ra-control);border-radius:15px;margin:.9rem 0;overflow:clip;overflow-clip-margin:4px}
+
+@container run-file (max-width:18rem){
+ .ra-unified .ra-tabs{grid-template-columns:minmax(0,1fr)}
+}
 .ra-unified .ra-tabs button{min-height:48px;min-width:0;white-space:normal;overflow-wrap:anywhere;background:transparent;color:var(--ra-ink);border:1px solid transparent;border-radius:11px;font:inherit;font-weight:700;padding:7px 4px}
 .ra-unified .ra-tabs{--ra-tab-track:#2d3e48;--ra-tab-selected:#3e5360;--ra-tab-line:#8cabb5;--rl-view-track:var(--ra-tab-track);--rl-view-selection:var(--ra-tab-selected);--rl-view-line:var(--ra-tab-line);--rl-view-selected-line:var(--ra-tab-line);--rl-view-ink:var(--ra-ink);--rl-view-selected-ink:var(--ra-ink);--rl-material-selection-glint:transparent;--rl-material-selection-shadow:0 2px 6px #0002;background:var(--ra-tab-track);border-color:var(--ra-tab-line)}
 :root[data-app-theme=light] .ra-unified .ra-tabs{--ra-tab-track:#e1d9cc;--ra-tab-selected:#fffaf0;--ra-tab-line:#65757a}
@@ -111,6 +135,10 @@ const unifiedStyle=`<style>.ra-unified{max-width:48rem;margin:auto;padding:1rem;
 .ra-unified .ra-tabs button:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
 .ra-unified [data-ra-panel][hidden]{display:none!important}
 .ra-unified .ra-page-card{border:1px solid var(--ra-line);border-radius:18px;background:var(--ra-paper);padding:1rem;margin:.85rem 0;box-shadow:var(--rl-v4-shadow)}
+
+.ra-unified :is(.ra-activity-title,.ra-page-card h2,.ra-fatigue h2,.ra-page-card p){
+ overflow-wrap:normal;text-wrap:balance;
+}
 .ra-unified .ra-page-card h2,.ra-unified .ra-fatigue h2{font-size:1.16rem;margin:0 0 .35rem}
 .ra-unified .ra-condition-grid>div{border-radius:10px;background:var(--ra-panel);padding:.65rem;min-width:0}
 .ra-unified .ra-condition-grid dd{font-size:.96rem;line-height:1.5}
