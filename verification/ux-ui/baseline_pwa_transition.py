@@ -50,7 +50,7 @@ try:
   report['actual_theme']=page.evaluate('document.documentElement.dataset.appTheme')
   report['actual_language']=page.evaluate('document.documentElement.lang')
   page.emulate_media(reduced_motion='reduce')
-  report['notes']=['Actual prior published main nav15 -> current exact main Q25 transition at one isolated local origin. No routing interception; no production files changed. This tests historical transition only, not future candidate upgrade.']
+  report['notes']=['Old nav15 requires explicit free-mode button before textarea; corrected fixture only. Actual prior published main nav15 -> current exact main Q25 transition at one isolated local origin. No routing interception; no production files changed. This tests historical transition only, not future candidate upgrade.']
   old_release='20261207.nav15';new_release='20261208.nav15explore13svgq24'
   js_release="""async()=>await new Promise(resolve=>{const worker=navigator.serviceWorker.controller;if(!worker)return resolve(null);const ch=new MessageChannel();const timer=setTimeout(()=>resolve(null),2500);ch.port1.onmessage=e=>{clearTimeout(timer);resolve(e.data?.release||null);ch.port1.close()};worker.postMessage({type:'RUNNING_APP_GET_RELEASE'},[ch.port2])})"""
   def wait_release(release):
@@ -66,7 +66,7 @@ try:
   go('record');page.locator('[data-draft="date"]').fill('2026-12-01');page.locator('[data-draft="distance"]').fill('5');page.locator('[data-draft="minutes"]').fill('30');page.locator('[data-manual-gait="RUNNING"]').click()
   page.locator('[data-open-record-review]').click();page.locator('[data-manual-run-save]').click();page.wait_for_url(re.compile(r'#/result\?record=run-v1-'));expect(page.locator('.rv4-distance strong')).to_be_visible();rid=page.url.split('record=')[1]
   note='Synthetic note preserved through worker upgrade'
-  go('exploration-tree?source=manual&record='+rid+'&article=running-effort');page.locator('[data-v2-open-runfile]').click();page.locator('[data-rfv2-text]').fill(note);page.locator('[data-rfv2-review]').click();page.locator('[data-rfv2-save]').click();expect(page.locator('[data-xv2-saved]')).to_contain_text(note)
+  go('exploration-tree?source=manual&record='+rid+'&article=running-effort');page.locator('[data-v2-open-runfile]').click();expect(page.locator('[data-rfv2-mode="free"]')).to_be_visible();page.locator('[data-rfv2-mode="free"]').click();expect(page.locator('[data-rfv2-text]')).to_be_visible();page.locator('[data-rfv2-text]').fill(note);page.locator('[data-rfv2-review]').click();page.locator('[data-rfv2-save]').click();expect(page.locator('[data-xv2-saved]')).to_contain_text(note)
   go('result?record='+rid+'&report=1');expect(page.locator('[data-run-file-memos]')).to_contain_text(note)
   snap('old-runfile')
   async_idb=r"""async arg=>await new Promise((resolve,reject)=>{const req=indexedDB.open('running-app-v2-manual-authoritative-v1',1);req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result;const tx=db.transaction('envelopes',arg.write?'readwrite':'readonly');const s=tx.objectStore('envelopes');let value;const r=arg.write?s.put(arg.value,'current'):s.get('current');r.onsuccess=()=>{value=r.result};tx.oncomplete=()=>{db.close();resolve(value??null)};tx.onerror=()=>{db.close();reject(tx.error)};tx.onabort=()=>{db.close();reject(tx.error)}}})"""
@@ -111,8 +111,8 @@ try:
   go('result?record='+rid+'&report=1');expect(page.locator('[data-run-file-memos]')).to_contain_text(note);wait_release(new_release)
   check('RELOAD-AND-READ-FAULT',original_unchanged=True,notes_retained=True)
   # Shut down the HTTP origin for genuine cached reload/revisit.
-  server.shutdown();server.server_close()
   ctx.set_offline(True)
+  server.shutdown();server.server_close()
   page.reload(wait_until='load');expect(page.locator('[data-run-file-memos]')).to_contain_text(note)
   assert script_release()==new_release and page.evaluate(async_idb,{'write':False})==original
   go('history');page.locator('.hx-scope [data-history-scope="all"]').click();expect(page.locator('[data-select-id="'+rid+'"]')).to_have_count(1)
