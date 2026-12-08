@@ -1,4 +1,4 @@
-name: RunLoad UX UI WebKit English PWA residual
+name: RunLoad UX UI targeted WebKit history worker diagnostic
 on:
   push:
     branches: ['verify/ux-ui-baseline-20261208']
@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [webkit]
-        lang: [en]
+        lang: [ja, en]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,8 +21,7 @@ jobs:
       - name: Verify exact app tree and export clean baseline
         run: |
           set -euo pipefail
-          mkdir candidate old evidence
-          git archive 2361eb1a5f7aea9bb5c41e4df8878783e8d03abe | tar -xf - -C old
+          mkdir candidate evidence
           git archive 8beb90148b2f9402aed555e8ea91f5d3d6dab136 | tar -xf - -C candidate
           python - <<'PY'
           import subprocess,pathlib,json,hashlib
@@ -36,7 +35,7 @@ jobs:
           assert set(manifest)==set(tree(main))
           pathlib.Path('evidence/app-sha256.json').write_text(json.dumps(manifest,indent=2))
           PY
-          python -m py_compile verification/ux-ui/baseline_pwa_en_residual.py
+          python -m py_compile verification/ux-ui/baseline_history_sw.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -44,16 +43,20 @@ jobs:
         run: |
           python -m pip install playwright==1.65.1
           python -m playwright install --with-deps "${{ matrix.engine }}"
-      - name: Run actual prior to current PWA transition and offline recovery
+      - name: Compare intercepted and normal origin history fault recovery
         run: |
           set -u
           theme=dark
           if [ "${{ matrix.lang }}" = en ]; then theme=light; fi
-          python verification/ux-ui/baseline_pwa_en_residual.py --old old --candidate candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme "$theme" --out "evidence/$theme"
+          status=0
+          for interception in on off; do
+            python verification/ux-ui/baseline_history_sw.py --candidate candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme "$theme" --interception "$interception" --out "evidence/$theme-$interception" || status=1
+          done
+          exit "$status"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ux-ui-baseline-pwa-en-residual-${{ matrix.engine }}-${{ matrix.lang }}
+          name: ux-ui-baseline-history-sw-${{ matrix.engine }}-${{ matrix.lang }}
           path: evidence/
           retention-days: 30
           if-no-files-found: error
