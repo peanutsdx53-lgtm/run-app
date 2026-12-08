@@ -313,3 +313,21 @@
 .xv2-screen .xv2-context-links .xv2-result-link{flex:0 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
 .xv2-screen .xv2-context-links [data-xv2-record-file]{font-weight:750}
 .xv2-screen .xv2-context-links a:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
+
+/* V4 knowledge library: only index surfaces, never the article or diagram palette. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .app-shell:has(.xv2-screen[data-xv2-page=index])>.main-frame,
+ :root[data-app-theme] #app .app-shell:has(.xv2-screen[data-xv2-page=index])>.main-frame>.main-content{background:var(--rl-v4-canvas)!important}
+ #app .main-content .xv2-screen[data-xv2-page=index] .xv2-context{background:var(--rl-v4-surface);border:1px solid var(--rl-v4-edge);border-radius:var(--rl-v4-radius);box-shadow:var(--rl-v4-shadow);grid-template-columns:minmax(0,1fr);padding:1rem;gap:.65rem}
+ .xv2-screen[data-xv2-page=index] .xv2-context-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.5rem;margin:.55rem 0 0}
+ .xv2-screen[data-xv2-page=index] .xv2-context-copy .xv2-context-links a{display:flex;align-items:center;justify-content:center;margin:0;min-height:44px;line-height:1.4;text-align:center;text-decoration:none;border:1px solid var(--rl-v4-control);border-radius:12px;background:var(--rl-v4-detail);color:var(--rl-v4-ink);padding:.45rem .6rem}
+ .xv2-screen[data-xv2-page=index] .xv2-context-copy .xv2-context-links [data-xv2-record-file]{background:var(--rl-v4-surface);font-weight:750}
+ .xv2-screen[data-xv2-page=index] .xv2-context-actions{justify-content:flex-start;border-top:1px solid var(--rl-v4-edge);padding-top:.55rem}
+ .xv2-screen[data-xv2-page=index] .xv2-context-actions [data-xv2-clear-run]{background:transparent}
+ .xv2-screen[data-xv2-page=index] .xv2-search{background:var(--rl-v4-surface);border-color:var(--rl-v4-control)}
+ .xv2-screen[data-xv2-page=index] .xv2-list-group{background:var(--rl-v4-surface);border:1px solid var(--rl-v4-edge);border-radius:18px;padding:.7rem .85rem;margin:1.15rem 0}
+ .xv2-screen[data-xv2-page=index] .xv2-list-group>h2{margin:0 0 .45rem}
+ #app .app-shell .main-content .xv2-screen[data-xv2-page=index] .xv2-list-group .xv2-item:last-child{border-bottom:0!important}
+ .xv2-screen[data-xv2-page=index] .xv2-list-group .xv2-item:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px;border-radius:8px!important}
+ .xv2-screen[data-xv2-page=index] .xv2-runfile-panel{border:1px solid var(--rl-v4-edge);border-radius:18px;padding:1rem;background:var(--rl-v4-surface)}
+}
