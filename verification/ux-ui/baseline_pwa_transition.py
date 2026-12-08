@@ -60,7 +60,7 @@ try:
    raise AssertionError('worker release not confirmed: '+release)
   def script_release():return page.evaluate("""()=>new URL(document.querySelector('script[src*="pwa.js?v="]').src).searchParams.get('v')""")
   def snap(name):page.screenshot(path=str(out/(name+'.png')),animations='disabled',full_page=False)
-  def check(id,**details):report['checks'].append({'id':id,**details})
+  def check(test_id,**details):report['checks'].append({'test_id':test_id,**details})
   wait_release(old_release);assert script_release()==old_release
   old_keys=page.evaluate("()=>caches.keys()");assert any(k.endswith(old_release) for k in old_keys)
   go('record');page.locator('[data-draft="date"]').fill('2026-12-01');page.locator('[data-draft="distance"]').fill('5');page.locator('[data-draft="minutes"]').fill('30');page.locator('[data-manual-gait="RUNNING"]').click()
@@ -71,7 +71,7 @@ try:
   snap('old-runfile')
   async_idb=r"""async arg=>await new Promise((resolve,reject)=>{const req=indexedDB.open('running-app-v2-manual-authoritative-v1',1);req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result;const tx=db.transaction('envelopes',arg.write?'readwrite':'readonly');const s=tx.objectStore('envelopes');let value;const r=arg.write?s.put(arg.value,'current'):s.get('current');r.onsuccess=()=>{value=r.result};tx.oncomplete=()=>{db.close();resolve(value??null)};tx.onerror=()=>{db.close();reject(tx.error)};tx.onabort=()=>{db.close();reject(tx.error)}}})"""
   original=page.evaluate(async_idb,{'write':False});assert rid in original
-  check('OLD-WORKER-SAVED',worker=old_release,old_cache=old_keys,id=rid)
+  check('OLD-WORKER-SAVED',worker=old_release,old_cache=old_keys,record_id=rid)
   go('record');page.locator('[data-draft="distance"]').fill('7.25');page.locator('[data-draft="minutes"]').fill('42')
   # Switch the actual static server root at the same origin; no mutation of either tree.
   root=newroot
@@ -92,7 +92,7 @@ try:
   assert page.evaluate('document.documentElement.dataset.appTheme')==a.theme
   assert page.evaluate('document.documentElement.lang')==a.lang
   go('result?record='+rid+'&report=1');expect(page.locator('[data-run-file-memos]')).to_contain_text(note);snap('new-runfile')
-  check('NEW-WORKER-RECORD-PRESERVED',worker=new_release,old_cache_gone=True,keys=keys,id=rid,theme=a.theme,lang=a.lang,note=True)
+  check('NEW-WORKER-RECORD-PRESERVED',worker=new_release,old_cache_gone=True,keys=keys,record_id=rid,theme=a.theme,lang=a.lang,note=True)
   entries=page.evaluate("""async release=>{const k=(await caches.keys()).find(x=>x.endsWith(release));const c=await caches.open(k);const out=[];for(const req of await c.keys()){const r=await c.match(req);const b=await r.arrayBuffer();const dig=await crypto.subtle.digest('SHA-256',b);out.push({url:req.url,sha256:Array.from(new Uint8Array(dig)).map(x=>x.toString(16).padStart(2,'0')).join(''),bytes:b.byteLength})}return out}""",new_release)
   assert len(entries)>250
   for row in entries:
