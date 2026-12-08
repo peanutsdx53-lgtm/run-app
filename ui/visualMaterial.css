@@ -439,7 +439,7 @@
  :root[data-app-theme] #app .main-content :is(.environment-v4 .e4-temperature b,.gait-v4 .g4-step-input b,.gait-v4 .g4-number small){color:var(--rl-v4-muted)}
  :root[data-app-theme] #app .main-content :is(.environment-v4 textarea,.cx-page textarea,.cx-page input)::placeholder{color:var(--rl-v4-muted);opacity:1}
  :root[data-app-theme] #app .main-content .gait-v4 .g4-summary p{flex-wrap:wrap;gap:.3rem .6rem}
- :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-rail{background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;padding-inline:0}
+ :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-rail{background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important}
  :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-description{background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;border-top:1px solid var(--rl-v4-edge)!important;border-bottom:1px solid var(--rl-v4-edge)!important;padding:.65rem 0}
  :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-current{background:var(--rl-v4-detail)!important;color:var(--rl-v4-ink)}
  :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-current:not([data-rof-v4-selected="true"]){border-color:var(--rl-v4-control)}
