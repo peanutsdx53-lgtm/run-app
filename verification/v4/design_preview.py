@@ -320,7 +320,7 @@ try:
    expect(page.locator('[data-g4-apply]')).to_be_disabled()
    page.locator('[data-draft="runWalkRunningDistanceKm"]').fill('3')
    expect(page.locator('[data-g4-apply]')).to_be_enabled()
-   expect(page.locator('[data-g4-percent]')).to_have_text('60%')
+   expect(page.locator('[data-g4-percent]')).to_have_text('60.0%')
    detail_check('gait','[data-g4-page]','.g4-runwalk')
    go('record-reflection')
    body=page.locator('[data-draft="bodyObservation"]')
