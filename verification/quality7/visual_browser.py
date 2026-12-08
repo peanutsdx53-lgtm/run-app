@@ -248,7 +248,7 @@ try:
   expect(page.locator('[data-ra-tab]')).to_have_count(3)
   for tab in ['record','fatigue','notes']:
    page.locator('[data-ra-tab="'+tab+'"]').click()
-   expect(page.locator('[data-ra-panel="'+tab+'"]').to_be_visible()
+   expect(page.locator('[data-ra-panel="'+tab+'"]')).to_be_visible()
    expect(page.locator('[data-ra-tab="'+tab+'"]')).to_have_attribute('aria-pressed','true')
    for condition in conditions:scan('record-file-'+tab,condition)
   expect(page.locator('[data-run-file-memos]')).to_be_visible()
