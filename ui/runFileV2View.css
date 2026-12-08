@@ -356,3 +356,8 @@
  .xv2-screen .rfv2-suggestions>summary:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
 }
 .rfv2-suggestions:not([open])>.rfv2-composer{display:none!important}
+
+/* Keep writing-prompt text and its arrow inside the button at narrow widths and enlarged text. */
+.xv2-screen[data-xv2-page=runfile] :is(.rfv2-editor,.rfv2-composer,.rfv2-stage){grid-template-columns:minmax(0,1fr);min-width:0}
+.xv2-screen[data-xv2-page=runfile] .rfv2-stage button .rfv2-choice-label{min-width:0;flex:1 1 0;overflow-wrap:anywhere;white-space:normal}
+.xv2-screen[data-xv2-page=runfile] .rfv2-stage button>span[aria-hidden=true]{flex:0 0 auto}

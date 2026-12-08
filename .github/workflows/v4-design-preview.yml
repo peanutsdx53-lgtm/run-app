@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  CLEAN_COMMIT: 'fb16e4be5e5812b7e021351a81587533d5ecc7b8'
+  CLEAN_COMMIT: '361698fc4d46ee7b0f31265e49a279fbab8b0caa'
   OLD_COMMIT: 'f6b32f5f52753f3029777b79ee3403cd2ea27200'
 jobs:
   exact-source:
@@ -33,6 +33,7 @@ jobs:
           pathlib.Path('evidence/app-sha256.json').write_text(json.dumps(actual,indent=2))
           PY
           find candidate -type f -name '*.js' -print0 | xargs -0 -r -n1 node --experimental-default-type=module --check
+          python -m compileall -q verification
           mkdir candidate/verification
           cp verification/quality7/*.mjs candidate/verification/
           status=0
@@ -46,6 +47,7 @@ jobs:
           name: v4-interim-exact
           path: evidence/
   focused:
+    needs: exact-source
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     strategy:
@@ -82,6 +84,7 @@ jobs:
           name: v4-interim-focused-${{ matrix.engine }}-${{ matrix.lang }}-${{ matrix.theme }}
           path: evidence/**/report.json
   original:
+    needs: exact-source
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     strategy:

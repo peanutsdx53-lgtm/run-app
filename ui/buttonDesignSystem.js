@@ -112,7 +112,7 @@ export const BUTTON_ROLES = Object.freeze({
    '.cx-page .cx-tab','.cx-page .cx-picker-option',
    '.environment-v4 .e4-flag','.rv4-page .rv4-tabs button',
    '.s2-page .s2-choice-row button','.gps-v2 .gps-v2-tabs>button',
-   '.gd-tabs button','.cp-app .cp-mobile-switch button',
+   '.gd-tabs button','.cp-app .cp-mobile-switch button','.ra-unified .ra-tabs>button[data-ra-tab]',
    '.lc-root.atlas-detail .lc-options button','.lc-root.atlas-detail .lc-answers button',
    '.xc-root .relation-interest-grid button','.xc-root .relation-legend button',
    '.xc-root .relation-review button','.cj-screen .cj-range button',
@@ -250,7 +250,7 @@ export function buttonRoleStyles(scope){
   // Only opt-in, measured view switches share the moving fill; ordinary
   // choices and disabled controls keep their solid fallback contract.
   if(role==='choice'){
-   const switchSelector=scope==='document'?'.cp-mobile-switch[data-rl-view-switch]':scope==='practice'||scope==='history'?'[data-rl-view-switch]':scope==='result'?':is(.rv4-mobile-tabs,[data-rl-view-switch])':null;
+   const switchSelector=scope==='document'?':is(.cp-mobile-switch,.ra-tabs)[data-rl-view-switch]':scope==='practice'||scope==='history'?'[data-rl-view-switch]':scope==='result'?':is(.rv4-mobile-tabs,[data-rl-view-switch])':null;
    if(switchSelector){
     const sliding=q+':is('+switchSelector+'[data-slide-ready][data-slide-indicator]>button):not(:disabled,[aria-disabled="true"],.e4-disabled)';
     css+='@media screen and (max-width:800px){'+sliding+'{background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--rl-view-ink,var(--rl-theme-text))!important;}'+sliding+':is([aria-pressed="true"],[aria-selected="true"],.active,[data-slide-preview]){color:var(--rl-view-selected-ink,var(--rl-theme-selected-text))!important;}'+sliding+':is([aria-pressed="true"],[aria-selected="true"],.active){text-decoration:none!important;}}';
