@@ -1,4 +1,4 @@
-name: RunLoad UX UI targeted WebKit history worker diagnostic
+name: RunLoad UX UI missing reference help states
 on:
   push:
     branches: ['verify/ux-ui-baseline-20261208']
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [webkit]
+        engine: [chromium, webkit]
         lang: [ja, en]
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +35,7 @@ jobs:
           assert set(manifest)==set(tree(main))
           pathlib.Path('evidence/app-sha256.json').write_text(json.dumps(manifest,indent=2))
           PY
-          python -m py_compile verification/ux-ui/baseline_history_sw.py
+          python -m py_compile verification/ux-ui/baseline_help_coverage.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -43,20 +43,17 @@ jobs:
         run: |
           python -m pip install playwright==1.65.1
           python -m playwright install --with-deps "${{ matrix.engine }}"
-      - name: Compare intercepted and normal origin history fault recovery
+      - name: Capture missing opened help states and no-selection context
         run: |
-          set -u
-          theme=dark
-          if [ "${{ matrix.lang }}" = en ]; then theme=light; fi
           status=0
-          for interception in on off; do
-            python verification/ux-ui/baseline_history_sw.py --candidate candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme "$theme" --interception "$interception" --out "evidence/$theme-$interception" || status=1
+          for theme in light dark; do
+            python verification/ux-ui/baseline_help_coverage.py --candidate candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme "$theme" --out "evidence/$theme" || status=1
           done
           exit "$status"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ux-ui-baseline-history-sw-${{ matrix.engine }}-${{ matrix.lang }}
+          name: ux-ui-baseline-help-${{ matrix.engine }}-${{ matrix.lang }}
           path: evidence/
           retention-days: 30
           if-no-files-found: error
