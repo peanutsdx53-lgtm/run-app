@@ -334,7 +334,7 @@ try:
    for w,scale in [(390,100),(320,100),(320,200),(430,100),(768,100),(1280,100)]:
     page.set_viewport_size({'width':w,'height':844});page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale)
     page.wait_for_timeout(90)
-    data=settings.evaluate("""e=>({panels:[...e.querySelectorAll('.s2-panel')].map(n=>({w:n.clientWidth,s:n.scrollWidth,bg:getComputedStyle(n).backgroundColor})),rows:[...e.querySelectorAll('.s2-item>summary')].map(n=>({w:n.clientWidth,s:n.scrollWidth,h:n.getBoundingClientRect().height}))})""")
+    data=settings.evaluate("""e=>({panels:[...e.querySelectorAll('.s2-panel')].map(n=>({w:n.clientWidth,s:n.scrollWidth,bg:getComputedStyle(n).backgroundColor,tone:n.dataset.settingsTone,overflow:[...n.querySelectorAll('*')].filter(k=>k.getClientRects().length&&k.scrollWidth>k.clientWidth+3&&k.clientWidth>0).map(k=>({cls:String(k.className).slice(0,90),tag:k.tagName,w:k.clientWidth,s:k.scrollWidth})).slice(0,12)})),rows:[...e.querySelectorAll('.s2-item>summary')].map(n=>({w:n.clientWidth,s:n.scrollWidth,h:n.getBoundingClientRect().height}))})""")
     assert all(n['s']<=n['w']+2 and n['bg']==('rgb(248, 250, 252)' if a.theme=='light' else 'rgb(32, 49, 66)') for n in data['panels']),(w,scale,data)
     assert all(n['s']<=n['w']+2 and n['h']>=44 for n in data['rows']),(w,scale,data)
     report.setdefault('settings_layout',[]).append({'w':w,'scale':scale,**data})

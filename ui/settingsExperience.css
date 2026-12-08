@@ -200,3 +200,20 @@ html.rl-text-large{font-size:112.5%}html.rl-reduce-motion *,html.rl-reduce-motio
  :root[data-app-theme] #app .s2-page .s2-item>summary:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:-2px}
  :root[data-app-theme] #app .s2-page .s2-footer{color:var(--rl-v4-muted)}
 }
+
+/* Keep long localized strings and data-management controls within the card at zoom.
+   No truncation of warnings or confirmations; allow natural text wrapping. */
+:root #app .s2-page .s2-panel :is(.s2-rows,.s2-item,.s2-item-content,.s3-profile-form,.s3-profile-action,.s3-field,.dm-stack,.dm-section,.dm-preview,.dm-confirm,.dm-file,.dm-details,.dm-details-body){min-width:0;max-width:100%;overflow-wrap:anywhere}
+:root #app .s2-page .s2-panel :is(p,label,button,summary,.dm-choice span,.dm-summary li,.s3-profile-action>p){white-space:normal;overflow-wrap:anywhere}
+:root #app .s2-page .s2-panel :is(.s3-field>input,.s3-field>select,.s3-measure,.s4-purpose-select,.dm-confirm input,.dm-file input){min-width:0;max-width:100%;box-sizing:border-box}
+:root #app .s2-page .s2-panel :is(.dm-stack,.dm-section,.dm-details-body,.dm-preview,.dm-confirm,.dm-file,.s3-profile-form){grid-template-columns:minmax(0,1fr)}
+:root #app .s2-page .s2-panel :is(.dm-btn,.s2-save,.s2-inline-btn){min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:44px;height:auto}
+:root #app .s2-page .s2-panel .dm-choice span{min-width:0;flex:1 1 0}
+:root #app .s2-page .s2-panel .dm-summary li{flex-wrap:wrap}
+:root #app .s2-page .s2-panel .s3-save-primary span{flex:none}
+@media(max-width:430px){
+ :root #app .s2-page .s3-profile-metrics{grid-template-columns:minmax(0,1fr)}
+ :root #app .s2-page .s2-panel .s3-profile-action .s3-save-primary{padding:.6rem .4rem}
+ :root #app .s2-page .s2-panel .dm-section{padding:.55rem}
+ :root #app .s2-page .s2-panel .dm-choice{padding:.45rem;gap:.4rem}
+}
