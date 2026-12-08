@@ -64,7 +64,7 @@ try:
   def putraw(raw):return page.evaluate(async_idb,{'write':True,'value':raw})
   def fill_record(date,distance,hours,minutes):
    go('record')
-   for k,v in [('date',date),('distance',distance),('hours',hours),('minutes',minutes),('seconds','0')]:
+   for k,v in [('date',date),('distance',distance),('minutes',str(int(hours)*60+float(minutes)))]:
     page.locator('[data-draft="'+k+'"]').fill(v)
    page.locator('[data-manual-gait="RUNNING"]').click()
   today=page.evaluate("""()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}""")
@@ -92,8 +92,7 @@ try:
    cap('record-draft-return')
    go('record-start');go('home');go('record')
    expect(page.locator('[data-draft="distance"]')).to_have_value('5')
-   expect(page.locator('[data-draft="hours"]')).to_have_value('1')
-   expect(page.locator('[data-draft="minutes"]')).to_have_value('5')
+   assert float(page.locator('[data-draft="minutes"]').input_value())==65
    go('record-reflection');expect(page.locator('[data-draft="memo"]')).to_have_value('Synthetic original run note')
    go('record');review();rid=save();ids.append(rid)
    raw=json.loads(getraw());r=next(x for x in raw['records'] if x['id']==rid);assert r['durationSeconds']==3900 and r['memo']=='Synthetic original run note' and r['draft']['environmentNote']==applied
@@ -119,7 +118,7 @@ try:
    page.locator('[data-v2-open-runfile]').click()
    marker='Synthetic exploration reflection for this run only'
    page.locator('[data-rfv2-text]').fill(marker);page.locator('[data-rfv2-review]').click()
-   expect(page.locator('[data-user-authored]').first).to_contain_text(marker)
+   expect(page.locator('dialog[open] [data-user-authored]')).to_contain_text(marker)
    cap('result-note-confirm',False);page.locator('[data-rfv2-save]').click()
    expect(page.locator('[data-xv2-saved]')).to_contain_text(marker)
    cap('result-note-saved')
