@@ -281,8 +281,14 @@
 :root[data-app-theme="light"] #app .rv4-page :is(p,small,.rv4-head p,.rv4-rail-top,.rv4-axis-ends,.rv4-adjust span,.rv4-description-detail,.rv4-rights,.rv4-rail .rv4-description>small,.rv4-rail .rv4-description>small span,.rv4-ticks,.rv4-end-day-caption,.rv4-current.is-empty>output){color:var(--rl-theme-muted);opacity:1}
 :root[data-app-theme="light"] #app .rv4-page :is(.rv4-title>span,.rv4-state-label,.rv4-current.is-empty .rv4-state-label){background:var(--rl-theme-subsurface);border-color:var(--rl-theme-control-border);color:var(--rl-theme-text)}
 :root[data-app-theme="light"] #app .rv4-page .rv4-current[data-rof-v4-selected="true"]{border:2px solid var(--rl-theme-selected-border);box-shadow:inset 3px 0 var(--rl-theme-selected-border)}
+@media print,(forced-colors:active){
 :root[data-app-theme="light"] #app .rv4-page :is(button,select,input:not([type=range],[type=radio]),.rv-back,summary,.rv4-native-time,.rv4-day-rule label){background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;-webkit-text-fill-color:currentColor!important;border:1px solid var(--rl-theme-control-border)!important;box-shadow:none!important}
+}
+:root[data-app-theme="light"] #app .rv4-page :is(button,select,input:not([type=range],[type=radio]),.rv-back,summary,.rv4-native-time,.rv4-day-rule label):not(:is(.rv4-tabs button,[data-rof-v4-step],[data-rof-v4-clear],.rv-back,.rv-screen-help>summary)){background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;-webkit-text-fill-color:currentColor!important;border:1px solid var(--rl-theme-control-border)!important;box-shadow:none!important}
+@media print,(forced-colors:active){
 :root[data-app-theme="light"] #app .rv4-page :is([aria-selected="true"],[aria-pressed="true"],.rv4-day-rule label:has(input:checked)){background:var(--rl-theme-selected)!important;color:var(--rl-theme-selected-text)!important;border:2px solid var(--rl-theme-selected-border)!important}
+}
+:root[data-app-theme="light"] #app .rv4-page :is([aria-selected="true"],[aria-pressed="true"],.rv4-day-rule label:has(input:checked)):not(.rv4-tabs button){background:var(--rl-theme-selected)!important;color:var(--rl-theme-selected-text)!important;border:2px solid var(--rl-theme-selected-border)!important}
 :root[data-app-theme="light"] #app .rv4-page .rv4-anchor{border-color:var(--rl-theme-control-border)!important}
 :root[data-app-theme="light"] #app .rv4-page .rv4-anchor[aria-pressed="true"]{border-color:var(--rl-theme-selected-border)!important}
 :root[data-app-theme="light"] #app .rv4-page .rv4-ticks .is-selected{color:var(--rl-theme-action);font-weight:900;text-decoration:underline;text-underline-offset:3px}
@@ -290,8 +296,13 @@
 :root[data-app-theme="light"] #app .rv4-page .rv4-track input::-webkit-slider-thumb{background:var(--rl-theme-action);border-color:var(--rl-theme-surface);box-shadow:0 0 0 2px var(--rl-theme-action)}
 :root[data-app-theme="light"] #app .rv4-page .rv4-track input::-moz-range-thumb{background:var(--rl-theme-action);border-color:var(--rl-theme-surface);box-shadow:0 0 0 2px var(--rl-theme-action)}
 :root[data-app-theme="light"] #app .rv4-page input{accent-color:var(--rl-theme-action)}
+@media print,(forced-colors:active){
 :root[data-app-theme="light"] #app .rv4-page .rv4-done{background:var(--rl-theme-action)!important;color:var(--rl-theme-on-action)!important;border-color:var(--rl-theme-action)!important;box-shadow:none!important}
+}
+@media print,(forced-colors:active){
 :root[data-app-theme="light"] #app .rv4-page button:disabled{background:var(--rl-theme-disabled)!important;color:var(--rl-theme-disabled-text)!important;opacity:1;cursor:not-allowed}
+}
+:root[data-app-theme="light"] #app .rv4-page button:disabled:not(:is(.rv4-tabs button,[data-rof-v4-step],[data-rof-v4-clear])){background:var(--rl-theme-disabled)!important;color:var(--rl-theme-disabled-text)!important;opacity:1;cursor:not-allowed}
 :root[data-app-theme="light"] #app .rv4-page :is(button,input,select,a,summary):focus-visible{outline:3px solid var(--rl-theme-focus)!important;outline-offset:2px}
 :root[data-app-theme="light"] #app .rv4-page .rv4-rights a{color:var(--rl-theme-action);overflow-wrap:anywhere}
 :root[data-app-theme="light"] #app .rv4-page .rv-screen-help p{background:var(--rl-theme-surface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border)}

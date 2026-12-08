@@ -472,3 +472,13 @@
 @media(forced-colors:active),(prefers-contrast:more){
  #app .record-v3.rv-manual{--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}
 }
+
+/* Ordinary auxiliary controls own their own material. Science anchors,
+   diagram geometry and scale inputs retain their existing rules. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app :is(.cx-page,.rv4-page[data-rof-v4-root]){
+  --rl-control-rest-shadow:0 1px 3px color-mix(in srgb,var(--rl-theme-text) 9%,transparent),inset 0 1px 0 var(--rl-material-rim);
+  --rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border),var(--rl-material-selection-shadow);
+ }
+}
+@media(prefers-contrast:more){#app :is(.cx-page,.rv4-page[data-rof-v4-root]){--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}}
