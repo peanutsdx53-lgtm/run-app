@@ -237,10 +237,10 @@
  --rl-v4-accent:#14675e;--rl-v4-glint:#14675e0b;--rl-v4-orbit:#345d910a;
  --rl-v4-shadow:0 5px 16px #283b5118;
 }
-/* First adoption: manual result only. GPS figures and routes are unchanged. */
+/* First adoption: shared saved-result renderer only. Dynamic GPS routes and figure palettes are unchanged. */
 @media screen and (forced-colors:none){
- :root[data-app-theme] #app .app-shell:has(#activity-result .rv4-host)>.main-frame,
- :root[data-app-theme] #app .app-shell:has(#activity-result .rv4-host)>.main-frame>.main-content{
+ :root[data-app-theme] #app .app-shell:has(#activity-result[data-result-theme])>.main-frame,
+ :root[data-app-theme] #app .app-shell:has(#activity-result[data-result-theme])>.main-frame>.main-content{
   background:var(--rl-v4-canvas)!important;
  }
 }
