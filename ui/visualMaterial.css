@@ -412,3 +412,41 @@
 #app .record-v3.rv-course .rv-library-list .rv-course-confirm{margin:.25rem 0 .7rem}
 #app .record-v3.rv-course .rv-library-list .rv-course-confirm p{overflow-wrap:anywhere}
 @media(forced-colors:active){#app .record-v3.rv-course .rv-course-library[open]{background:Canvas;color:CanvasText;border:1px solid CanvasText}#app .record-v3.rv-course .rv-library-choice,#app .record-v3.rv-course .rv-library-manage-link button{color:ButtonText}}
+
+/* V4: optional record input screens. One surface per task; actual controls,
+   pending/invalid states, anatomy and licensed ROF illustrations stay intact. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .app-shell:has(:is(.environment-v4,.gait-v4,.cx-page,.rv4-page[data-rof-v4-root],.rr-page))>.main-frame,
+ :root[data-app-theme] #app .app-shell:has(:is(.environment-v4,.gait-v4,.cx-page,.rv4-page[data-rof-v4-root],.rr-page))>.main-frame>.main-content{background:var(--rl-v4-canvas)!important}
+ :root[data-app-theme] #app .main-content :is(.environment-v4 .e4-panel,.gait-v4 .g4-panel,.cx-page .cx-main-card,.cx-page .cx-notes-column,.rv4-page[data-rof-v4-root] .rv4-card){
+   background:var(--rl-v4-surface)!important;border:1px solid var(--rl-v4-edge)!important;border-radius:var(--rl-v4-radius);box-shadow:var(--rl-v4-shadow)!important;color:var(--rl-v4-ink);min-width:0
+ }
+ :root[data-app-theme] #app .main-content :is(.environment-v4 .e4-panel,.gait-v4 .g4-panel,.cx-page .cx-main-card,.rv4-page[data-rof-v4-root] .rv4-card)::before{display:none}
+ :root[data-app-theme] #app .main-content :is(.environment-v4 .e4-top h2,.gait-v4 .g4-panel-top h2,.gait-v4 .g4-runwalk h3,.cx-page .cx-card-header h2,.cx-page .cx-notes-heading h2,.cx-page .cx-field-title label,.rv4-page .rv4-title h2){color:var(--rl-v4-ink)}
+ :root[data-app-theme] #app .main-content :is(.environment-v4 .e4-label,.environment-v4 .e4-label-text,.gait-v4 .g4-label,.gait-v4 .g4-field-title,.cx-page .cx-chosen-head,.cx-page .cx-picker-title){color:var(--rl-v4-ink)}
+ :root[data-app-theme] #app .main-content :is(.environment-v4 .e4-help,.environment-v4 .e4-top small,.environment-v4 .e4-summary p,.gait-v4 .g4-note,.gait-v4 .g4-panel-top small,.gait-v4 .g4-summary p,.cx-page .cx-main-hint,.cx-page .cx-notes-heading p,.cx-page .cx-transfer-status,.cx-page .cx-counter,.cx-page .cx-no-selection){color:var(--rl-v4-muted)}
+ :root[data-app-theme] #app .main-content :is(.environment-v4 .e4-summary,.gait-v4 .g4-runwalk,.cx-page .cx-main-card>.cx-transfer,.cx-page .cx-picker,.cx-page .cx-notes-column>.cx-field-card){
+   background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;border-top:1px solid var(--rl-v4-edge)!important;padding:.85rem 0;margin-top:.7rem;min-width:0
+ }
+ :root[data-app-theme] #app .main-content :is(.environment-v4 .e4-summary strong,.gait-v4 .g4-summary strong,.cx-page .cx-chosen-count){color:var(--rl-v4-ink)}
+ :root[data-app-theme] #app .main-content .cx-page .cx-notes-column{padding:1rem;grid-template-columns:minmax(0,1fr);gap:.1rem}
+ :root[data-app-theme] #app .main-content .cx-page .cx-notes-column>.cx-field-card{margin:0}
+ :root[data-app-theme] #app .main-content .cx-page .cx-notes-heading{padding:0 0 .65rem}
+ :root[data-app-theme] #app .main-content :is(.environment-v4 .e4-temperature,.environment-v4 textarea,.gait-v4 .g4-step-input,.gait-v4 .g4-number,.cx-page .cx-field-card textarea,.cx-page .cx-field-card input){
+   background:var(--rl-v4-detail);border-color:var(--rl-v4-control);color:var(--rl-v4-ink)
+ }
+ :root[data-app-theme] #app .main-content :is(.environment-v4 .e4-temperature input,.gait-v4 .g4-step-input input,.gait-v4 .g4-number input){color:var(--rl-v4-ink);-webkit-text-fill-color:currentColor}
+ :root[data-app-theme] #app .main-content :is(.environment-v4 .e4-temperature b,.gait-v4 .g4-step-input b,.gait-v4 .g4-number small){color:var(--rl-v4-muted)}
+ :root[data-app-theme] #app .main-content :is(.environment-v4 textarea,.cx-page textarea,.cx-page input)::placeholder{color:var(--rl-v4-muted);opacity:1}
+ :root[data-app-theme] #app .main-content .gait-v4 .g4-summary p{flex-wrap:wrap;gap:.3rem .6rem}
+ :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-rail{background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;padding-inline:0}
+ :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-description{background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;border-top:1px solid var(--rl-v4-edge)!important;border-bottom:1px solid var(--rl-v4-edge)!important;padding:.65rem 0}
+ :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-current{background:var(--rl-v4-detail)!important;color:var(--rl-v4-ink)}
+ :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-current:not([data-rof-v4-selected="true"]){border-color:var(--rl-v4-control)}
+ :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] :is(.rv4-current strong,.rv4-description>strong){color:var(--rl-v4-ink)}
+ :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] :is(.rv4-current p,.rv4-current small:not(.rv4-state-label),.rv4-description>small,.rv4-rail-top,.rv4-axis-ends,.rv4-adjust span){color:var(--rl-v4-muted)}
+ :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-current>output{color:var(--rl-v4-ink)}
+ :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-current.is-empty>output{color:var(--rl-v4-muted)}
+ :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-optional-meta{background:var(--rl-v4-surface)!important;border-color:var(--rl-v4-control);color:var(--rl-v4-ink);box-shadow:none}
+ :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-meta-intro{background:transparent!important;border:0!important;color:var(--rl-v4-muted);padding-inline:0}
+}
