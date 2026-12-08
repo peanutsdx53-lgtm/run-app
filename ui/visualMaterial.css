@@ -296,15 +296,6 @@
  :root[data-app-theme] #app .record-v3.rv-method .rv-method-cards>a.rv-method-card:not(.is-unavailable) small{color:var(--rl-v4-muted)}
 }
 
-/* Match the specificity of the legacy light recording surface group,
-   only for the five outer panels. Do not recolor native controls. */
-@media screen and (forced-colors:none){
- :root[data-app-theme="light"] #app .record-v3.rv-course .rv-course-grid.rv-course-flow>section.rv-panel.rv-course-step{
-  background:var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;
-  box-shadow:var(--rl-v4-shadow)!important;
- }
-}
-
 /* Warm preview inside the common B+ dashboard, not a second journal renderer. */
 @media screen and (forced-colors:none){
  :root #app .home-v3 .hx-reflection-card{--hj-paper:#243442;--hj-panel:#2d3e48;--hj-rule:#536777;--hj-ink:#eef5f8;--hj-muted:#c0d0d6;--hj-accent:#e2c8a5;--hj-control:#8cabb5}
@@ -356,14 +347,6 @@
  :root[data-app-theme] #app .record-v3.rv-course .rv-course-summary .rv-commit-group{padding:.8rem 0 0}
  :root[data-app-theme] #app .record-v3.rv-course .rv-course-confirm{flex-basis:100%;min-width:0}
  :root[data-app-theme] #app .record-v3.rv-course .rv-block-heading h2{min-width:0;overflow-wrap:anywhere}
-}
-
-/* Override the legacy light-theme nested-surface rule at its full specificity. */
-@media screen and (forced-colors:none){
- :root[data-app-theme="light"] #app .main-content .record-v3.rv-course.rv-proposed-desk .rv-course-grid.rv-course-flow>section.rv-course-setup :is(.rv-course-select-strip,.rv-preset-list,.rv-preset-item,.rv-inline-preset-tools),
- :root[data-app-theme="light"] #app .main-content .record-v3.rv-course.rv-proposed-desk .rv-course-grid.rv-course-flow>section.rv-course-summary :is(.rv-summary-line,.rv-commit-group){
-  background:transparent!important;box-shadow:none!important;
- }
 }
 
 /* A step is the card. Subsections for slope and surface use the same paper. */

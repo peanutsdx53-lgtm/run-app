@@ -166,14 +166,14 @@ export const COMPONENT_ROLES=Object.freeze({
  document:{
   nav:['.mobile-link','.side-link'],
   back:['[data-xv2-back]','.rv-back','.rr-back','.cx-back','.cj-back','.ax-back','.gps-v2-back','.cp-back','.gd-back','.ra-file-back','.lc-back','.xc-back','.atlas-local-back','.lc-related-back'],
-  icon:['.hc-help','.hx-dialog-close','.hx-guide-close','.widget-drag-handle','[data-home-cal-help-close]','[data-home-cal-close]','[data-onboard-close]','.fu-doc-close','.inquiry-dialog [data-close]','[data-rof-v4-step]','[data-rv-step]','[data-rv-surface-step]','[data-flag-step]','.hx-practice-calendar [data-home-cal-date]:not(.hc-day):not(.hc-today)'],
+  icon:['.hc-help','.hx-dialog-close','.hx-guide-close','.widget-drag-handle','[data-home-cal-help-close]','[data-home-cal-close]','[data-onboard-close]','.fu-doc-close','.inquiry-dialog [data-close]','[data-rof-v4-step]','[data-rv-step]','[data-rv-surface-step]','[data-flag-step]','.rv-course [data-course-close]','.hx-practice-calendar [data-home-cal-date]:not(.hc-day):not(.hc-today)'],
   calendar:['.hc-day','[data-cj-day]','.hc-today','.hx-practice-calendar .hc-day','.inquiry-dialog [data-day]'],
-  recordCard:['.rv-link','.hx-reflection-row','.rv-method-card'],
-  recordRow:['.rr-row','.hx-title-button'],shortcut:['.hx-shortcut'],
+  recordCard:['.rv-link','.hx-reflection-row','.rv-method-card','.rv-course .rv-course-picker'],
+  recordRow:['.rr-row','.hx-title-button','.rv-course .rv-library-choice'],shortcut:['.hx-shortcut'],
   articleCard:['.atlas-entry-row','.rr-link'],
   articleRow:['.xv2-item','[data-v2-supplement]','[data-xv2-lesson]','.atlas-row:not(.atlas-entry-row):not(.rr-link)','.atlas-linked-lesson','.ba-related-inline','[data-xc-connected]:not(.atlas-entry-row):not(.rr-link)','[data-lc-related]'],
   science:['.rv4-anchor','.lc-bar-row','.cx-region-hit'],
-  auxiliaryLink:['.rv-manual .activity-knowledge-link'],
+  auxiliaryLink:['.rv-manual .activity-knowledge-link','.rv-course .rv-library-manage-link button'],
   disclosure:['summary'],
   input:['select'],
   help:['.hx-help-toggle',':is(.rl-screen-help,.rv-screen-help,.cx-screen-help,.rr-screen-help)>summary']
