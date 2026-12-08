@@ -1,0 +1,26 @@
+name: RunLoad published Q24 read-only smoke
+on:
+  push:
+    branches: ['verify/exploration-public-smoke-20261208']
+permissions:
+  contents: read
+jobs:
+  published-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.65.1 && python -m playwright install --with-deps chromium
+      - run: python verification/quality7/published-smoke24.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: published-smoke24
+          path: published-smoke.json
+          if-no-files-found: error
