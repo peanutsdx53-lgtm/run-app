@@ -62,7 +62,7 @@
 .xv2-screen .xv2-search input::placeholder{color:var(--muted);opacity:1}
 .xv2-screen [data-xv2-reset]{min-width:44px;border-radius:22px!important;padding:.55rem .75rem!important;background:var(--paper)}
 .xv2-screen .xv2-fields{display:flex;align-items:center;gap:.45rem;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:.3rem .18rem .65rem;max-width:100%;-webkit-overflow-scrolling:touch}
-.xv2-screen .xv2-fields button{position:relative;display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-height:44px;padding:.55rem .85rem!important;border-radius:24px!important;white-space:nowrap;gap:.3rem;scroll-snap-align:start;font-size:.85rem;box-shadow:none!important}
+.xv2-screen .xv2-fields button{position:relative;display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-height:44px;padding:.55rem .85rem!important;border-radius:24px!important;white-space:nowrap;gap:.3rem;scroll-snap-align:start;font-size:.85rem}
 .xv2-screen .xv2-fields button[aria-pressed=true]{padding-inline-start:1.65rem!important}
 .xv2-screen .xv2-fields button[aria-pressed=true]::before{position:absolute;inset-inline-start:.6rem;top:50%;transform:translateY(-50%);font-size:.8rem}
 .xv2-screen .xv2-filter-line{display:flex;align-items:center;gap:.6rem;margin:.15rem 0 .35rem;min-height:28px}
@@ -361,3 +361,10 @@
 .xv2-screen[data-xv2-page=runfile] :is(.rfv2-editor,.rfv2-composer,.rfv2-stage){grid-template-columns:minmax(0,1fr);min-width:0}
 .xv2-screen[data-xv2-page=runfile] .rfv2-stage button .rfv2-choice-label{min-width:0;flex:1 1 0;overflow-wrap:anywhere;white-space:normal}
 .xv2-screen[data-xv2-page=runfile] .rfv2-stage button>span[aria-hidden=true]{flex:0 0 auto}
+
+/* Ordinary screen controls use the shared material contract; native fields,
+   privacy, warnings and scientific content retain their existing styles. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app :is(.xv2-screen[data-xv2-page=index],.xv2-screen[data-xv2-page=runfile]){--rl-control-rest-shadow:0 1px 3px color-mix(in srgb,var(--rl-theme-text) 9%,transparent),inset 0 1px 0 var(--rl-material-rim);--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border),var(--rl-material-selection-shadow);}
+}
+@media(prefers-contrast:more){#app :is(.xv2-screen[data-xv2-page=index],.xv2-screen[data-xv2-page=runfile]){--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}}
