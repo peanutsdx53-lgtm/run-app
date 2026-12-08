@@ -4,6 +4,7 @@ import {explorationV2Href,parseExplorationV2Route} from './explorationV2Screen.j
 import {articleByTopic} from './explorationV2Model.js';
 import {provisionalFigures} from './explorationV2Figures.js';
 import {relationTopics,createRelationSession} from './inquiryRelationSession.js';
+import {explicitRun} from './explorationEvidenceView.js';
 import {mountLearningContent,resolveLessonId} from './learningContentView.js';
 import {LESSON_LABELS} from './explorationCatalog.js';
 import {REGIONS} from './bodyContextExperience.js';
@@ -14,6 +15,8 @@ const entryCredits=Object.freeze([{"id":"pace-jogging","title":"Jogging couple -
 export const inquiryHref=explorationV2Href;
 export function createInquiryIntegration(deps){
  const relation=createRelationSession();let host=null,route=null,lessonCleanup=null;
+ // Document-lifetime presentation state only. Never write a run, note or scientific flag.
+ const opened=new Map();
  const language=()=>deps.language()==='en'?'en':'ja',t=(ja,en)=>language()==='en'?en:ja,reads=()=>deps.reads();
  function relatedFor(ref,record){const snap=reads(),source=ref?.sourceType,read=snap[source];
   // The screen has already verified this exact record through the canonical reader.
@@ -24,8 +27,11 @@ export function createInquiryIntegration(deps){
   if(ref?.sourceType==='MANUAL'&&record?.id===ref.recordId){const lines=String(record.draft?.bodyObservation??'').split('\n').filter(x=>x.startsWith('気になった部位：'));if(lines.length===1){const names=lines[0].slice('気になった部位：'.length).split('、');if(names.length&&names.every(n=>REGIONS.some(r=>r.name===n))){for(const name of names){const i=REGIONS.findIndex(r=>r.name===name);ids.push(i<4?'body-movement':i<7?'body-knee-lower-leg':'body-ankle-foot');}}}}
   if(ref?.sourceType==='MANUAL'&&record?.id===ref.recordId&&typeof record.draft?.shoeName==='string'&&record.draft.shoeName.trim()&&record.draft.shoeName.length<=100)ids.push('running-shoes');
   if(ids.includes('saved-comparison'))ids.push('recovery-rest');return [...new Set(ids)];}
- function paintNavigation(){const active=relation.current(reads(),deps.rests()),pending=!!active?.ref&&relatedFor(active.ref).length>0;for(const link of document.querySelectorAll('a[href="#/exploration-tree"]:is(.side-link,.mobile-link)')){const icon=link.querySelector('.nav-icon');if(!icon)continue;icon.classList.add('relation-nav-icon');icon.querySelector('.relation-mark')?.remove();if(pending){const mark=document.createElement('span');mark.className='relation-mark relation-mark-small';mark.dataset.relationState='pending';mark.setAttribute('aria-hidden','true');icon.append(mark);link.setAttribute('aria-label',t('探究 — 記録に関連する記事あり','Explore — record-related articles available'));}else link.removeAttribute('aria-label');}}
- const view=makeExplorationV2Host({storage:deps.storage,language,relatedFor,thumbnailFor,entryCredits,figureForPart:(id,i,l)=>provisionalFigures(l).figureForPart(id,i),bindFigures:(node,id,l)=>provisionalFigures(l).bind(node,id),lessonLabels:LESSON_LABELS,mountSupplement:(node,id,l)=>mountLearningContent(node,{language:l,lessonId:id,contextOnly:true}),onSelection:ref=>{relation.choose(ref,reads());paintNavigation();}});
+ function openedTopics(ref,record){if(!ref||record?.id!==ref.recordId)return null;const k=JSON.stringify([ref.sourceType,ref.recordId]),sig=JSON.stringify(record);let item=opened.get(k);if(!item||item.signature!==sig){item={signature:sig,topics:new Set()};opened.set(k,item);}return item.topics;}
+ function isArticleOpened(ref,record,id){return openedTopics(ref,record)?.has(id)===true;}
+ function onArticleOpened(ref,record,id){if(!relatedFor(ref,record).includes(id))return;const current=explicitRun(ref,reads());if(current.state!=='ready'||JSON.stringify(current.record)!==JSON.stringify(record))return;const set=openedTopics(ref,record);if(set&&!set.has(id)){set.add(id);paintNavigation();}}
+ function paintNavigation(){const snap=reads(),active=relation.current(snap,deps.rests()),run=active?.ref?explicitRun(active.ref,snap):null,pending=run?.state==='ready'&&relatedFor(run.ref,run.record).some(id=>!isArticleOpened(run.ref,run.record,id));for(const link of document.querySelectorAll('a[href="#/exploration-tree"]:is(.side-link,.mobile-link)')){const icon=link.querySelector('.nav-icon');if(!icon)continue;icon.classList.add('relation-nav-icon');icon.querySelector('.relation-mark')?.remove();if(pending){const mark=document.createElement('span');mark.className='relation-mark relation-mark-small';mark.dataset.relationState='pending';mark.setAttribute('aria-hidden','true');icon.append(mark);link.setAttribute('aria-label',t('探究 — 未閲覧の関連する記事あり','Explore — unopened related articles available'));}else link.removeAttribute('aria-label');}}
+ const view=makeExplorationV2Host({storage:deps.storage,language,relatedFor,isArticleOpened,onArticleOpened,thumbnailFor,entryCredits,figureForPart:(id,i,l)=>provisionalFigures(l).figureForPart(id,i),bindFigures:(node,id,l)=>provisionalFigures(l).bind(node,id),lessonLabels:LESSON_LABELS,mountSupplement:(node,id,l)=>mountLearningContent(node,{language:l,lessonId:id,contextOnly:true}),onSelection:ref=>{relation.choose(ref,reads());paintNavigation();}});
  function dispose(){view.dispose();lessonCleanup?.();lessonCleanup=null;host=null;route=null;}
  function mountExplore(node,hash){host=node;route=hash;const p=parseExplorationV2Route(hash);const active=relation.current(reads(),deps.rests());const defaultRef=p.ok&&!p.ref&&!new URLSearchParams(hash.split('?')[1]||'').has('record')?active?.ref??null:null;void view.mount(node,hash,{defaultRef});}
  function mountLearn(node,hash){host=node;route=hash;const p=new URLSearchParams(hash.split('?')[1]||'');const id=p.getAll('lesson').length===1?resolveLessonId(p.get('lesson')):null;

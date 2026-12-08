@@ -13,6 +13,7 @@ p.add_argument('--lang',default='ja',choices=['ja','en'])
 p.add_argument('--engine',choices=['chromium','webkit'],default='chromium')
 p.add_argument('--focused',action='store_true')
 p.add_argument('--result-focus',action='store_true')
+p.add_argument('--exploration-focus',action='store_true')
 a=p.parse_args()
 root=a.candidate.resolve();out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
 class Handler(SimpleHTTPRequestHandler):
@@ -59,6 +60,7 @@ try:
   targets={'home':'home','result':'result?record='+ids[-1],'history':'history','record':'record','exploration':'exploration-tree','settings':'settings'}
   if a.focused:targets={k:v for k,v in targets.items() if k in ('home','history')}
   if a.result_focus:targets={'result':'result?record='+ids[-1]}
+  if a.exploration_focus:targets={}
   for name,route in targets.items():
    go(route)
    if name=='history':page.locator('[data-history-scope="all"]').click()
@@ -88,6 +90,49 @@ try:
    page.wait_for_timeout(150)
    page.screenshot(path=str(out/(name+'.png')),animations='disabled',full_page=False)
    if name=='home':page.locator('.hx-latest').screenshot(path=str(out/'home-metrics.png'),animations='disabled')
+  if a.exploration_focus:
+   nav=page.locator('.mobile-nav a[href="#/exploration-tree"] .relation-mark')
+   expect(nav).to_have_count(1)
+   go('exploration-tree')
+   pending=page.locator('[data-xv2-topic]:has([data-xv2-related-mark][data-relation-state="pending"])')
+   reviewed=page.locator('[data-xv2-topic]:has([data-xv2-related-mark][data-relation-state="reviewed"])')
+   expect(pending.first).to_be_visible()
+   topics=pending.evaluate_all('es=>es.map(e=>e.dataset.xv2Topic)')
+   assert len(topics)>=2,topics
+   before=page.locator('[data-xv2-list]').inner_text()
+   page.locator('[data-xv2-topic="'+topics[0]+'"]').screenshot(path=str(out/'related-before.png'))
+   unrelated=page.locator('[data-xv2-topic]:not(:has([data-xv2-related-mark]))').first
+   unrelated_id=unrelated.get_attribute('data-xv2-topic')
+   unrelated.click()
+   expect(page.locator('[data-v2-article="'+unrelated_id+'"]')).to_be_visible()
+   page.locator('[data-xv2-back]').click()
+   expect(reviewed).to_have_count(0)
+   for i,topic in enumerate(topics):
+    page.locator('[data-xv2-topic="'+topic+'"]').click()
+    expect(page.locator('[data-v2-article="'+topic+'"]')).to_be_visible()
+    expect(page.locator('[data-xc-review]')).to_have_count(0)
+    if i==0:page.screenshot(path=str(out/'opened-article.png'),animations='disabled')
+    page.locator('[data-xv2-back]').click()
+    expect(reviewed).to_have_count(i+1)
+    expect(pending).to_have_count(len(topics)-i-1)
+    expect(nav).to_have_count(1 if i+1<len(topics) else 0)
+    if i==0:page.locator('[data-xv2-topic="'+topic+'"]').screenshot(path=str(out/'related-after.png'))
+   page.screenshot(path=str(out/'all-opened.png'),animations='disabled')
+   go('home');expect(nav).to_have_count(0)
+   go('exploration-tree');expect(reviewed).to_have_count(len(topics))
+   # Different record: direct article entry marks only its own verified related topic.
+   go('exploration-tree?source=manual&record='+ids[0]+'&article='+topics[0])
+   expect(page.locator('[data-v2-article="'+topics[0]+'"]')).to_be_visible()
+   expect(page.locator('[data-v2-open-runfile]')).to_be_visible()
+   page.locator('[data-xv2-back]').click()
+   expect(reviewed).to_have_count(1)
+   expect(pending.first).to_be_visible()
+   expect(nav).to_have_count(1)
+   # Restore earlier fully opened record and ensure no crossover.
+   go('exploration-tree?source=manual&record='+ids[-1])
+   expect(reviewed).to_have_count(len(topics))
+   expect(nav).to_have_count(0)
+   report['exploration_actions']={'related_topics':topics,'unrelated':unrelated_id,'direct_entry':True,'switch_and_return':True,'navigation_cleared':True}
   if a.result_focus:
    go('result?record='+ids[-1])
    hero=page.locator('.rv4-hero')

@@ -1,4 +1,4 @@
-name: V4 B+ result focused regression
+name: V4 exploration opened article flags
 on:
   push:
     branches: ['verify/ux-ui-v4-20261208']
@@ -31,11 +31,11 @@ jobs:
           mkdir app evidence
           git archive HEAD | tar -xf - -C app
           rm -rf app/verification app/.github
-          python verification/v4/design_preview.py --candidate app --out evidence --theme "${{ matrix.theme }}" --variant candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --result-focus
+          python verification/v4/design_preview.py --candidate app --out evidence --theme "${{ matrix.theme }}" --variant candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --exploration-focus
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v4-bplus-${{ matrix.engine }}-${{ matrix.lang }}-${{ matrix.theme }}
+          name: v4-exploration-opened-${{ matrix.engine }}-${{ matrix.lang }}-${{ matrix.theme }}
           path: evidence
           if-no-files-found: warn
           retention-days: 14
