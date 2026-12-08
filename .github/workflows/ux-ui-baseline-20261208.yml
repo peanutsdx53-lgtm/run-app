@@ -1,4 +1,4 @@
-name: RunLoad UX UI historical PWA transition baseline
+name: RunLoad UX UI WebKit English PWA residual
 on:
   push:
     branches: ['verify/ux-ui-baseline-20261208']
@@ -11,8 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, webkit]
-        lang: [ja, en]
+        engine: [webkit]
+        lang: [en]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,7 +36,7 @@ jobs:
           assert set(manifest)==set(tree(main))
           pathlib.Path('evidence/app-sha256.json').write_text(json.dumps(manifest,indent=2))
           PY
-          python -m py_compile verification/ux-ui/baseline_pwa_transition.py
+          python -m py_compile verification/ux-ui/baseline_pwa_en_residual.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -49,11 +49,11 @@ jobs:
           set -u
           theme=dark
           if [ "${{ matrix.lang }}" = en ]; then theme=light; fi
-          python verification/ux-ui/baseline_pwa_transition.py --old old --candidate candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme "$theme" --out "evidence/$theme"
+          python verification/ux-ui/baseline_pwa_en_residual.py --old old --candidate candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme "$theme" --out "evidence/$theme"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ux-ui-baseline-pwa-transition-${{ matrix.engine }}-${{ matrix.lang }}
+          name: ux-ui-baseline-pwa-en-residual-${{ matrix.engine }}-${{ matrix.lang }}
           path: evidence/
           retention-days: 30
           if-no-files-found: error
