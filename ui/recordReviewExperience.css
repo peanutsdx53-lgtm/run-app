@@ -218,3 +218,29 @@ button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:f
 .rr-page .rr-gait-options button{min-width:0;white-space:normal;word-break:normal;overflow-wrap:break-word;text-wrap:balance;height:auto}
 @media screen and (max-width:375px){.rr-page .rr-gait-options{grid-template-columns:minmax(0,1fr)}}
 @container review-narrow (max-width:250px){.rr-page .rr-gait-options{grid-template-columns:minmax(0,1fr)}}
+
+/* V4 manual review: compact fact sheet, optional details as rows, explicit save scope. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .rr-page .rr-main-wrap{background:transparent!important;box-shadow:none;padding-inline:0}
+ :root[data-app-theme] #app .rr-page :is(.rr-main-wrap,.rr-panel)::before{display:none}
+ :root[data-app-theme] #app .rr-page :is(.rr-hero,.rr-summary,.rr-foot,.sv4-review){background:var(--rl-v4-surface)!important;border:1px solid var(--rl-v4-edge)!important;border-radius:var(--rl-v4-radius);color:var(--rl-v4-ink);box-shadow:var(--rl-v4-shadow)!important;min-width:0}
+ :root[data-app-theme] #app .rr-page :is(.rr-date-line,.rr-metric,.rr-metric.pace){background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;min-width:0}
+ :root[data-app-theme] #app .rr-page .rr-date-line{margin:.6rem 0;padding:.6rem 0;border-bottom:1px solid var(--rl-v4-edge)!important;flex-wrap:wrap;gap:.5rem}
+ :root[data-app-theme] #app .rr-page .rr-metrics{display:flex;flex-wrap:wrap;gap:.65rem 1rem}
+ :root[data-app-theme] #app .rr-page :is(.rr-metric,.rr-metric.pace){display:flex;flex-direction:column;justify-content:flex-end;flex:1 1 min-content;padding:0;min-width:min-content}
+ :root[data-app-theme] #app .rr-page .rr-metric>div:last-child{display:flex;align-items:baseline;gap:.2em;white-space:nowrap}
+ :root[data-app-theme] #app .rr-page .rr-metric strong{font-size:1.2rem;line-height:1.45;letter-spacing:0;color:var(--rl-v4-ink)}
+ :root[data-app-theme] #app .rr-page .rr-metric em{font-size:.75rem;margin:0;color:var(--rl-v4-muted)}
+ :root[data-app-theme] #app .rr-page :is(.rr-date-main,.rr-row-title,.rr-panel-label h2,.rr-summary-head h2,.rr-foot-msg strong){color:var(--rl-v4-ink)}
+ :root[data-app-theme] #app .rr-page :is(.rr-metric-head,.rr-metric-caption,.rr-date-sub,.rr-row-desc,.rr-summary-head small,.rr-foot-msg){color:var(--rl-v4-muted)}
+ :root[data-app-theme] #app .rr-page .rr-row{border-color:var(--rl-v4-edge);min-width:0}
+ :root[data-app-theme] #app .rr-page .rr-row-body{overflow-wrap:anywhere}
+ :root[data-app-theme] #app .rr-page :is(.rr-row-icon,.rr-label-icon){background:var(--rl-v4-detail)!important;border-color:var(--rl-v4-edge)!important;color:var(--rl-v4-accent)!important;box-shadow:none}
+ :root[data-app-theme] #app .rr-page .rr-row-state:not(.is-filled){background:transparent!important;border-color:transparent!important;color:var(--rl-v4-muted)!important}
+ :root[data-app-theme] #app .rr-page .rr-row-state{white-space:normal;overflow-wrap:anywhere;max-width:40%}
+ :root[data-app-theme] #app .rr-page .rr-summary-jump{border-top:1px solid var(--rl-v4-edge);padding-top:.6rem}
+ :root[data-app-theme] #app .rr-page .sv4-review :is(dt,.sv4-review-head span,.sv4-review-help,.sv4-review-help summary){color:var(--rl-v4-muted)}
+ :root[data-app-theme] #app .rr-page .sv4-review :is(dd,h2){color:var(--rl-v4-ink)}
+ :root[data-app-theme] #app .rr-page .sv4-review :is(dl,dl>div){border-color:var(--rl-v4-edge)}
+}
+@media(max-width:360px){#app .rr-page .rr-row{flex-wrap:wrap;gap:.4rem}#app .rr-page .rr-row-body{flex:1 1 8rem}#app .rr-page .rr-row-state{margin-inline-start:auto}}

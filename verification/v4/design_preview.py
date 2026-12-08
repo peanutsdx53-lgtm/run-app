@@ -22,6 +22,7 @@ p.add_argument('--settings-focus',action='store_true')
 p.add_argument('--remaining-focus',action='store_true')
 p.add_argument('--course-focus',action='store_true')
 p.add_argument('--gps-review-focus',action='store_true')
+p.add_argument('--manual-review-focus',action='store_true')
 a=p.parse_args()
 root=a.candidate.resolve();out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
 class Handler(SimpleHTTPRequestHandler):
@@ -49,7 +50,7 @@ try:
    page.goto(target,wait_until='load',timeout=30000)
    if old.startswith(base) and old!=target:page.wait_for_function('!window.__visualOldMain || !window.__visualOldMain.isConnected',timeout=10000)
    expect(page.locator('main.main-content')).to_be_visible();page.wait_for_function('''()=>{const m=document.querySelector('main.main-content');if(!m)return false;const read=r=>Boolean((r.innerText||r.textContent||'').trim())||[...r.querySelectorAll('*')].some(e=>e.shadowRoot&&read(e.shadowRoot));return read(m)}''');page.wait_for_timeout(70);assert page.url==target,(page.url,target)
-  page.goto(base+'#/home',wait_until='load');expect(page.locator('.onboard-dialog')).to_be_visible();page.locator('[data-onboard-language="'+a.lang+'"]').click();page.screenshot(path=str(out/'onboard-0.png'));page.locator('[data-onboard-next]').click();page.screenshot(path=str(out/'onboard-1.png'));page.locator('[data-onboard-terms]').check();page.locator('[data-onboard-privacy]').check();page.locator('[data-onboard-next]').click();page.screenshot(path=str(out/'onboard-2.png'));page.locator('[data-onboard-next]').click();page.screenshot(path=str(out/'onboard-6.png'));page.locator('[data-onboard-next]').click();page.screenshot(path=str(out/'onboard-7.png'));page.locator('[data-onboard-skip-profile]').click();expect(page.locator('.onboard-dialog')).to_have_count(0);page.wait_for_function('document.documentElement.lang === '+json.dumps(a.lang));page.wait_for_function('navigator.serviceWorker.controller?.state === "activated"',timeout=60000)
+  page.goto(base+'#/home',wait_until='load');expect(page.locator('.onboard-dialog')).to_be_visible();page.locator('[data-onboard-language="'+a.lang+'"]').click();page.screenshot(path=str(out/'onboard-0.png'));page.locator('[data-onboard-next]').click();page.screenshot(path=str(out/'onboard-1.png'));page.locator('[data-onboard-terms]').check();page.locator('[data-onboard-privacy]').check();page.locator('[data-onboard-next]').click();page.screenshot(path=str(out/'onboard-2.png'));page.locator('[data-onboard-next]').click();page.screenshot(path=str(out/'onboard-6.png'));expect(page.locator('.fu-guide-flow li')).to_have_count(3);expect(page.locator('.fu-relation-guide')).to_contain_text('チェック' if a.lang=='ja' else 'check');expect(page.locator('.fu-relation-guide img')).to_have_count(0);page.locator('[data-onboard-next]').click();page.screenshot(path=str(out/'onboard-7.png'));page.locator('[data-onboard-skip-profile]').click();expect(page.locator('.onboard-dialog')).to_have_count(0);page.wait_for_function('document.documentElement.lang === '+json.dumps(a.lang));page.wait_for_function('navigator.serviceWorker.controller?.state === "activated"',timeout=60000)
 
   go('settings')
   theme_button=page.locator('[data-settings-theme="'+a.theme+'"]')
@@ -87,7 +88,7 @@ try:
   targets={'home':'home','result':'result?record='+ids[-1],'history':'history','record':'record','exploration':'exploration-tree','settings':'settings'}
   if a.focused:targets={k:v for k,v in targets.items() if k in ('home','history')}
   if a.result_focus:targets={'result':'result?record='+ids[-1]}
-  if a.exploration_focus or a.run_cards_focus or a.journal_focus or a.record_name_focus or a.settings_focus or a.remaining_focus or a.course_focus or a.gps_review_focus:targets={}
+  if a.exploration_focus or a.run_cards_focus or a.journal_focus or a.record_name_focus or a.settings_focus or a.remaining_focus or a.course_focus or a.gps_review_focus or a.manual_review_focus:targets={}
   if a.material_focus:targets={'home':'home','history':'history','record':'record','record-method':'record-start','course':'record-course'}
   for name,route in targets.items():
    go(route)
@@ -280,6 +281,38 @@ try:
    expect(reviewed).to_have_count(len(topics))
    expect(nav).to_have_count(0)
    report['exploration_actions']={'related_topics':topics,'unrelated':unrelated_id,'direct_entry':True,'switch_and_return':True,'navigation_cleared':True}
+  if a.manual_review_focus:
+   go('record')
+   page.locator('[data-draft="date"]').fill('2026-12-02')
+   page.locator('[data-draft="distance"]').fill('')
+   page.locator('[data-draft="minutes"]').fill('30')
+   page.locator('[data-open-record-review]').click()
+   expect(page.locator('[data-manual-run-save]')).to_be_disabled()
+   go('record')
+   page.locator('[data-draft="distance"]').fill('5')
+   page.locator('[data-manual-gait="RUNNING"]').click()
+   page.locator('[data-open-record-review]').click()
+   review=page.locator('.rr-page')
+   expect(review).to_be_visible()
+   expect(page.locator('[data-manual-run-save]')).to_be_enabled()
+   expect(review.locator('.rr-metric')).to_have_count(3)
+   expect(review.locator('.rr-metric').first.locator('strong')).to_have_text('5.00')
+   for w,scale in [(390,100),(320,100),(320,200),(430,100),(768,100),(1280,100)]:
+    page.set_viewport_size({'width':w,'height':844});page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale)
+    page.wait_for_timeout(100)
+    data=review.evaluate("""e=>({w:e.clientWidth,s:e.scrollWidth,sub:[...e.querySelectorAll('.rr-date-line,.rr-metric')].map(n=>({bg:getComputedStyle(n).backgroundColor,border:getComputedStyle(n).borderLeftWidth,w:n.clientWidth,s:n.scrollWidth})),panels:[...e.querySelectorAll('.rr-hero,.rr-summary,.sv4-review,.rr-foot')].map(n=>({w:n.clientWidth,s:n.scrollWidth}))})""")
+    assert data['s']<=data['w']+2 and all(n['s']<=n['w']+2 for n in data['sub']+data['panels']),(w,scale,data)
+    assert all(n['bg']=='rgba(0, 0, 0, 0)' and n['border']=='0px' for n in data['sub']),(w,scale,data)
+    report.setdefault('manual_review_layout',[]).append({'w':w,'scale':scale,**data})
+   page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
+   page.evaluate('window.scrollTo(0,0)');page.screenshot(path=str(out/'manual-review.png'),animations='disabled')
+   page.locator('[data-review-jump-scope]').click()
+   expect(page.locator('#rr-save-scope')).to_be_focused()
+   page.screenshot(path=str(out/'manual-save-scope.png'),animations='disabled')
+   page.locator('[data-manual-run-save]').click()
+   page.wait_for_url(re.compile(r'#/result\\?record=run-v1-'))
+   go('history');page.locator('[data-history-scope="all"]').click();expect(page.locator('[data-select-id]')).to_have_count(3)
+   report['manual_review_actions']='required validation, facts, save scope focus, save and prior records retained'
   if a.gps_review_focus:
    go('gps-review')
    expect(page.locator('[data-gps-action="save"]')).to_have_count(0)
