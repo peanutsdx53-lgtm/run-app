@@ -116,7 +116,12 @@ try:
     expect(reviewed).to_have_count(i+1)
     expect(pending).to_have_count(len(topics)-i-1)
     expect(nav).to_have_count(1 if i+1<len(topics) else 0)
-    if i==0:page.locator('[data-xv2-topic="'+topic+'"]').screenshot(path=str(out/'related-after.png'))
+    if i==0:
+     mark=page.locator('[data-xv2-topic="'+topic+'"] [data-xv2-related-mark]')
+     style=mark.evaluate("""e=>{const s=getComputedStyle(e);return {bg:s.backgroundColor,width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,svg:!!e.querySelector('svg'),color:s.color}}""")
+     assert style['bg']=='rgba(0, 0, 0, 0)' and style['width']>=16 and style['height']>=16 and style['svg'],style
+     report['opened_mark_style']=style
+     page.locator('[data-xv2-topic="'+topic+'"]').screenshot(path=str(out/'related-after.png'))
    page.screenshot(path=str(out/'all-opened.png'),animations='disabled')
    go('home');expect(nav).to_have_count(0)
    go('exploration-tree');expect(reviewed).to_have_count(len(topics))

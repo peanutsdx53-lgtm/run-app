@@ -270,3 +270,21 @@
 .xv2-screen .rl-tracked-phase{display:block;position:relative;width:min(100%,394px);margin-inline:auto;aspect-ratio:320/260}
 .xv2-screen .rl-tracked-phase img{display:block;width:100%;height:100%;max-height:none;object-fit:contain;border-radius:8px}
 .xv2-screen .rl-tracked-phase .rl-tracked-overlay{position:absolute;inset:0;width:100%;height:100%;background:transparent;pointer-events:none;max-height:none}
+
+/* V4: distinct unread dot / opened check. Same reserved footprint,
+   not a separate button. Keep the article and list structure intact. */
+.xv2-screen .xv2-end .relation-mark[data-xv2-related-mark]{
+ width:16px;height:16px;flex:0 0 16px;box-sizing:border-box;
+}
+.xv2-screen .xv2-end .relation-mark[data-xv2-related-mark][data-relation-state="reviewed"]{
+ display:inline-flex;align-items:center;justify-content:center;
+ background:transparent;border:0;outline:none;color:#83d5df;
+}
+.xv2-screen .xv2-end .relation-mark[data-xv2-related-mark][data-relation-state="reviewed"] svg{
+ width:100%;height:100%;display:block;flex:none;
+}
+:root[data-app-theme="light"] .xv2-screen .xv2-end .relation-mark[data-xv2-related-mark][data-relation-state="reviewed"]{color:#14675e}
+@media(forced-colors:active){
+ .xv2-screen .xv2-end .relation-mark[data-xv2-related-mark][data-relation-state="pending"]{background:CanvasText;border-color:CanvasText}
+ .xv2-screen .xv2-end .relation-mark[data-xv2-related-mark][data-relation-state="reviewed"]{background:transparent;color:CanvasText}
+}
