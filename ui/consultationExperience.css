@@ -333,3 +333,18 @@
 :root #app .cp-app .cp-mobile-switch button{min-width:0;min-height:44px;white-space:normal;text-align:center;overflow-wrap:break-word;word-break:normal}
 @container content-pane (max-width:18rem){:root #app .cp-app .cp-mode-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:350px){:root #app .cp-app .cp-mode-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* V4 B+: on-screen editor only. Printed report and data/figure semantics untouched. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .cp-app :is(.cp-panel,.cp-preview-panel){background:var(--rl-v4-surface);border-color:var(--rl-v4-edge);border-radius:var(--rl-v4-radius);box-shadow:var(--rl-v4-shadow);min-width:0}
+ :root[data-app-theme] #app .cp-app .cp-panel::before{display:none}
+ :root[data-app-theme] #app .cp-app .cp-panel-head h2,
+ :root[data-app-theme] #app .cp-app .cp-preview-top h2{color:var(--rl-v4-ink);overflow-wrap:anywhere;min-width:0}
+ :root[data-app-theme] #app .cp-app .cp-panel-head .cp-step{background:var(--rl-v4-detail);border:1px solid var(--rl-v4-edge);color:var(--rl-v4-accent);box-shadow:none}
+ :root[data-app-theme] #app .cp-app .cp-edit :is(.cp-description,.cp-note,.cp-active-scope){color:var(--rl-v4-muted)}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-mode-button:not(.active){background:var(--rl-v4-detail);border-color:var(--rl-v4-control);color:var(--rl-v4-ink);box-shadow:none}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-mode-button:not(.active) small{color:var(--rl-v4-muted)}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-check{min-height:44px;min-width:0;overflow-wrap:anywhere;white-space:normal}
+ :root[data-app-theme] #app .cp-app .cp-edit :is(.cp-select,.cp-field){min-width:0;max-width:100%}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-text-group label{min-width:0;overflow-wrap:anywhere}
+}

@@ -1,5 +1,5 @@
 import {installButtonDesign} from './ui/buttonDesignSystem.js';
-import {bindSlideNavigation,disposeSlideNavigation,markRouteArrival} from "./ui/navigationMotion.js";
+import {bindSlideNavigation,disposeSlideNavigation,disposeViewSwitch,markRouteArrival} from "./ui/navigationMotion.js";
 import {disposeResultNavigation} from "./ui/resultNavigationMotion.js";
 import {mountUnifiedReflection} from './ui/runArticle.js';
 import {createPracticeIntegration} from './ui/practiceExperience.js';
@@ -373,7 +373,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
   if(!w||(!visible&&!editing))return "";
   const idx=current.order.indexOf(id);
   const editorIsEnglish=settingsUi.display.language==="en";
-  const englishWidgetNames={calendar:"Training calendar",latest:"Latest Activity",condition:"Condition",topics:"Milestones",shortcuts:"Quick Access",trend:"Changes in Activity Records",discovery:"Continue Exploring",reflection:"Run Files"};
+  const englishWidgetNames={calendar:"Training calendar",latest:"Latest Activity",condition:"Condition",topics:"Milestones",shortcuts:"Quick Access",trend:"Changes in Activity Records",discovery:"Continue Exploring",reflection:"Record Files"};
   const widgetEditName=editorIsEnglish?(englishWidgetNames[id]||translateUiText(w.title)):w.title;
   const hiddenLabel=visible?"":(editorIsEnglish?" (Hidden)":" （非表示）");
   const editingControls=editing?`<div class="dashboard-widget-controls" role="group" aria-label="${esc(widgetEditName)}${editorIsEnglish?" editing controls":"の編集"}">
@@ -412,7 +412,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
   }
   function recordStart(){const base=recordExperience.recordMethodPage(gpsPlatform.currentGpsSmartphone()),saved=manualRunStore.readManualRuns(onboardStorage),notes=inquiryNotes.makeUi(onboardStorage),en=settingsUi.display.language==='en';
  const recent=saved.ok&&notes.canSave?saved.records.filter(r=>notes.notes.some(n=>n.recordId===r.id&&typeof n.text==='string'&&n.text.trim())).sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||'').localeCompare(a.createdAt||''))[0]:null;
- if(!recent)return base;const link=`<a class="rv-method-card rv-method-reflection" href="#/result?record=${encodeURIComponent(recent.id)}&amp;report=1"><span class="rv-method-mark" aria-hidden="true">↶</span><span><strong>${en?'Revisit earlier notes':'以前の気づきを読み返す'}</strong><small>${esc(recent.date)}</small></span><span class="rv-chevron">›</span></a>`;return base.replace('<div class="rv-method-cards">','<div class="rv-method-cards">'+link); }
+ if(!recent)return base;const link=`<a class="rv-method-card rv-method-reflection" href="#/result?record=${encodeURIComponent(recent.id)}&amp;report=1"><span class="rv-method-mark" aria-hidden="true">↶</span><span><strong>${en?'Revisit a record file':'記録ファイルを読み返す'}</strong><small>${esc(recent.date)}</small></span><span class="rv-chevron">›</span></a>`;return base.replace('<div class="rv-method-cards">','<div class="rv-method-cards">'+link); }
 function recordExtras(){
  const d=state.recordDraft, field=(id)=>esc(d[id]??"");
  const select=(name,items,extra="")=>`<select data-draft="${name}" ${extra}>${items.map(([value,label])=>`<option value="${value}" ${d[name]===value?"selected":""}>${label}</option>`).join("")}</select>`;
@@ -432,7 +432,7 @@ function recordExtras(){
   function recordReview(){return recordReviewExperience.reviewView(state.recordDraft,{
     recordType:state.recordType,source:state.recordReviewSource,courseUi:state.recordCourseUi,bodySelected:bodyUi.selected,saveNotice:manualSaveNotice
   });}
-  function recordCourse(fromHome=false){return recordExperience.coursePage(state,state.recordCourseUi,coursePresets.readCoursePresets(onboardStorage),fromHome);}
+  function recordCourse(fromHome=false){return recordExperience.coursePage(state,state.recordCourseUi,coursePresets.readCoursePresets(onboardStorage),fromHome,settingsUi.display.language);}
   function recordRof(){return rofExperience.rofPage(state.recordDraft,rofUi);}
   function recordMore(){
     const fields=recordExtras();
@@ -532,6 +532,7 @@ function recordExtras(){
       lastRenderedHash=location.hash;
       disposeSlideNavigation(app.querySelector(".mobile-nav"));
       disposeSlideNavigation(app.querySelector(".cp-mobile-switch"));
+      disposeViewSwitch(app.querySelector(".ra-tabs"));
       const oldResultRoot=app.querySelector("#activity-result")?.shadowRoot;
       if(oldResultRoot)disposeResultNavigation(oldResultRoot);
       inquiryIntegration.dispose();
@@ -548,7 +549,7 @@ function recordExtras(){
   // Never retain an opened GPS private text panel after leaving that exact run.
   if(page!=='result'||!location.hash.includes('?gps=')||new URLSearchParams(location.hash.split('?')[1]||'').get('gps')!==gpsNotesUi.recordId)
    Object.assign(gpsNotesUi,{recordId:null,loaded:null,selectedId:null,draft:null,busy:false,notice:''});
- const content={practice:()=>`<section id="practice-root" aria-label="${settingsUi.display.language==='en'?'Practice':'実践'}"></section>`,home,condition,record,"record-review":recordReview,result:()=>'<section id="activity-result" aria-label="走行結果"></section>',"dynamic-result":()=>`<section data-gps-dynamic aria-label="GPS動的結果"><p class="gd-empty" role="status">${settingsUi.display.language==='en'?'Loading dynamic results…':'動的結果を読み込んでいます…'}</p></section>`,annotation:()=>'<section id="annotation-editor-root" aria-label="保存済み走行の後日補完"></section>',history,"exploration-tree":()=>'<section id="inquiry-root" class="inquiry-page" aria-label="探究"></section>',learning:()=>`<section id="learning-root" aria-label="${settingsUi.display.language==='en'?'Reference help':'補足説明'}"></section>`,settings,"record-start":recordStart,"record-course":recordCourse,course:()=>recordCourse(true),"record-rof":recordRof,"record-more":recordMore,"record-compare":recordCompare,"record-reflection":recordReflection,"record-environment":recordEnvironment}[page]?.()||secondary(page);
+ const content={practice:()=>`<section id="practice-root" aria-label="${settingsUi.display.language==='en'?'Practice':'実践'}"></section>`,home,condition,record,"record-review":recordReview,result:()=>'<section id="activity-result" aria-label="'+(new URLSearchParams(location.hash.split('?')[1]||'').get('report')==='1'?(settingsUi.display.language==='en'?'Record File':'記録ファイル'):(settingsUi.display.language==='en'?'Activity results':'走行結果'))+'"></section>',"dynamic-result":()=>`<section data-gps-dynamic aria-label="GPS動的結果"><p class="gd-empty" role="status">${settingsUi.display.language==='en'?'Loading dynamic results…':'動的結果を読み込んでいます…'}</p></section>`,annotation:()=>'<section id="annotation-editor-root" aria-label="保存済み走行の後日補完"></section>',history,"exploration-tree":()=>'<section id="inquiry-root" class="inquiry-page" aria-label="探究"></section>',learning:()=>`<section id="learning-root" aria-label="${settingsUi.display.language==='en'?'Reference help':'補足説明'}"></section>`,settings,"record-start":recordStart,"record-course":recordCourse,course:()=>recordCourse(true),"record-rof":recordRof,"record-more":recordMore,"record-compare":recordCompare,"record-reflection":recordReflection,"record-environment":recordEnvironment}[page]?.()||secondary(page);
  const navPage=page==="condition"?"home":page==="result"||page==="dynamic-result"?"result":["measurement","gps-review"].includes(page)?"record":["record-review","record-course","record-rof","record-more","record-compare","record-reflection","record-environment","gps-rof"].includes(page)?"record":page;
  // Return links to the common confirmation when a detail was opened from that screen.
  const detailPages=["record-course","record-rof","record-more","record-compare","record-environment","record-reflection"];
@@ -580,7 +581,7 @@ function recordExtras(){
     const host=app.querySelector('#activity-result');
     const ref=params.has('gps')?{sourceType:'GPS_V2',recordId:params.get('gps')}:{sourceType:'MANUAL',recordId:params.get('record')};
     if(params.has('gps')&&params.has('record')||params.getAll('gps').length>1||params.getAll('record').length>1||!recordRef.normalizeRecordRef(ref).ok){host.textContent=settingsUi.display.language==='en'?'Ambiguous record reference.':'対象の記録が一意に指定されていません。';}
-    else void mountUnifiedReflection(host,ref,{language:settingsUi.display.language,resolve:async r=>recordRef.resolveRecord(r),readNotes:()=>inquiryNotes.makeUi(onboardStorage),readGpsNotes:gpsNoteScreen.readPrivateGpsRunNotes,annotationHref:annotationEditor.editorLink(ref),isCurrent:()=>host.isConnected&&currentPage()==='result'&&new URLSearchParams(location.hash.split('?')[1]||'').get('report')==='1'});
+    else void mountUnifiedReflection(host,ref,{language:settingsUi.display.language,resolve:async r=>recordRef.resolveRecord(r),readNotes:()=>inquiryNotes.makeUi(onboardStorage),readGpsNotes:gpsNoteScreen.readPrivateGpsRunNotes,annotationHref:annotationEditor.editorLink(ref),origin:params.get('from')==='explore'?'explore':'',isCurrent:()=>host.isConnected&&currentPage()==='result'&&new URLSearchParams(location.hash.split('?')[1]||'').get('report')==='1'});
    }else if(params.has('gps')){
     const v2id=params.get('gps');
     const saved=gpsV2Cache.ok?gpsV2Cache.records.find(r=>r.id===v2id):null;
@@ -775,9 +776,15 @@ function recordExtras(){
  focusRenderedInputs=focusInputSnapshot();
 }
   const refreshDataSettings=()=>{
-    const openNames=[...app.querySelectorAll('.s2-item[open]')].map(node=>node.querySelector('summary strong')?.textContent);
+    // Stable presentation IDs, never translated text. Restore only this settings view.
+    const opened=new Set([...app.querySelectorAll('.s2-item[open][data-settings-item]')].map(node=>node.dataset.settingsItem));
+    const controls=['data-dm-include-gps','data-dm-include-private','data-dm-private-restore-agree','data-dm-export','data-dm-file','data-dm-restore','data-dm-isolate'];
+    const active=document.activeElement,focused=active?.closest('[data-settings-v2]')?controls.find(key=>active.hasAttribute(key)):null;
+    const y=window.scrollY;
     render();
-    app.querySelectorAll('.s2-item').forEach(node=>{if(openNames.includes(node.querySelector('summary strong')?.textContent))node.open=true;});
+    app.querySelectorAll('.s2-item[data-settings-item]').forEach(node=>{if(opened.has(node.dataset.settingsItem))node.open=true;});
+    if(focused){const next=app.querySelector('[data-settings-v2] ['+focused+']');if(next&&!next.disabled&&next.getClientRects().length)next.focus({preventScroll:true});}
+    window.scrollTo(0,y);
   };
   const downloadDataFile=(text,kind='backup')=>{
     const blob=new Blob([text],{type:'application/json;charset=utf-8'});
@@ -867,7 +874,42 @@ function recordExtras(){
     if(!notice){notice=document.createElement('p');notice.className='s2-notice';notice.setAttribute('role','status');page.querySelector('.s2-heading')?.after(notice)}
     notice.textContent=message;
   };
+  // Native modal keeps selection and destructive management mutually exclusive.
+  function filterCourseDialog(dialog,query){
+    const q=String(query).normalize('NFKC').toLocaleLowerCase().trim();let count=0;
+    dialog.querySelectorAll('[data-course-row]').forEach(row=>{
+      const name=row.querySelector('.rv-course-row-copy [data-user-authored]')?.textContent||'';
+      row.hidden=!!q&&!name.normalize('NFKC').toLocaleLowerCase().includes(q);
+      if(!row.hidden)count++;
+    });
+    dialog.querySelector('[data-course-visible-count]').textContent=String(count);
+    dialog.querySelector('[data-course-no-match]').hidden=count!==0;
+  }
+  function showCourseDialog(mode,{query='',scroll=0,focus='heading',focusId=''}={}){
+    if(!['pick','manage'].includes(mode))return;
+    const dialog=app.querySelector('[data-course-dialog="'+mode+'"]');
+    if(!dialog||!dialog.isConnected||dialog.open||app.querySelector('[data-course-dialog][open]'))return;
+    const input=dialog.querySelector('[data-course-search]');
+    input.value=query;filterCourseDialog(dialog,query);
+    dialog.oncancel=e=>{e.preventDefault();closeCourseDialog(dialog);};
+    dialog.onkeydown=e=>{if(e.key==='Escape'&&!e.isComposing){e.preventDefault();e.stopPropagation();closeCourseDialog(dialog);}};
+    dialog.showModal();
+    dialog.querySelector('[data-course-scroll]').scrollTop=scroll;
+    const heading=dialog.querySelector('.rv-library-head h2');
+    const target=focus==='confirm'?dialog.querySelector('[data-course-confirm-delete]'):focus==='cancelled'?[...dialog.querySelectorAll('[data-course-delete]')].find(b=>b.dataset.courseDelete===focusId&&!b.closest('[hidden]')):heading;
+    (target||heading).focus({preventScroll:true});
+  }
+  function closeCourseDialog(dialog){
+    if(!dialog?.open)return;
+    const mode=dialog.dataset.courseDialog,wasPending=!!state.recordCourseUi.pendingDelete,y=window.scrollY;
+    state.recordCourseUi.pendingDelete='';dialog.close();
+    if(wasPending){render();window.scrollTo(0,y);}
+    app.querySelector('[data-course-open="'+mode+'"]')?.focus({preventScroll:true});
+  }
   app.addEventListener("input",(event)=>{
+    if(event.target.matches('[data-course-search]')){
+      const dialog=event.target.closest('[data-course-dialog][open]');if(dialog)filterCourseDialog(dialog,event.target.value);return;
+    }
     if(event.target.matches('[data-dm-delete-word]')){
       dataUi.deleteWord=event.target.value;
       const button=app.querySelector('[data-dm-delete-confirm]');
@@ -1622,24 +1664,43 @@ function recordExtras(){
       refreshGpsTicker();render();return;
     }
     const ui=state.recordCourseUi,d=state.recordDraft;
+    const openLibrary=event.target.closest('[data-course-open]');
+    if(openLibrary){
+      ui.pendingDelete='';
+      const latest=coursePresets.readCoursePresets(onboardStorage),mode=openLibrary.dataset.courseOpen;
+      const dialog=app.querySelector('[data-course-dialog="'+mode+'"]');
+      if(!latest.ok||!dialog||Number(dialog.dataset.courseRevision)!==latest.revision){const y=window.scrollY;render();window.scrollTo(0,y);}
+      showCourseDialog(mode);return;
+    }
+    const closeLibrary=event.target.closest('[data-course-close]');
+    if(closeLibrary){closeCourseDialog(closeLibrary.closest('[data-course-dialog][open]'));return;}
     const courseButton=event.target.closest('[data-course-save],[data-course-save-new],[data-course-use],[data-course-delete],[data-course-confirm-delete],[data-course-cancel-delete]');
     if(courseButton){
       const key=courseButton.dataset;
       const current=coursePresets.readCoursePresets(onboardStorage);
-      const refresh=()=>{const y=window.scrollY;render();window.scrollTo(0,y)};
-      if(key.courseCancelDelete!==undefined){ui.pendingDelete='';refresh();return;}
-      if(key.courseDelete){ui.pendingDelete=key.courseDelete;ui.notice='';refresh();return;}
+      const dialog=courseButton.closest('[data-course-dialog][open]');
+      const mode=dialog?.dataset.courseDialog;
+      const query=dialog?.querySelector('[data-course-search]')?.value||'';
+      const scroll=dialog?.querySelector('[data-course-scroll]')?.scrollTop||0;
+      const libraryAction=key.courseUse||key.courseDelete||key.courseConfirmDelete||key.courseCancelDelete!==undefined;
+      if(libraryAction&&(!dialog||(key.courseUse?mode!=='pick':mode!=='manage')))return;
+      const refresh=(keep=false,focus='heading',focusId='')=>{const y=window.scrollY;if(dialog?.open)dialog.close();render();window.scrollTo(0,y);if(keep&&mode)showCourseDialog(mode,{query,scroll,focus,focusId});else if(mode)app.querySelector('[data-course-open="'+mode+'"]')?.focus({preventScroll:true});};
+      if(libraryAction&&(!current.ok||Number(dialog.dataset.courseRevision)!==current.revision)){
+        ui.pendingDelete='';ui.notice=current.ok?'ほかの画面で保存コースが変更されています。再読込してください':current.reason;refresh(true);return;
+      }
+      if(key.courseCancelDelete!==undefined){const cancelled=ui.pendingDelete;ui.pendingDelete='';refresh(true,'cancelled',cancelled);return;}
+      if(key.courseDelete){if(!current.records.some(r=>r.id===key.courseDelete))return;ui.pendingDelete=key.courseDelete;ui.notice='';refresh(true,'confirm');return;}
       if(key.courseConfirmDelete){
-        if(ui.pendingDelete!==key.courseConfirmDelete){ui.notice='削除対象を再確認してください';refresh();return;}
+        if(ui.pendingDelete!==key.courseConfirmDelete){ui.notice='削除対象を再確認してください';refresh(true);return;}
         const result=coursePresets.deleteCoursePreset(onboardStorage,key.courseConfirmDelete);
         if(result.ok){if(ui.selectedPresetId===key.courseConfirmDelete)ui.selectedPresetId='';ui.notice='保存したコースを削除しました。現在の入力内容や走行記録は変更されません';}
         else ui.notice=result.reason;
-        ui.pendingDelete='';refresh();return;
+        ui.pendingDelete='';refresh(true);return;
       }
       if(key.courseUse){
         const found=current.ok?current.records.find(r=>r.id===key.courseUse):null;
         const applied=coursePresets.applyCoursePreset(d,found);
-        if(!applied.ok){ui.notice=current.ok?applied.reason:current.reason;refresh();return;}
+        if(!applied.ok){ui.notice=current.ok?applied.reason:current.reason;refresh(true);return;}
         state.recordDraft=applied.draft;
         state.recordCourseUi={...applied.ui,selectedPresetId:found.id,pendingDelete:'',notice:'「'+found.data.courseName+'」を今回のコースとして読み込みました'};
         refresh();return;
@@ -2035,6 +2096,7 @@ function recordExtras(){
   }
   window.addEventListener("hashchange",async()=>{
     const destination=location.hash;
+    app.querySelector('[data-course-dialog][open]')?.close();state.recordCourseUi.pendingDelete='';
     applyHomeRestLink(destination);
     knowledgeReturn.route(destination);
     inquiryIntegration.onRoute(destination);

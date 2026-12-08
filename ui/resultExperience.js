@@ -413,7 +413,7 @@ export function mountResult(host,inputDraft={},options={}){
    '</section>';
  };
   const reflectionNotes=options.reflectionData?linkedReflectionNotes(options.reflectionData,options.recordId):null;
-  const reflectionInvite=()=>!(resultReflectionHref||fromGps)?'':'<section class="rv4-reflection-next" data-result-reflection-entry aria-label="ランファイル"><div><h2>ランファイル</h2><p>この走行の記録とメモ</p></div><a href="#/result?'+(fromGps?'gps='+encodeURIComponent(gps.id):'record='+encodeURIComponent(options.recordId))+'&amp;report=1">ランファイルを開く</a></section>';
+  const reflectionInvite=()=>!(resultReflectionHref||fromGps)?'':'<section class="rv4-reflection-next" data-result-reflection-entry aria-label="記録ファイル"><div><h2>記録ファイル</h2><p>この走行の記録とメモ</p></div><a href="#/result?'+(fromGps?'gps='+encodeURIComponent(gps.id):'record='+encodeURIComponent(options.recordId))+'&amp;report=1">記録ファイルを開く</a></section>';
   const extras=()=>!hasInput?'':'<details class="rv4-details rv4-run-details"><summary><span><strong>走行の詳細</strong></span><b aria-hidden="true">⌄</b></summary><div class="rv4-extra-grid"><div><small>シューズ</small><strong data-user-authored>'+clean(draft.shoeName||'—')+'</strong></div><div><small>歩数</small><strong>'+(positive(draft.steps)!==null?format(positive(draft.steps))+' 歩':'—')+'</strong></div><div><small>上り割合</small><strong>'+(number(draft.upPercent)!==null?format(number(draft.upPercent))+'%':'—')+'</strong></div></div><div class="rv4-note"><small>記録時のメモ</small><p '+(draft.memo?'data-user-authored':'')+'>'+clean(draft.memo||'記録がありません')+'</p></div></details>';
 
  const missingActivityPanel=()=>!activityMissing?'':`<section class="rv4-activity-missing" role="group" aria-label="保存済み記録の活動種別を設定"><div><strong>12部位の参考値を表示するために、活動種別を選択してください</strong><p>この記録は活動種別が未設定です。距離と時間から活動の種類を推測しないため、数値は未取得となっています。</p></div><div class="rv4-activity-options">${[['RUNNING','ランニング'],['JOGGING','ジョギング'],['WALK','ウォーキング']].map(([id,label])=>`<button type="button" data-result-gait="${id}">${label}</button>`).join('')}</div><small>選択した活動種別だけをこの記録に保存します。走歩混在や文献の適用速度範囲外では、数値を算出できない場合があります。</small></section>`;
@@ -686,6 +686,82 @@ export function mountResult(host,inputDraft={},options={}){
  :host([data-result-theme="light"]) .rv4-body .rv4-native-region-selection select{color-scheme:light;background:var(--rl-theme-surface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border)}
  :host([data-result-theme="light"]) .rv4-body .rv4-region-outline.is-selected-outline{stroke:#ffffff;filter:drop-shadow(0 0 1px #061d2d)}
  @media print{.rv4-body .rv4-native-region-selection{display:none!important}}
+
+/* B+ result: report-like hierarchy, softly framed disclosure groups.
+   Decorative light and arc are static, behind the data, not a data encoding. */
+@media screen and (forced-colors:none){
+ :host .rv4-app{background:var(--rl-v4-canvas);color:var(--rl-v4-ink);box-shadow:none}
+ :host .rv4-app .rv4-hero{
+  border:1px solid var(--rl-v4-edge);border-radius:var(--rl-v4-radius);
+  background:radial-gradient(ellipse at 98% 0%,var(--rl-v4-glint),transparent 54%),var(--rl-v4-surface);
+  box-shadow:var(--rl-v4-shadow);
+ }
+ :host .rv4-app .rv4-hero:before{
+  height:3px;background:linear-gradient(90deg,var(--rl-v4-accent) 0%,var(--rl-v4-accent) 12%,transparent 65%);
+ }
+ :host .rv4-app .rv4-hero-glow{
+  top:0;right:0;width:min(244px,70%);height:210px;border-radius:0;
+  background:repeating-radial-gradient(circle at 100% 0%,transparent 0 23px,var(--rl-v4-orbit) 24px 25px,transparent 26px 38px);
+  mask-image:radial-gradient(ellipse at 100% 0%,#000 10%,transparent 72%);
+  transform:none;pointer-events:none;z-index:-1;
+ }
+ :host .rv4-app .rv4-hero .rv4-distance strong,
+ :host .rv4-app .rv4-hero .rv4-secondary strong{color:var(--rl-v4-ink);font-variant-numeric:tabular-nums}
+ :host .rv4-app .rv4-hero :is(.rv4-distance small,.rv4-secondary small,.rv4-distance>span,.rv4-secondary em,.rv4-date){
+  color:var(--rl-v4-muted);
+ }
+ :host .rv4-app .rv4-hero .rv4-secondary>div{border-color:var(--rl-v4-edge)}
+ :host .rv4-app .rv4-hero .rv4-hero-report{
+  background:var(--rl-v4-detail);border:1px solid var(--rl-v4-edge);
+  border-radius:var(--rl-v4-inner-radius);box-shadow:none;
+ }
+ :host .rv4-app .rv4-hero .rv4-hero-report>span{color:var(--rl-v4-ink)}
+ :host .rv4-app .rv4-hero .rv4-today-chips>span{
+  background:var(--rl-v4-surface);border-color:var(--rl-v4-edge);color:var(--rl-v4-muted);
+ }
+ :host .rv4-app .rv4-hero .rv4-today-chips b{color:var(--rl-v4-ink)}
+ :host .rv4-app .rv4-hero .rv4-notice{
+  background:transparent;border:0;border-top:1px solid var(--rl-v4-edge);
+  border-radius:0;color:var(--rl-v4-muted);padding:9px 0 4px;box-shadow:none;
+ }
+ :host .rv4-app .rv4-hero :is(.rv4-run-details,.rv4-hero-sources){
+  margin:5px 0 0;grid-column:1/-1;min-width:0;padding:0;
+  border:1px solid var(--rl-v4-control);border-radius:var(--rl-v4-inner-radius);
+  background:var(--rl-v4-detail);box-shadow:none;overflow:visible;
+ }
+ :host .rv4-app .rv4-hero :is(.rv4-run-details,.rv4-hero-sources)>summary{
+  min-height:44px;padding:10px 12px;border-radius:calc(var(--rl-v4-inner-radius) - 1px);
+  color:var(--rl-v4-ink);background:transparent;line-height:1.5;
+  cursor:pointer;
+ }
+ :host .rv4-app .rv4-hero :is(.rv4-run-details,.rv4-hero-sources)>summary:focus-visible{
+  outline:3px solid var(--rl-theme-focus);outline-offset:2px;
+ }
+ :host .rv4-app .rv4-hero .rv4-run-details>summary b{color:var(--rl-v4-accent)}
+ :host .rv4-app .rv4-hero .rv4-run-details[open]>summary b{transform:rotate(180deg)}
+ :host .rv4-app .rv4-hero :is(.rv4-run-details,.rv4-hero-sources)[open]>summary{
+  border-bottom:1px solid var(--rl-v4-edge);border-bottom-left-radius:0;border-bottom-right-radius:0;
+ }
+ :host .rv4-app .rv4-hero .rv4-extra-grid{margin:10px 12px;gap:8px}
+ :host .rv4-app .rv4-hero .rv4-extra-grid>div{
+  background:var(--rl-v4-surface);border-color:var(--rl-v4-edge);border-radius:10px;
+ }
+ :host .rv4-app .rv4-hero .rv4-note{
+  margin:0 12px 12px;padding:12px;background:var(--rl-v4-surface);border:0;border-radius:10px;
+ }
+ :host .rv4-app .rv4-hero :is(.rv4-extra-grid small,.rv4-note small){color:var(--rl-v4-muted)}
+ :host .rv4-app .rv4-hero :is(.rv4-extra-grid strong,.rv4-note p,.rv4-hero-source-grid p,.rv4-hero-source-grid strong){color:var(--rl-v4-ink)}
+ :host .rv4-app .rv4-hero .rv4-hero-source-grid{padding:12px}
+ :host .rv4-app .rv4-card:not([role=alert]){
+  background:var(--rl-v4-surface);border-color:var(--rl-v4-edge);border-radius:var(--rl-v4-radius);
+  box-shadow:var(--rl-v4-shadow);
+ }
+}
+@media screen and (forced-colors:active){
+ :host .rv4-app .rv4-hero :is(.rv4-run-details,.rv4-hero-sources){
+  border:1px solid CanvasText;border-radius:12px;
+ }
+}
 `+buttonRoleStyles('result')+'</style><div class="rv4-app"></div>';
  // Keep the visible label in sync when the user changes document font scale
  // while the result is open. Disconnect a previous observer on remount.

@@ -296,7 +296,20 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
   if(is('.rv-surface-fine .rv-fine-top strong')&&
    (m=s.match(/^(.+)を調整$/))&&Object.hasOwn(surfaceLabels,m[1]))
    return 'Adjust '+surfaceLabels[m[1]];
-  if(is('[data-rv-summary-surface]')){
+  if(is('[data-rv-course-heading]')&&s==='コースの選択')return 'Choose a Course';
+  if(is('[data-rv-course-list-label]')&&s==='保存コースから選ぶ')return 'Saved Courses';
+  if(is('[data-rv-course-delete-label]')&&s==='削除するコース：')return 'Course to delete:';
+  if(is('.rv-course-confirm p span')&&s==='保存済みの走行記録は変わりません。')return 'Saved activity records will not change.';
+  if(is('[data-rv-course-count]')&&(m=s.match(/^保存済み (\d+)件$/)))return m[1]+(m[1]==='1'?' Saved Course':' Saved Courses');
+  if(is('[data-rv-preset-grade],[data-rv-summary-slope]')){
+   const grade={'ほぼ平坦':'Mostly flat','区間で設定':'By segment','坂道は未設定':'Grade not set','割合未入力':'Percentages not entered'};
+   if(Object.hasOwn(grade,s))return grade[s];
+   const parts=s.match(/^上り ([\d.]+)%・下り ([\d.]+)%・平坦 ([\d.]+)%$/);
+   if(parts)return 'Uphill '+parts[1]+'% · Downhill '+parts[2]+'% · Flat '+parts[3]+'%';
+  }
+  if(is('[data-rv-summary-surface],[data-rv-preset-surface]')){
+   const missing={'路面未選択':'Surface not selected','路面は未設定':'Surface not set','割合未入力':'Percentages not entered'};
+   if(Object.hasOwn(missing,s))return missing[s];
    const parts=s.split('・');
    if(parts.length>0&&parts.every(x=>Object.hasOwn(surfaceLabels,x)))
     return parts.map(x=>surfaceLabels[x]).join(' · ');
@@ -407,8 +420,8 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
   const day={日:'Sunday',月:'Monday',火:'Tuesday',水:'Wednesday',木:'Thursday',金:'Friday',土:'Saturday'};
   return day[m[1]];
  }
- if(element?.matches?.('[data-history-system-caption]')&&(m=s.match(/^走行時間 ([0-9:]+)\s*・\s*ペース ([0-9:—]+) \/km$/)))
-  return 'Duration '+m[1]+' · Pace '+m[2]+' /km';
+ if(element?.matches?.('[data-history-system-caption]')&&(m=s.match(/^走行時間 ([0-9:]+)\s*・\s*ペース ([0-9:—]+)\s+\/km$/)))
+  return 'Duration '+m[1]+' · Pace '+m[2]+'\u00a0/km';
  if((element?.matches?.('.focus-panel h3,.selected-footer strong'))&&
   (m=s.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日[の　](.+)$/))){
   const activity={'ランニング':'Running','ジョギング':'Jogging','ウォーキング':'Walking',

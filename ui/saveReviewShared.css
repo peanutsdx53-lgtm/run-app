@@ -22,3 +22,11 @@
 .gps-v2 .gps-recovery strong{font-size:.92rem;line-height:1.5;color:#ffe9c5;overflow-wrap:anywhere}
 .gps-v2 .gps-recovery p{font-size:.8rem;line-height:1.7;color:#d8ebee;margin:0;overflow-wrap:anywhere}
 .gps-v2 .gps-recovery button{min-height:48px;width:100%;max-width:360px;white-space:normal}
+
+/* B+ save-scope typography, retaining explicit route opt-in and warning styles. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .gps-review .sv4-review .sv4-review-head h2{color:var(--rl-v4-ink)}
+ :root[data-app-theme] #app .gps-review .sv4-review :is(dt,.sv4-review-head span,.sv4-review-help,.sv4-review-help summary,.sv4-save-busy){color:var(--rl-v4-muted)}
+ :root[data-app-theme] #app .gps-review .sv4-review dd{color:var(--rl-v4-ink)}
+ :root[data-app-theme] #app .gps-review .sv4-review :is(dl,dl>div){border-color:var(--rl-v4-edge)}
+}
