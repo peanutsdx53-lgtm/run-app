@@ -40,7 +40,11 @@ try:
   page.goto(base+'#/home',wait_until='load');expect(page.locator('.onboard-dialog')).to_be_visible();page.locator('[data-onboard-language="'+a.lang+'"]').click();page.screenshot(path=str(out/'onboard-0.png'));page.locator('[data-onboard-next]').click();page.screenshot(path=str(out/'onboard-1.png'));page.locator('[data-onboard-terms]').check();page.locator('[data-onboard-privacy]').check();page.locator('[data-onboard-next]').click();page.screenshot(path=str(out/'onboard-2.png'));page.locator('[data-onboard-next]').click();page.screenshot(path=str(out/'onboard-6.png'));page.locator('[data-onboard-next]').click();page.screenshot(path=str(out/'onboard-7.png'));page.locator('[data-onboard-skip-profile]').click();expect(page.locator('.onboard-dialog')).to_have_count(0);page.wait_for_function('document.documentElement.lang === '+json.dumps(a.lang));page.wait_for_function('navigator.serviceWorker.controller?.state === "activated"',timeout=60000)
 
   go('settings')
-  page.locator('[data-settings-theme="'+a.theme+'"]').click()
+  theme_button=page.locator('[data-settings-theme="'+a.theme+'"]')
+  if not theme_button.is_visible():
+   page.locator('details.s2-item').filter(has=theme_button).locator(':scope > summary').click()
+  expect(theme_button).to_be_visible()
+  theme_button.click()
   page.wait_for_function("(t)=>document.documentElement.dataset.appTheme===t",arg=a.theme)
   report['actual_theme']=page.evaluate('document.documentElement.dataset.appTheme')
   report['actual_language']=page.evaluate('document.documentElement.lang')
