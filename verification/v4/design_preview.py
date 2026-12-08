@@ -52,7 +52,23 @@ try:
   page.wait_for_function("(t)=>document.documentElement.dataset.appTheme===t",arg=a.theme)
   ids=[]
   for mins in ['32.5','30']:
-   go('record');page.locator('[data-draft="date"]').fill('2026-12-01');page.locator('[data-draft="distance"]').fill('5');page.locator('[data-draft="minutes"]').fill(mins);page.locator('[data-manual-gait="RUNNING"]').click();page.locator('[data-open-record-review]').click();page.locator('[data-manual-run-save]').click();page.wait_for_url(re.compile(r'#/result\?record=run-v1-'));expect(page.locator('.rv4-distance strong')).to_be_visible();ids.append(page.url.split('record=')[1])
+   go('record');page.locator('[data-draft="date"]').fill('2026-12-01');page.locator('[data-draft="distance"]').fill('5');page.locator('[data-draft="minutes"]').fill(mins);page.locator('[data-manual-gait="RUNNING"]').click()
+   if a.journal_focus and mins=='30':
+    go('record-rof')
+    page.locator('[data-rof-v4-phase="before"]').click()
+    page.locator('[data-rof-v4-range]').press('Home')
+    page.locator('[data-rof-v4-range]').press('ArrowRight');page.locator('[data-rof-v4-range]').press('ArrowRight')
+    expect(page.locator('[data-rof-v4-number]')).to_have_text('2')
+    page.locator('[data-rof-v4-phase="after"]').click()
+    page.locator('[data-rof-v4-range]').press('End')
+    for _ in range(5):page.locator('[data-rof-v4-range]').press('ArrowLeft')
+    expect(page.locator('[data-rof-v4-number]')).to_have_text('5')
+    go('record-environment')
+    page.locator('[data-draft="temperatureC"]').fill('12')
+    page.locator('[data-draft="environmentNote"]').fill('向かい風が強かった。')
+    page.locator('[data-e4-weather="SUN"]').click();page.locator('[data-e4-flag="WIND"]').click();page.locator('[data-e4-commit]').click()
+    go('record')
+   page.locator('[data-open-record-review]').click();page.locator('[data-manual-run-save]').click();page.wait_for_url(re.compile(r'#/result\?record=run-v1-'));expect(page.locator('.rv4-distance strong')).to_be_visible();ids.append(page.url.split('record=')[1])
 
   def apply_preview():
    if a.variant not in ('A','B'):return
@@ -95,9 +111,17 @@ try:
    page.screenshot(path=str(out/(name+'.png')),animations='disabled',full_page=False)
    if name=='home':page.locator('.hx-latest').screenshot(path=str(out/'home-metrics.png'),animations='disabled')
   if a.journal_focus:
-   go('result?record='+ids[-1]+'&report=1')
+   go('home')
+   link=page.locator('.hx-reflection-card a[href*="record='+ids[-1]+'&report=1"]').first
+   expect(link).to_be_attached();link.click()
    journal=page.locator('[data-unified-reflection]');expect(journal).to_be_visible()
    expect(journal.locator('.ra-cover-facts>div')).to_have_count(3)
+   expect(journal.locator('.ra-condition-grid')).to_have_count(2)
+   expect(journal.locator('[data-ra-panel="record"]')).to_contain_text('12 °C')
+   expect(journal.locator('[data-ra-panel="notes"]')).to_contain_text('向かい風が強かった。')
+   expect(journal.locator('[data-ra-panel="notes"]')).not_to_contain_text('【本人申告の環境選択】')
+   expect(journal.locator('.ra-fatigue-0 .ra-score strong')).to_have_text('2')
+   expect(journal.locator('.ra-fatigue-1 .ra-score strong')).to_have_text('5')
    for tab in ['record','fatigue','notes']:
     page.locator('[data-ra-tab="'+tab+'"]').click()
     expect(page.locator('[data-ra-panel="'+tab+'"]')).to_be_visible()
@@ -118,13 +142,7 @@ try:
    result=page.evaluate("""async()=>{const m=await import('./ui/runArticle.js');const out=[];for(const pair of [[0,5],[10,0],[null,5],[5,null],[null,null],[5,5]]){const d=document.createElement('div');d.innerHTML=m.fatigueReflectionMarkup(...pair,document.documentElement.lang);out.push({pair,dots:d.querySelectorAll('.ra-scale-dot').length,change:d.querySelector('.ra-change strong').textContent,unanswered:d.querySelectorAll('.ra-unanswered').length});}return out}""")
    assert all(r['dots']==sum(v is not None for v in r['pair']) and r['unanswered']==sum(v is None for v in r['pair']) for r in result),result
    report['fatigue_cases']=result
-   # Actual mounted specimen with recorded answers, using the production read-only renderer.
-   page.locator('[data-ra-tab="fatigue"]').click()
-   page.evaluate("""async()=>{const m=await import('./ui/runArticle.js');document.querySelector('[data-ra-panel="fatigue"]').innerHTML=m.fatigueReflectionMarkup(2,5,document.documentElement.lang)}""")
-   page.screenshot(path=str(out/'journal-warm-fatigue-example.png'),animations='disabled')
-   journal.evaluate("e=>e.dataset.journalPalette='cool'")
-   page.screenshot(path=str(out/'journal-cool-fatigue-example.png'),animations='disabled')
-   report['example']='Synthetic read-only fatigue rendering, not a saved record'
+   report['example']='Actual UI-saved synthetic run with 2/5 ROF and weather note; no test-only DOM substitution'
    go('history');page.locator('[data-history-scope="all"]').click();expect(page.locator('[data-select-id]')).to_have_count(2)
   if a.run_cards_focus:
    go('history');page.locator('[data-history-scope="all"]').click()
