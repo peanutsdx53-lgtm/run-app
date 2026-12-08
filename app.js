@@ -1,5 +1,5 @@
 import {installButtonDesign} from './ui/buttonDesignSystem.js';
-import {bindSlideNavigation,disposeSlideNavigation,markRouteArrival} from "./ui/navigationMotion.js";
+import {bindSlideNavigation,disposeSlideNavigation,disposeViewSwitch,markRouteArrival} from "./ui/navigationMotion.js";
 import {disposeResultNavigation} from "./ui/resultNavigationMotion.js";
 import {mountUnifiedReflection} from './ui/runArticle.js';
 import {createPracticeIntegration} from './ui/practiceExperience.js';
@@ -532,6 +532,7 @@ function recordExtras(){
       lastRenderedHash=location.hash;
       disposeSlideNavigation(app.querySelector(".mobile-nav"));
       disposeSlideNavigation(app.querySelector(".cp-mobile-switch"));
+      disposeViewSwitch(app.querySelector(".ra-tabs"));
       const oldResultRoot=app.querySelector("#activity-result")?.shadowRoot;
       if(oldResultRoot)disposeResultNavigation(oldResultRoot);
       inquiryIntegration.dispose();
@@ -580,7 +581,7 @@ function recordExtras(){
     const host=app.querySelector('#activity-result');
     const ref=params.has('gps')?{sourceType:'GPS_V2',recordId:params.get('gps')}:{sourceType:'MANUAL',recordId:params.get('record')};
     if(params.has('gps')&&params.has('record')||params.getAll('gps').length>1||params.getAll('record').length>1||!recordRef.normalizeRecordRef(ref).ok){host.textContent=settingsUi.display.language==='en'?'Ambiguous record reference.':'対象の記録が一意に指定されていません。';}
-    else void mountUnifiedReflection(host,ref,{language:settingsUi.display.language,resolve:async r=>recordRef.resolveRecord(r),readNotes:()=>inquiryNotes.makeUi(onboardStorage),readGpsNotes:gpsNoteScreen.readPrivateGpsRunNotes,annotationHref:annotationEditor.editorLink(ref),isCurrent:()=>host.isConnected&&currentPage()==='result'&&new URLSearchParams(location.hash.split('?')[1]||'').get('report')==='1'});
+    else void mountUnifiedReflection(host,ref,{language:settingsUi.display.language,resolve:async r=>recordRef.resolveRecord(r),readNotes:()=>inquiryNotes.makeUi(onboardStorage),readGpsNotes:gpsNoteScreen.readPrivateGpsRunNotes,annotationHref:annotationEditor.editorLink(ref),origin:params.get('from')==='explore'?'explore':'',isCurrent:()=>host.isConnected&&currentPage()==='result'&&new URLSearchParams(location.hash.split('?')[1]||'').get('report')==='1'});
    }else if(params.has('gps')){
     const v2id=params.get('gps');
     const saved=gpsV2Cache.ok?gpsV2Cache.records.find(r=>r.id===v2id):null;
