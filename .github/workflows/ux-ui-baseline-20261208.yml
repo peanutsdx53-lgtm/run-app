@@ -1,4 +1,4 @@
-name: RunLoad UX UI baseline residual evidence
+name: RunLoad UX UI targeted state and accessibility baseline
 on:
   push:
     branches: ['verify/ux-ui-baseline-20261208']
@@ -35,7 +35,7 @@ jobs:
           assert set(manifest)==set(tree(main))
           pathlib.Path('evidence/app-sha256.json').write_text(json.dumps(manifest,indent=2))
           PY
-          python -m py_compile verification/ux-ui/baseline_residual.py
+          python -m py_compile verification/ux-ui/baseline_states.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -43,18 +43,18 @@ jobs:
         run: |
           python -m pip install playwright==1.65.1
           python -m playwright install --with-deps "${{ matrix.engine }}"
-      - name: Collect incomplete runfile evidence, both themes
+      - name: Collect missing state and accessibility evidence, both themes
         run: |
           set -u
           status=0
           for theme in light dark; do
-            python verification/ux-ui/baseline_residual.py --candidate candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme "$theme" --out "evidence/$theme" || status=1
+            python verification/ux-ui/baseline_states.py --candidate candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme "$theme" --out "evidence/$theme" || status=1
           done
           exit "$status"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ux-ui-baseline-residual-${{ matrix.engine }}-${{ matrix.lang }}
+          name: ux-ui-baseline-states-${{ matrix.engine }}-${{ matrix.lang }}
           path: evidence/
           retention-days: 30
           if-no-files-found: error
