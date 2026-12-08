@@ -12,6 +12,7 @@ p.add_argument('--variant',choices=['current','candidate','A','B'],required=True
 p.add_argument('--lang',default='ja',choices=['ja','en'])
 p.add_argument('--engine',choices=['chromium','webkit'],default='chromium')
 p.add_argument('--focused',action='store_true')
+p.add_argument('--result-focus',action='store_true')
 a=p.parse_args()
 root=a.candidate.resolve();out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
 class Handler(SimpleHTTPRequestHandler):
@@ -57,6 +58,7 @@ try:
    page.evaluate("""([v,css])=>{for(const e of document.querySelectorAll('*'))if(e.shadowRoot){e.dataset.v4Preview=v;const s=document.createElement('style');s.textContent=css;e.shadowRoot.append(s)}}""",[a.variant,(here/'shadow.css').read_text()])
   targets={'home':'home','result':'result?record='+ids[-1],'history':'history','record':'record','exploration':'exploration-tree','settings':'settings'}
   if a.focused:targets={k:v for k,v in targets.items() if k in ('home','history')}
+  if a.result_focus:targets={'result':'result?record='+ids[-1]}
   for name,route in targets.items():
    go(route)
    if name=='history':page.locator('[data-history-scope="all"]').click()
@@ -86,6 +88,41 @@ try:
    page.wait_for_timeout(150)
    page.screenshot(path=str(out/(name+'.png')),animations='disabled',full_page=False)
    if name=='home':page.locator('.hx-latest').screenshot(path=str(out/'home-metrics.png'),animations='disabled')
+  if a.result_focus:
+   go('result?record='+ids[-1])
+   hero=page.locator('.rv4-hero')
+   details=hero.locator('.rv4-run-details')
+   sources=hero.locator('.rv4-hero-sources')
+   expect(details.locator('summary')).to_be_visible()
+   expect(sources.locator('summary')).to_be_visible()
+   hero.screenshot(path=str(out/'result-hero-closed.png'),animations='disabled')
+   details.locator('summary').click()
+   expect(details).to_have_attribute('open','')
+   expect(details.locator('.rv4-extra-grid')).to_be_visible()
+   hero.screenshot(path=str(out/'result-hero-open.png'),animations='disabled')
+   details.locator('summary').click()
+   expect(details).not_to_have_attribute('open','')
+   sources.locator('summary').click()
+   expect(sources.locator('.rv4-hero-source-grid')).to_be_visible()
+   hero.screenshot(path=str(out/'result-sources-open.png'),animations='disabled')
+   sources.locator('summary').click()
+   for width,scale in [(390,100),(320,100),(320,200),(430,100),(768,100),(1280,100)]:
+    page.set_viewport_size({'width':width,'height':844})
+    page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale)
+    page.wait_for_timeout(100)
+    details.locator('summary').click()
+    data=hero.evaluate("""e=>{const nodes=[e,...e.querySelectorAll('.rv4-run-details,.rv4-hero-sources,.rv4-run-details>summary,.rv4-hero-sources>summary,.rv4-extra-grid>div,.rv4-note')];return nodes.map(n=>({class:n.className,tag:n.tagName,radius:parseFloat(getComputedStyle(n).borderTopLeftRadius),width:n.clientWidth,scroll:n.scrollWidth,height:n.getBoundingClientRect().height,border:getComputedStyle(n).borderLeftWidth,bg:getComputedStyle(n).backgroundColor}))}""")
+    report.setdefault('result',[]).append({'w':width,'scale':scale,'geometry':data})
+    assert all(n['scroll']<=n['width']+2 for n in data),(width,scale,data)
+    assert all(n['radius']>=12 for n in data if n['class'] in ('rv4-details rv4-run-details','rv4-hero-sources')),(width,scale,data)
+    assert all(n['height']>=44 for n in data if n['tag']=='SUMMARY'),(width,scale,data)
+    details.locator('summary').click()
+   page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
+   for tab in ('fatigue','radar','body'):
+    page.locator('[data-tab="'+tab+'"]').filter(visible=True).click()
+    expect(page.locator('[data-tab="'+tab+'"]').filter(visible=True)).to_have_attribute('aria-pressed','true')
+    page.screenshot(path=str(out/('result-tab-'+tab+'.png')),animations='disabled')
+   report['result_actions']='details, sources, 3 result tabs'
   if a.focused:
    go('history');page.locator('[data-history-scope="all"]').click()
    for w,scale in [(390,100),(320,100),(320,200),(430,100)]:

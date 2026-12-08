@@ -222,3 +222,25 @@
 @media(forced-colors:active){
  :root #app .record-v3.rv-course .rv-preset-actions button{forced-color-adjust:auto;}
 }
+
+/* V4 B+ shared material tokens. Opt in surface by surface; never repurpose
+   science, warning, selection, figure or series colors for decoration. */
+:root{
+ --rl-v4-canvas:#111c29;--rl-v4-surface:#203142;--rl-v4-detail:#182737;
+ --rl-v4-edge:#42596b;--rl-v4-control:#789ba8;--rl-v4-ink:#f1f9fc;--rl-v4-muted:#bfd7df;
+ --rl-v4-accent:#83d5df;--rl-v4-glint:#83d5df12;--rl-v4-orbit:#a8c9ff0c;
+ --rl-v4-shadow:0 5px 18px #0004;--rl-v4-radius:20px;--rl-v4-inner-radius:12px;
+}
+:root[data-app-theme="light"]{
+ --rl-v4-canvas:#e8edf2;--rl-v4-surface:#f8fafc;--rl-v4-detail:#e8eef4;
+ --rl-v4-edge:#c3ced8;--rl-v4-control:#6b8392;--rl-v4-ink:#17333b;--rl-v4-muted:#4c676b;
+ --rl-v4-accent:#14675e;--rl-v4-glint:#14675e0b;--rl-v4-orbit:#345d910a;
+ --rl-v4-shadow:0 5px 16px #283b5118;
+}
+/* First adoption: manual result only. GPS figures and routes are unchanged. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .app-shell:has(#activity-result .rv4-host)>.main-frame,
+ :root[data-app-theme] #app .app-shell:has(#activity-result .rv4-host)>.main-frame>.main-content{
+  background:var(--rl-v4-canvas)!important;
+ }
+}
