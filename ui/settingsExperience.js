@@ -103,10 +103,10 @@ export function renderSettings({profile,display,notice='',dataUi}){
  </form>`;
  const groups=[
   group('◈','表示と言語',[
-   item('文','文字サイズ','読みやすい大きさに調整',textOptions,{hint:'変更可能'}),
-   item('◌','画面の動き','端末の設定を尊重',motionOptions,{hint:'変更可能'}),
+   item('☾','外観','ダーク・ライトを切り替える',`<div class="s2-choice-row" role="group" aria-label="外観"><button type="button" data-settings-theme="dark" aria-pressed="${d.theme!=='light'}"><span aria-hidden="true">☾ </span>ダーク</button><button type="button" data-settings-theme="light" aria-pressed="${d.theme==='light'}"><span aria-hidden="true">☀ </span>ライト</button></div>`,{hint:d.theme==='light'?'ライト':'ダーク'}),
    item('あ','表示言語','日本語・English',languageOptions,{hint:d.language==='en'?'English':'日本語'}),
-   item('☾','外観','ダーク・ライトを切り替える',`<div class="s2-choice-row" role="group" aria-label="外観"><button type="button" data-settings-theme="dark" aria-pressed="${d.theme!=='light'}"><span aria-hidden="true">☾ </span>ダーク<span data-settings-theme-check aria-hidden="true" ${d.theme==='light'?'hidden':''}> ✓</span></button><button type="button" data-settings-theme="light" aria-pressed="${d.theme==='light'}"><span aria-hidden="true">☀ </span>ライト<span data-settings-theme-check aria-hidden="true" ${d.theme!=='light'?'hidden':''}> ✓</span></button></div>`,{hint:d.theme==='light'?'ライト':'ダーク'})
+   item('文','文字サイズ','読みやすい大きさに調整',textOptions,{hint:'変更可能'}),
+   item('◌','画面の動き','端末の設定を尊重',motionOptions,{hint:'変更可能'})
   ]),
   group('♧','利用者情報',[
    item('♙','プロフィール','身長・体重・走る目的など',profileForm,{hint:'任意'})
@@ -116,8 +116,8 @@ export function renderSettings({profile,display,notice='',dataUi}){
   ]),
   group('▤','データとプライバシー',[
    item('▣','バックアップ・復元','記録と設定をファイルで管理',renderDataBackup(management),{hint:'利用可能'}),
-   item('×','データの削除','端末内の記録を削除',renderDataDelete(management,d.language),{hint:'確認が必要'}),
-   item('§','利用規約・プライバシー','利用条件と情報の取扱い',`<div class="s2-choice-row"><button type="button" class="s2-inline-btn" data-legal-open="terms">利用規約を読む</button><button type="button" class="s2-inline-btn" data-legal-open="privacy">プライバシーポリシーを読む</button></div><p>文書の閲覧だけで同意済みになることはありません。</p>`,{hint:'全文を確認'})
+   item('§','利用規約・プライバシー','利用条件と情報の取扱い',`<div class="s2-choice-row"><button type="button" class="s2-inline-btn" data-legal-open="terms">利用規約を読む</button><button type="button" class="s2-inline-btn" data-legal-open="privacy">プライバシーポリシーを読む</button></div><p>文書の閲覧だけで同意済みになることはありません。</p>`,{hint:'全文を確認'}),
+   item('×','データの削除','端末内の記録を削除',renderDataDelete(management,d.language),{hint:'確認が必要'})
   ]),
   group('ⓘ','アプリとヘルプ',[
    item('⇩','アプリをインストール','ホーム画面やPCに追加',`<button type="button" class="s2-inline-btn" data-install-app>インストール方法を見る →</button>`,{hint:'案内あり'}),

@@ -18,6 +18,7 @@ p.add_argument('--material-focus',action='store_true')
 p.add_argument('--run-cards-focus',action='store_true')
 p.add_argument('--journal-focus',action='store_true')
 p.add_argument('--record-name-focus',action='store_true')
+p.add_argument('--settings-focus',action='store_true')
 a=p.parse_args()
 root=a.candidate.resolve();out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
 class Handler(SimpleHTTPRequestHandler):
@@ -80,7 +81,7 @@ try:
   targets={'home':'home','result':'result?record='+ids[-1],'history':'history','record':'record','exploration':'exploration-tree','settings':'settings'}
   if a.focused:targets={k:v for k,v in targets.items() if k in ('home','history')}
   if a.result_focus:targets={'result':'result?record='+ids[-1]}
-  if a.exploration_focus or a.run_cards_focus or a.journal_focus or a.record_name_focus:targets={}
+  if a.exploration_focus or a.run_cards_focus or a.journal_focus or a.record_name_focus or a.settings_focus:targets={}
   if a.material_focus:targets={'home':'home','history':'history','record':'record','record-method':'record-start','course':'record-course'}
   for name,route in targets.items():
    go(route)
@@ -273,6 +274,76 @@ try:
    expect(reviewed).to_have_count(len(topics))
    expect(nav).to_have_count(0)
    report['exploration_actions']={'related_topics':topics,'unrelated':unrelated_id,'direct_entry':True,'switch_and_return':True,'navigation_cleared':True}
+  if a.settings_focus:
+   go('settings')
+   settings=page.locator('.s2-page')
+   expect(settings.locator('.s2-panel')).to_have_count(5)
+   expect(settings.locator('.s2-panel').first.locator('.s2-item').first.locator('[data-settings-theme]')).to_have_count(2)
+   for d in settings.locator('.s2-item[open]').all():d.locator('summary').click()
+   page.screenshot(path=str(out/'settings-index.png'),animations='disabled')
+   def reveal(sel):
+    item=settings.locator('.s2-item').filter(has=page.locator(sel))
+    expect(item).to_have_count(1)
+    if not item.locator(sel).first.is_visible():item.locator(':scope > summary').click()
+    return item
+   theme=reveal('[data-settings-theme]')
+   expect(theme.locator('[data-settings-theme-check]')).to_have_count(0)
+   other='light' if a.theme=='dark' else 'dark'
+   theme.locator('[data-settings-theme="'+other+'"]').click()
+   expect(page.locator('html')).to_have_attribute('data-app-theme',other)
+   theme.locator('[data-settings-theme="'+a.theme+'"]').click()
+   expect(page.locator('html')).to_have_attribute('data-app-theme',a.theme)
+   expect(theme.locator('[data-settings-theme="'+a.theme+'"]')).to_have_attribute('aria-pressed','true')
+   motion=reveal('[data-settings-motion]')
+   motion.locator('[data-settings-motion="reduce"]').click()
+   expect(page.locator('html')).to_have_class(re.compile('rl-reduce-motion'))
+   motion.locator('[data-settings-motion="system"]').click()
+   size=reveal('[data-settings-text]')
+   size.locator('[data-settings-text="large"]').click()
+   expect(page.locator('html')).to_have_class(re.compile('rl-text-large'))
+   size.locator('[data-settings-text="standard"]').click()
+   profile=reveal('[data-settings-profile-form]')
+   profile.locator('[name="nickname"]').fill('V4 Runner')
+   profile.locator('[name="heightCm"]').fill('170')
+   profile.locator('[name="weightKg"]').fill('62')
+   profile.locator('button[type="submit"]').click()
+   expect(settings.locator('.s2-notice')).to_be_visible()
+   profile=reveal('[data-settings-profile-form]')
+   expect(profile.locator('[name="nickname"]')).to_have_value('V4 Runner')
+   profile.evaluate("e=>e.scrollIntoView({block:'start'})")
+   page.screenshot(path=str(out/'settings-profile.png'),animations='disabled')
+   backup=reveal('[data-dm-export]')
+   expect(backup.locator('[data-dm-include-gps]')).not_to_be_checked()
+   expect(backup.locator('[data-dm-include-private]')).to_be_disabled()
+   backup.locator('[data-dm-include-gps]').check()
+   expect(backup.locator('[data-dm-include-private]')).not_to_be_checked()
+   expect(backup.locator('[data-dm-include-private]')).to_be_enabled()
+   backup.locator('[data-dm-include-gps]').uncheck()
+   expect(backup.locator('[data-dm-include-private]')).to_be_disabled()
+   deletion=reveal('[data-dm-delete-confirm]')
+   expect(deletion.locator('[data-dm-delete-confirm]')).to_be_disabled()
+   deletion.locator('[data-dm-delete-agree]').check()
+   deletion.locator('[data-dm-delete-word]').fill('DELETE' if a.lang=='en' else '削除')
+   expect(deletion.locator('[data-dm-delete-confirm]')).to_be_enabled()
+   deletion.locator('[data-dm-delete-word]').fill('')
+   deletion.locator('[data-dm-delete-agree]').uncheck()
+   expect(deletion.locator('[data-dm-delete-confirm]')).to_be_disabled()
+   for w,scale in [(390,100),(320,100),(320,200),(430,100),(768,100),(1280,100)]:
+    page.set_viewport_size({'width':w,'height':844});page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale)
+    page.wait_for_timeout(90)
+    data=settings.evaluate("""e=>({panels:[...e.querySelectorAll('.s2-panel')].map(n=>({w:n.clientWidth,s:n.scrollWidth,bg:getComputedStyle(n).backgroundColor})),rows:[...e.querySelectorAll('.s2-item>summary')].map(n=>({w:n.clientWidth,s:n.scrollWidth,h:n.getBoundingClientRect().height}))})""")
+    assert all(n['s']<=n['w']+2 and n['bg']==('rgb(248, 250, 252)' if a.theme=='light' else 'rgb(32, 49, 66)') for n in data['panels']),(w,scale,data)
+    assert all(n['s']<=n['w']+2 and n['h']>=44 for n in data['rows']),(w,scale,data)
+    report.setdefault('settings_layout',[]).append({'w':w,'scale':scale,**data})
+   page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
+   page.reload(wait_until='load')
+   expect(settings).to_be_visible()
+   expect(page.locator('html')).to_have_attribute('data-app-theme',a.theme)
+   profile=reveal('[data-settings-profile-form]')
+   expect(profile.locator('[name="nickname"]')).to_have_value('V4 Runner')
+   go('history');page.locator('[data-history-scope="all"]').click()
+   expect(page.locator('[data-select-id]')).to_have_count(2)
+   report['settings_actions']='theme, size, motion, profile save and reload, private backup opt-in, deletion guard without deleting, original runs retained'
   if a.record_name_focus:
    title='記録ファイル' if a.lang=='ja' else 'Record File'
    note='探究メモ' if a.lang=='ja' else 'Exploration notes'
