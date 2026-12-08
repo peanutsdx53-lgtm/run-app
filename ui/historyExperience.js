@@ -183,6 +183,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  }
  
  @media screen and (forced-colors:none){
+  :host([data-history-theme]){--rl-control-rest-shadow:0 1px 3px color-mix(in srgb,var(--rl-theme-text) 9%,transparent),inset 0 1px 0 var(--rl-material-rim);--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border),var(--rl-material-selection-shadow);}
   :host([data-history-theme]) .stage{background:var(--rl-v4-canvas);color:var(--rl-v4-ink)}
   :host([data-history-theme]) .stage :is(.surface,.hero,.focus-panel){
    background:var(--rl-v4-surface);border-color:var(--rl-v4-edge);border-radius:var(--rl-v4-radius);
@@ -202,6 +203,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
   :host([data-history-theme]) .stage .entry:not(.selected) :is(.entry-caption,.entry-type,.datebox span,.entry-number small,.hx-entry-month){color:var(--rl-v4-muted)}
  }
  
+ @media(prefers-contrast:more){:host([data-history-theme]){--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}}
  /* Run cards: date once; metadata and numeric groups can wrap independently. */
  :host .stage .hx-run-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:12px;align-items:center}
  :host .stage .hx-run-row .hx-run-head{display:flex;align-items:center;gap:10px;min-width:0}

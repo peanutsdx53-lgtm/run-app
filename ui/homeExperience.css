@@ -914,13 +914,25 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 :root[data-app-theme="light"] #app .app-shell:has(.home-v3) :is(.side-link,.mobile-link):is(.is-active,:hover){background:var(--rl-theme-selected);color:var(--rl-theme-action)}
 :root[data-app-theme="light"] #app .home-v3{color:var(--rl-theme-text);color-scheme:light;--rl-help-bg:var(--rl-theme-surface);--rl-help-ink:var(--rl-theme-action);--rl-help-border:var(--rl-theme-control-border);--rl-help-active-bg:var(--rl-theme-selected);--rl-help-active-border:var(--rl-theme-action)}
 :root[data-app-theme="light"] #app .home-v3 .home-head h1{color:var(--rl-theme-text)}
+@media print,(forced-colors:active){
 :root[data-app-theme="light"] #app .home-v3 :is(.hx-card,.hx-screen-guide,.dashboard-edit-toolbar){color:var(--rl-theme-text);background:var(--rl-theme-surface);border-color:var(--rl-theme-divider);box-shadow:var(--rl-theme-shadow);--surface-accent:var(--rl-theme-action)}
+}
+:root[data-app-theme="light"] #app .home-v3 :is(.hx-card,.hx-screen-guide,.dashboard-edit-toolbar):not(:where(.dashboard-widget:not(.dashboard-widget--hidden) .hx-card:not(.hx-condition,.hx-achievement))){color:var(--rl-theme-text);background:var(--rl-theme-surface);border-color:var(--rl-theme-divider);box-shadow:var(--rl-theme-shadow);--surface-accent:var(--rl-theme-action)}
+@media print,(forced-colors:active){
 :root[data-app-theme="light"] #app .home-v3 :is(.hx-latest-fig>div,.hx-guide-steps>li,.hx-runmark,.hx-symbol,.hx-shortcut span){background:var(--rl-theme-subsurface);color:var(--rl-theme-action);border-color:var(--rl-theme-control-border);box-shadow:none}
+}
+:root[data-app-theme="light"] #app .home-v3 :is(.hx-latest-fig>div,.hx-guide-steps>li,.hx-runmark,.hx-symbol,.hx-shortcut span):not(:where(.hx-latest-fig>div)){background:var(--rl-theme-subsurface);color:var(--rl-theme-action);border-color:var(--rl-theme-control-border);box-shadow:none}
 :root[data-app-theme="light"] #app .home-v3 :is(.hx-card strong,.hx-card h2,.hx-guide-steps strong,.dashboard-edit-toolbar strong,.widget-edit-label,.hx-shortcut strong,.hx-chart-label){color:var(--rl-theme-text)}
 :root[data-app-theme="light"] #app .home-v3 :is(.hx-card small,.hx-card em,.hx-card p,.hx-chart-label span,.hx-run-trend-date,.hx-run-trend-source,.hx-guide-note,.hx-guide-steps p,.dashboard-edit-toolbar p){color:var(--rl-theme-muted)}
 :root[data-app-theme="light"] #app .home-v3 :is(.hx-guide-steps>li>span,.hx-run-trend-point){color:var(--rl-theme-action)}
+@media print,(forced-colors:active){
 :root[data-app-theme="light"] #app .home-v3 :is(.hx-right,.hx-shortcut,.hx-start-secondary,.dashboard-edit-trigger,.dashboard-edit-toolbar .btn,.widget-edit-actions button,.widget-drag-handle,.hx-guide-close){background:var(--rl-theme-surface);color:var(--rl-theme-text);-webkit-text-fill-color:currentColor;border-color:var(--rl-theme-control-border);box-shadow:none}
+}
+:root[data-app-theme="light"] #app .home-v3 :is(.hx-right,.hx-shortcut,.hx-start-secondary,.dashboard-edit-trigger,.dashboard-edit-toolbar .btn,.widget-edit-actions button,.widget-drag-handle,.hx-guide-close):not(:where(.hx-start-secondary,.dashboard-edit-trigger,.dashboard-edit-toolbar .btn,.widget-edit-actions button)){background:var(--rl-theme-surface);color:var(--rl-theme-text);-webkit-text-fill-color:currentColor;border-color:var(--rl-theme-control-border);box-shadow:none}
+@media print,(forced-colors:active){
 :root[data-app-theme="light"] #app .home-v3 :is(.hx-start-primary,.hx-condition-explore){background:var(--rl-theme-action);color:var(--rl-theme-on-action);-webkit-text-fill-color:currentColor;border-color:var(--rl-theme-action);box-shadow:none}
+}
+:root[data-app-theme="light"] #app .home-v3 :is(.hx-start-primary,.hx-condition-explore):not(:where(.hx-start-primary,.hx-latest-fig+.hx-condition-explore,.hx-reflection-latest .hx-condition-explore)){background:var(--rl-theme-action);color:var(--rl-theme-on-action);-webkit-text-fill-color:currentColor;border-color:var(--rl-theme-action);box-shadow:none}
 :root[data-app-theme="light"] #app .home-v3 .hx-shortcut:hover{background:var(--rl-theme-selected)}
 :root[data-app-theme="light"] #app .home-v3 :is(.dashboard-edit-trigger[aria-pressed=true],.widget-drag-handle:active,.widget-drag-handle.is-long-pressed){background:var(--rl-theme-selected);color:var(--rl-theme-text);border-color:var(--rl-theme-action);box-shadow:inset 0 0 0 1px var(--rl-theme-action)}
 :root[data-app-theme="light"] #app .home-v3 :is(.dashboard-custom-grid--editing .dashboard-widget,.dashboard-widget-controls){background:var(--rl-theme-subsurface);border-color:var(--rl-theme-control-border)}
@@ -1098,3 +1110,11 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 :root #app .home-v3 .hx-reflection-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;text-align:center}
 :root #app .home-v3 .hx-reflection-facts>div{display:grid;gap:.2rem;min-width:0;align-content:center}
 :root #app .home-v3 .hx-reflection-facts b{white-space:normal;overflow-wrap:normal;text-wrap:balance}
+
+/* B+ home: ordinary dashboard controls use the common material tokens.
+   Condition, achievement, editing/hidden surfaces and status colors stay distinct. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .home-v3{--rl-control-rest-shadow:0 1px 3px color-mix(in srgb,var(--rl-theme-text) 9%,transparent),inset 0 1px 0 var(--rl-material-rim);--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border),var(--rl-material-selection-shadow);}
+ :root[data-app-theme="light"] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-card:not(.hx-condition,.hx-achievement){--surface-accent:var(--rl-theme-action);}
+}
+@media(prefers-contrast:more){#app .home-v3{--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}}

@@ -690,6 +690,7 @@ export function mountResult(host,inputDraft={},options={}){
 /* B+ result: report-like hierarchy, softly framed disclosure groups.
    Decorative light and arc are static, behind the data, not a data encoding. */
 @media screen and (forced-colors:none){
+ :host{--rl-control-rest-shadow:0 1px 3px color-mix(in srgb,var(--rl-theme-text) 9%,transparent),inset 0 1px 0 var(--rl-material-rim);--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border),var(--rl-material-selection-shadow);}
  :host .rv4-app{background:var(--rl-v4-canvas);color:var(--rl-v4-ink);box-shadow:none}
  :host .rv4-app .rv4-hero{
   border:1px solid var(--rl-v4-edge);border-radius:var(--rl-v4-radius);
@@ -757,6 +758,7 @@ export function mountResult(host,inputDraft={},options={}){
   box-shadow:var(--rl-v4-shadow);
  }
 }
+@media(prefers-contrast:more){:host{--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}}
 @media screen and (forced-colors:active){
  :host .rv4-app .rv4-hero :is(.rv4-run-details,.rv4-hero-sources){
   border:1px solid CanvasText;border-radius:12px;
