@@ -331,3 +331,28 @@
  .xv2-screen[data-xv2-page=index] .xv2-list-group .xv2-item:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px;border-radius:8px!important}
  .xv2-screen[data-xv2-page=index] .xv2-runfile-panel{border:1px solid var(--rl-v4-edge);border-radius:18px;padding:1rem;background:var(--rl-v4-surface)}
 }
+
+/* V4: Warm notebook editor; article/supplement layouts untouched.
+   Writing first, suggestions optional. No additional save or selection step. */
+@media screen and (forced-colors:none){
+ .xv2-screen[data-xv2-page=runfile] .rfv2-editor{--rf-paper:#243442;--rf-panel:#2d3e48;--rf-ink:#eef5f8;--rf-muted:#c0d0d6;--rf-rule:#536777;--rf-edge:#8cabb5;--rf-warm:#e2c8a5;display:grid;gap:.8rem}
+ :root[data-app-theme=light] .xv2-screen[data-xv2-page=runfile] .rfv2-editor{--rf-paper:#f8f5ee;--rf-panel:#eee9df;--rf-ink:#24353c;--rf-muted:#4c6067;--rf-rule:#c6c0b4;--rf-edge:#75858a;--rf-warm:#80613c}
+ .xv2-screen[data-xv2-page=runfile] .rfv2-context{background:var(--rl-v4-surface);border:1px solid var(--rl-v4-edge);border-radius:20px;margin:0;box-shadow:var(--rl-v4-shadow)}
+ .xv2-screen[data-xv2-page=runfile] .rfv2-text-section{background:var(--rf-paper);border:1px solid var(--rf-rule);border-inline-start:4px solid var(--rf-warm);border-radius:18px;padding:1rem;margin:0;color:var(--rf-ink);box-shadow:var(--rl-v4-shadow)}
+ .rfv2-writing-head{display:flex;align-items:baseline;gap:.4rem .7rem;flex-wrap:wrap}
+ .xv2-screen .rfv2-writing-head h2{font-size:1.1rem;flex:1 1 9rem}
+ .rfv2-optional{font-size:.75rem;color:var(--rf-muted)}
+ .xv2-screen[data-xv2-page=runfile] .rfv2-personal-hint{color:var(--rf-muted);min-height:0}
+ .xv2-screen[data-xv2-page=runfile] .rfv2-text-section textarea{background:var(--rf-panel);border:1px solid var(--rf-edge);color:var(--rf-ink);min-height:9rem;border-radius:12px}
+ .xv2-screen[data-xv2-page=runfile] .rfv2-text-section textarea::placeholder,.xv2-screen[data-xv2-page=runfile] .rfv2-text-section small{color:var(--rf-muted)}
+ .xv2-screen[data-xv2-page=runfile] .rfv2-suggestions{background:var(--rl-v4-surface);border:1px solid var(--rl-v4-control);border-radius:14px;margin:0;padding:0 .85rem}
+ .xv2-screen[data-xv2-page=runfile] .rfv2-suggestions>summary{min-height:48px;padding:.65rem 0;line-height:1.5;cursor:pointer;font-weight:700}
+ .xv2-screen[data-xv2-page=runfile] .rfv2-composer{margin:.15rem 0 .9rem}
+ .xv2-screen[data-xv2-page=runfile] .rfv2-stage button{background:var(--rl-v4-detail);border-color:var(--rl-v4-control)}
+ .xv2-screen[data-xv2-page=runfile] .rfv2-step-number{background:var(--rl-v4-detail);color:var(--rl-v4-ink)}
+ .xv2-screen[data-xv2-page=runfile] .rfv2-actions [data-rfv2-review]:not(:disabled){background:var(--rl-v4-accent)!important;border-color:var(--rl-v4-accent)!important;color:#111c29!important;-webkit-text-fill-color:#111c29!important}
+ :root[data-app-theme=light] .xv2-screen[data-xv2-page=runfile] .rfv2-actions [data-rfv2-review]:not(:disabled){color:#fff!important;-webkit-text-fill-color:#fff!important}
+ .rfv2-journal-dialog .rfv2-options button[aria-pressed=true]{background:var(--rl-control-choice-bg);border-color:var(--rl-theme-selected-border);color:var(--rl-theme-selected-text)}
+ .xv2-screen .rfv2-suggestions>summary:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
+}
+.rfv2-suggestions:not([open])>.rfv2-composer{display:none!important}

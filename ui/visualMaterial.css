@@ -306,3 +306,20 @@
   box-shadow:var(--rl-v4-shadow)!important;
  }
 }
+
+/* Warm preview inside the common B+ dashboard, not a second journal renderer. */
+@media screen and (forced-colors:none){
+ :root #app .home-v3 .hx-reflection-card{--hj-paper:#243442;--hj-panel:#2d3e48;--hj-rule:#536777;--hj-ink:#eef5f8;--hj-muted:#c0d0d6;--hj-accent:#e2c8a5;--hj-control:#8cabb5}
+ :root[data-app-theme=light] #app .home-v3 .hx-reflection-card{--hj-paper:#f8f5ee;--hj-panel:#eee9df;--hj-rule:#c6c0b4;--hj-ink:#24353c;--hj-muted:#4c6067;--hj-accent:#80613c;--hj-control:#75858a}
+ :root #app .home-v3 .hx-reflection-card .hx-reflection-latest{background:var(--hj-paper);border:1px solid var(--hj-rule);border-inline-start:4px solid var(--hj-accent);border-radius:14px;gap:.6rem;padding:.85rem;color:var(--hj-ink)}
+ :root #app .home-v3 .hx-reflection-card .hx-journal-heading{display:flex;align-items:baseline;justify-content:space-between;gap:.3rem .6rem;flex-wrap:wrap}
+ :root #app .home-v3 .hx-reflection-card .hx-journal-heading strong{font-size:1.25rem;color:var(--hj-ink)}
+ :root #app .home-v3 .hx-reflection-card .hx-journal-source{border:1px solid var(--hj-control);border-radius:7px;font-size:.75rem;padding:2px 6px;color:var(--hj-muted)}
+ :root #app .home-v3 .hx-reflection-card .hx-reflection-facts{display:flex;flex-wrap:wrap;align-items:stretch;text-align:start;border-top:1px solid var(--hj-rule);padding-top:.6rem;gap:.65rem .85rem}
+ :root #app .home-v3 .hx-reflection-card .hx-reflection-facts>div{display:flex;flex-direction:column;justify-content:flex-end;gap:.15rem;flex:1 1 min-content;min-width:min-content}
+ :root #app .home-v3 .hx-reflection-card .hx-reflection-facts b{white-space:nowrap;font-size:1.1rem;line-height:1.45;color:var(--hj-ink);font-variant-numeric:tabular-nums}
+ :root #app .home-v3 .hx-reflection-card .hx-reflection-facts em{font-size:.72rem;font-style:normal}
+ :root #app .home-v3 .hx-reflection-card .hx-reflection-latest small{color:var(--hj-muted)}
+ :root #app .home-v3 .hx-reflection-card .hx-reflection-preview{background:var(--hj-panel);color:var(--hj-ink);border-radius:8px;padding:.65rem .75rem;margin:0;overflow-wrap:anywhere}
+ :root #app .home-v3 .hx-reflection-card .hx-reflection-latest .hx-condition-explore{border:1px solid var(--hj-control);background:var(--hj-panel);color:var(--hj-ink);border-radius:10px;min-height:44px;text-decoration:none}
+}

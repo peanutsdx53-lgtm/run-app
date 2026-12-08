@@ -1,3 +1,4 @@
+import re
 """Focused V4 actual-app comparison. Not a release gate or a full audit."""
 import argparse, json, re, threading
 from pathlib import Path
@@ -280,6 +281,8 @@ try:
    go('home')
    home=page.locator('.hx-reflection-card')
    expect(home).to_contain_text(title)
+   home.locator('.hx-reflection-latest').screenshot(path=str(out/'home-record-file.png'),animations='disabled')
+   expect(home.locator('.hx-reflection-facts>div')).to_have_count(3)
    home.locator('a[href*="record='+ids[-1]+'&report=1"]').first.click()
    expect(page.locator('.ra-unified h1')).to_have_text(title)
    go('result?record='+ids[-1])
@@ -307,7 +310,34 @@ try:
    page.locator('[data-v2-open-runfile]').click()
    expect(page.locator('.xv2-screen h1')).to_have_text(write)
    draft='V4 自分のペースを振り返る。'
-   page.locator('[data-rfv2-text]').fill(draft)
+   editor=page.locator('.rfv2-editor')
+   suggestions=editor.locator('[data-rfv2-suggestions]')
+   expect(suggestions).not_to_have_attribute('open','')
+   text=editor.locator('[data-rfv2-text]')
+   expect(text).to_be_visible()
+   expect(editor.locator('[data-rfv2-review]')).to_be_disabled()
+   editor.screenshot(path=str(out/'note-editor-empty.png'),animations='disabled')
+   text.fill(draft)
+   suggestions.locator('summary').click()
+   editor.locator('[data-rfv2-stage="0"]').click()
+   page.locator('[data-rfv2-choice]:not([data-rfv2-choice=""])').first.click()
+   expect(text).to_have_value(re.compile('^'+re.escape(draft)))
+   expect(suggestions).to_have_attribute('open','')
+   editor.screenshot(path=str(out/'note-editor-suggestions.png'),animations='disabled')
+   text.fill(draft)
+   suggestions.locator('summary').click()
+   editor.locator('[data-rfv2-review]').click()
+   page.locator('.rfv2-journal-dialog').screenshot(path=str(out/'note-editor-confirm.png'),animations='disabled')
+   page.locator('[data-rfv2-close]').click()
+   expect(text).to_have_value(draft)
+   for w,scale in [(390,100),(320,100),(320,200),(430,100),(768,100)]:
+    page.set_viewport_size({'width':w,'height':844});page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale)
+    page.wait_for_timeout(80)
+    data=editor.evaluate("""e=>({width:e.clientWidth,scroll:e.scrollWidth,controls:[...e.querySelectorAll('textarea,summary,[data-rfv2-review]')].map(n=>({w:n.clientWidth,s:n.scrollWidth,h:n.getBoundingClientRect().height}))})""")
+    assert data['scroll']<=data['width']+2 and all(n['s']<=n['w']+2 and n['h']>=44 for n in data['controls']),(w,scale,data)
+   page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
+   report['note_editor']='direct text, optional prompts, retain authored prefix, confirm/cancel, responsive'
+   text.fill(draft)
    page.locator('[data-rfv2-review]').click()
    page.locator('[data-rfv2-save]').click()
    expect(page.locator('.xv2-saved-section')).to_contain_text(draft)
