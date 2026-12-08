@@ -328,3 +328,34 @@
  :root[data-app-theme] #app .app-shell:has(:is(#practice-root,[data-measurement-v2],[data-gps-review],#consultation-root))>.main-frame,
  :root[data-app-theme] #app .app-shell:has(:is(#practice-root,[data-measurement-v2],[data-gps-review],#consultation-root))>.main-frame>.main-content{background:var(--rl-v4-canvas)!important}
 }
+
+/* V4 follow-up: a single enclosing card per step, no decorative inner frames.
+   Real inputs, buttons, warning states, and explicit delete confirmation remain. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .record-v3.rv-course .rv-course-setup :is(.rv-course-select-strip,.rv-preset-list,.rv-preset-item,.rv-inline-preset-tools),
+ :root[data-app-theme] #app .record-v3.rv-course .rv-course-summary :is(.rv-summary-line,.rv-commit-group){
+  background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;min-width:0;
+ }
+ :root[data-app-theme] #app .record-v3.rv-course .rv-course-setup .rv-course-select-strip{padding:.4rem 0 0}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-course-setup .rv-preset-item{padding:.75rem 0;gap:.55rem;border-bottom:1px solid var(--rl-v4-edge)!important}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-course-setup .rv-preset-item>div:first-child{flex:1 1 11rem;min-width:0;gap:.2rem}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-preset-item strong{color:var(--rl-v4-ink);font-size:1rem;overflow-wrap:anywhere}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-preset-conditions{color:var(--rl-v4-muted);font-size:.8rem;line-height:1.55;overflow-wrap:anywhere}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-preset-actions{width:auto;flex:1 1 11rem;justify-content:flex-start;gap:.5rem}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-preset-actions button{flex:1 1 4.5rem;min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-preset-actions [data-course-use]{background:var(--rl-v4-accent)!important;border-color:var(--rl-v4-accent)!important;color:#111c29!important;-webkit-text-fill-color:currentColor!important}
+ :root[data-app-theme="light"] #app .record-v3.rv-course .rv-preset-actions [data-course-use]{color:#fff!important}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-preset-actions [data-course-delete]{background:transparent!important;border-color:transparent!important;color:var(--rl-theme-error-text)!important;text-decoration:underline;text-underline-offset:.18em}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-preset-actions [data-course-delete]:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-course-setup .rv-inline-preset-tools{padding:.8rem 0 0;margin-top:.85rem;border-top:1px solid var(--rl-v4-edge)!important;gap:.65rem}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-inline-preset-status{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem .6rem;min-width:0}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-inline-preset-status strong{color:var(--rl-v4-muted);font-size:.8rem}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-inline-preset-status span{color:var(--rl-v4-ink);overflow-wrap:anywhere}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-course-summary .rv-summary-facts{gap:0;grid-template-columns:minmax(0,1fr)}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-course-summary .rv-summary-line{min-height:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem .7rem;padding:.6rem 0;border-bottom:1px solid var(--rl-v4-edge)!important}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-course-summary .rv-summary-line strong{color:var(--rl-v4-ink);text-align:start;font-size:.9rem;overflow-wrap:anywhere}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-course-summary .rv-summary-line span{color:var(--rl-v4-muted)}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-course-summary .rv-commit-group{padding:.8rem 0 0}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-course-confirm{flex-basis:100%;min-width:0}
+ :root[data-app-theme] #app .record-v3.rv-course .rv-block-heading h2{min-width:0;overflow-wrap:anywhere}
+}

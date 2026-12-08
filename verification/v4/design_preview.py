@@ -20,6 +20,7 @@ p.add_argument('--journal-focus',action='store_true')
 p.add_argument('--record-name-focus',action='store_true')
 p.add_argument('--settings-focus',action='store_true')
 p.add_argument('--remaining-focus',action='store_true')
+p.add_argument('--course-focus',action='store_true')
 a=p.parse_args()
 root=a.candidate.resolve();out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
 class Handler(SimpleHTTPRequestHandler):
@@ -82,7 +83,7 @@ try:
   targets={'home':'home','result':'result?record='+ids[-1],'history':'history','record':'record','exploration':'exploration-tree','settings':'settings'}
   if a.focused:targets={k:v for k,v in targets.items() if k in ('home','history')}
   if a.result_focus:targets={'result':'result?record='+ids[-1]}
-  if a.exploration_focus or a.run_cards_focus or a.journal_focus or a.record_name_focus or a.settings_focus or a.remaining_focus:targets={}
+  if a.exploration_focus or a.run_cards_focus or a.journal_focus or a.record_name_focus or a.settings_focus or a.remaining_focus or a.course_focus:targets={}
   if a.material_focus:targets={'home':'home','history':'history','record':'record','record-method':'record-start','course':'record-course'}
   for name,route in targets.items():
    go(route)
@@ -275,6 +276,43 @@ try:
    expect(reviewed).to_have_count(len(topics))
    expect(nav).to_have_count(0)
    report['exploration_actions']={'related_topics':topics,'unrelated':unrelated_id,'direct_entry':True,'switch_and_return':True,'navigation_cleared':True}
+  if a.course_focus:
+   go('record-course')
+   name=page.locator('[data-draft="courseName"]')
+   name.fill('ほぼ平坦')
+   page.locator('[data-rv-grade="FLAT"]').click()
+   page.locator('[data-rv-surface-mode="SINGLE"]').click()
+   page.locator('[data-rv-surface="track"]').click()
+   page.locator('[data-course-save]').click()
+   row=page.locator('.rv-preset-item')
+   expect(row).to_have_count(1)
+   expect(row.locator('strong[data-user-authored]')).to_have_text('ほぼ平坦')
+   expect(row.locator('[data-rv-preset-grade]')).to_have_text('Mostly flat' if a.lang=='en' else 'ほぼ平坦')
+   expect(row.locator('[data-rv-preset-surface]')).to_have_text('Athletics Track' if a.lang=='en' else '陸上トラック')
+   expect(page.locator('[data-rv-course-count]')).to_have_text('1 Saved Course' if a.lang=='en' else '保存済み 1件')
+   page.locator('[data-course-use]').click()
+   expect(name).to_have_value('ほぼ平坦')
+   expect(page.locator('.rv-inline-preset-status [data-user-authored]')).to_have_text('ほぼ平坦')
+   expect(page.locator('[data-rv-grade="FLAT"]')).to_have_attribute('aria-pressed','true')
+   expect(page.locator('[data-rv-surface="track"]')).to_have_attribute('aria-pressed','true')
+   for w,scale in [(390,100),(320,100),(320,200),(430,100),(768,100),(1280,100)]:
+    page.set_viewport_size({'width':w,'height':844});page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale)
+    page.wait_for_timeout(90)
+    data=page.locator('.rv-course-setup').evaluate("""e=>({width:e.clientWidth,scroll:e.scrollWidth,inner:[...e.querySelectorAll('.rv-course-select-strip,.rv-preset-list,.rv-preset-item,.rv-inline-preset-tools')].map(n=>{const s=getComputedStyle(n);return {cls:n.className,bg:s.backgroundColor,border:s.borderLeftWidth,radius:s.borderTopLeftRadius,width:n.clientWidth,scroll:n.scrollWidth}}),buttons:[...e.querySelectorAll('.rv-preset-actions button,.rv-course-save-actions button')].map(n=>({height:n.getBoundingClientRect().height,width:n.clientWidth,scroll:n.scrollWidth}))})""")
+    report.setdefault('course_layout',[]).append({'w':w,'scale':scale,**data})
+    assert data['scroll']<=data['width']+2 and all(n['border']=='0px' and n['bg']=='rgba(0, 0, 0, 0)' and n['scroll']<=n['width']+2 for n in data['inner']) and all(n['height']>=44 and n['scroll']<=n['width']+2 for n in data['buttons']),(w,scale,data)
+   page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
+   page.evaluate('window.scrollTo(0,0)');page.wait_for_timeout(120)
+   page.screenshot(path=str(out/'course-selected.png'),animations='disabled')
+   page.locator('[data-course-delete]').click()
+   expect(page.locator('[data-course-confirm-delete]')).to_be_visible()
+   expect(page.locator('.rv-course-confirm [data-user-authored]')).to_have_text('ほぼ平坦')
+   page.locator('[data-course-cancel-delete]').click()
+   expect(row).to_have_count(1)
+   page.locator('[data-course-delete]').click();page.locator('[data-course-confirm-delete]').click()
+   expect(row).to_have_count(0)
+   go('history');page.locator('[data-history-scope="all"]').click();expect(page.locator('[data-select-id]')).to_have_count(2)
+   report['course_actions']='saved flat track, exact Japanese user name retained in English, use, cancel deletion, confirm deletion, original runs retained'
   if a.remaining_focus:
    report['remaining_layout']=[]
    def check_surface(route,selector):
