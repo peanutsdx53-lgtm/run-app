@@ -121,6 +121,13 @@ try:
    page.locator('[data-xv2-select-run]').click()
    chooser=page.locator('[data-xv2-run-index]').first
    expect(chooser.locator('.xv2-run-metric')).to_have_count(3)
+   for w,scale in [(390,100),(320,100),(320,200),(430,100)]:
+    page.set_viewport_size({'width':w,'height':844});page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale)
+    page.wait_for_timeout(90)
+    data=chooser.evaluate("""e=>({width:e.clientWidth,scroll:e.scrollWidth,card:getComputedStyle(e.querySelector('.xv2-run-card')).display,metrics:getComputedStyle(e.querySelector('.xv2-run-metrics')).display,values:[...e.querySelectorAll('.xv2-run-value')].map(n=>({width:n.clientWidth,scroll:n.scrollWidth,display:getComputedStyle(n).display}))})""")
+    report.setdefault('chooser_cards',[]).append({'w':w,'scale':scale,**data})
+    assert data['card']=='grid' and data['metrics']=='flex' and data['scroll']<=data['width']+2 and all(v['scroll']<=v['width']+2 and v['display']=='flex' for v in data['values']),(w,scale,data)
+   page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
    page.locator('.rfv2-dialog').screenshot(path=str(out/'exploration-chooser.png'))
    chooser.click();expect(context.locator('.xv2-run-metric')).to_have_count(3)
    for w,scale in [(390,100),(320,100),(320,200),(430,100),(768,100),(1280,100)]:
