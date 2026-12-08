@@ -1,4 +1,4 @@
-name: RunLoad UX UI targeted state and accessibility baseline
+name: RunLoad UX UI rendered contrast baseline
 on:
   push:
     branches: ['verify/ux-ui-baseline-20261208']
@@ -35,26 +35,26 @@ jobs:
           assert set(manifest)==set(tree(main))
           pathlib.Path('evidence/app-sha256.json').write_text(json.dumps(manifest,indent=2))
           PY
-          python -m py_compile verification/ux-ui/baseline_states.py
+          python -m py_compile verification/ux-ui/baseline_raster.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Install browser engine
         run: |
-          python -m pip install playwright==1.65.1
+          python -m pip install playwright==1.65.1 Pillow==11.3.0 numpy==2.2.6
           python -m playwright install --with-deps "${{ matrix.engine }}"
-      - name: Collect missing state and accessibility evidence, both themes
+      - name: Collect actual raster contrast and focus evidence, both themes
         run: |
           set -u
           status=0
           for theme in light dark; do
-            python verification/ux-ui/baseline_states.py --candidate candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme "$theme" --out "evidence/$theme" || status=1
+            python verification/ux-ui/baseline_raster.py --candidate candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme "$theme" --out "evidence/$theme" || status=1
           done
           exit "$status"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ux-ui-baseline-states-${{ matrix.engine }}-${{ matrix.lang }}
+          name: ux-ui-baseline-raster-${{ matrix.engine }}-${{ matrix.lang }}
           path: evidence/
           retention-days: 30
           if-no-files-found: error
