@@ -1,28 +1,16 @@
 /* Material layer only: no changes to content colors or scientific meaning. */
-:root {--rl-nav-motion:260ms cubic-bezier(.22,.8,.28,1);--rl-motion-press:120ms cubic-bezier(.2,.8,.2,1);--rl-motion-arrival:170ms ease-out;--rl-nav-glass-shadow:0 8px 24px #0003, inset 0 1px 0 #ffffff35;}
+:root {--rl-nav-motion:260ms cubic-bezier(.22,.8,.28,1);--rl-motion-press:120ms cubic-bezier(.2,.8,.2,1);--rl-motion-arrival:170ms ease-out;}
 @media screen and (max-width:800px){
- :root #app .app-shell>.mobile-nav[data-slide-navigation]:not([hidden]){
-   /* Existing fixed position, safe area, row layout and GPS visibility retained. */
-   background:var(--rl-theme-nav)!important;
-   border:1px solid var(--rl-theme-divider)!important;
-   border-radius:23px 23px 0 0;
-   box-shadow:0 -6px 24px #0003,inset 0 1px 0 #ffffff30!important;
-   isolation:isolate;
- }
- @supports ((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))){
-  :root #app .app-shell>.mobile-nav[data-slide-navigation]:not([hidden]){
-   background:color-mix(in srgb,var(--rl-theme-nav) 91%,transparent)!important;
-   -webkit-backdrop-filter:blur(18px) saturate(1.15);backdrop-filter:blur(18px) saturate(1.15);
-  }
- }
+ /* Rail material (background, edge, radius, shadow and blur) is owned
+    by visualMaterial.css. This file retains motion and isolation only. */
+ :root #app .app-shell>.mobile-nav[data-slide-navigation]:not([hidden]){isolation:isolate;}
  :root #app .app-shell>.mobile-nav[data-slide-navigation]>.mobile-link, :root #app .app-shell>.mobile-nav[data-slide-navigation]>.mobile-link *{-webkit-user-drag:none;}
  :root #app .app-shell>.mobile-nav[data-slide-gesture-allowed]{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;}
  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]::before{
   content:"";position:absolute;pointer-events:none;z-index:-1;top:0;left:0;
   width:var(--slide-w);height:var(--slide-h);transform:translate3d(var(--slide-x),var(--slide-y),0);
-  border-radius:17px;box-sizing:border-box;border:1px solid var(--rl-theme-selected-border);
-  background:var(--rl-control-choice-bg);
-  box-shadow:var(--rl-nav-glass-shadow);transition:transform var(--rl-nav-motion),width var(--rl-nav-motion),height var(--rl-nav-motion);
+  box-sizing:border-box;border:1px solid var(--rl-theme-selected-border);
+  transition:transform var(--rl-nav-motion),width var(--rl-nav-motion),height var(--rl-nav-motion);
  }
  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]>.mobile-link:is(.is-active,:hover){background:transparent!important;box-shadow:none!important;}
  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]>.mobile-link.is-active{color:var(--rl-theme-selected-text)!important;}

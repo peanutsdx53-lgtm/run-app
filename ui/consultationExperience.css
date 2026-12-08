@@ -239,16 +239,26 @@
 :root[data-app-theme="light"] #app .cp-app :is(.side-link,.mobile-link):is(.is-active,:hover){background:var(--rl-theme-selected);color:var(--rl-theme-action);border-color:var(--rl-theme-selected-border)}
 :root[data-app-theme="light"] #app .cp-app :is(.cp-head h1,.cp-panel h2,.cp-preview-top h2,.cp-label,.cp-sensitive strong){color:var(--rl-theme-text)}
 :root[data-app-theme="light"] #app .cp-app :is(.cp-head-copy p,.cp-description,.cp-note,.cp-sensitive,.cp-preview-top p,.cp-v2-choice>.cp-txtmeta){color:var(--rl-theme-muted)}
+@media (forced-colors:active){
 :root[data-app-theme="light"] #app .cp-app :is(.cp-panel,.cp-preview-panel){background:var(--rl-theme-surface);color:var(--rl-theme-text);border-color:var(--rl-theme-divider);box-shadow:var(--rl-theme-shadow)}
+}
 :root[data-app-theme="light"] #app .cp-app :is(.cp-step,.cp-source-banner,.cp-active-scope,.cp-mobile-switch){background:var(--rl-theme-subsurface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border)}
+@media (forced-colors:active){
 :root[data-app-theme="light"] #app .cp-app :is(.cp-back,.cp-mode-button,.cp-check,.cp-button,.cp-mobile-switch button){background:var(--rl-theme-surface);color:var(--rl-theme-text);border:1px solid var(--rl-theme-control-border);box-shadow:none;-webkit-text-fill-color:currentColor}
+}
+:root[data-app-theme="light"] #app .cp-app .cp-check{background:var(--rl-theme-surface);color:var(--rl-theme-text);border:1px solid var(--rl-theme-control-border);box-shadow:none;-webkit-text-fill-color:currentColor}
 :root[data-app-theme="light"] #app .cp-app .cp-mode-button small{color:var(--rl-theme-muted)}
+@media (forced-colors:active){
 :root[data-app-theme="light"] #app .cp-app :is(.cp-mode-button.active,.cp-mobile-switch button.active,.cp-check:has(input:checked)){background:var(--rl-theme-selected);color:var(--rl-theme-selected-text);border-color:var(--rl-theme-selected-border);box-shadow:inset 0 0 0 1px var(--rl-theme-selected-border)}
+}
+:root[data-app-theme="light"] #app .cp-app .cp-check:has(input:checked){background:var(--rl-theme-selected);color:var(--rl-theme-selected-text);border-color:var(--rl-theme-selected-border);box-shadow:inset 0 0 0 1px var(--rl-theme-selected-border)}
 :root[data-app-theme="light"] #app .cp-app .cp-mode-button.active span{color:var(--rl-theme-selected-text)}
 :root[data-app-theme="light"] #app .cp-app .cp-check.is-off{opacity:1}
 :root[data-app-theme="light"] #app .cp-app :is(.cp-select,.cp-select option,.cp-field){background:var(--rl-theme-surface)!important;color:var(--rl-theme-text)!important;border-color:var(--rl-theme-control-border)!important;color-scheme:light;-webkit-text-fill-color:currentColor}
 :root[data-app-theme="light"] #app .cp-app .cp-field::placeholder{color:var(--rl-theme-muted);opacity:1}
+@media (forced-colors:active){
 :root[data-app-theme="light"] #app .cp-app .cp-button.primary{background:var(--rl-theme-action)!important;color:var(--rl-theme-on-action)!important;border-color:var(--rl-theme-action)!important;-webkit-text-fill-color:currentColor}
+}
 :root[data-app-theme="light"] #app .cp-app .cp-check input{accent-color:var(--rl-theme-action)}
 :root[data-app-theme="light"] #app .cp-app .cp-sensitive{border-color:var(--rl-theme-divider)}
 :root[data-app-theme="light"] #app .cp-app :is(.cp-back,.cp-mode-button,.cp-button,.cp-select,.cp-field,.cp-check input,.cp-mobile-switch button):focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
@@ -267,8 +277,12 @@
 }
 @media screen{
 /* Existing button-contrast rules use !important; override only selected controls on the light theme. */
+@media (forced-colors:active){
 :root[data-app-theme="light"] #app .cp-app :is(.cp-mode-button.active,.cp-mobile-switch button.active){background:var(--rl-theme-selected)!important;color:var(--rl-theme-selected-text)!important;border-color:var(--rl-theme-selected-border)!important;-webkit-text-fill-color:var(--rl-theme-selected-text)!important}
+}
+@media (forced-colors:active){
 :root[data-app-theme="light"] #app .cp-app .cp-mode-button.active :is(span,small){color:var(--rl-theme-selected-text)!important;-webkit-text-fill-color:var(--rl-theme-selected-text)!important}
+}
 :root[data-app-theme="dark"] #app .cp-app .cp-v2-choice>.cp-txtmeta{color:var(--rl-theme-muted)}
 }
 
@@ -348,3 +362,10 @@
  :root[data-app-theme] #app .cp-app .cp-edit :is(.cp-select,.cp-field){min-width:0;max-width:100%}
  :root[data-app-theme] #app .cp-app .cp-edit .cp-text-group label{min-width:0;overflow-wrap:anywhere}
 }
+
+/* Ordinary screen controls use the shared material contract; native fields,
+   privacy, warnings and scientific content retain their existing styles. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .cp-app{--rl-control-rest-shadow:0 1px 3px color-mix(in srgb,var(--rl-theme-text) 9%,transparent),inset 0 1px 0 var(--rl-material-rim);--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border),var(--rl-material-selection-shadow);}
+}
+@media(prefers-contrast:more){#app .cp-app{--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}}

@@ -229,19 +229,27 @@
  --rl-v4-canvas:#111c29;--rl-v4-surface:#203142;--rl-v4-detail:#182737;
  --rl-v4-edge:#42596b;--rl-v4-control:#789ba8;--rl-v4-ink:#f1f9fc;--rl-v4-muted:#bfd7df;
  --rl-v4-accent:#83d5df;--rl-v4-glint:#83d5df12;--rl-v4-orbit:#a8c9ff0c;
- --rl-v4-shadow:0 5px 18px #0004;--rl-v4-radius:20px;--rl-v4-inner-radius:12px;
+ --rl-v4-shadow:0 12px 28px #030a1455,0 2px 5px #030a1433,inset 0 1px 0 #d4edff14;
+ --rl-v4-elevation:linear-gradient(150deg,#2a4054 0%,#203142 52%,#1d2c3d 100%);
+ --rl-v4-hero:radial-gradient(ellipse at 100% 0%,#91c9f52b,transparent 58%),linear-gradient(145deg,#2d465c,#203142 65%);
+ --rl-v4-canvas-wash:radial-gradient(ellipse at 90% 0%,#274056 0%,#111c29 70%);
+ --rl-v4-pattern:#b8d9ff19;--rl-v4-radius:20px;--rl-v4-inner-radius:12px;
 }
 :root[data-app-theme="light"]{
  --rl-v4-canvas:#e8edf2;--rl-v4-surface:#f8fafc;--rl-v4-detail:#e8eef4;
  --rl-v4-edge:#c3ced8;--rl-v4-control:#6b8392;--rl-v4-ink:#17333b;--rl-v4-muted:#4c676b;
  --rl-v4-accent:#14675e;--rl-v4-glint:#14675e0b;--rl-v4-orbit:#345d910a;
- --rl-v4-shadow:0 5px 16px #283b5118;
+ --rl-v4-shadow:0 10px 24px #28425d18,0 2px 5px #28425d12,inset 0 1px 0 #fff;
+ --rl-v4-elevation:linear-gradient(145deg,#fff 0%,#f8fafc 46%,#edf2f7 100%);
+ --rl-v4-hero:radial-gradient(ellipse at 100% 0%,#a4bfdd55,transparent 60%),linear-gradient(145deg,#fff,#edf3f8 75%);
+ --rl-v4-canvas-wash:radial-gradient(ellipse at 90% 0%,#d4e1ee 0%,#e8edf2 72%);
+ --rl-v4-pattern:#345d9117;
 }
 /* First adoption: shared saved-result renderer only. Dynamic GPS routes and figure palettes are unchanged. */
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .app-shell:has(#activity-result[data-result-theme])>.main-frame,
  :root[data-app-theme] #app .app-shell:has(#activity-result[data-result-theme])>.main-frame>.main-content{
-  background:var(--rl-v4-canvas)!important;
+  background:var(--rl-v4-canvas-wash,none),var(--rl-v4-canvas)!important;
  }
 }
 
@@ -250,15 +258,15 @@
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .app-shell:has(:is(.home-v3,#activity-history,.record-v3:is(.rv-method,.rv-manual,.rv-course)))>.main-frame,
  :root[data-app-theme] #app .app-shell:has(:is(.home-v3,#activity-history,.record-v3:is(.rv-method,.rv-manual,.rv-course)))>.main-frame>.main-content{
-  background:var(--rl-v4-canvas)!important;
+  background:var(--rl-v4-canvas-wash,none),var(--rl-v4-canvas)!important;
  }
  /* Dashboard: one gentle directional highlight, not a texture on every card. */
  :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-card:not(.hx-condition,.hx-achievement){
-  background:var(--rl-v4-surface);border-color:var(--rl-v4-edge);
+  background:var(--rl-v4-elevation,none),var(--rl-v4-surface);border-color:var(--rl-v4-edge);
   border-radius:var(--rl-v4-radius);box-shadow:var(--rl-v4-shadow);color:var(--rl-v4-ink);
  }
- :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-latest{
-  background:linear-gradient(125deg,var(--rl-v4-glint),transparent 65%),var(--rl-v4-surface);
+ :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-latest:not(.hx-condition,.hx-achievement){
+  background:radial-gradient(ellipse at 100% 0%,var(--rl-v4-pattern),transparent 60%),repeating-radial-gradient(circle at 104% -28%,transparent 0 23px,var(--rl-v4-pattern) 24px 25px,transparent 26px 42px),var(--rl-v4-hero,none),var(--rl-v4-surface);
  }
  :root[data-app-theme] #app .home-v3 .hx-latest::before,
  :root[data-app-theme] #app .home-v3 .hx-latest .hx-orbit{display:none}
@@ -272,9 +280,8 @@
  :root[data-app-theme] #app .home-v3 .hx-latest-fig strong{color:var(--rl-v4-ink)}
  :root[data-app-theme] #app .home-v3 .dashboard-custom-grid--editing .dashboard-widget-content>.hx-card{box-shadow:none}
  /* Input: no competing decoration near fields. Course panels carry step numbers. */
- :root[data-app-theme] #app .record-v3.rv-manual .rv-manual-grid>.rv-panel,
  :root[data-app-theme] #app .record-v3.rv-course .rv-course-flow>.rv-panel{
-  background:var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;
+  background:var(--rl-v4-elevation,none),var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;
   border-radius:var(--rl-v4-radius);box-shadow:var(--rl-v4-shadow)!important;
  }
  :root[data-app-theme] #app .record-v3:is(.rv-manual,.rv-course) .rv-panel::before{display:none}
@@ -295,16 +302,6 @@
  }
  :root[data-app-theme] #app .record-v3.rv-method .rv-method-cards>a.rv-method-card:not(.is-unavailable)::before{display:none}
  :root[data-app-theme] #app .record-v3.rv-method .rv-method-cards>a.rv-method-card:not(.is-unavailable) small{color:var(--rl-v4-muted)}
-}
-
-/* Match the specificity of the legacy light recording surface group,
-   only for the five outer panels. Do not recolor native controls. */
-@media screen and (forced-colors:none){
- :root[data-app-theme="light"] #app .record-v3.rv-manual .rv-manual-grid>section.rv-panel:is(.rv-primary,.rv-secondary),
- :root[data-app-theme="light"] #app .record-v3.rv-course .rv-course-grid.rv-course-flow>section.rv-panel.rv-course-step{
-  background:var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;
-  box-shadow:var(--rl-v4-shadow)!important;
- }
 }
 
 /* Warm preview inside the common B+ dashboard, not a second journal renderer. */
@@ -358,14 +355,6 @@
  :root[data-app-theme] #app .record-v3.rv-course .rv-course-summary .rv-commit-group{padding:.8rem 0 0}
  :root[data-app-theme] #app .record-v3.rv-course .rv-course-confirm{flex-basis:100%;min-width:0}
  :root[data-app-theme] #app .record-v3.rv-course .rv-block-heading h2{min-width:0;overflow-wrap:anywhere}
-}
-
-/* Override the legacy light-theme nested-surface rule at its full specificity. */
-@media screen and (forced-colors:none){
- :root[data-app-theme="light"] #app .main-content .record-v3.rv-course.rv-proposed-desk .rv-course-grid.rv-course-flow>section.rv-course-setup :is(.rv-course-select-strip,.rv-preset-list,.rv-preset-item,.rv-inline-preset-tools),
- :root[data-app-theme="light"] #app .main-content .record-v3.rv-course.rv-proposed-desk .rv-course-grid.rv-course-flow>section.rv-course-summary :is(.rv-summary-line,.rv-commit-group){
-  background:transparent!important;box-shadow:none!important;
- }
 }
 
 /* A step is the card. Subsections for slope and surface use the same paper. */
@@ -451,14 +440,99 @@
  :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-meta-intro{background:transparent!important;border:0!important;color:var(--rl-v4-muted);padding-inline:0}
 }
 
-/* Legacy light theme's compound :is() selector also styles these as cards.
-   Override only the two now-flat subsections, not the pending transfer state. */
+/* V4 legacy ownership cleanup, manual entry only. The control contract owns
+   enabled/selected/disabled controls; native inputs and warning colors remain.
+   This is a cascade repair, not an approved new palette. */
 @media screen and (forced-colors:none){
- :root[data-app-theme="light"] #app .app-shell .main-frame .main-content .record-v3.environment-v4 .e4-panel .e4-summary,
- :root[data-app-theme="light"] #app .app-shell .main-frame .main-content .record-v3.gait-v4 .g4-panel .g4-runwalk{
-   background:transparent!important;border:0!important;border-top:1px solid var(--rl-v4-edge)!important;box-shadow:none!important;
+ :root[data-app-theme] #app .record-v3.rv-manual{
+  --rl-control-rest-shadow:0 1px 3px color-mix(in srgb,var(--rl-theme-text) 9%,transparent),inset 0 1px 0 var(--rl-material-rim);
+  --rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border),var(--rl-material-selection-shadow);
  }
- :root[data-app-theme="light"] #app .app-shell .main-frame .main-content .record-v3:is(.environment-v4,.gait-v4) :is(.e4-panel,.g4-panel){
-   background:var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;box-shadow:var(--rl-v4-shadow)!important;
+ :root[data-app-theme] #app .record-v3.rv-manual .rv-manual-grid>.rv-panel{
+  background:var(--rl-v4-elevation,none),var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;border-radius:var(--rl-v4-radius);
+  box-shadow:var(--rl-v4-shadow),inset 0 1px 0 var(--rl-material-rim)!important;
  }
+ :root[data-app-theme] #app .record-v3.rv-manual .rv-primary>.rv-choice-row{
+  background:var(--rl-v4-detail)!important;border:0!important;box-shadow:var(--rl-material-track-shadow)!important;
+ }
+ :root[data-app-theme] #app .record-v3.rv-manual .rv-gait-entry{
+  padding:12px 0 0;background:transparent!important;border:0!important;
+  border-top:1px solid var(--rl-v4-edge)!important;border-radius:0;box-shadow:none!important;
+ }
+ :root[data-app-theme] #app .record-v3.rv-manual .rv-gait-entry[data-required-ok="false"]{border-top-color:var(--rl-theme-error-border)!important;}
+ :root[data-app-theme] #app .record-v3.rv-manual .rv-gait-entry-title strong{color:var(--rl-theme-text);}
+}
+/* The accessible button remains a real 44px control, not a disclosure. */
+#app .record-v3.rv-manual .activity-knowledge-link>span[aria-hidden="true"]{order:-1;font-size:.72em;flex:none;}
+#app .record-v3.rv-manual .activity-knowledge-link>span:first-child{min-width:0;overflow-wrap:anywhere;}
+@media(forced-colors:active),(prefers-contrast:more){
+ #app .record-v3.rv-manual{--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}
+}
+
+/* Ordinary auxiliary controls own their own material. Science anchors,
+   diagram geometry and scale inputs retain their existing rules. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app :is(.cx-page,.rv4-page[data-rof-v4-root]){
+  --rl-control-rest-shadow:0 1px 3px color-mix(in srgb,var(--rl-theme-text) 9%,transparent),inset 0 1px 0 var(--rl-material-rim);
+  --rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border),var(--rl-material-selection-shadow);
+ }
+}
+@media(prefers-contrast:more){#app :is(.cx-page,.rv4-page[data-rof-v4-root]){--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}}
+
+/* Ordinary gait/environment controls: shared material ownership. Retain
+   the warning, applied/pending state, and proportion-chart color contracts. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app :is(.gait-v4,.environment-v4){
+  --rl-control-rest-shadow:0 1px 3px color-mix(in srgb,var(--rl-theme-text) 9%,transparent),inset 0 1px 0 var(--rl-material-rim);
+  --rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border),var(--rl-material-selection-shadow);
+ }
+}
+@media(prefers-contrast:more){#app :is(.gait-v4,.environment-v4){--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}}
+
+/* B+ material pass 1: opt-in tactile feedback, not a global animation. */
+@media screen and (forced-colors:none) and (prefers-reduced-motion:no-preference){
+ :root:not(.rl-reduce-motion) #app :is(.home-v3 .hx-start-primary,.record-v3.rv-manual .rv-main-button):not(:disabled,[aria-disabled="true"]){transition:scale 120ms ease-out!important;}
+ :root:not(.rl-reduce-motion) #app :is(.home-v3 .hx-start-primary,.record-v3.rv-manual .rv-main-button):not(:disabled,[aria-disabled="true"]):active{scale:.985;}
+}
+@media(prefers-contrast:more){:root,:root[data-app-theme="light"]{--rl-v4-elevation:none;--rl-v4-hero:none;--rl-v4-canvas-wash:none;--rl-v4-pattern:transparent;--rl-v4-shadow:none;}}
+
+/* B+ material pass 2: compact metric group and a quiet condition feature.
+   Card-local palette: do not recolor the condition history or editor. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-condition{
+  --condition-surface:#233346;--condition-raised:#2c3c51;--condition-text:#f1f5fb;--condition-secondary:#c5d0e0;
+  --condition-line:#8494ac;--condition-accent:#d4d9fb;--condition-on-accent:#25324c;--condition-selected:#394964;
+  background:linear-gradient(145deg,#314159,#233346 64%),var(--condition-surface);
+  border-color:var(--condition-line);box-shadow:var(--rl-v4-shadow);
+ }
+ :root[data-app-theme="light"] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-condition{
+  --condition-surface:#f3f5fa;--condition-raised:#e8edf6;--condition-text:#29394d;--condition-secondary:#4d5c72;
+  --condition-line:#8492ad;--condition-accent:#455780;--condition-on-accent:#fff;--condition-selected:#dce4f3;
+  background:linear-gradient(145deg,#fff,#eef1f8 68%),var(--condition-surface);
+ }
+ :root[data-app-theme] #app .home-v3 .hx-condition .hx-right{box-shadow:0 2px 5px #15274022,inset 0 1px 0 #ffffff35;}
+ :root[data-app-theme] #app .home-v3 .hx-condition .hx-condition-explore{margin-top:12px;min-width:0;white-space:normal;overflow-wrap:anywhere;}
+ :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-latest:has(.hx-latest-fig){min-height:0;height:auto;padding-block:12px;}
+ :root[data-app-theme] #app .home-v3 .hx-latest .hx-latest-fig{
+  gap:0;margin-top:9px;max-width:none;border:1px solid var(--rl-v4-edge);border-radius:12px;
+  background:var(--rl-v4-detail);box-shadow:var(--rl-material-track-shadow);overflow:hidden;
+ }
+ :root[data-app-theme] #app .home-v3 .hx-latest-fig>div{padding:7px 5px;gap:3px;flex:1 1 0;min-inline-size:0;border-radius:0;}
+ :root[data-app-theme] #app .home-v3 .hx-latest-fig>div+div{border-inline-start:1px solid var(--rl-v4-edge);}
+ :root[data-app-theme] #app .home-v3 .hx-latest-fig small{min-block-size:1.25em;max-inline-size:100%;overflow-wrap:anywhere;}
+ :root[data-app-theme] #app .home-v3 .hx-latest-fig+.hx-condition-explore{margin-top:9px;}
+ @container latest-run (max-width:18rem){
+  :root[data-app-theme] #app .home-v3 .hx-latest-fig>div{flex:1 1 100%;flex-direction:row;align-items:center;justify-content:space-between;padding:7px 10px;gap:6px;}
+  :root[data-app-theme] #app .home-v3 .hx-latest-fig small{flex:1 1 0;min-inline-size:0;justify-content:flex-start;text-align:start;}
+  :root[data-app-theme] #app .home-v3 .hx-latest-fig>div+div{border-inline-start:0;border-top:1px solid var(--rl-v4-edge);}
+ }
+ /* Empty required fields use a quieter warm outline. Real entered invalid
+    values retain the original error border; native invalid state stays intact. */
+ :root[data-app-theme="light"] #app .record-v3.rv-manual .rv-primary{--rl-manual-required-edge:#946d64;}
+ :root[data-app-theme="light"] #app .record-v3.rv-manual .rv-primary [data-required-ok="false"]>.rv-unit-input:has(input:placeholder-shown){border-color:var(--rl-manual-required-edge)!important;}
+ :root[data-app-theme="light"] #app .record-v3.rv-manual .rv-primary .rv-gait-entry[data-required-ok="false"]{border-top-color:var(--rl-manual-required-edge)!important;}
+}
+@media(prefers-contrast:more){
+ :root[data-app-theme="light"] #app .record-v3.rv-manual .rv-primary{--rl-manual-required-edge:var(--rl-theme-error-border);}
+ :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-condition{background:var(--condition-surface);box-shadow:none;}
 }

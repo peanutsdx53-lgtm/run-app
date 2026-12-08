@@ -264,11 +264,12 @@ try:
   page.locator('[data-select-id="'+ids[-1]+'"]').click()
   footer=page.locator('.selected-footer')
   expect(footer.locator('button')).to_have_count(2)
-  expect(footer.locator('[data-history-record-file]')).to_have_attribute('href','#/result?record='+ids[-1]+'&report=1')
+  expect(footer.locator('[data-history-record-file],a')).to_have_count(0)
+  expect(footer.locator('[data-open-record]')).to_have_count(1)
   expect(footer.locator('[data-annotate-record]')).to_have_text('この記録を補う' if a.lang=='ja' else 'Supplement Record')
   for condition in conditions:
    w,h,scale=condition;page.set_viewport_size({'width':w,'height':h});page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale);page.wait_for_timeout(80)
-   assert footer.evaluate("""e=>{const a=[...e.querySelectorAll('[data-open-record],[data-annotate-record],[data-history-record-file]')].map(n=>n.getBoundingClientRect());return a.length===3&&a.every(r=>r.height>=44&&r.width>=44)&&a.every((r,i)=>a.slice(i+1).every(s=>r.right<=s.left+.5||s.right<=r.left+.5||r.bottom<=s.top+.5||s.bottom<=r.top+.5))}"""),condition
+   assert footer.evaluate("""e=>{const a=[...e.querySelectorAll('[data-open-record],[data-annotate-record]')].map(n=>n.getBoundingClientRect());return a.length===2&&!e.querySelector('a,[data-history-record-file]')&&a.every(r=>r.height>=44&&r.width>=44)&&Math.abs(a[0].width-a[1].width)<=1&&Math.abs(a[0].height-a[1].height)<=1&&Math.abs(a[0].top-a[1].top)<=1&&a[0].right<=a[1].left+.5}"""),condition
    scan('history-selected',condition)
   page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
   footer.locator('[data-annotate-record]').click();page.wait_for_url(re.compile(r'#/annotation\?'));assert ids[-1] in page.url

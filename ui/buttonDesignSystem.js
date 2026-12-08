@@ -75,7 +75,7 @@ export const BUTTON_ROLES = Object.freeze({
    ".rr-page .rr-date-edit",
    ".gd-play",
    '.home-v3 .hx-start-secondary','.home-v3 .hx-reflection-latest .hx-condition-explore',
-   '.home-v3 .hx-latest-fig+.hx-condition-explore','.record-v3 .activity-knowledge-link',
+   '.home-v3 .hx-latest-fig+.hx-condition-explore','.record-v3:not(.rv-manual) .activity-knowledge-link',
    '.record-v3 .rv-course-save-actions button','.record-v3 .rv-preset-actions [data-course-use]',
    '.cx-page .cx-transfer button','.cx-page .cx-picker-trigger',
    '.s2-page .s2-inline-btn','.cp-app .cp-button:not(.primary)',
@@ -166,13 +166,15 @@ export const COMPONENT_ROLES=Object.freeze({
  document:{
   nav:['.mobile-link','.side-link'],
   back:['[data-xv2-back]','.rv-back','.rr-back','.cx-back','.cj-back','.ax-back','.gps-v2-back','.cp-back','.gd-back','.ra-file-back','.lc-back','.xc-back','.atlas-local-back','.lc-related-back'],
-  icon:['.hc-help','.hx-dialog-close','.hx-guide-close','.widget-drag-handle','[data-home-cal-help-close]','[data-home-cal-close]','[data-onboard-close]','.fu-doc-close','.inquiry-dialog [data-close]','[data-rof-v4-step]','[data-rv-step]','[data-rv-surface-step]','[data-flag-step]','.hx-practice-calendar [data-home-cal-date]:not(.hc-day):not(.hc-today)'],
+  icon:['.hc-help','.hx-dialog-close','.hx-guide-close','.widget-drag-handle','[data-home-cal-help-close]','[data-home-cal-close]','[data-onboard-close]','.fu-doc-close','.inquiry-dialog [data-close]','[data-rof-v4-step]','[data-rv-step]','[data-rv-surface-step]','[data-flag-step]','.rv-course [data-course-close]','.hx-practice-calendar [data-home-cal-date]:not(.hc-day):not(.hc-today)'],
   calendar:['.hc-day','[data-cj-day]','.hc-today','.hx-practice-calendar .hc-day','.inquiry-dialog [data-day]'],
-  recordCard:['.rv-link','.hx-reflection-row','.rv-method-card'],
-  recordRow:['.rr-row','.hx-title-button'],shortcut:['.hx-shortcut'],
+  recordCard:['.rv-link','.hx-reflection-row','.rv-method-card','.rv-course .rv-course-picker'],
+  recordRow:['.rr-row','.hx-title-button','.rv-course .rv-library-choice'],shortcut:['.hx-shortcut'],
   articleCard:['.atlas-entry-row','.rr-link'],
   articleRow:['.xv2-item','[data-v2-supplement]','[data-xv2-lesson]','.atlas-row:not(.atlas-entry-row):not(.rr-link)','.atlas-linked-lesson','.ba-related-inline','[data-xc-connected]:not(.atlas-entry-row):not(.rr-link)','[data-lc-related]'],
   science:['.rv4-anchor','.lc-bar-row','.cx-region-hit'],
+  auxiliaryLink:['.rv-manual .activity-knowledge-link','.rv-course .rv-library-manage-link button'],
+  featureLink:['.home-v3 .hx-condition .hx-condition-explore'],
   disclosure:['summary'],
   input:['select'],
   help:['.hx-help-toggle',':is(.rl-screen-help,.rv-screen-help,.cx-screen-help,.rr-screen-help)>summary']
@@ -199,6 +201,8 @@ function componentRoleStyles(scope){
   if(role==='recordRow'||role==='articleRow')body+='border-radius:var(--rl-control-radius)!important;'+label+'font-size:var(--rl-control-font)!important;font-weight:var(--rl-control-weight)!important;';
   if(role==='shortcut')body+='border-radius:var(--rl-control-radius)!important;'+label+'font-size:var(--rl-control-small-font)!important;font-weight:var(--rl-control-weight)!important;';
   if(role==='calendar')body+='border-radius:var(--rl-control-radius)!important;'+label+'font-weight:var(--rl-control-weight)!important;';
+  if(role==='auxiliaryLink')body+='box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:flex-start!important;gap:.4em;width:fit-content!important;max-width:100%;min-height:44px!important;padding:4px 0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--rl-theme-focus)!important;-webkit-text-fill-color:currentColor!important;font:inherit!important;font-size:var(--rl-control-small-font)!important;font-weight:650!important;line-height:1.45!important;text-align:start;text-decoration:none!important;white-space:normal!important;overflow-wrap:anywhere!important;';
+  if(role==='featureLink')body+='box-sizing:border-box;min-height:44px!important;border-radius:var(--rl-control-radius)!important;border:1px solid var(--condition-line)!important;background:var(--condition-raised)!important;color:var(--condition-accent)!important;-webkit-text-fill-color:currentColor!important;'+label+'font-weight:700!important;text-decoration:none!important;';
   if(role==='disclosure')body+=label+'font-size:var(--rl-control-font)!important;font-weight:var(--rl-control-weight)!important;';
   if(role==='input')body+=frame+secondary+'font-size:var(--rl-control-font)!important;font-weight:400!important;'+label+'min-height:44px!important;max-width:100%;';
   if(role==='nav')body+='font-size:clamp(10px,.6875rem,14px)!important;font-weight:var(--rl-control-weight)!important;line-height:1.25!important;border-radius:var(--rl-control-radius)!important;color:var(--rl-theme-muted)!important;-webkit-text-fill-color:currentColor!important;';
@@ -215,6 +219,7 @@ function componentRoleStyles(scope){
    css+='@media screen and (max-width:800px){'+sliding+'{background:transparent!important;border-color:transparent!important;box-shadow:none!important;}'+sliding+':is([aria-current="page"],.is-active,[data-slide-preview]){color:var(--rl-theme-selected-text)!important;}'+sliding+':is([aria-current="page"],.is-active){text-decoration:none!important;}}';
   }
   if(role==='help')css+=q+':is([aria-expanded="true"],details[open]>summary){'+selected+'}';
+  if(role==='auxiliaryLink')css+=q+':is(:disabled,[aria-disabled="true"]){color:var(--rl-theme-disabled-text)!important;cursor:not-allowed!important;}';
   if(role==='input'||role==='icon')css+=q+':is(:disabled,[aria-disabled="true"]){'+disabled+'opacity:1!important;}';
  }
  if(scope==='document')css+=prefix+':is(.ax-back,.xc-back,.atlas-local-back,.lc-related-back)'+exclude+'{font-size:var(--rl-control-small-font)!important}'+prefix+'.xc-back svg{flex:none}';
@@ -240,12 +245,12 @@ export function buttonRoleStyles(scope){
   const compact=role==='choice'||role==='compact',card=role==='cardChoice';
   const type=role==='primary'?'primary':role==='danger'?'danger':'secondary';
   const height=card?'':`min-height:var(${role==='primary'?'--rl-control-primary-height':'--rl-control-height'})!important;`;
-  css+=q+`{--rl-control-role:${role};box-sizing:border-box;transition:none!important;font-family:inherit!important;font-size:var(${compact?'--rl-control-small-font':'--rl-control-font'})!important;font-weight:var(${role==='primary'?'--rl-control-primary-weight':'--rl-control-weight'})!important;line-height:var(--rl-control-leading)!important;border-radius:var(--rl-control-radius)!important;border-style:solid!important;border-width:1px!important;${height}min-width:0;max-width:100%;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;text-decoration:none!important;box-shadow:none!important;${type==='primary'?primary:type==='danger'?danger:secondary}}`;
+  css+=q+`{--rl-control-role:${role};box-sizing:border-box;transition:none!important;font-family:inherit!important;font-size:var(${compact?'--rl-control-small-font':'--rl-control-font'})!important;font-weight:var(${role==='primary'?'--rl-control-primary-weight':'--rl-control-weight'})!important;line-height:var(--rl-control-leading)!important;border-radius:var(--rl-control-radius)!important;border-style:solid!important;border-width:1px!important;${height}min-width:0;max-width:100%;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;text-decoration:none!important;box-shadow:var(--rl-control-rest-shadow,none)!important;${type==='primary'?primary:type==='danger'?danger:secondary}}`;
   const textParts=' :is(span,b,strong,em):not([aria-hidden="true"],[class*="icon"],[class*="arrow"],[class*="badge"],[class*="marker"])';
   css+=q+textParts+'{font-size:inherit!important;font-weight:inherit!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;}';
   css+=q+' small:not([aria-hidden="true"]){font-size:var(--rl-control-small-font)!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;}';
   if(role==='choice'||card){
-   css+=q+`:is([aria-pressed="true"],[aria-selected="true"],.is-selected,.active,.is-active,.is-on,.fu-chosen){${choiceSelected}box-shadow:inset 0 0 0 1px var(--rl-theme-selected-border)!important;font-weight:var(--rl-control-primary-weight)!important;}`;
+   css+=q+`:is([aria-pressed="true"],[aria-selected="true"],.is-selected,.active,.is-active,.is-on,.fu-chosen){${choiceSelected}box-shadow:var(--rl-control-selected-shadow,inset 0 0 0 1px var(--rl-theme-selected-border))!important;font-weight:var(--rl-control-primary-weight)!important;}`;
   }
   // Only opt-in, measured view switches share the moving fill; ordinary
   // choices and disabled controls keep their solid fallback contract.
