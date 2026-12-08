@@ -47,7 +47,14 @@ try:
   root[0]=a.candidate.resolve()
   page.evaluate("async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()}")
   page.wait_for_function("async()=>{const w=navigator.serviceWorker.controller;if(!w)return false;return new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(false)},1000);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.release==='20261208.uxv4preview1')};w.postMessage({type:'RUNNING_APP_GET_RELEASE'},[ch.port2])})}",timeout=60000)
+  # Some WebKit environments do not deliver controllerchange promptly.
+  # Exercise the application's documented foreground handshake as well.
+  page.wait_for_timeout(1000)
+  report['notice_before_foreground']=page.locator('#app-update-notice').is_visible()
+  if not report['notice_before_foreground']:
+   page.evaluate("window.dispatchEvent(new Event('focus'))")
   expect(page.locator('#app-update-notice')).to_be_visible(timeout=20000)
+  report['notice_after_foreground']=True
   assert page.evaluate(snapshot)==before
   page.locator('#app-update-notice button').first.click()
   page.wait_for_function("document.querySelector('script[src*=\"app.js?v=20261208.uxv4preview1\"]')!==null",timeout=30000)

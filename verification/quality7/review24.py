@@ -102,6 +102,7 @@ try:
    assert page.locator('[data-rfv2-text]').input_value()==''
    page.locator('[data-rfv2-text]').fill('My own reflection' if a.lang=='en' else '自分の走行を振り返った記述')
    authored=page.locator('[data-rfv2-text]').input_value()
+   page.locator('[data-rfv2-suggestions] summary').click()
    page.locator('[data-rfv2-stage="0"]').click();expect(page.locator('dialog[open]')).to_be_visible()
    if a.engine=='chromium':
     theme('light');page.screenshot(path=str(out/('choice--'+topic+'--light.png')),animations='disabled')

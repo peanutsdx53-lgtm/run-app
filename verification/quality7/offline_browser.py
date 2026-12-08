@@ -149,7 +149,7 @@ def verify(base,browser,report,server,thread):
     page.goto(urls[i],wait_until='load');visible('.rv4-distance strong')
     expect(page.locator('[data-result-condition]')).to_have_count(0)
     page.locator('[data-result-reflection-entry] a').click()
-    visible('[data-run-file-record]');visible('[data-run-file-memos]')
+    visible('[data-run-file-record]');page.locator('[data-ra-tab="notes"]').click();visible('[data-run-file-memos]')
     expect(page.locator('[data-run-file-memos]')).to_contain_text('検証記録A' if i==0 else '検証記録B')
     expect(page.locator('[data-run-file-memos]')).not_to_contain_text('検証記録B' if i==0 else '検証記録A')
     page.locator('.ra-file-back').click();visible('.rv4-distance strong')

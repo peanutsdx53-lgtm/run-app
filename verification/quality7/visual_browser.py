@@ -243,15 +243,19 @@ try:
   expect(entry).to_have_attribute('href','#/result?record='+ids[-1]+'&report=1')
   entry.click()
   expect(page.locator('[data-unified-reflection]')).to_be_visible()
-  expect(page.locator('.ra-file-header h1')).to_have_text('ランファイル' if a.lang=='ja' else 'Run File')
+  expect(page.locator('.ra-file-header h1')).to_have_text('記録ファイル' if a.lang=='ja' else 'Record File')
   expect(page.locator('[data-run-file-record]')).to_be_visible()
+  expect(page.locator('[data-ra-tab]')).to_have_count(3)
+  for tab in ['record','fatigue','notes']:
+   page.locator('[data-ra-tab="'+tab+'"]').click()
+   expect(page.locator('[data-ra-panel="'+tab+'"]').to_be_visible()
+   expect(page.locator('[data-ra-tab="'+tab+'"]').to_have_attribute('aria-pressed','true')
+   for condition in conditions:scan('record-file-'+tab,condition)
   expect(page.locator('[data-run-file-memos]')).to_be_visible()
-  assert page.locator('[data-run-file-record]').evaluate("e=>!!(e.compareDocumentPosition(e.parentElement.querySelector('[data-run-file-memos]'))&Node.DOCUMENT_POSITION_FOLLOWING)")
-  for condition in conditions:scan('run-file',condition)
   page.locator('.ra-file-back').click()
   expect(page.locator('.rv4-distance strong')).to_be_visible()
   assert page.url==result_url
-  go('home');expect(page.locator('.hx-reflection-card')).to_contain_text('ランファイル' if a.lang=='ja' else 'Run Files')
+  go('home');expect(page.locator('.hx-reflection-card')).to_contain_text('記録ファイル' if a.lang=='ja' else 'Record Files')
   print('PASS Run File: disclosure parity, single result entry, report layout and same-record return',flush=True)
   # History selection: two equal actions in one row at all supported sizes.
   page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
@@ -260,11 +264,11 @@ try:
   page.locator('[data-select-id="'+ids[-1]+'"]').click()
   footer=page.locator('.selected-footer')
   expect(footer.locator('button')).to_have_count(2)
-  expect(footer.locator('.hx-focus-report, a[href*="report=1"]')).to_have_count(0)
+  expect(footer.locator('[data-history-record-file]')).to_have_attribute('href','#/result?record='+ids[-1]+'&report=1')
   expect(footer.locator('[data-annotate-record]')).to_have_text('この記録を補う' if a.lang=='ja' else 'Supplement Record')
   for condition in conditions:
    w,h,scale=condition;page.set_viewport_size({'width':w,'height':h});page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale);page.wait_for_timeout(80)
-   assert footer.evaluate("""e=>{const a=e.querySelector('[data-open-record]').getBoundingClientRect(),b=e.querySelector('[data-annotate-record]').getBoundingClientRect();return Math.abs(a.top-b.top)<=1&&Math.abs(a.width-b.width)<=1&&Math.abs(a.height-b.height)<=1&&a.right<b.left&&a.height>=44&&b.height>=44}"""),condition
+   assert footer.evaluate("""e=>{const a=[...e.querySelectorAll('[data-open-record],[data-annotate-record],[data-history-record-file]')].map(n=>n.getBoundingClientRect());return a.length===3&&a.every(r=>r.height>=44&&r.width>=44)&&a.every((r,i)=>a.slice(i+1).every(s=>r.right<=s.left+.5||s.right<=r.left+.5||r.bottom<=s.top+.5||s.bottom<=r.top+.5))}"""),condition
    scan('history-selected',condition)
   page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
   footer.locator('[data-annotate-record]').click();page.wait_for_url(re.compile(r'#/annotation\?'));assert ids[-1] in page.url
@@ -325,11 +329,11 @@ try:
   page.locator('[data-xv2-field="A"]').click();page.locator('[data-xv2-field=""]').click();expect(query).to_have_value('zzzz-no-match-123');query.fill('');expect(page.locator('[data-xv2-topic]')).to_have_count(22)
   for w in [320,390,430]:scan('exploration-selected',(w,844,100))
   page.locator('[data-xv2-topic="running-effort"]').click();expect(page.locator('[data-v2-article="running-effort"]')).to_be_visible();expect(page.locator('[data-v2-references]')).not_to_have_attribute('open','');page.locator('[data-v2-supplement]').click();expect(page.locator('[data-v2-supplement-page]')).to_be_visible();page.locator('[data-xv2-back]').click();expect(page.locator('[data-v2-article]')).to_be_visible()
-  page.locator('[data-v2-open-runfile]').click();expect(page.locator('[data-rfv2-stage]')).to_have_count(3);page.locator('[data-rfv2-stage="0"]').click();expect(page.locator('dialog[open] [data-rfv2-choice]').first).to_be_visible();audit_states('runfile-small-window','dialog');page.locator('[data-rfv2-choice]').nth(1).click();expect(page.locator('dialog[open]')).to_have_count(0);scan('runfile-editor',(320,844,200));page.locator('[data-rfv2-review]').click();expect(page.locator('[data-rfv2-save]')).to_be_visible();page.locator('[data-rfv2-save]').click();expect(page.locator('[data-xv2-page="runfile"]')).to_be_visible();expect(page.locator('[data-xv2-saved] details')).to_be_visible();page.wait_for_function('document.querySelector("[data-xv2-saved] summary span")?.textContent==="1"');page.locator('[data-xv2-saved] details').evaluate('e=>e.open=true');expect(page.locator('[data-xv2-saved] [data-user-authored]').first).to_be_visible();audit_states('runfile-saved','expanded')
+  page.locator('[data-v2-open-runfile]').click();expect(page.locator('[data-rfv2-text]')).to_be_visible();page.locator('[data-rfv2-suggestions] summary').click();expect(page.locator('[data-rfv2-stage]')).to_have_count(3);page.locator('[data-rfv2-stage="0"]').click();expect(page.locator('dialog[open] [data-rfv2-choice]').first).to_be_visible();audit_states('runfile-small-window','dialog');page.locator('[data-rfv2-choice]').nth(1).click();expect(page.locator('dialog[open]')).to_have_count(0);scan('runfile-editor',(320,844,200));page.locator('[data-rfv2-review]').click();expect(page.locator('[data-rfv2-save]')).to_be_visible();page.locator('[data-rfv2-save]').click();expect(page.locator('[data-xv2-page="runfile"]')).to_be_visible();expect(page.locator('[data-xv2-saved] details')).to_be_visible();page.wait_for_function('document.querySelector("[data-xv2-saved] summary span")?.textContent==="1"');page.locator('[data-xv2-saved] details').evaluate('e=>e.open=true');expect(page.locator('[data-xv2-saved] [data-user-authored]').first).to_be_visible();audit_states('runfile-saved','expanded')
   page.locator('[data-xv2-back]').click();expect(page.locator('[data-v2-article="running-effort"]')).to_be_visible();expect(page.locator('[data-v2-open-runfile]')).to_be_focused();page.locator('[data-xv2-back]').click();expect(page.locator('[data-xv2-topic="distance-time-pace"]')).to_be_visible()
   page.locator('[data-xv2-topic="distance-time-pace"]').click();page.locator('button[data-demo="1"]').click();expect(page.locator('button[data-demo="1"]')).to_have_attribute('aria-pressed','true');page.locator('[data-v2-references] summary').click();expect(page.locator('[data-v2-references]')).to_have_attribute('open','');page.locator('[data-v2-supplement]').click();page.locator('[data-xv2-back]').click();expect(page.locator('button[data-demo="1"]')).to_have_attribute('aria-pressed','true');expect(page.locator('[data-v2-references]')).to_have_attribute('open','');expect(page.locator('[data-v2-supplement]')).to_be_focused()
   saved=page.evaluate("async()=>{const m=await import('./ui/inquiryNotes.js');return m.makeUi(localStorage).notes.find(x=>x.topicId==='running-effort')}");assert saved and saved['recordId'] in ids and saved['text']
-  go('result?record='+saved['recordId']+'&report=1');expect(page.locator('[data-run-file-memos]')).to_contain_text(saved['text'])
+  go('result?record='+saved['recordId']+'&report=1');page.locator('[data-ra-tab="notes"]').click();expect(page.locator('[data-run-file-memos]')).to_contain_text(saved['text'])
   print('PASS explore 22 articles, discovery, supplemental return, preserved figure state, focus, optional run selection, small-window selection, native UI save and result Run File readback',flush=True)
   go('history');page.locator('[data-history-advanced]').click();audit_states('history-advanced','expanded')
   go('record-reflection');page.locator('[data-picker-toggle]').click();audit_states('body-picker','expanded')
