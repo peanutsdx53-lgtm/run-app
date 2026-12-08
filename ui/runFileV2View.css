@@ -309,7 +309,7 @@
 :is(.xv2-screen,.rfv2-dialog[data-inquiry-localized]) .xv2-run-metric:first-child{padding-inline-start:0}
 :is(.xv2-screen,.rfv2-dialog[data-inquiry-localized]) .xv2-run-metric+.xv2-run-metric{border-inline-start:1px solid var(--rl-metric-rule,var(--rl-v4-edge))}
 @container inquiry-run (max-width:17rem){
- .xv2-screen .xv2-run-metrics{grid-template-columns:1fr}
+ .xv2-screen[data-xv2-page] .xv2-run-metrics{grid-template-columns:1fr}
  .rfv2-dialog[data-inquiry-localized] .xv2-run-metrics{flex-direction:column}
  .rfv2-dialog[data-inquiry-localized] .xv2-run-metric{flex:auto}
  :is(.xv2-screen,.rfv2-dialog[data-inquiry-localized]) .xv2-run-metric{flex-direction:row;align-items:baseline;justify-content:space-between;gap:.45rem;padding:.35rem 0}

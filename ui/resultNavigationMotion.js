@@ -49,7 +49,7 @@ const CSS=`
    --rl-material-selection-shadow:var(--rl-inverse-shadow);
   }
   :host([data-result-theme]) .rv4-app .rv4-mobile-tabs[data-slide-ready][data-slide-indicator]>button[aria-pressed="true"]{--rl-theme-focus:var(--rl-inverse-focus-selected)}
-  :host([data-result-theme]) .rv4-app .rv4-mobile-tabs[data-slide-ready][data-slide-indicator] .rv4-tab-label{
+  :host([data-result-theme]) .rv4-app .rv4-mobile-tabs[data-slide-ready][data-slide-indicator]>button:not(:disabled,[aria-disabled="true"]) .rv4-tab-label{
    color:white!important;-webkit-text-fill-color:currentColor!important;mix-blend-mode:difference;
   }
   .rv4-app .rv4-mobile-tabs[data-slide-ready]>button:active{scale:1}

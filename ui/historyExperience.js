@@ -177,6 +177,9 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  .list-panel{container:history-list / inline-size}
  @container history-list (max-width:19rem){
   :host .stage .selected-footer.with-annotation{grid-template-columns:minmax(0,1fr)}
+  :host .stage .selected-footer:has([data-open-record]):has([data-annotate-record]){
+   grid-template-rows:auto repeat(2,minmax(0,1fr));
+  }
  }
  .selected-footer.with-annotation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:10px}
  .selected-footer.with-annotation>div,.selected-footer.with-annotation>.pill,.selected-footer.with-annotation>.hx-gps-delete{grid-column:1/-1;width:100%;min-width:0}
@@ -240,7 +243,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
     --rl-material-selection-glint:var(--rl-inverse-gloss);--rl-material-selection-shadow:var(--rl-inverse-shadow);
    }
    :host .stage [data-slide-ready][data-slide-indicator]>button[aria-pressed="true"]{--rl-view-focus:var(--rl-inverse-focus-selected);--rl-theme-focus:var(--rl-inverse-focus-selected)}
-   :host .stage [data-slide-ready][data-slide-indicator]>button .hx-rail-label{
+   :host .stage [data-slide-ready][data-slide-indicator]>button:not(:disabled,[aria-disabled="true"]) .hx-rail-label{
     color:white;-webkit-text-fill-color:currentColor;mix-blend-mode:difference;
    }
   }
