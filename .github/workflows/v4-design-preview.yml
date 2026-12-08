@@ -1,19 +1,59 @@
-name: V4 optional record detail surfaces
+name: V4 interim exact-candidate regression and update
 on:
   push:
     branches: ['verify/ux-ui-v4-20261208']
 permissions:
   contents: read
+env:
+  CLEAN_COMMIT: 'fb16e4be5e5812b7e021351a81587533d5ecc7b8'
+  OLD_COMMIT: 'f6b32f5f52753f3029777b79ee3403cd2ea27200'
 jobs:
-  compare:
+  exact-source:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check exact product tree and existing unit/static regressions
+        run: |
+          set -euo pipefail
+          mkdir candidate evidence
+          git archive "$CLEAN_COMMIT" | tar -xf - -C candidate
+          python - <<'PY'
+          import hashlib,json,pathlib,subprocess,os
+          def tree(ref):
+              return {l.split('\t',1)[1]:l.split('\t',1)[0] for l in subprocess.check_output(['git','ls-tree','-r',ref],text=True).splitlines() if not l.split('\t',1)[1].startswith(('.github/','verification/'))}
+          expected=tree(os.environ['CLEAN_COMMIT'])
+          assert tree('HEAD')==expected and len(expected)==316
+          p=pathlib.Path('candidate')
+          actual={x.relative_to(p).as_posix():hashlib.sha256(x.read_bytes()).hexdigest() for x in p.rglob('*') if x.is_file()}
+          assert set(actual)==set(expected)
+          for n in actual:assert (p/n).read_bytes()==subprocess.check_output(['git','show',os.environ['CLEAN_COMMIT']+':'+n]),n
+          pathlib.Path('evidence/app-sha256.json').write_text(json.dumps(actual,indent=2))
+          PY
+          find candidate -type f -name '*.js' -print0 | xargs -0 -r -n1 node --experimental-default-type=module --check
+          mkdir candidate/verification
+          cp verification/quality7/*.mjs candidate/verification/
+          status=0
+          for f in candidate/verification/*.mjs; do node --experimental-default-type=module "$f" > "evidence/$(basename "$f").json" || status=1; done
+          rm -rf candidate/verification
+          node verification/quality7/static_cache.cjs candidate > evidence/cache-inventory.json || status=1
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v4-interim-exact
+          path: evidence/
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        theme: [light, dark]
         engine: [chromium, webkit]
         lang: [ja, en]
+        theme: [light, dark]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,20 +62,70 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install focused browser
-        run: |
+      - run: |
           pip install playwright==1.65.1
           python -m playwright install --with-deps "${{ matrix.engine }}"
-      - name: Export exact application and compare
+      - name: Run accumulated targeted regressions on the exact candidate
         run: |
-          mkdir app evidence
-          git archive HEAD | tar -xf - -C app
-          rm -rf app/verification app/.github
-          python verification/v4/design_preview.py --candidate app --out evidence --theme "${{ matrix.theme }}" --variant candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --detail-focus
+          mkdir candidate evidence
+          git archive "$CLEAN_COMMIT" | tar -xf - -C candidate
+          status=0
+          for flag in focused result-focus exploration-focus material-focus run-cards-focus journal-focus record-name-focus settings-focus remaining-focus course-focus gps-review-focus manual-review-focus detail-focus; do
+            echo "::group::$flag"
+            python verification/v4/design_preview.py --candidate candidate --out "evidence/$flag" --theme "${{ matrix.theme }}" --variant candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --"$flag" || status=1
+            echo "::endgroup::"
+          done
+          exit "$status"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v4-detail-${{ matrix.engine }}-${{ matrix.lang }}-${{ matrix.theme }}
-          path: evidence
-          if-no-files-found: warn
-          retention-days: 14
+          name: v4-interim-focused-${{ matrix.engine }}-${{ matrix.lang }}-${{ matrix.theme }}
+          path: evidence/**/report.json
+  original:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        group: [native-navigation-residual, offline, visual-review-ja, visual-review-en, wrap-ja, wrap-en, update]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+      - name: Existing regression and same-origin migration
+        env:
+          ENGINE: ${{ matrix.engine }}
+          GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          mkdir candidate evidence
+          git archive "$CLEAN_COMMIT" | tar -xf - -C candidate
+          if [[ "$GROUP" == native-navigation-residual ]]; then
+            python verification/quality7/native_browser.py candidate evidence/native.json
+            python verification/quality7/navigation-browser.py --candidate candidate --engine "$ENGINE" --out evidence/navigation
+            python verification/quality7/residual24.py candidate evidence/residual24.json
+          elif [[ "$GROUP" == offline ]]; then
+            python verification/quality7/offline_browser.py --candidate candidate --engine "$ENGINE" --out evidence/offline
+          elif [[ "$GROUP" == update ]]; then
+            mkdir previous
+            git archive "$OLD_COMMIT" | tar -xf - -C previous
+            python verification/v4/update_preview.py --old previous --candidate candidate --engine "$ENGINE" --out evidence/update
+          elif [[ "$GROUP" == visual-review-* ]]; then
+            python verification/quality7/visual_browser.py --candidate candidate --engine "$ENGINE" --lang "${GROUP#visual-review-}" --out evidence/visual
+            python verification/quality7/review24.py --candidate candidate --engine "$ENGINE" --lang "${GROUP#visual-review-}" --out evidence/review
+          else
+            python verification/quality7/text_wrap_audit.py --candidate candidate --engine "$ENGINE" --lang "${GROUP#wrap-}" --out evidence/wrap
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v4-interim-original-${{ matrix.engine }}-${{ matrix.group }}
+          path: evidence/**/*.json
