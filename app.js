@@ -885,17 +885,19 @@ function recordExtras(){
     dialog.querySelector('[data-course-visible-count]').textContent=String(count);
     dialog.querySelector('[data-course-no-match]').hidden=count!==0;
   }
-  function showCourseDialog(mode,{query='',scroll=0,focus='search'}={}){
+  function showCourseDialog(mode,{query='',scroll=0,focus='heading',focusId=''}={}){
     if(!['pick','manage'].includes(mode))return;
     const dialog=app.querySelector('[data-course-dialog="'+mode+'"]');
     if(!dialog||!dialog.isConnected||dialog.open||app.querySelector('[data-course-dialog][open]'))return;
     const input=dialog.querySelector('[data-course-search]');
     input.value=query;filterCourseDialog(dialog,query);
-    dialog.addEventListener('cancel',e=>{e.preventDefault();closeCourseDialog(dialog);},{once:true});
+    dialog.oncancel=e=>{e.preventDefault();closeCourseDialog(dialog);};
+    dialog.onkeydown=e=>{if(e.key==='Escape'&&!e.isComposing){e.preventDefault();e.stopPropagation();closeCourseDialog(dialog);}};
     dialog.showModal();
     dialog.querySelector('[data-course-scroll]').scrollTop=scroll;
-    const target=focus==='confirm'?dialog.querySelector('[data-course-confirm-delete]'):focus==='cancelled'?[...dialog.querySelectorAll('[data-course-delete]')].find(b=>!b.closest('[hidden]')):input;
-    (target||input).focus({preventScroll:true});
+    const heading=dialog.querySelector('.rv-library-head h2');
+    const target=focus==='confirm'?dialog.querySelector('[data-course-confirm-delete]'):focus==='cancelled'?[...dialog.querySelectorAll('[data-course-delete]')].find(b=>b.dataset.courseDelete===focusId&&!b.closest('[hidden]')):heading;
+    (target||heading).focus({preventScroll:true});
   }
   function closeCourseDialog(dialog){
     if(!dialog?.open)return;
@@ -1682,11 +1684,11 @@ function recordExtras(){
       const scroll=dialog?.querySelector('[data-course-scroll]')?.scrollTop||0;
       const libraryAction=key.courseUse||key.courseDelete||key.courseConfirmDelete||key.courseCancelDelete!==undefined;
       if(libraryAction&&(!dialog||(key.courseUse?mode!=='pick':mode!=='manage')))return;
-      const refresh=(keep=false,focus='search')=>{const y=window.scrollY;if(dialog?.open)dialog.close();render();window.scrollTo(0,y);if(keep&&mode)showCourseDialog(mode,{query,scroll,focus});else if(mode)app.querySelector('[data-course-open="'+mode+'"]')?.focus({preventScroll:true});};
+      const refresh=(keep=false,focus='heading',focusId='')=>{const y=window.scrollY;if(dialog?.open)dialog.close();render();window.scrollTo(0,y);if(keep&&mode)showCourseDialog(mode,{query,scroll,focus,focusId});else if(mode)app.querySelector('[data-course-open="'+mode+'"]')?.focus({preventScroll:true});};
       if(libraryAction&&(!current.ok||Number(dialog.dataset.courseRevision)!==current.revision)){
         ui.pendingDelete='';ui.notice=current.ok?'ほかの画面で保存コースが変更されています。再読込してください':current.reason;refresh(true);return;
       }
-      if(key.courseCancelDelete!==undefined){ui.pendingDelete='';refresh(true,'cancelled');return;}
+      if(key.courseCancelDelete!==undefined){const cancelled=ui.pendingDelete;ui.pendingDelete='';refresh(true,'cancelled',cancelled);return;}
       if(key.courseDelete){if(!current.records.some(r=>r.id===key.courseDelete))return;ui.pendingDelete=key.courseDelete;ui.notice='';refresh(true,'confirm');return;}
       if(key.courseConfirmDelete){
         if(ui.pendingDelete!==key.courseConfirmDelete){ui.notice='削除対象を再確認してください';refresh(true);return;}

@@ -294,7 +294,7 @@ try:
     modal=page.locator('[data-course-dialog="'+mode+'"]')
     page.locator('[data-course-open="'+mode+'"]').click()
     expect(modal).to_be_visible()
-    expect(modal.locator('[data-course-search]')).to_be_focused()
+    expect(modal.locator('.rv-library-head h2')).to_be_focused()
     return modal
    def count(n):
     expect(page.locator('[data-rv-course-count]')).to_have_text((str(n)+(' Saved Course' if n==1 else ' Saved Courses')) if a.lang=='en' else '保存済み '+str(n)+'件')
