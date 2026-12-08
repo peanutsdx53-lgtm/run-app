@@ -106,6 +106,7 @@ try:
      data=panel.evaluate("""e=>{const s=getComputedStyle(e),b=e.getBoundingClientRect();return {bg:s.backgroundColor,radius:parseFloat(s.borderTopLeftRadius),width:e.clientWidth,scroll:e.scrollWidth,rect:{left:b.left,right:b.right},viewport:innerWidth}}""")
      report['material'].append({'route':route,'w':w,'scale':scale,**data})
      assert data['radius']>=19,(route,w,scale,data)
+     assert data['bg']==('rgb(248, 250, 252)' if a.theme=='light' else 'rgb(32, 49, 66)'),(route,w,scale,data)
      assert data['scroll']<=data['width']+2,(route,w,scale,data)
     page.set_viewport_size({'width':390,'height':844})
     page.evaluate('document.documentElement.style.fontSize="100%"')

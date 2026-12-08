@@ -296,3 +296,13 @@
  :root[data-app-theme] #app .record-v3.rv-method .rv-method-cards>a.rv-method-card:not(.is-unavailable)::before{display:none}
  :root[data-app-theme] #app .record-v3.rv-method .rv-method-cards>a.rv-method-card:not(.is-unavailable) small{color:var(--rl-v4-muted)}
 }
+
+/* Match the specificity of the legacy light recording surface group,
+   only for the five outer panels. Do not recolor native controls. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme="light"] #app .record-v3.rv-manual .rv-manual-grid>section.rv-panel:is(.rv-primary,.rv-secondary),
+ :root[data-app-theme="light"] #app .record-v3.rv-course .rv-course-grid.rv-course-flow>section.rv-panel.rv-course-step{
+  background:var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;
+  box-shadow:var(--rl-v4-shadow)!important;
+ }
+}
