@@ -1,4 +1,3 @@
-import re
 """Focused V4 actual-app comparison. Not a release gate or a full audit."""
 import argparse, json, re, threading
 from pathlib import Path
@@ -281,7 +280,9 @@ try:
    go('home')
    home=page.locator('.hx-reflection-card')
    expect(home).to_contain_text(title)
-   home.locator('.hx-reflection-latest').screenshot(path=str(out/'home-record-file.png'),animations='disabled')
+   home.locator('.hx-reflection-latest').evaluate("e=>e.scrollIntoView({block:'center'})")
+   page.wait_for_timeout(120)
+   page.screenshot(path=str(out/'home-record-file.png'),animations='disabled')
    expect(home.locator('.hx-reflection-facts>div')).to_have_count(3)
    home.locator('a[href*="record='+ids[-1]+'&report=1"]').first.click()
    expect(page.locator('.ra-unified h1')).to_have_text(title)
@@ -316,18 +317,22 @@ try:
    text=editor.locator('[data-rfv2-text]')
    expect(text).to_be_visible()
    expect(editor.locator('[data-rfv2-review]')).to_be_disabled()
-   editor.screenshot(path=str(out/'note-editor-empty.png'),animations='disabled')
+   page.evaluate('window.scrollTo(0,0)')
+   page.wait_for_timeout(100)
+   page.screenshot(path=str(out/'note-editor-empty.png'),animations='disabled')
    text.fill(draft)
    suggestions.locator('summary').click()
    editor.locator('[data-rfv2-stage="0"]').click()
    page.locator('[data-rfv2-choice]:not([data-rfv2-choice=""])').first.click()
    expect(text).to_have_value(re.compile('^'+re.escape(draft)))
    expect(suggestions).to_have_attribute('open','')
-   editor.screenshot(path=str(out/'note-editor-suggestions.png'),animations='disabled')
+   suggestions.evaluate("e=>e.scrollIntoView({block:'start'})")
+   page.wait_for_timeout(120)
+   page.screenshot(path=str(out/'note-editor-suggestions.png'),animations='disabled')
    text.fill(draft)
    suggestions.locator('summary').click()
    editor.locator('[data-rfv2-review]').click()
-   page.locator('.rfv2-journal-dialog').screenshot(path=str(out/'note-editor-confirm.png'),animations='disabled')
+   page.screenshot(path=str(out/'note-editor-confirm.png'),animations='disabled')
    page.locator('[data-rfv2-close]').click()
    expect(text).to_have_value(draft)
    for w,scale in [(390,100),(320,100),(320,200),(430,100),(768,100)]:
@@ -383,6 +388,12 @@ try:
     report.setdefault('exploration_index_layout',[]).append({'w':w,'scale':scale,**layout})
    page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
    report['round_trip']='search, category, related filter, memo disclosure, scroll and focus restored; one run summary'
+   # The home preview shows the actual saved note, without leaking a different run.
+   go('home')
+   expect(home.locator('.hx-reflection-preview')).to_have_text(draft)
+   home.locator('.hx-reflection-latest').evaluate("e=>e.scrollIntoView({block:'center'})")
+   page.wait_for_timeout(100)
+   page.screenshot(path=str(out/'home-record-file-with-note.png'),animations='disabled')
    # Detour to another record must discard the restoration.
    go('result?record='+ids[0]+'&report=1')
    expect(page.locator('.ra-unified h1')).to_have_text(title)
