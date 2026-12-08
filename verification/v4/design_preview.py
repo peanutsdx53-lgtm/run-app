@@ -15,6 +15,7 @@ p.add_argument('--focused',action='store_true')
 p.add_argument('--result-focus',action='store_true')
 p.add_argument('--exploration-focus',action='store_true')
 p.add_argument('--material-focus',action='store_true')
+p.add_argument('--run-cards-focus',action='store_true')
 a=p.parse_args()
 root=a.candidate.resolve();out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
 class Handler(SimpleHTTPRequestHandler):
@@ -61,7 +62,7 @@ try:
   targets={'home':'home','result':'result?record='+ids[-1],'history':'history','record':'record','exploration':'exploration-tree','settings':'settings'}
   if a.focused:targets={k:v for k,v in targets.items() if k in ('home','history')}
   if a.result_focus:targets={'result':'result?record='+ids[-1]}
-  if a.exploration_focus:targets={}
+  if a.exploration_focus or a.run_cards_focus:targets={}
   if a.material_focus:targets={'home':'home','history':'history','record':'record','record-method':'record-start','course':'record-course'}
   for name,route in targets.items():
    go(route)
@@ -92,6 +93,46 @@ try:
    page.wait_for_timeout(150)
    page.screenshot(path=str(out/(name+'.png')),animations='disabled',full_page=False)
    if name=='home':page.locator('.hx-latest').screenshot(path=str(out/'home-metrics.png'),animations='disabled')
+  if a.run_cards_focus:
+   go('history');page.locator('[data-history-scope="all"]').click()
+   row=page.locator('[data-select-id="'+ids[-1]+'"]')
+   expect(row.locator('.hx-run-metric')).to_have_count(3)
+   expect(row.locator('time')).to_have_count(1)
+   expect(row.locator('.hx-entry-month')).to_have_count(0)
+   row.click();expect(row).to_have_attribute('aria-pressed','true')
+   search=page.locator('#hx-search')
+   search.fill('2026-12-01');expect(row).to_have_attribute('aria-pressed','true')
+   expect(page.locator('[data-open-record]')).to_be_visible()
+   search.fill('not-a-run-123');expect(row).to_have_count(0);expect(page.locator('[data-open-record]')).to_have_count(0)
+   expect(page.locator('[data-history-selected]')).to_have_attribute('data-history-selected','false')
+   search.fill('');expect(row).to_have_attribute('aria-pressed','false')
+   for w,scale in [(390,100),(320,100),(320,200),(430,100),(768,100),(1280,100)]:
+    page.set_viewport_size({'width':w,'height':844});page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale)
+    page.wait_for_timeout(90)
+    data=row.evaluate("""e=>({width:e.clientWidth,scroll:e.scrollWidth,values:[...e.querySelectorAll('.hx-run-value')].map(n=>({width:n.clientWidth,scroll:n.scrollWidth,txt:n.innerText}))})""")
+    report.setdefault('history_cards',[]).append({'w':w,'scale':scale,**data})
+    assert data['scroll']<=data['width']+2 and all(v['scroll']<=v['width']+2 for v in data['values']),(w,scale,data)
+   page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
+   row.screenshot(path=str(out/'history-card.png'));row.click();row.screenshot(path=str(out/'history-card-selected.png'))
+   go('exploration-tree')
+   context=page.locator('.xv2-context')
+   expect(context.locator('.xv2-run-metric')).to_have_count(3)
+   context.screenshot(path=str(out/'exploration-context.png'))
+   page.locator('[data-xv2-select-run]').click()
+   chooser=page.locator('[data-xv2-run-index]').first
+   expect(chooser.locator('.xv2-run-metric')).to_have_count(3)
+   page.locator('.rfv2-dialog').screenshot(path=str(out/'exploration-chooser.png'))
+   chooser.click();expect(context.locator('.xv2-run-metric')).to_have_count(3)
+   for w,scale in [(390,100),(320,100),(320,200),(430,100),(768,100),(1280,100)]:
+    page.set_viewport_size({'width':w,'height':844});page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale)
+    page.wait_for_timeout(90)
+    data=context.evaluate("""e=>({width:e.clientWidth,scroll:e.scrollWidth,values:[...e.querySelectorAll('.xv2-run-value')].map(n=>({width:n.clientWidth,scroll:n.scrollWidth,txt:n.innerText}))})""")
+    report.setdefault('exploration_cards',[]).append({'w':w,'scale':scale,**data})
+    assert data['scroll']<=data['width']+2 and all(v['scroll']<=v['width']+2 for v in data['values']),(w,scale,data)
+   page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
+   page.locator('[data-xv2-clear-run]').click()
+   expect(context.locator('.xv2-run-card')).to_have_count(0)
+   report['run_card_actions']='history match retains selection; nonmatch clears; no stale result action; exploration choose/clear'
   if a.material_focus:
    report['material']=[]
    targets2=[('home','.hx-latest'),('history','.hero'),('record','.rv-manual-grid>.rv-primary'),('record-course','.rv-course-flow>.rv-course-setup')]
