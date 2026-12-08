@@ -13,7 +13,7 @@ class Handler(SimpleHTTPRequestHandler):
 server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
 thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
 base=f'http://127.0.0.1:{server.server_port}/'
-report={'engine':a.engine,'old':'20261208.uxv4preview2','candidate':'20261209.uxv4r1','errors':[]}
+report={'engine':a.engine,'old':'20261208.uxv4preview2','candidate':'20261209.uxv4r2','errors':[]}
 worker="""async()=>{const w=navigator.serviceWorker.controller;if(!w)return null;return new Promise((resolve,reject)=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(null)},1500);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.release||null)};try{w.postMessage({type:'RUNNING_APP_GET_RELEASE'},[ch.port2])}catch(e){clearTimeout(timer);ch.port1.close();reject(e)}})}"""
 snapshot="""async()=>{const keys=['running-app-v2-course-presets-v1','running-app-v2-display-preferences-v1','running-app-v2-user-profile-v1'];const local=Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]));const manual=await new Promise((resolve,reject)=>{const req=indexedDB.open('running-app-v2-manual-authoritative-v1');req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result;const tx=db.transaction('envelopes','readonly');const q=tx.objectStore('envelopes').get('current');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);tx.oncomplete=()=>db.close()}});return {local,manual}}"""
 def wait_release(page,expected):
@@ -56,9 +56,13 @@ try:
    page.evaluate("window.dispatchEvent(new Event('focus'))")
   expect(page.locator('#app-update-notice')).to_be_visible(timeout=20000)
   report['notice_after_foreground']=True
+  # Installation can prepare the cache, but may not replace the open document.
+  assert page.locator('script[src*="app.js?v='+report['old']+'"]').count()==1
+  assert page.locator('script[src*="app.js?v='+report['candidate']+'"]').count()==0
   assert page.evaluate(snapshot)==before
+  report['explicit_update_required']=True
   page.locator('#app-update-notice button').first.click()
-  page.wait_for_function("document.querySelector('script[src*=\"app.js?v=20261209.uxv4r1\"]')!==null",timeout=30000)
+  page.wait_for_function("document.querySelector('script[src*=\"app.js?v=20261209.uxv4r2\"]')!==null",timeout=30000)
   wait_release(page,report['candidate'])
   go('history');page.locator('[data-history-scope="all"]').click();expect(page.locator('[data-select-id="'+rid+'"]')).to_be_visible()
   assert page.evaluate(snapshot)==before

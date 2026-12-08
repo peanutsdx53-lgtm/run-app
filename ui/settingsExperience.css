@@ -246,6 +246,18 @@ html.rl-text-large{font-size:112.5%}html.rl-reduce-motion *,html.rl-reduce-motio
  overflow-wrap:normal;word-break:normal;text-wrap:balance;
 }
 @container settings-pane (max-width:17rem){
+ :root[data-app-theme] #app .s2-page .s2-panel .s2-panel-head{
+  display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:.35rem;
+ }
+ :root[data-app-theme] #app .s2-page .s2-panel .s2-panel-head h2{
+  font-size:min(1.08rem,10cqi);max-width:100%;
+ }
+ :root #app .s2-page :is(#s3-age,#s4-purpose){
+  --rl-control-font:min(1rem,max(16px,7.5cqi));
+  padding-inline:10px 28px;
+ }
+ :root #app .s2-page .s4-purpose-icon{display:none}
+ :root #app .s2-page .s4-purpose-chevron{right:12px}
  :root[data-app-theme] #app .s2-page .s2-item>summary{grid-template-columns:minmax(0,1fr) auto}
  :root[data-app-theme] #app .s2-page .s2-item-copy{grid-column:1/-1;grid-row:2}
  :root[data-app-theme] #app .s2-page .s2-item-icon{grid-column:1;grid-row:1;align-self:start}

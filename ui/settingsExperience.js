@@ -92,13 +92,15 @@ export function renderSettings({profile,display,notice='',dataUi}){
  const textOptions=`<div class="s2-choice-row" role="group" aria-label="文字サイズ"><button type="button" data-settings-text="standard" aria-pressed="${d.textSize==='standard'}">標準</button><button type="button" data-settings-text="large" aria-pressed="${d.textSize==='large'}">大きめ</button></div>`;
  const motionOptions=`<div class="s2-choice-row" role="group" aria-label="画面の動き"><button type="button" data-settings-motion="system" aria-pressed="${d.motion==='system'}">端末に合わせる</button><button type="button" data-settings-motion="reduce" aria-pressed="${d.motion==='reduce'}">動きを抑える</button></div>`;
  const languageOptions=`<div class="s2-choice-row" role="group" aria-label="表示言語 / Display language"><button type="button" data-settings-language="ja" aria-pressed="${d.language!=='en'}">日本語</button><button type="button" data-settings-language="en" aria-pressed="${d.language==='en'}">English</button></div>`;
- const purposeChoices=choice(purposeOptions,p.purpose);
+ const compactPurposes={'':'No selection',health:'For health',record:'Run records',learn:'Explore my body',other:'Other'};
+ const purposeChoices=choice(d.language==='en'?purposeOptions.map(([key])=>[key,compactPurposes[key]]):purposeOptions,p.purpose);
+ const ages=d.language==='en'?ageOptions.map(([key,label])=>[key,key===''?'No answer':label]):ageOptions;
  const profileForm=`<div class="s3-profile-intro"><p>入力した項目は端末内に保存します。<br>自動送信はありません。</p></div>
  <form data-settings-profile-form class="s3-profile-form">
  <div class="s3-field s3-full"><label for="s3-nickname">表示名</label><input id="s3-nickname" name="nickname" maxlength="40" autocomplete="nickname" value="${escape(p.nickname)}" placeholder="例：ランナー / 未入力でもOK"></div>
  <div class="s3-field s3-full s4-purpose-field"><label for="s4-purpose">走る目的</label><div class="s4-purpose-select"><span class="s4-purpose-icon" aria-hidden="true">↗</span><select id="s4-purpose" name="purpose">${purposeChoices}</select><span class="s4-purpose-chevron" aria-hidden="true"></span></div><p class="s4-purpose-help">選択肢は必要なときだけ表示します。</p></div>
  <div class="s3-profile-metrics"><div class="s3-field"><label for="s3-height">身長</label><div class="s3-measure"><input id="s3-height" name="heightCm" type="number" inputmode="decimal" min="80" max="250" step="0.1" value="${p.heightCm??''}" placeholder="未入力"><span aria-hidden="true">cm</span></div></div><div class="s3-field"><label for="s3-weight">体重</label><div class="s3-measure"><input id="s3-weight" name="weightKg" type="number" inputmode="decimal" min="15" max="400" step="0.1" value="${p.weightKg??''}" placeholder="未入力"><span aria-hidden="true">kg</span></div></div></div>
- <div class="s3-field s3-full"><label for="s3-age">年齢帯</label><select id="s3-age" name="ageBand">${choice(ageOptions,p.ageBand)}</select></div>
+ <div class="s3-field s3-full"><label for="s3-age">年齢帯</label><select id="s3-age" name="ageBand">${choice(ages,p.ageBand)}</select></div>
  <div class="s3-profile-action"><button class="s2-save s3-save-primary" type="submit"><span aria-hidden="true">✓</span> プロフィールを保存</button><p>登録した情報は、後から設定画面で変更できます。</p></div>
  </form>`;
  const groups=[

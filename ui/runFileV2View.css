@@ -304,10 +304,14 @@
 :is(.xv2-screen,.rfv2-dialog[data-inquiry-localized]) .xv2-run-card{container:inquiry-run / inline-size}
 :is(.xv2-screen,.rfv2-dialog[data-inquiry-localized]) .xv2-run-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rl-metric-rule,var(--rl-v4-edge))}
 :is(.xv2-screen,.rfv2-dialog[data-inquiry-localized]) .xv2-run-metric{display:flex;flex-direction:column;justify-content:flex-end;gap:.2rem;min-width:0;padding:.4rem .4rem 0}
+.rfv2-dialog[data-inquiry-localized] .xv2-run-metrics{display:flex}
+.rfv2-dialog[data-inquiry-localized] .xv2-run-metric{flex:1 1 0}
 :is(.xv2-screen,.rfv2-dialog[data-inquiry-localized]) .xv2-run-metric:first-child{padding-inline-start:0}
 :is(.xv2-screen,.rfv2-dialog[data-inquiry-localized]) .xv2-run-metric+.xv2-run-metric{border-inline-start:1px solid var(--rl-metric-rule,var(--rl-v4-edge))}
 @container inquiry-run (max-width:17rem){
- :is(.xv2-screen,.rfv2-dialog[data-inquiry-localized]) .xv2-run-metrics{grid-template-columns:1fr}
+ .xv2-screen .xv2-run-metrics{grid-template-columns:1fr}
+ .rfv2-dialog[data-inquiry-localized] .xv2-run-metrics{flex-direction:column}
+ .rfv2-dialog[data-inquiry-localized] .xv2-run-metric{flex:auto}
  :is(.xv2-screen,.rfv2-dialog[data-inquiry-localized]) .xv2-run-metric{flex-direction:row;align-items:baseline;justify-content:space-between;gap:.45rem;padding:.35rem 0}
  :is(.xv2-screen,.rfv2-dialog[data-inquiry-localized]) .xv2-run-metric+.xv2-run-metric{border-inline-start:0;border-block-start:1px solid var(--rl-metric-rule,var(--rl-v4-edge))}
 }

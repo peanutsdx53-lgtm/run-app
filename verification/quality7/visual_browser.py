@@ -257,7 +257,7 @@ try:
   assert page.url==result_url
   go('home');expect(page.locator('.hx-reflection-card')).to_contain_text('記録ファイル' if a.lang=='ja' else 'Record Files')
   print('PASS Run File: disclosure parity, single result entry, report layout and same-record return',flush=True)
-  # History selection: two equal actions in one row at all supported sizes.
+  # History selection: two equal actions, stacking when the list cannot fit two columns.
   page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
   go('history')
   page.locator('[data-history-scope="all"]').click()
@@ -269,14 +269,28 @@ try:
   expect(footer.locator('[data-annotate-record]')).to_have_text('この記録を補う' if a.lang=='ja' else 'Supplement Record')
   for condition in conditions:
    w,h,scale=condition;page.set_viewport_size({'width':w,'height':h});page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale);page.wait_for_timeout(80)
-   assert footer.evaluate("""e=>{const a=[...e.querySelectorAll('[data-open-record],[data-annotate-record]')].map(n=>n.getBoundingClientRect());return a.length===2&&!e.querySelector('a,[data-history-record-file]')&&a.every(r=>r.height>=44&&r.width>=44)&&Math.abs(a[0].width-a[1].width)<=1&&Math.abs(a[0].height-a[1].height)<=1&&Math.abs(a[0].top-a[1].top)<=1&&a[0].right<=a[1].left+.5}"""),condition
+   layout=footer.evaluate("""e=>{
+    const actions=[...e.querySelectorAll('[data-open-record],[data-annotate-record]')];
+    const panel=e.closest('.list-panel'), bounds=e.getBoundingClientRect();
+    const style=getComputedStyle(panel), subtract=x=>parseFloat(style[x])||0;
+    const inline=panel.clientWidth-subtract('paddingInlineStart')-subtract('paddingInlineEnd');
+    const stack=inline<=19*parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const r=actions.map(n=>n.getBoundingClientRect()), equal=(a,b)=>Math.abs(a-b)<=1;
+    const valid=r.length===2&&!e.querySelector('a,[data-history-record-file]')&&actions.every((n,i)=>
+     r[i].height>=44&&r[i].width>=44&&r[i].left>=bounds.left-.5&&r[i].right<=bounds.right+.5&&n.scrollWidth<=n.clientWidth+2)
+     &&equal(r[0].width,r[1].width)&&equal(r[0].height,r[1].height)
+     &&(stack?equal(r[0].left,r[1].left)&&r[0].bottom<=r[1].top+.5:equal(r[0].top,r[1].top)&&r[0].right<=r[1].left+.5);
+    return {valid,stack,inline,rects:r.map(x=>({left:x.left,top:x.top,width:x.width,height:x.height}))};
+   }""")
+   report.setdefault('history_action_layout',[]).append({'condition':condition,**layout})
+   assert layout['valid'],(condition,layout)
    scan('history-selected',condition)
   page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
   footer.locator('[data-annotate-record]').click();page.wait_for_url(re.compile(r'#/annotation\?'));assert ids[-1] in page.url
   go('history');page.locator('[data-history-scope="all"]').click();page.locator('[data-select-id="'+ids[-1]+'"]').click()
   page.locator('.selected-footer [data-open-record]').click();expect(page.locator('.rv4-distance strong')).to_be_visible();assert page.url.endswith('record='+ids[-1])
   expect(page.locator('[data-result-reflection-entry] a')).to_be_visible()
-  print('PASS history two actions: equal row, exact record navigation, Run File retained in results',flush=True)
+  print('PASS history two actions: equal responsive sizing, exact record navigation, Run File retained in results',flush=True)
   # Explicit role contract: actual computed values, ordinary and shadow controls.
   report['button_styles']=[]
   for theme in ['dark','light']:

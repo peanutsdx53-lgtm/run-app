@@ -76,3 +76,13 @@ body:has(#annotation-editor-root),body:has(#annotation-editor-root) #app,
 :root[data-app-theme="light"] #app .ax-page .ax-buttons button[data-ax-retract]{background:var(--rl-theme-warning)!important;color:var(--rl-theme-warning-text)!important;border-color:var(--rl-theme-warning-border)!important;-webkit-text-fill-color:currentColor!important}
 :root[data-app-theme="light"] #app .ax-page .ax-buttons button:disabled,:root[data-app-theme="light"] #app .ax-page fieldset:disabled .ax-buttons button{background:var(--rl-theme-disabled)!important;color:var(--rl-theme-disabled-text)!important;border-color:var(--rl-theme-control-border)!important;-webkit-text-fill-color:currentColor!important;opacity:1}
 }
+
+/* Keep the native field picker and its translated captions inside the
+   optional-detail card when text is enlarged. */
+.ax-page{container:annotation-content / inline-size}
+@container annotation-content (max-width:17rem){
+ :root #app .ax-field-picker select{
+  --rl-control-font:min(1rem,max(16px,7.5cqi));
+  min-width:0;max-width:100%;padding-inline:8px 22px;
+ }
+}
