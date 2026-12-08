@@ -694,7 +694,7 @@ export function mountResult(host,inputDraft={},options={}){
  :host .rv4-app{background:var(--rl-v4-canvas);color:var(--rl-v4-ink);box-shadow:none}
  :host .rv4-app .rv4-hero{
   border:1px solid var(--rl-v4-edge);border-radius:var(--rl-v4-radius);
-  background:radial-gradient(ellipse at 98% 0%,var(--rl-v4-glint),transparent 54%),var(--rl-v4-surface);
+  background:var(--rl-v4-hero,none),var(--rl-v4-surface);
   box-shadow:var(--rl-v4-shadow);
  }
  :host .rv4-app .rv4-hero:before{
@@ -702,7 +702,7 @@ export function mountResult(host,inputDraft={},options={}){
  }
  :host .rv4-app .rv4-hero-glow{
   top:0;right:0;width:min(244px,70%);height:210px;border-radius:0;
-  background:repeating-radial-gradient(circle at 100% 0%,transparent 0 23px,var(--rl-v4-orbit) 24px 25px,transparent 26px 38px);
+  background:repeating-radial-gradient(circle at 100% 0%,transparent 0 23px,var(--rl-v4-pattern,var(--rl-v4-orbit)) 24px 25px,transparent 26px 38px);
   mask-image:radial-gradient(ellipse at 100% 0%,#000 10%,transparent 72%);
   transform:none;pointer-events:none;z-index:-1;
  }

@@ -229,19 +229,27 @@
  --rl-v4-canvas:#111c29;--rl-v4-surface:#203142;--rl-v4-detail:#182737;
  --rl-v4-edge:#42596b;--rl-v4-control:#789ba8;--rl-v4-ink:#f1f9fc;--rl-v4-muted:#bfd7df;
  --rl-v4-accent:#83d5df;--rl-v4-glint:#83d5df12;--rl-v4-orbit:#a8c9ff0c;
- --rl-v4-shadow:0 5px 18px #0004;--rl-v4-radius:20px;--rl-v4-inner-radius:12px;
+ --rl-v4-shadow:0 12px 28px #030a1455,0 2px 5px #030a1433,inset 0 1px 0 #d4edff14;
+ --rl-v4-elevation:linear-gradient(150deg,#2a4054 0%,#203142 52%,#1d2c3d 100%);
+ --rl-v4-hero:radial-gradient(ellipse at 100% 0%,#91c9f52b,transparent 58%),linear-gradient(145deg,#2d465c,#203142 65%);
+ --rl-v4-canvas-wash:radial-gradient(ellipse at 90% 0%,#274056 0%,#111c29 70%);
+ --rl-v4-pattern:#b8d9ff19;--rl-v4-radius:20px;--rl-v4-inner-radius:12px;
 }
 :root[data-app-theme="light"]{
  --rl-v4-canvas:#e8edf2;--rl-v4-surface:#f8fafc;--rl-v4-detail:#e8eef4;
  --rl-v4-edge:#c3ced8;--rl-v4-control:#6b8392;--rl-v4-ink:#17333b;--rl-v4-muted:#4c676b;
  --rl-v4-accent:#14675e;--rl-v4-glint:#14675e0b;--rl-v4-orbit:#345d910a;
- --rl-v4-shadow:0 5px 16px #283b5118;
+ --rl-v4-shadow:0 10px 24px #28425d18,0 2px 5px #28425d12,inset 0 1px 0 #fff;
+ --rl-v4-elevation:linear-gradient(145deg,#fff 0%,#f8fafc 46%,#edf2f7 100%);
+ --rl-v4-hero:radial-gradient(ellipse at 100% 0%,#a4bfdd55,transparent 60%),linear-gradient(145deg,#fff,#edf3f8 75%);
+ --rl-v4-canvas-wash:radial-gradient(ellipse at 90% 0%,#d4e1ee 0%,#e8edf2 72%);
+ --rl-v4-pattern:#345d9117;
 }
 /* First adoption: shared saved-result renderer only. Dynamic GPS routes and figure palettes are unchanged. */
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .app-shell:has(#activity-result[data-result-theme])>.main-frame,
  :root[data-app-theme] #app .app-shell:has(#activity-result[data-result-theme])>.main-frame>.main-content{
-  background:var(--rl-v4-canvas)!important;
+  background:var(--rl-v4-canvas-wash,none),var(--rl-v4-canvas)!important;
  }
 }
 
@@ -250,15 +258,15 @@
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .app-shell:has(:is(.home-v3,#activity-history,.record-v3:is(.rv-method,.rv-manual,.rv-course)))>.main-frame,
  :root[data-app-theme] #app .app-shell:has(:is(.home-v3,#activity-history,.record-v3:is(.rv-method,.rv-manual,.rv-course)))>.main-frame>.main-content{
-  background:var(--rl-v4-canvas)!important;
+  background:var(--rl-v4-canvas-wash,none),var(--rl-v4-canvas)!important;
  }
  /* Dashboard: one gentle directional highlight, not a texture on every card. */
  :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-card:not(.hx-condition,.hx-achievement){
-  background:var(--rl-v4-surface);border-color:var(--rl-v4-edge);
+  background:var(--rl-v4-elevation,none),var(--rl-v4-surface);border-color:var(--rl-v4-edge);
   border-radius:var(--rl-v4-radius);box-shadow:var(--rl-v4-shadow);color:var(--rl-v4-ink);
  }
- :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-latest{
-  background:linear-gradient(125deg,var(--rl-v4-glint),transparent 65%),var(--rl-v4-surface);
+ :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-latest:not(.hx-condition,.hx-achievement){
+  background:radial-gradient(ellipse at 100% 0%,var(--rl-v4-pattern),transparent 60%),repeating-radial-gradient(circle at 104% -28%,transparent 0 23px,var(--rl-v4-pattern) 24px 25px,transparent 26px 42px),var(--rl-v4-hero,none),var(--rl-v4-surface);
  }
  :root[data-app-theme] #app .home-v3 .hx-latest::before,
  :root[data-app-theme] #app .home-v3 .hx-latest .hx-orbit{display:none}
@@ -273,7 +281,7 @@
  :root[data-app-theme] #app .home-v3 .dashboard-custom-grid--editing .dashboard-widget-content>.hx-card{box-shadow:none}
  /* Input: no competing decoration near fields. Course panels carry step numbers. */
  :root[data-app-theme] #app .record-v3.rv-course .rv-course-flow>.rv-panel{
-  background:var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;
+  background:var(--rl-v4-elevation,none),var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;
   border-radius:var(--rl-v4-radius);box-shadow:var(--rl-v4-shadow)!important;
  }
  :root[data-app-theme] #app .record-v3:is(.rv-manual,.rv-course) .rv-panel::before{display:none}
@@ -441,7 +449,7 @@
   --rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border),var(--rl-material-selection-shadow);
  }
  :root[data-app-theme] #app .record-v3.rv-manual .rv-manual-grid>.rv-panel{
-  background:var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;border-radius:var(--rl-v4-radius);
+  background:var(--rl-v4-elevation,none),var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;border-radius:var(--rl-v4-radius);
   box-shadow:var(--rl-v4-shadow),inset 0 1px 0 var(--rl-material-rim)!important;
  }
  :root[data-app-theme] #app .record-v3.rv-manual .rv-primary>.rv-choice-row{
@@ -480,3 +488,10 @@
  }
 }
 @media(prefers-contrast:more){#app :is(.gait-v4,.environment-v4){--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}}
+
+/* B+ material pass 1: opt-in tactile feedback, not a global animation. */
+@media screen and (forced-colors:none) and (prefers-reduced-motion:no-preference){
+ :root:not(.rl-reduce-motion) #app :is(.home-v3 .hx-start-primary,.record-v3.rv-manual .rv-main-button):not(:disabled,[aria-disabled="true"]){transition:scale 120ms ease-out!important;}
+ :root:not(.rl-reduce-motion) #app :is(.home-v3 .hx-start-primary,.record-v3.rv-manual .rv-main-button):not(:disabled,[aria-disabled="true"]):active{scale:.985;}
+}
+@media(prefers-contrast:more){:root,:root[data-app-theme="light"]{--rl-v4-elevation:none;--rl-v4-hero:none;--rl-v4-canvas-wash:none;--rl-v4-pattern:transparent;--rl-v4-shadow:none;}}
