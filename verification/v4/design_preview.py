@@ -310,7 +310,7 @@ try:
    expect(page.locator('#rr-save-scope')).to_be_focused()
    page.screenshot(path=str(out/'manual-save-scope.png'),animations='disabled')
    page.locator('[data-manual-run-save]').click()
-   page.wait_for_url(re.compile(r'#/result\\?record=run-v1-'))
+   page.wait_for_url(re.compile(r'#/result\?record=run-v1-'))
    go('history');page.locator('[data-history-scope="all"]').click();expect(page.locator('[data-select-id]')).to_have_count(3)
    report['manual_review_actions']='required validation, facts, save scope focus, save and prior records retained'
   if a.gps_review_focus:
