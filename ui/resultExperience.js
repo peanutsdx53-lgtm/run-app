@@ -700,8 +700,9 @@ export function mountResult(host,inputDraft={},options={}){
   height:3px;background:linear-gradient(90deg,var(--rl-v4-accent) 0%,var(--rl-v4-accent) 12%,transparent 65%);
  }
  :host .rv4-app .rv4-hero-glow{
-  top: -86px;right:-76px;width:244px;height:244px;border-radius:50%;
-  background:repeating-radial-gradient(circle,transparent 0 23px,var(--rl-v4-orbit) 24px 25px,transparent 26px 38px);
+  top:0;right:0;width:min(244px,70%);height:210px;border-radius:0;
+  background:repeating-radial-gradient(circle at 100% 0%,transparent 0 23px,var(--rl-v4-orbit) 24px 25px,transparent 26px 38px);
+  mask-image:radial-gradient(ellipse at 100% 0%,#000 10%,transparent 72%);
   transform:none;pointer-events:none;z-index:-1;
  }
  :host .rv4-app .rv4-hero .rv4-distance strong,
