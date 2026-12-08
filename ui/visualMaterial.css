@@ -450,3 +450,15 @@
  :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-optional-meta{background:var(--rl-v4-surface)!important;border-color:var(--rl-v4-control);color:var(--rl-v4-ink);box-shadow:none}
  :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-meta-intro{background:transparent!important;border:0!important;color:var(--rl-v4-muted);padding-inline:0}
 }
+
+/* Legacy light theme's compound :is() selector also styles these as cards.
+   Override only the two now-flat subsections, not the pending transfer state. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme="light"] #app .app-shell .main-frame .main-content .record-v3.environment-v4 .e4-panel .e4-summary,
+ :root[data-app-theme="light"] #app .app-shell .main-frame .main-content .record-v3.gait-v4 .g4-panel .g4-runwalk{
+   background:transparent!important;border:0!important;border-top:1px solid var(--rl-v4-edge)!important;box-shadow:none!important;
+ }
+ :root[data-app-theme="light"] #app .app-shell .main-frame .main-content .record-v3:is(.environment-v4,.gait-v4) :is(.e4-panel,.g4-panel){
+   background:var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;box-shadow:var(--rl-v4-shadow)!important;
+ }
+}
