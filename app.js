@@ -776,9 +776,15 @@ function recordExtras(){
  focusRenderedInputs=focusInputSnapshot();
 }
   const refreshDataSettings=()=>{
-    const openNames=[...app.querySelectorAll('.s2-item[open]')].map(node=>node.querySelector('summary strong')?.textContent);
+    // Stable presentation IDs, never translated text. Restore only this settings view.
+    const opened=new Set([...app.querySelectorAll('.s2-item[open][data-settings-item]')].map(node=>node.dataset.settingsItem));
+    const controls=['data-dm-include-gps','data-dm-include-private','data-dm-private-restore-agree','data-dm-export','data-dm-file','data-dm-restore','data-dm-isolate'];
+    const active=document.activeElement,focused=active?.closest('[data-settings-v2]')?controls.find(key=>active.hasAttribute(key)):null;
+    const y=window.scrollY;
     render();
-    app.querySelectorAll('.s2-item').forEach(node=>{if(openNames.includes(node.querySelector('summary strong')?.textContent))node.open=true;});
+    app.querySelectorAll('.s2-item[data-settings-item]').forEach(node=>{if(opened.has(node.dataset.settingsItem))node.open=true;});
+    if(focused){const next=app.querySelector('[data-settings-v2] ['+focused+']');if(next&&!next.disabled&&next.getClientRects().length)next.focus({preventScroll:true});}
+    window.scrollTo(0,y);
   };
   const downloadDataFile=(text,kind='backup')=>{
     const blob=new Blob([text],{type:'application/json;charset=utf-8'});

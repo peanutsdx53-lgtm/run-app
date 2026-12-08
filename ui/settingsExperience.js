@@ -85,7 +85,7 @@ export function applyDisplay(settings,root){
  if(meta)meta.content=theme==='light'?'#f7f8f4':'#061725';
 }
 const choice=(options,selected)=>options.map(([value,label])=>`<option value="${escape(value)}" ${selected===value?'selected':''}>${escape(label)}</option>`).join('');
-const item=(symbol,title,desc,body,{hint='',open=false}={})=>`<details class="s2-item" ${open?'open':''}><summary><span class="s2-item-icon" aria-hidden="true">${symbol}</span><span class="s2-item-copy"><strong>${title}</strong><small>${desc}</small></span>${hint?`<em class="s2-indicator">${hint}</em>`:''}<span class="s2-chevron" aria-hidden="true">⌄</span></summary><div class="s2-item-content">${body}</div></details>`;
+const item=(id,symbol,title,desc,body,{hint='',open=false}={})=>`<details class="s2-item" data-settings-item="${id}" ${open?'open':''}><summary><span class="s2-item-icon" aria-hidden="true">${symbol}</span><span class="s2-item-copy"><strong>${title}</strong><small>${desc}</small></span>${hint?`<em class="s2-indicator">${hint}</em>`:''}<span class="s2-chevron" aria-hidden="true">⌄</span></summary><div class="s2-item-content">${body}</div></details>`;
 const group=(icon,title,children)=>{const tones={'表示と言語':'aqua','利用者情報':'mint','記録と測定':'blue','データとプライバシー':'violet','アプリとヘルプ':'slate'};return `<section class="s2-panel" data-settings-tone="${tones[title]||'aqua'}"><header class="s2-panel-head"><span class="s2-panel-icon" aria-hidden="true">${icon}</span><h2>${title}</h2></header><div class="s2-rows">${children.join('')}</div></section>`;};
 export function renderSettings({profile,display,notice='',dataUi}){
  const p=profile||loadProfile(null),d=display||loadDisplay(null),management=dataUi||makeDataUi();
@@ -103,26 +103,26 @@ export function renderSettings({profile,display,notice='',dataUi}){
  </form>`;
  const groups=[
   group('◈','表示と言語',[
-   item('☾','外観','ダーク・ライトを切り替える',`<div class="s2-choice-row" role="group" aria-label="外観"><button type="button" data-settings-theme="dark" aria-pressed="${d.theme!=='light'}"><span aria-hidden="true">☾ </span>ダーク</button><button type="button" data-settings-theme="light" aria-pressed="${d.theme==='light'}"><span aria-hidden="true">☀ </span>ライト</button></div>`,{hint:d.theme==='light'?'ライト':'ダーク'}),
-   item('あ','表示言語','日本語・English',languageOptions,{hint:d.language==='en'?'English':'日本語'}),
-   item('文','文字サイズ','読みやすい大きさに調整',textOptions,{hint:'変更可能'}),
-   item('◌','画面の動き','端末の設定を尊重',motionOptions,{hint:'変更可能'})
+   item('appearance','☾','外観','ダーク・ライトを切り替える',`<div class="s2-choice-row" role="group" aria-label="外観"><button type="button" data-settings-theme="dark" aria-pressed="${d.theme!=='light'}"><span aria-hidden="true">☾ </span>ダーク</button><button type="button" data-settings-theme="light" aria-pressed="${d.theme==='light'}"><span aria-hidden="true">☀ </span>ライト</button></div>`,{hint:d.theme==='light'?'ライト':'ダーク'}),
+   item('language','あ','表示言語','日本語・English',languageOptions,{hint:d.language==='en'?'English':'日本語'}),
+   item('text-size','文','文字サイズ','読みやすい大きさに調整',textOptions),
+   item('motion','◌','画面の動き','端末の設定を尊重',motionOptions)
   ]),
   group('♧','利用者情報',[
-   item('♙','プロフィール','身長・体重・走る目的など',profileForm,{hint:'任意'})
+   item('profile','♙','プロフィール','身長・体重・走る目的など',profileForm,{hint:'任意'})
   ]),
   group('◉','記録と測定',[
-   item('◎','位置情報','GPS測定時の権限・位置情報',`<p>位置情報へのアクセスはGPS測定を利用する際に端末が確認します。権限は端末・ブラウザ側で変更できます。この設定画面では位置情報の許可を変更できません。</p>`,{hint:'案内'})
+   item('location','◎','位置情報','GPS測定時の権限・位置情報',`<p>位置情報へのアクセスはGPS測定を利用する際に端末が確認します。権限は端末・ブラウザ側で変更できます。この設定画面では位置情報の許可を変更できません。</p>`)
   ]),
   group('▤','データとプライバシー',[
-   item('▣','バックアップ・復元','記録と設定をファイルで管理',renderDataBackup(management),{hint:'利用可能'}),
-   item('§','利用規約・プライバシー','利用条件と情報の取扱い',`<div class="s2-choice-row"><button type="button" class="s2-inline-btn" data-legal-open="terms">利用規約を読む</button><button type="button" class="s2-inline-btn" data-legal-open="privacy">プライバシーポリシーを読む</button></div><p>文書の閲覧だけで同意済みになることはありません。</p>`,{hint:'全文を確認'}),
-   item('×','データの削除','端末内の記録を削除',renderDataDelete(management,d.language),{hint:'確認が必要'})
+   item('backup','▣','バックアップ・復元','記録と設定をファイルで管理',renderDataBackup(management)),
+   item('legal','§','利用規約・プライバシー','利用条件と情報の取扱い',`<div class="s2-choice-row"><button type="button" class="s2-inline-btn" data-legal-open="terms">利用規約を読む</button><button type="button" class="s2-inline-btn" data-legal-open="privacy">プライバシーポリシーを読む</button></div><p>文書の閲覧だけで同意済みになることはありません。</p>`,{hint:'全文を確認'}),
+   item('delete','×','データの削除','端末内の記録を削除',renderDataDelete(management,d.language),{hint:'確認が必要'})
   ]),
   group('ⓘ','アプリとヘルプ',[
-   item('⇩','アプリをインストール','ホーム画面やPCに追加',`<button type="button" class="s2-inline-btn" data-install-app>インストール方法を見る →</button>`,{hint:'案内あり'}),
-   item('?','初回ガイド','使い始めの案内を再確認',`<button type="button" class="s2-inline-btn" data-onboard-open>初回ガイドを開く →</button>`,{hint:'案内あり'}),
-   item('ⓘ','このアプリについて','アプリの現在の状態',`<p>手入力した走行やGPSで測定した記録を端末に保存できます。身体部位別の参考値は医学的な診断や傷害の予測を示すものではありません。</p>`,{hint:'アプリ情報'})
+   item('install','⇩','アプリをインストール','ホーム画面やPCに追加',`<button type="button" class="s2-inline-btn" data-install-app>インストール方法を見る →</button>`),
+   item('guide','?','初回ガイド','使い始めの案内を再確認',`<button type="button" class="s2-inline-btn" data-onboard-open>初回ガイドを開く →</button>`),
+   item('about','ⓘ','このアプリについて','アプリの現在の状態',`<p>手入力した走行やGPSで測定した記録を端末に保存できます。身体部位別の参考値は医学的な診断や傷害の予測を示すものではありません。</p>`)
   ])
  ];
  return `<div class="s2-page" data-settings-v2><header class="s2-heading"><div class="s2-heading-main"><h1>設定</h1></div><details class="rl-screen-help"><summary aria-label="設定画面の使い方">？</summary><p>表示・利用者情報・記録・バックアップとプライバシーを管理します。保存と削除の操作はそれぞれの項目で確認できます。 体重は任意登録です。GPSの推定消費カロリーに使う体重は25〜180kg、参照する成人MET資料の対象年齢は19〜59歳です。対象外の年齢・条件では参考としての適用が限られます。GPS測定自体に年齢・体重の制限はありません。</p></details></header>${notice?`<p class="s2-notice" role="status">${escape(notice)}</p>`:''}<div class="s2-grid"><div class="s2-column">${groups.slice(0,3).join('')}</div><div class="s2-column">${groups.slice(3).join('')}</div></div><p class="s2-footer">${d.language==='en'?'English':'日本語版'} · 設定はこの端末に保存されます</p></div>`;
