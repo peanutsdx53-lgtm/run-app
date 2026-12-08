@@ -39,7 +39,7 @@ function blockedBody(target,area){
 }
 export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=>true,body=null,scrollFeedback=false,useSurfaceElement=false}={}){
   if(!group||bound.has(group))return;
-  let gesture=null, clickBlockUntil=0, current=null, pendingClick=null, resize, observer, disposed=false, settleTimer=0, scrollFrame=0, preview=null;
+  let gesture=null, clickBlockUntil=0, current=null, pendingClick=null, resize, observer, disposed=false, settleTimer=0, labelTimer=0, scrollFrame=0, preview=null;
   const controller=new AbortController();
   // The consultation workspace uses a real surface with explicit time-based
   // interpolation. Start its clock on the first timer update so opening
@@ -148,6 +148,12 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
   }
   function setPreview(el){if(preview===el)return;preview?.removeAttribute('data-slide-preview');preview=el;preview?.setAttribute('data-slide-preview','');}
   function clearPreview(){group.removeAttribute('data-slide-dragging');setPreview(null);}
+  const settleLabels=duration=>{
+    if(disposed||!scrollFeedback||reduceMotion())return;
+    clearTimeout(labelTimer);
+    group.setAttribute('data-slide-label-settling','');
+    labelTimer=setTimeout(()=>group.removeAttribute('data-slide-label-settling'),duration+45);
+  };
   function settle(item,from){
     const target=keyOf(item.el),previous=keyOf(from.el);
     if(!target||target===previous)return;
@@ -157,6 +163,7 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
     const memory=handoffFor(scopeKey);
     const duration=settleDuration(position||[from.x],[item.x]);
     group.style.setProperty('--slide-duration',`${duration}ms`);
+    settleLabels(duration);
     const next={target,from:previous,at:performance.now(),position,duration};
     memory.set(scopeKey,next);setPreview(item.el);
     paint(item);
@@ -165,7 +172,7 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
   }
   function cancel(suppress=false,restore=true){const g=gesture;gesture=null;clearPreview();if(g&&(g.locked||suppress===true))clickBlockUntil=performance.now()+350;
     if(g&&g.element.hasPointerCapture?.(g.id))try{g.element.releasePointerCapture(g.id);}catch{}
-    if(restore)refresh();}
+    if(restore){if(g?.locked)settleLabels(235);refresh();}}
   function start(e,source){
     if(gesture){if(e.pointerId!==gesture.id)cancel(true);return;}
     if(disposed||editingField()||!allow()||!e.isPrimary||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
@@ -251,8 +258,8 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
     observer=new MutationObserver(()=>{if(gesture)cancel(true);else refresh();});
     observer.observe(group,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-current','aria-pressed','aria-selected','aria-disabled','disabled','hidden','inert']});
   }
-  const dispose=()=>{disposed=true;controller.abort();clearTimeout(settleTimer);if(scrollFrame)cancelAnimationFrame(scrollFrame);resize?.disconnect();observer?.disconnect();cancel();group.removeAttribute('data-motion-scrolled');
-    for(const attr of ['data-slide-navigation','data-slide-ready','data-slide-gesture-allowed','data-slide-indicator','data-slide-initial'])group.removeAttribute(attr);
+  const dispose=()=>{disposed=true;controller.abort();clearTimeout(settleTimer);clearTimeout(labelTimer);if(scrollFrame)cancelAnimationFrame(scrollFrame);resize?.disconnect();observer?.disconnect();cancel();group.removeAttribute('data-motion-scrolled');
+    for(const attr of ['data-slide-navigation','data-slide-ready','data-slide-gesture-allowed','data-slide-indicator','data-slide-initial','data-slide-label-settling'])group.removeAttribute(attr);
     for(const prop of ['--slide-x','--slide-y','--slide-w','--slide-h','--slide-duration'])group.style.removeProperty?.(prop);
     stopSurfaceMotion();surface?.remove();group.removeAttribute('data-slide-element');
     body?.removeAttribute('data-slide-body');

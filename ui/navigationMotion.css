@@ -69,6 +69,21 @@
    color:white;
    mix-blend-mode:difference;
   }
+  /* A steady surface under the caption keeps it readable as the capsule's
+     graded rim crosses it. Use the same ink and fill as the rail itself. */
+  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]:is([data-slide-dragging],[data-slide-label-settling])>.mobile-link .mobile-label{
+   --rl-caption-fill:var(--rl-inverse-track);
+   --rl-caption-ink:var(--rl-inverse-focus-idle);
+   color:var(--rl-caption-ink);
+   mix-blend-mode:normal;
+   background:var(--rl-caption-fill);
+   border-radius:3px;
+   box-shadow:0 0 0 2px var(--rl-caption-fill);
+  }
+  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]:is([data-slide-dragging],[data-slide-label-settling])>.mobile-link:is([aria-current="page"],[data-slide-preview]) .mobile-label{
+   --rl-caption-fill:var(--rl-inverse-fill);
+   --rl-caption-ink:var(--rl-inverse-ink);
+  }
  }
 }
 @media (prefers-reduced-motion:reduce){:root #app .app-shell>.mobile-nav[data-slide-ready]::before{transition:none!important;}}
