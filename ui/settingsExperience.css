@@ -217,3 +217,7 @@ html.rl-text-large{font-size:112.5%}html.rl-reduce-motion *,html.rl-reduce-motio
  :root #app .s2-page .s2-panel .dm-section{padding:.55rem}
  :root #app .s2-page .s2-panel .dm-choice{padding:.45rem;gap:.4rem}
 }
+
+/* Category headings must shrink and wrap independently of their fixed icon. */
+:root #app .s2-page .s2-panel .s2-panel-head{min-width:0;max-width:100%;white-space:normal}
+:root #app .s2-page .s2-panel .s2-panel-head h2{flex:1 1 0;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;text-wrap:wrap}
