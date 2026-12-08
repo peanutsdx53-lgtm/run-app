@@ -267,6 +267,12 @@ export function buttonRoleStyles(scope){
   :root[data-app-theme] #app .record-v3 .rv-step-slope .rv-choice{padding-inline:4px!important}
   :root[data-app-theme] #app .record-v3 .rv-gait-options button{padding-inline:4px!important}
   :root[data-app-theme] #app .home-v3 .hx-start-actions>a{min-height:var(--rl-control-primary-height)!important}
+  /* Course list actions: preserve explicit danger confirmation; make the
+     initial delete request subordinate to applying the saved course. */
+  :root[data-app-theme] #app .record-v3.rv-course .rv-preset-actions [data-course-use]:not(:disabled,[aria-disabled="true"]){${primary}}
+  :root[data-app-theme] #app .record-v3.rv-course .rv-preset-actions [data-course-delete]:not(:disabled,[aria-disabled="true"]){background:transparent!important;color:var(--rl-theme-error-text)!important;border-color:transparent!important;text-decoration:underline!important;text-underline-offset:.18em;}
+  @media(forced-colors:active){:root[data-app-theme] #app .record-v3.rv-course .rv-preset-actions [data-course-delete]{border-color:ButtonText!important;}}
+
   `;
  }
  // The direction selector has generous touch targets, including its tap-only fallback.

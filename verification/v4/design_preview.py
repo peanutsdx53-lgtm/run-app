@@ -303,6 +303,11 @@ try:
     assert data['scroll']<=data['width']+2 and all(n['border']=='0px' and n['bg']=='rgba(0, 0, 0, 0)' and n['scroll']<=n['width']+2 for n in data['inner']) and all(n['height']>=44 and n['scroll']<=n['width']+2 for n in data['buttons']),(w,scale,data)
    page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
    page.evaluate('window.scrollTo(0,0)');page.wait_for_timeout(120)
+   use=page.locator('[data-course-use]')
+   delete=page.locator('[data-course-delete]')
+   action_style=page.evaluate("""()=>{const u=getComputedStyle(document.querySelector('[data-course-use]')),d=getComputedStyle(document.querySelector('[data-course-delete]'));return {use:u.backgroundColor,delete:d.backgroundColor,decoration:d.textDecorationLine}}""")
+   assert action_style['use']!='rgba(0, 0, 0, 0)' and action_style['delete']=='rgba(0, 0, 0, 0)' and action_style['decoration']=='underline',action_style
+   report['course_action_style']=action_style
    page.screenshot(path=str(out/'course-selected.png'),animations='disabled')
    page.locator('[data-course-delete]').click()
    expect(page.locator('[data-course-confirm-delete]')).to_be_visible()
