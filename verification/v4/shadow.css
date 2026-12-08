@@ -1,0 +1,6 @@
+
+/* Preview only: ordinary top-level panels; selection, controls and figures unchanged. */
+:host([data-v4-preview]) :is(.stage,.rv4-app){background:var(--rl-theme-canvas)!important;}
+:host([data-v4-preview]) :is(.surface,.rv4-hero,.rv4-card,.rv4-details):not([role=alert]){
+ background:var(--rl-theme-surface)!important;border-color:var(--v4-edge)!important;box-shadow:var(--v4-shadow)!important;
+}

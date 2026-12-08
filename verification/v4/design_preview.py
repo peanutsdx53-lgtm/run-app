@@ -1,0 +1,90 @@
+"""Focused V4 actual-app comparison. Not a release gate or a full audit."""
+import argparse, json, re, threading
+from pathlib import Path
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright, expect
+p=argparse.ArgumentParser()
+p.add_argument('--candidate',type=Path,required=True)
+p.add_argument('--out',type=Path,required=True)
+p.add_argument('--theme',choices=['light','dark'],required=True)
+p.add_argument('--variant',choices=['current','candidate','A','B'],required=True)
+p.add_argument('--lang',default='ja',choices=['ja','en'])
+a=p.parse_args()
+root=a.candidate.resolve();out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
+class Handler(SimpleHTTPRequestHandler):
+ def __init__(self,*args,**kw):super().__init__(*args,directory=str(root),**kw)
+ def log_message(self,*args):pass
+ def end_headers(self):self.send_header('Cache-Control','no-store');super().end_headers()
+server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+base=f'http://127.0.0.1:{server.server_port}/'
+here=Path(__file__).parent
+report={'theme':a.theme,'variant':a.variant,'lang':a.lang,'metrics':[],'errors':[]}
+try:
+ with sync_playwright() as pw:
+  browser=pw.chromium.launch(headless=True)
+  ctx=browser.new_context(viewport={'width':390,'height':844},has_touch=True,locale=a.lang,color_scheme=a.theme,user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1',service_workers='allow')
+  page=ctx.new_page();page.set_default_timeout(10000)
+  ctx.route(re.compile(r'^https?://(?!'+re.escape(urlsplit(base).netloc)+r'(?:/|$))'),lambda r:r.abort())
+  page.on('pageerror',lambda e:report['errors'].append(str(e)))
+  def go(route):
+   target=base+'#/'+route;old=page.url
+   if old!=target:page.evaluate('window.__visualOldMain=document.querySelector("main")') if old.startswith(base) else None
+   page.goto(target,wait_until='load',timeout=30000)
+   if old.startswith(base) and old!=target:page.wait_for_function('!window.__visualOldMain || !window.__visualOldMain.isConnected',timeout=10000)
+   expect(page.locator('main.main-content')).to_be_visible();page.wait_for_function('''()=>{const m=document.querySelector('main.main-content');if(!m)return false;const read=r=>Boolean((r.innerText||r.textContent||'').trim())||[...r.querySelectorAll('*')].some(e=>e.shadowRoot&&read(e.shadowRoot));return read(m)}''');page.wait_for_timeout(70);assert page.url==target,(page.url,target)
+  page.goto(base+'#/home',wait_until='load');expect(page.locator('.onboard-dialog')).to_be_visible();page.locator('[data-onboard-language="'+a.lang+'"]').click();page.screenshot(path=str(out/'onboard-0.png'));page.locator('[data-onboard-next]').click();page.screenshot(path=str(out/'onboard-1.png'));page.locator('[data-onboard-terms]').check();page.locator('[data-onboard-privacy]').check();page.locator('[data-onboard-next]').click();page.screenshot(path=str(out/'onboard-2.png'));page.locator('[data-onboard-next]').click();page.screenshot(path=str(out/'onboard-6.png'));page.locator('[data-onboard-next]').click();page.screenshot(path=str(out/'onboard-7.png'));page.locator('[data-onboard-skip-profile]').click();expect(page.locator('.onboard-dialog')).to_have_count(0);page.wait_for_function('document.documentElement.lang === '+json.dumps(a.lang));page.wait_for_function('navigator.serviceWorker.controller?.state === "activated"',timeout=60000)
+
+  go('settings')
+  theme_button=page.locator('[data-settings-theme="'+a.theme+'"]')
+  if not theme_button.is_visible():
+   page.locator('details.s2-item').filter(has=theme_button).locator(':scope > summary').click()
+  expect(theme_button).to_be_visible()
+  theme_button.click()
+  page.wait_for_function("(t)=>document.documentElement.dataset.appTheme===t",arg=a.theme)
+  ids=[]
+  for mins in ['32.5','30']:
+   go('record');page.locator('[data-draft="date"]').fill('2026-12-01');page.locator('[data-draft="distance"]').fill('5');page.locator('[data-draft="minutes"]').fill(mins);page.locator('[data-manual-gait="RUNNING"]').click();page.locator('[data-open-record-review]').click();page.locator('[data-manual-run-save]').click();page.wait_for_url(re.compile(r'#/result\?record=run-v1-'));expect(page.locator('.rv4-distance strong')).to_be_visible();ids.append(page.url.split('record=')[1])
+
+  def apply_preview():
+   if a.variant not in ('A','B'):return
+   page.evaluate("(v)=>document.documentElement.dataset.v4Preview=v",a.variant)
+   if not page.locator('style[data-v4-preview]').count():
+    page.evaluate("(css)=>{const s=document.createElement('style');s.dataset.v4Preview='';s.textContent=css;document.head.append(s)}",(here/'palette.css').read_text())
+   page.evaluate("""([v,css])=>{for(const e of document.querySelectorAll('*'))if(e.shadowRoot){e.dataset.v4Preview=v;const s=document.createElement('style');s.textContent=css;e.shadowRoot.append(s)}}""",[a.variant,(here/'shadow.css').read_text()])
+  targets={'home':'home','result':'result?record='+ids[-1],'history':'history','record':'record','exploration':'exploration-tree','settings':'settings'}
+  for name,route in targets.items():
+   go(route)
+   if name=='history':page.locator('[data-history-scope="all"]').click()
+   if name=='exploration':
+    page.locator('[data-xv2-select-run]').first.click()
+    page.locator('[data-xv2-run-index]').first.click()
+   apply_preview()
+   if name=='home':
+    expect(page.locator('.hx-latest-fig strong')).to_have_count(3)
+    for w,scale in [(390,100),(320,100),(320,200),(390,200),(430,100)]:
+     page.set_viewport_size({'width':w,'height':844})
+     page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale)
+     page.wait_for_timeout(80)
+     data=page.locator('.hx-latest-fig').evaluate("""el=>{const b=e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height,width:r.width}};return {outer:b(el),metrics:[...el.children].map(e=>({box:b(e),value:b(e.querySelector('strong')),unit:e.querySelector('em')?b(e.querySelector('em')):null,text:e.innerText,client:e.clientWidth,scroll:e.scrollWidth})),documentWidth:document.documentElement.scrollWidth,viewport:innerWidth}}""")
+     data.update({'w':w,'scale':scale});report['metrics'].append(data)
+     if a.variant!='current':
+      assert len(data['metrics'])==3
+      for m in data['metrics']:
+       assert m['scroll']<=m['client']+2,(w,scale,m)
+       if m['unit']:assert abs(m['value']['bottom']-m['unit']['bottom'])<10,(w,scale,m)
+      if w==390 and scale==100:
+       vals=[m['value']['top'] for m in data['metrics']]
+       assert max(vals)-min(vals)<2,(w,scale,vals)
+    page.set_viewport_size({'width':390,'height':844})
+    page.evaluate('document.documentElement.style.fontSize="100%"')
+    page.locator('.hx-latest').scroll_into_view_if_needed()
+   page.wait_for_timeout(150)
+   page.screenshot(path=str(out/(name+'.png')),animations='disabled',full_page=False)
+   if name=='home':page.locator('.hx-latest').screenshot(path=str(out/'home-metrics.png'),animations='disabled')
+  ctx.close();browser.close()
+finally:
+ server.shutdown()
+ (out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+assert not report['errors'],report['errors']

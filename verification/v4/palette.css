@@ -1,0 +1,34 @@
+
+/* V4 palette exploration: preview ONLY, not a public stylesheet.
+   Preserve semantic action, selected, warning, figure, series and focus tokens. */
+:root[data-v4-preview="A"][data-app-theme="light"]{
+ --rl-theme-canvas:#eceeea;--rl-theme-surface:#fafaf7;--rl-theme-subsurface:#e4e8e4;--rl-theme-divider:#c7cfca;
+ --v4-shadow:0 3px 12px #263f3410;--v4-edge:#c7cfca;
+}
+:root[data-v4-preview="A"][data-app-theme="dark"]{
+ --rl-theme-canvas:#101c22;--rl-theme-surface:#1c2d35;--rl-theme-subsurface:#15252d;--rl-theme-divider:#3b5159;
+ --v4-shadow:0 4px 14px #0004;--v4-edge:#3b5159;
+}
+:root[data-v4-preview="B"][data-app-theme="light"]{
+ --rl-theme-canvas:#e8edf2;--rl-theme-surface:#f8fafc;--rl-theme-subsurface:#e1e7ee;--rl-theme-divider:#c3ced8;
+ --v4-shadow:0 5px 16px #283b5118;--v4-edge:#c3ced8;
+}
+:root[data-v4-preview="B"][data-app-theme="dark"]{
+ --rl-theme-canvas:#111c29;--rl-theme-surface:#203142;--rl-theme-subsurface:#172634;--rl-theme-divider:#42596b;
+ --v4-shadow:0 5px 18px #0005;--v4-edge:#42596b;
+}
+:root[data-v4-preview] #app .app-shell>.main-frame,
+:root[data-v4-preview] #app .app-shell>.main-frame>.main-content {
+ background:var(--rl-theme-canvas)!important;
+}
+:root[data-v4-preview] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-card:is(.hx-latest,.hx-calendar),
+:root[data-v4-preview] #app .record-v3 .rv-panel,
+:root[data-v4-preview] #app .s2-page .s2-panel {
+ background:var(--rl-theme-surface)!important;border-color:var(--v4-edge)!important;box-shadow:var(--v4-shadow)!important;
+}
+:root[data-v4-preview] #app .home-v3 .hx-latest::before,
+:root[data-v4-preview] #app .home-v3 .hx-latest::after,
+:root[data-v4-preview] #app .home-v3 .hx-latest .hx-orbit {display:none;}
+:root[data-v4-preview] #app .xc-root.atlas-index{
+ --atlas-base:var(--rl-theme-canvas);--atlas-card:var(--rl-theme-surface);--atlas-subpanel:var(--rl-theme-subsurface);--atlas-line:var(--rl-theme-divider);--atlas-texture:none;
+}

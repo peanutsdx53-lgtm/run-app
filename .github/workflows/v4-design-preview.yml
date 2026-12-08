@@ -1,0 +1,44 @@
+name: V4 focused actual screen design comparison
+on:
+  push:
+    branches: ['verify/ux-ui-v4-20261208']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [light, dark]
+        variant: [current, candidate, A, B]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install focused browser
+        run: |
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps chromium
+      - name: Export exact application and compare
+        run: |
+          mkdir app evidence
+          if [ "${{ matrix.variant }}" = current ]; then
+            git archive 8beb90148b2f9402aed555e8ea91f5d3d6dab136 | tar -xf - -C app
+          else
+            git archive HEAD | tar -xf - -C app
+            rm -rf app/verification app/.github
+          fi
+          python verification/v4/design_preview.py --candidate app --out evidence --theme "${{ matrix.theme }}" --variant "${{ matrix.variant }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v4-${{ matrix.variant }}-${{ matrix.theme }}
+          path: evidence
+          if-no-files-found: warn
+          retention-days: 14
