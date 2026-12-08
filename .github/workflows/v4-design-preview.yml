@@ -1,4 +1,4 @@
-name: V4 focused actual screen design comparison
+name: V4 B1 focused regression
 on:
   push:
     branches: ['verify/ux-ui-v4-20261208']
@@ -12,7 +12,8 @@ jobs:
       fail-fast: false
       matrix:
         theme: [light, dark]
-        variant: [current, candidate, A, B]
+        engine: [chromium, webkit]
+        lang: [ja, en]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,21 +25,17 @@ jobs:
       - name: Install focused browser
         run: |
           pip install playwright==1.65.1
-          python -m playwright install --with-deps chromium
+          python -m playwright install --with-deps "${{ matrix.engine }}"
       - name: Export exact application and compare
         run: |
           mkdir app evidence
-          if [ "${{ matrix.variant }}" = current ]; then
-            git archive 8beb90148b2f9402aed555e8ea91f5d3d6dab136 | tar -xf - -C app
-          else
-            git archive HEAD | tar -xf - -C app
-            rm -rf app/verification app/.github
-          fi
-          python verification/v4/design_preview.py --candidate app --out evidence --theme "${{ matrix.theme }}" --variant "${{ matrix.variant }}"
+          git archive HEAD | tar -xf - -C app
+          rm -rf app/verification app/.github
+          python verification/v4/design_preview.py --candidate app --out evidence --theme "${{ matrix.theme }}" --variant candidate --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --focused
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v4-${{ matrix.variant }}-${{ matrix.theme }}
+          name: v4-b1-${{ matrix.engine }}-${{ matrix.lang }}-${{ matrix.theme }}
           path: evidence
           if-no-files-found: warn
           retention-days: 14

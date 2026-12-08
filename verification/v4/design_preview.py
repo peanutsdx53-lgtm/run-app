@@ -10,6 +10,8 @@ p.add_argument('--out',type=Path,required=True)
 p.add_argument('--theme',choices=['light','dark'],required=True)
 p.add_argument('--variant',choices=['current','candidate','A','B'],required=True)
 p.add_argument('--lang',default='ja',choices=['ja','en'])
+p.add_argument('--engine',choices=['chromium','webkit'],default='chromium')
+p.add_argument('--focused',action='store_true')
 a=p.parse_args()
 root=a.candidate.resolve();out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
 class Handler(SimpleHTTPRequestHandler):
@@ -23,7 +25,7 @@ here=Path(__file__).parent
 report={'theme':a.theme,'variant':a.variant,'lang':a.lang,'metrics':[],'errors':[]}
 try:
  with sync_playwright() as pw:
-  browser=pw.chromium.launch(headless=True)
+  browser=getattr(pw,a.engine).launch(headless=True)
   ctx=browser.new_context(viewport={'width':390,'height':844},has_touch=True,locale=a.lang,color_scheme=a.theme,user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1',service_workers='allow')
   page=ctx.new_page();page.set_default_timeout(10000)
   ctx.route(re.compile(r'^https?://(?!'+re.escape(urlsplit(base).netloc)+r'(?:/|$))'),lambda r:r.abort())
@@ -54,6 +56,7 @@ try:
     page.evaluate("(css)=>{const s=document.createElement('style');s.dataset.v4Preview='';s.textContent=css;document.head.append(s)}",(here/'palette.css').read_text())
    page.evaluate("""([v,css])=>{for(const e of document.querySelectorAll('*'))if(e.shadowRoot){e.dataset.v4Preview=v;const s=document.createElement('style');s.textContent=css;e.shadowRoot.append(s)}}""",[a.variant,(here/'shadow.css').read_text()])
   targets={'home':'home','result':'result?record='+ids[-1],'history':'history','record':'record','exploration':'exploration-tree','settings':'settings'}
+  if a.focused:targets={k:v for k,v in targets.items() if k in ('home','history')}
   for name,route in targets.items():
    go(route)
    if name=='history':page.locator('[data-history-scope="all"]').click()
@@ -83,6 +86,42 @@ try:
    page.wait_for_timeout(150)
    page.screenshot(path=str(out/(name+'.png')),animations='disabled',full_page=False)
    if name=='home':page.locator('.hx-latest').screenshot(path=str(out/'home-metrics.png'),animations='disabled')
+  if a.focused:
+   go('history');page.locator('[data-history-scope="all"]').click()
+   for w,scale in [(390,100),(320,100),(320,200),(430,100)]:
+    page.set_viewport_size({'width':w,'height':844})
+    page.evaluate('(s)=>document.documentElement.style.fontSize=s+"%"',scale)
+    page.wait_for_timeout(100)
+    data=page.locator('.hero .stats').evaluate("""e=>({width:e.clientWidth,scroll:e.scrollWidth,stats:[...e.querySelectorAll('.stat strong')].map(s=>{const r=document.createRange();r.selectNodeContents(s);return {text:s.innerText,rects:[...r.getClientRects()].map(q=>({x:q.x,y:q.y,w:q.width,h:q.height})),scroll:s.scrollWidth,client:s.clientWidth}})})""")
+    report.setdefault('history',[]).append({'w':w,'scale':scale,**data})
+    assert data['scroll']<=data['width']+2,(w,scale,data)
+    duration=data['stats'][-1]
+    assert len(duration['rects'])==1 and duration['scroll']<=duration['client']+2,(w,scale,duration)
+   page.set_viewport_size({'width':390,'height':844});page.evaluate('document.documentElement.style.fontSize="100%"')
+   page.locator('.hero').screenshot(path=str(out/'history-summary.png'))
+   page.locator('[data-select-id="'+ids[-1]+'"]').click()
+   expect(page.locator('[data-select-id="'+ids[-1]+'"]')).to_have_attribute('aria-pressed','true')
+   page.locator('[data-select-id="'+ids[-1]+'"]').screenshot(path=str(out/'history-selected.png'))
+   go('record-course')
+   expect(page.locator('[data-draft="courseName"]')).to_be_visible()
+   page.locator('[data-draft="courseName"]').fill('V4 test course')
+   page.locator('[data-course-save]').click()
+   expect(page.locator('.rv-preset-item')).to_have_count(1)
+   row=page.locator('.rv-preset-item')
+   row.screenshot(path=str(out/'course-row.png'))
+   page.locator('.rv-course-setup').screenshot(path=str(out/'course-setup.png'))
+   assert row.evaluate("e=>getComputedStyle(e).borderLeftWidth")=='0px'
+   page.locator('[data-course-use]').click()
+   expect(page.locator('[data-draft="courseName"]')).to_have_value('V4 test course')
+   page.locator('[data-course-delete]').click()
+   expect(page.locator('[data-course-confirm-delete]')).to_be_visible()
+   page.locator('[data-course-cancel-delete]').click()
+   expect(page.locator('.rv-preset-item')).to_have_count(1)
+   page.locator('[data-course-delete]').click();page.locator('[data-course-confirm-delete]').click()
+   expect(page.locator('.rv-preset-item')).to_have_count(0)
+   go('history');page.locator('[data-history-scope="all"]').click()
+   expect(page.locator('[data-select-id]')).to_have_count(2)
+   report['course_actions']='save/use/cancel/confirm delete and original records retained'
   ctx.close();browser.close()
 finally:
  server.shutdown()
