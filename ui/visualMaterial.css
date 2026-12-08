@@ -159,3 +159,38 @@
 @media screen{
  :root[data-app-theme] #app :is(.cp-mobile-switch,.s2-choice-row,.rv4-tabs,.gps-v2-tabs,.gd-tabs){background:var(--rl-control-track);}
 }
+
+
+/* V4 UX-003/007/016: latest run metrics. Keep the original labels,
+   data, links and formatters. A value and its unit form one layout item.
+   Wrap metric columns rather than splitting a pace or duration. */
+:root #app .home-v3 .hx-latest-fig {
+ display:flex; flex-wrap:wrap; align-items:stretch; gap:8px;
+}
+:root #app .home-v3 .hx-latest-fig>div {
+ display:flex; flex-direction:column; flex:1 1 6rem; min-inline-size:min-content;
+ max-inline-size:100%; justify-content:flex-end; align-items:center; gap:4px;
+ padding:10px 4px; text-align:center; background:transparent; border:0; box-shadow:none;
+}
+:root #app .home-v3 .hx-latest-fig small {
+ flex:1 0 auto; min-block-size:2.5em; display:flex; align-items:flex-end; justify-content:center;
+ margin:0; line-height:1.25; font-size:.75rem; overflow-wrap:normal;
+}
+:root #app .home-v3 .hx-latest-fig .hx-latest-value {
+ display:inline-flex; align-items:baseline; justify-content:center; gap:.24em;
+ max-inline-size:100%; white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+:root #app .home-v3 .hx-latest-fig strong {
+ font-size:clamp(1.05rem,4.7cqi,1.55rem); line-height:1.25; white-space:nowrap;
+ overflow-wrap:normal; font-weight:850; text-align:center;
+}
+:root #app .home-v3 .hx-latest-fig em {
+ font-size:.72rem; line-height:1.25; white-space:nowrap; overflow-wrap:normal;
+}
+@container latest-run (max-width:18rem) {
+ :root #app .home-v3 .hx-latest-fig>div {flex-basis:100%; padding:6px 0; align-items:flex-start;}
+ :root #app .home-v3 .hx-latest-fig small {min-block-size:0; align-items:center;}
+}
+@media(forced-colors:active) {
+ :root #app .home-v3 .hx-latest-fig>div {border-bottom:1px solid CanvasText;}
+}
