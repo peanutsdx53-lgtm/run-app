@@ -272,7 +272,6 @@
  :root[data-app-theme] #app .home-v3 .hx-latest-fig strong{color:var(--rl-v4-ink)}
  :root[data-app-theme] #app .home-v3 .dashboard-custom-grid--editing .dashboard-widget-content>.hx-card{box-shadow:none}
  /* Input: no competing decoration near fields. Course panels carry step numbers. */
- :root[data-app-theme] #app .record-v3.rv-manual .rv-manual-grid>.rv-panel,
  :root[data-app-theme] #app .record-v3.rv-course .rv-course-flow>.rv-panel{
   background:var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;
   border-radius:var(--rl-v4-radius);box-shadow:var(--rl-v4-shadow)!important;
@@ -300,7 +299,6 @@
 /* Match the specificity of the legacy light recording surface group,
    only for the five outer panels. Do not recolor native controls. */
 @media screen and (forced-colors:none){
- :root[data-app-theme="light"] #app .record-v3.rv-manual .rv-manual-grid>section.rv-panel:is(.rv-primary,.rv-secondary),
  :root[data-app-theme="light"] #app .record-v3.rv-course .rv-course-grid.rv-course-flow>section.rv-panel.rv-course-step{
   background:var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;
   box-shadow:var(--rl-v4-shadow)!important;
@@ -461,4 +459,33 @@
  :root[data-app-theme="light"] #app .app-shell .main-frame .main-content .record-v3:is(.environment-v4,.gait-v4) :is(.e4-panel,.g4-panel){
    background:var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;box-shadow:var(--rl-v4-shadow)!important;
  }
+}
+
+/* V4 legacy ownership cleanup, manual entry only. The control contract owns
+   enabled/selected/disabled controls; native inputs and warning colors remain.
+   This is a cascade repair, not an approved new palette. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .record-v3.rv-manual{
+  --rl-control-rest-shadow:0 1px 3px color-mix(in srgb,var(--rl-theme-text) 9%,transparent),inset 0 1px 0 var(--rl-material-rim);
+  --rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border),var(--rl-material-selection-shadow);
+ }
+ :root[data-app-theme] #app .record-v3.rv-manual .rv-manual-grid>.rv-panel{
+  background:var(--rl-v4-surface)!important;border-color:var(--rl-v4-edge)!important;border-radius:var(--rl-v4-radius);
+  box-shadow:var(--rl-v4-shadow),inset 0 1px 0 var(--rl-material-rim)!important;
+ }
+ :root[data-app-theme] #app .record-v3.rv-manual .rv-primary>.rv-choice-row{
+  background:var(--rl-v4-detail)!important;border:0!important;box-shadow:var(--rl-material-track-shadow)!important;
+ }
+ :root[data-app-theme] #app .record-v3.rv-manual .rv-gait-entry{
+  padding:12px 0 0;background:transparent!important;border:0!important;
+  border-top:1px solid var(--rl-v4-edge)!important;border-radius:0;box-shadow:none!important;
+ }
+ :root[data-app-theme] #app .record-v3.rv-manual .rv-gait-entry[data-required-ok="false"]{border-top-color:var(--rl-theme-error-border)!important;}
+ :root[data-app-theme] #app .record-v3.rv-manual .rv-gait-entry-title strong{color:var(--rl-theme-text);}
+}
+/* The accessible button remains a real 44px control, not a disclosure. */
+#app .record-v3.rv-manual .activity-knowledge-link>span[aria-hidden="true"]{order:-1;font-size:.72em;flex:none;}
+#app .record-v3.rv-manual .activity-knowledge-link>span:first-child{min-width:0;overflow-wrap:anywhere;}
+@media(forced-colors:active),(prefers-contrast:more){
+ #app .record-v3.rv-manual{--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}
 }

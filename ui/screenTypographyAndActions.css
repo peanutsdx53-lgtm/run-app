@@ -143,8 +143,8 @@
 }
 
 .activity-knowledge-copy{font-size:1rem;line-height:1.5;margin:8px 0;color:inherit;overflow-wrap:anywhere}
-.activity-knowledge-link,.knowledge-return{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:10px 12px;border:1px solid #56a4ae;border-radius:10px;background:#124456;color:#efffff;font:inherit;line-height:1.45;text-align:start;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
-.activity-knowledge-link span:first-child{min-width:0}.activity-knowledge-link span:last-child{flex:none}.activity-knowledge-link:focus-visible,.knowledge-return:focus-visible{outline:2px solid #a8fff0;outline-offset:2px}.activity-knowledge-link:active,.knowledge-return:active{background:#197e8e}.knowledge-return{margin:0 0 12px}
+.activity-knowledge-link:not(.rv-manual *),.knowledge-return{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:10px 12px;border:1px solid #56a4ae;border-radius:10px;background:#124456;color:#efffff;font:inherit;line-height:1.45;text-align:start;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+.activity-knowledge-link span:first-child{min-width:0}.activity-knowledge-link span:last-child{flex:none}.activity-knowledge-link:focus-visible,.knowledge-return:focus-visible{outline:2px solid #a8fff0;outline-offset:2px}.activity-knowledge-link:not(.rv-manual *):active,.knowledge-return:active{background:#197e8e}.knowledge-return{margin:0 0 12px}
 
 /* The heading and hint must remain contained at increased text sizes. */
 .gps-history-section .gps-history-tools>summary :is(.gps-history-tools-label,small){
