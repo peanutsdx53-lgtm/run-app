@@ -76,7 +76,12 @@ with server as s,sync_playwright() as pw:
    expect(q(f'script[src$="app.js?v={a.release}"]')).to_have_count(1)
    expect(q('html')).to_have_attribute('data-app-theme',theme)
    step('home','.hx-start-primary')
-   click('.hx-start-primary')
+   # The Home start card has a moving surface on operating systems that allow
+   # motion. A real touch hits the visible control even while it's animating.
+   start=q('.hx-start-primary').bounding_box()
+   x,y=start['x']+start['width']/2,start['y']+start['height']/2
+   assert page.evaluate('([x,y])=>Boolean(document.elementFromPoint(x,y)?.closest(".hx-start-primary"))',[x,y])
+   page.touchscreen.tap(x,y)
    q('[data-draft=date]').fill('2026-12-08')
    q('[data-draft=distance]').fill('6')
    q('[data-draft=minutes]').fill('33')
