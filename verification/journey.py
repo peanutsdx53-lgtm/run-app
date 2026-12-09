@@ -94,6 +94,16 @@ with server as s,sync_playwright() as pw:
    expect(q('[data-context-help]')).to_have_count(0)
    expect(q('[data-lc-reset]')).to_have_count(0)
    case['css_context']=True
+   page.goto(base+'#/learning?lesson=slope-body&context=1')
+   shown('[data-context-help="slope-body"]')
+   click('[data-experiment] > summary')
+   level='[data-lc-set="angle"][data-value="2"]'
+   expect(q(level)).to_have_attribute('aria-pressed','false')
+   click(level)
+   expect(q(level)).to_have_attribute('aria-pressed','true')
+   expect(q('.atlas-chart-summary')).to_contain_text('基準と同じ' if lang=='ja' else 'Baseline')
+   step('slope-level',level)
+   case['slope_axis_label_updated']=True
    page.set_viewport_size(original_viewport)
    page.goto(base+'#/home')
    step('home','.hx-start-primary')

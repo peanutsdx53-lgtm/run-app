@@ -41,3 +41,38 @@ import {LESSON_CONTENT} from '../ui/learningContent.js';
 assert.equal(LESSON_CONTENT.length,21);
 for(const item of LESSON_CONTENT){for(const key of ['group','topic','question','relatedLessons'])assert(!Object.hasOwn(item,key),item.id+': '+key);for(const key of ['title','goal','concept','example','limit','sources','practice','review','headline','lead'])assert(Object.hasOwn(item,key),item.id+': '+key);if(item.repetition)assert(!Object.hasOwn(item.repetition,'question'));}
 console.log(JSON.stringify({retiredMetadataAbsent:true,contextCount:21}));
+
+for(const language of ['ja','en']){
+ const listeners=new Map(), rendered=[];
+ const activity={children:[],firstElementChild:null,querySelector(){return null}};
+ const host={
+  innerHTML:'',
+  addEventListener(name,fn){listeners.set(name,fn)},
+  removeEventListener(name){listeners.delete(name)},
+  querySelector(selector){return selector==='[data-lc-activity]'?activity:null},
+  replaceChildren(){},
+  contains(){return true}
+ };
+ const previousDocument=globalThis.document;
+ globalThis.document={createElement(){return {children:[],set innerHTML(html){rendered.push(html)}}}};
+ const dispose=mountLearningContent(host,{language,lessonId:'slope-body'});
+ try{
+  const selectAngle=value=>{
+   const button={dataset:{lcSet:'angle',value:String(value)},hasAttribute(){return false}};
+   listeners.get('click')({target:{closest(){return button}}});
+  };
+  for(let angle=0;angle<5;angle++){
+   selectAngle(angle);
+   assert.equal(rendered.length,angle+1);
+   assert(rendered[angle].includes(`data-value="${angle}" aria-pressed="true" data-selected="true"`));
+  }
+  assert.match(rendered[2],language==='en'?/Baseline/:/基準と同じ/);
+  for(const invalid of [-1,5,1.5,'invalid'])selectAngle(invalid);
+  assert.equal(rendered.length,5);
+ }finally{
+  dispose();
+  if(previousDocument===undefined)delete globalThis.document;
+  else globalThis.document=previousDocument;
+ }
+}
+console.log(JSON.stringify({slopeAngleCases:10,invalidSlopeAngleCases:8}));
