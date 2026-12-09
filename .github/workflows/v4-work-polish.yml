@@ -1,0 +1,83 @@
+name: RunLoad Work V4 consultation typography follow-up
+on:
+  push:
+    branches: ['verify/work-runload-v4-20261209-polish']
+permissions:
+  contents: read
+jobs:
+  product:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          mkdir candidate evidence
+          git archive HEAD | tar --exclude=.github --exclude=verification -xf - -C candidate
+          python - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          def command(*args):
+              return subprocess.check_output(['git',*args])
+          records=dict(reversed(line.split('\t',1)) for line in command('ls-tree','-r','HEAD').decode().splitlines() if not line.split('\t',1)[1].startswith(('.github/','verification/')))
+          expected=json.loads(pathlib.Path('verification/expected-product-tree.json').read_text())
+          assert len(records)==316 and records==expected
+          assert set(records)=={p.relative_to('candidate').as_posix() for p in pathlib.Path('candidate').rglob('*') if p.is_file()}
+          for name in records:
+              assert pathlib.Path('candidate',name).read_bytes()==command('show','HEAD:'+name),name
+          assert set(command('diff','--name-only','c6fa7e7ef74cfb7bd7e6e31c97547496384756c4','HEAD').decode().splitlines()).intersection(records)=={'index.html','sw.js','ui/consultationExperience.css'}
+          PY
+          node --check candidate/sw.js
+          node verification/quality7/static_cache.cjs candidate > evidence/cache.json
+          cp verification/expected-product-tree.json evidence/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: work-polish-exact
+          path: evidence/
+  browsers:
+    needs: product
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, chromium]
+        group: [layout, cache]
+    env:
+      ENGINE: ${{ matrix.engine }}
+      GROUP: ${{ matrix.group }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "$ENGINE"
+      - name: Verify the isolated typography and release changes
+        run: |
+          set -euo pipefail
+          mkdir candidate previous evidence
+          git archive HEAD | tar --exclude=.github --exclude=verification -xf - -C candidate
+          git archive c6fa7e7ef74cfb7bd7e6e31c97547496384756c4 | tar -xf - -C previous
+          if [[ "$GROUP" == layout ]]; then
+            python verification/v4/consultation_line_probe.py candidate evidence/heading --engine "$ENGINE" --assert-balanced
+            for language in en ja; do
+              python verification/quality7/text_wrap_audit.py --candidate candidate --engine "$ENGINE" --lang "$language" --out "evidence/wrap-$language"
+              python verification/v4/design_preview.py --candidate candidate --engine "$ENGINE" --lang "$language" --theme dark --variant candidate --remaining-focus --out "evidence/actions-$language"
+            done
+          else
+            python verification/quality7/offline_browser.py --candidate candidate --engine "$ENGINE" --out evidence/offline
+            for trigger in online registration; do
+              python verification/v4/update_preview.py --old previous --candidate candidate --engine "$ENGINE" --transport http10 --trigger "$trigger" --out "evidence/update-$trigger"
+            done
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: work-polish-${{ matrix.engine }}-${{ matrix.group }}
+          path: evidence/

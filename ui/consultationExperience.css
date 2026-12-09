@@ -376,3 +376,5 @@
   text-wrap:balance;
  }
 }
+
+:lang(en) .cp-app .cp-head h1{text-wrap:balance;}
