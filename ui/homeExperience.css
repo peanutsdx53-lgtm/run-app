@@ -1118,3 +1118,38 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
  :root[data-app-theme="light"] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-card:not(.hx-condition,.hx-achievement){--surface-accent:var(--rl-theme-action);}
 }
 @media(prefers-contrast:more){#app .home-v3{--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}}
+
+:root #app .home-v3 .hc-nav>strong{min-width:0;text-wrap:balance;font-variant-numeric:tabular-nums}
+:root #app .home-v3 .hc-week{
+ border-block:1px solid var(--hc-line);
+ padding-block:.25rem;
+}
+:root #app .home-v3 .hc-grid{column-gap:0}
+:root #app .home-v3 .hc-day>strong{font-variant-numeric:tabular-nums}
+:root #app .home-v3 .hx-condition-stats>div{
+ display:grid;grid-template-rows:minmax(2.5em,auto) auto auto;align-content:start;
+}
+:root #app .home-v3 .hx-condition-stats :is(small,strong){overflow-wrap:normal;text-wrap:balance}
+:root #app .home-v3 .hx-condition-stats strong{font-variant-numeric:tabular-nums}
+@container home-dashboard (max-width:15rem){
+ #app .home-v3 .hx-condition-stats{grid-template-columns:minmax(0,1fr)}
+ #app .home-v3 .hx-condition-stats>div{grid-template-rows:auto auto auto}
+}
+
+/* At larger text sizes, retain all dates as aligned day rows. */
+@container home-dashboard (max-width:15rem){
+ :root #app .home-v3 .hc-week{
+  --hc-day-columns:minmax(0,.65fr) minmax(0,.8fr) minmax(0,1.4fr) minmax(0,1.4fr);
+  grid-template-columns:minmax(0,1fr);overflow:visible;
+ }
+ :root #app .home-v3 .hc-track-labels{
+  grid-template-columns:var(--hc-day-columns);grid-template-rows:auto;gap:.2rem;
+  text-align:center;justify-items:center;
+ }
+ :root #app .home-v3 .hc-grid{grid-template-columns:minmax(0,1fr);min-width:0}
+ :root #app .home-v3 .hx-practice-calendar .hc-day{
+  grid-template-columns:var(--hc-day-columns);grid-template-rows:auto;gap:.2rem;
+  min-height:44px;padding:.28rem 0;border-bottom:1px solid var(--hc-line);
+ }
+ :root #app .home-v3 .hc-day .hc-plan-kind{white-space:normal}
+}

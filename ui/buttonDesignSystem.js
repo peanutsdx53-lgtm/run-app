@@ -24,6 +24,7 @@ export const BUTTON_ROLES = Object.freeze({
    ".inquiry-dialog [data-confirm]:not([data-delete-confirm])",
    "[data-xv2-commit]:not([data-xv2-delete-confirm])",
    ".btn.primary:not(.dashboard-edit-trigger)",
+   '.record-v3 .rv-preset-actions [data-course-use]',
    '.home-v3 .hx-start-primary','.record-v3 .rv-main-button:not(.rl-record-return)',
    '.rr-page .rr-save','.record-v3 .rl-record-return','.cx-page .rl-record-return',
    '.environment-v4 .e4-commit','.s2-page .s2-save','.gps-v2 .gps-v2-primary:not([data-gps-action="discard"])',
@@ -33,8 +34,9 @@ export const BUTTON_ROLES = Object.freeze({
    '.fu-button.fu-primary','.dm-btn.dm-primary','.cj-screen [data-cj-save-insight]', '[data-v2-open-runfile]', '[data-rfv2-review]', '[data-rfv2-save]'
   ],
   secondary: [
+   ".xv2-context-links a",
    ".xc-root [data-xc-action='record']",
-   "[data-xv2-select-run]","[data-xv2-clear-run]","[data-xv2-reset]","[data-xv2-retry-notes]","[data-xv2-runfile-list]","[data-xv2-interest-choose]","[data-rfv2-stage]","[data-rfv2-mode]","[data-xv2-note-edit]","[data-xv2-dialog-close]","[data-rfv2-close]",
+   "[data-xv2-select-run]","[data-xv2-reset]","[data-xv2-retry-notes]","[data-xv2-runfile-list]","[data-xv2-interest-choose]","[data-rfv2-stage]","[data-rfv2-mode]","[data-xv2-note-edit]","[data-xv2-dialog-close]","[data-rfv2-close]",
    ".xc-root.atlas-index .xc-record-result",
    ".xc-root [data-xc-action='memories']",
    ".xc-root [data-xc-action='review-notes']",
@@ -76,7 +78,7 @@ export const BUTTON_ROLES = Object.freeze({
    ".gd-play",
    '.home-v3 .hx-start-secondary','.home-v3 .hx-reflection-latest .hx-condition-explore',
    '.home-v3 .hx-latest-fig+.hx-condition-explore','.record-v3:not(.rv-manual) .activity-knowledge-link',
-   '.record-v3 .rv-course-save-actions button','.record-v3 .rv-preset-actions [data-course-use]',
+   '.record-v3 .rv-course-save-actions button',
    '.cx-page .cx-transfer button','.cx-page .cx-picker-trigger',
    '.s2-page .s2-inline-btn','.cp-app .cp-button:not(.primary)',
    '.gps-v2 .gps-v2-secondary:not([data-gps-action="discard"])','.gps-v2 .gps-rof-link',
@@ -173,7 +175,7 @@ export const COMPONENT_ROLES=Object.freeze({
   articleCard:['.atlas-entry-row','.rr-link'],
   articleRow:['.xv2-item','[data-v2-supplement]','[data-xv2-lesson]','.atlas-row:not(.atlas-entry-row):not(.rr-link)','.atlas-linked-lesson','.ba-related-inline','[data-xc-connected]:not(.atlas-entry-row):not(.rr-link)','[data-lc-related]'],
   science:['.rv4-anchor','.lc-bar-row','.cx-region-hit'],
-  auxiliaryLink:['.rv-manual .activity-knowledge-link','.rv-course .rv-library-manage-link button'],
+  auxiliaryLink:['.rv-manual .activity-knowledge-link','.rv-course .rv-library-manage-link button','[data-xv2-clear-run]'],
   featureLink:['.home-v3 .hx-condition .hx-condition-explore'],
   disclosure:['summary'],
   input:['select'],
@@ -195,7 +197,7 @@ function componentRoleStyles(scope){
   if(!list.length)continue;
   const q=prefix+':is('+list.join(',')+')'+exclude;
   let body='--rl-component-role:'+role+';';
-  if(role==='back')body+=frame+secondary+'min-height:44px!important;min-width:44px;'+label+'font-size:1.5rem!important;font-weight:700!important;text-decoration:none!important;';
+  if(role==='back')body+=frame+secondary+'display:inline-grid;place-items:center;min-height:44px!important;min-width:44px;'+label+'font-size:clamp(20px,1.4rem,25px)!important;line-height:1!important;font-weight:700!important;text-decoration:none!important;';
   if(role==='icon')body+=frame+secondary+'min-height:44px;'+label+'font-size:1.125rem!important;font-weight:700!important;';
   if(role==='recordCard'||role==='articleCard')body+='border-radius:var(--rl-control-radius)!important;border-width:1px!important;'+label+'font-size:var(--rl-control-font)!important;font-weight:var(--rl-control-weight)!important;color:var(--rl-theme-text)!important;-webkit-text-fill-color:currentColor!important;';
   if(role==='recordRow'||role==='articleRow')body+='border-radius:var(--rl-control-radius)!important;'+label+'font-size:var(--rl-control-font)!important;font-weight:var(--rl-control-weight)!important;';
@@ -207,7 +209,7 @@ function componentRoleStyles(scope){
   if(role==='input')body+=frame+secondary+'font-size:var(--rl-control-font)!important;font-weight:400!important;'+label+'min-height:44px!important;max-width:100%;';
   if(role==='nav')body+='font-size:clamp(10px,.6875rem,14px)!important;font-weight:var(--rl-control-weight)!important;line-height:1.25!important;border-radius:var(--rl-control-radius)!important;color:var(--rl-theme-muted)!important;-webkit-text-fill-color:currentColor!important;';
   // Help keeps the existing icon size and geometry; the special style is shared.
-  if(role==='help')body+=frame+'background:var(--rl-theme-surface)!important;color:var(--rl-theme-focus)!important;-webkit-text-fill-color:currentColor!important;font-size:20px!important;font-weight:850!important;line-height:1!important;';
+  if(role==='help')body+=frame+'min-width:44px;min-height:44px;aspect-ratio:1;justify-items:center;align-items:center;background:var(--rl-theme-surface)!important;color:var(--rl-theme-focus)!important;-webkit-text-fill-color:currentColor!important;font-size:20px!important;font-weight:850!important;line-height:1!important;';
   css+=q+'{'+body+'}';
   if(role!=='science')css+=q+':focus-visible{'+focus+'}';
   if(['calendar','recordCard','nav'].includes(role))css+=q+':is([aria-pressed="true"],[aria-current="page"],.selected,.is-active){border-color:var(--rl-theme-selected-border)!important;}';
@@ -229,7 +231,12 @@ function componentRoleStyles(scope){
 }
 
 const color=(bg,ink,border)=>`background:var(${bg})!important;color:var(${ink})!important;-webkit-text-fill-color:currentColor!important;border-color:var(${border})!important;`;
-const primary=color('--rl-theme-action','--rl-theme-on-action','--rl-theme-action');
+const primary='background:var(--rl-button-variant-glint,var(--rl-button-primary-glint,none)) var(--rl-button-variant-fill,var(--rl-button-primary-fill,var(--rl-theme-action)))!important;'+
+ 'color:var(--rl-button-primary-ink,var(--rl-theme-on-action))!important;-webkit-text-fill-color:currentColor!important;'+
+ 'border-color:var(--rl-button-variant-edge,var(--rl-button-primary-edge,var(--rl-theme-action)))!important;'+
+ 'box-shadow:var(--rl-button-primary-shadow,var(--rl-control-rest-shadow,none))!important;';
+const quiet='background:var(--rl-button-quiet-fill,var(--rl-theme-surface))!important;color:var(--rl-theme-text)!important;'+
+ '-webkit-text-fill-color:currentColor!important;border-color:var(--rl-button-quiet-edge,var(--rl-theme-control-border))!important;';
 const secondary=color('--rl-theme-surface','--rl-theme-text','--rl-theme-control-border');
 const selected=color('--rl-theme-selected','--rl-theme-selected-text','--rl-theme-selected-border');
 const choiceSelected=color('--rl-control-choice-bg','--rl-theme-selected-text','--rl-theme-selected-border');
@@ -245,8 +252,8 @@ export function buttonRoleStyles(scope){
   const compact=role==='choice'||role==='compact',card=role==='cardChoice';
   const type=role==='primary'?'primary':role==='danger'?'danger':'secondary';
   const height=card?'':`min-height:var(${role==='primary'?'--rl-control-primary-height':'--rl-control-height'})!important;`;
-  css+=q+`{--rl-control-role:${role};box-sizing:border-box;transition:none!important;font-family:inherit!important;font-size:var(${compact?'--rl-control-small-font':'--rl-control-font'})!important;font-weight:var(${role==='primary'?'--rl-control-primary-weight':'--rl-control-weight'})!important;line-height:var(--rl-control-leading)!important;border-radius:var(--rl-control-radius)!important;border-style:solid!important;border-width:1px!important;${height}min-width:0;max-width:100%;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;text-decoration:none!important;box-shadow:var(--rl-control-rest-shadow,none)!important;${type==='primary'?primary:type==='danger'?danger:secondary}}`;
-  const textParts=' :is(span,b,strong,em):not([aria-hidden="true"],[class*="icon"],[class*="arrow"],[class*="badge"],[class*="marker"])';
+  css+=q+`{--rl-control-role:${role};box-sizing:border-box;transition:none!important;font-family:inherit!important;font-size:var(${compact?'--rl-control-small-font':'--rl-control-font'})!important;font-weight:var(${role==='primary'?'--rl-control-primary-weight':'--rl-control-weight'})!important;line-height:var(--rl-control-leading)!important;border-radius:var(--rl-control-radius)!important;border-style:solid!important;border-width:1px!important;${height}min-width:0;max-width:100%;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;text-wrap:balance;text-decoration:none!important;box-shadow:var(--rl-control-rest-shadow,none)!important;${type==='primary'?primary:type==='danger'?danger:card?secondary:quiet}}`;
+  const textParts=' :is(span,b,strong,em):not([aria-hidden="true"],[class*="icon"],[class*="arrow"],[class*="badge"],[class*="marker"],.rv4-tab-label,.hx-rail-label)';
   css+=q+textParts+'{font-size:inherit!important;font-weight:inherit!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;}';
   css+=q+' small:not([aria-hidden="true"]){font-size:var(--rl-control-small-font)!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;}';
   if(role==='choice'||card){
@@ -274,12 +281,18 @@ export function buttonRoleStyles(scope){
   :root[data-app-theme] #app .home-v3 .hx-start-actions>a{min-height:var(--rl-control-primary-height)!important}
   /* Course list actions: preserve explicit danger confirmation; make the
      initial delete request subordinate to applying the saved course. */
-  :root[data-app-theme] #app .record-v3.rv-course .rv-preset-actions [data-course-use]:not(:disabled,[aria-disabled="true"]){${primary}}
-  :root[data-app-theme] #app .record-v3.rv-course .rv-preset-actions [data-course-delete]:not(:disabled,[aria-disabled="true"]){background:transparent!important;color:var(--rl-theme-error-text)!important;border-color:transparent!important;text-decoration:underline!important;text-underline-offset:.18em;}
+  :root[data-app-theme] #app .record-v3.rv-course .rv-preset-actions [data-course-delete]:not(:disabled,[aria-disabled="true"]){background:transparent!important;color:var(--rl-theme-error-text)!important;border-color:var(--rl-theme-error-border)!important;text-decoration:underline!important;text-underline-offset:.18em;}
   @media(forced-colors:active){:root[data-app-theme] #app .record-v3.rv-course .rv-preset-actions [data-course-delete]{border-color:ButtonText!important;}}
 
   `;
  }
+ // Review and follow-up share a purpose across the form and saved history.
+ const review=scope==='document'?'[data-open-record-review]':scope==='history'?'[data-annotate-record]':null;
+ if(review)css+=prefix+review+`{
+  --rl-button-variant-glint:var(--rl-button-review-glint);
+  --rl-button-variant-fill:var(--rl-button-review-fill);
+  --rl-button-variant-edge:var(--rl-button-review-edge);
+ }`;
  // The direction selector has generous touch targets, including its tap-only fallback.
  if(scope==='result')css+=`:host .rv4-view-tabs button{border-radius:999px!important;min-height:50px!important}
  :host([data-result-theme]) .rv4-app :is(.rv4-mobile-tabs,.rv4-view-tabs) button.active{border-width:1px!important}

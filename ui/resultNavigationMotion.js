@@ -1,9 +1,25 @@
 import {bindSlideNavigation,disposeSlideNavigation,bindViewSwitch,disposeViewSwitch} from './navigationMotion.js';
 const directionKeys=new WeakMap();
 const CSS=`
-/* The direction rail uses the available card width on every viewport. */
+/* The two rails have separate available widths and both keep a tap fallback. */
+:host .rv4-app{container:result-tabs / inline-size}
+:host .rv4-app .rv4-body{container:result-direction / inline-size}
+@container result-tabs (max-width:17rem){
+ :host([data-result-theme]) .rv4-app .rv4-mobile-tabs{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:4px;
+ }
+}
+:host .rv4-app :is(.rv4-mobile-tabs,.rv4-view-tabs)>button{text-wrap:balance}
+
 :host([data-result-theme]) .rv4-body .rv4-view-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:28rem;box-sizing:border-box;padding:4px;gap:4px;background:var(--rl-control-track);border:1px solid var(--rl-theme-control-border);border-radius:18px;}
 :host([data-result-theme]) .rv4-body .rv4-view-tabs>button{width:100%;min-width:0;min-height:50px;padding-inline:4px;white-space:normal;}
+
+@container result-direction (max-width:15rem){
+ :host([data-result-theme]) .rv4-body .rv4-view-tabs{grid-template-columns:minmax(0,1fr);border-radius:14px}
+}
+@media screen and (forced-colors:none) and (prefers-contrast:no-preference){
+ .rv4-mobile-tabs[data-slide-navigation]{--rl-nav-motion:var(--slide-duration,235ms) cubic-bezier(.24,.87,.32,1)}
+}
 @media print{:host .rv4-body .rv4-view-tabs{display:none!important;}}
 
 @media screen and (max-width:800px){
@@ -15,11 +31,37 @@ const CSS=`
  :host([data-result-theme]) .rv4-app .rv4-mobile-tabs[data-slide-ready][data-slide-indicator]>button:is(.active,[data-slide-preview]){color:var(--rl-theme-selected-text)!important;-webkit-text-fill-color:currentColor!important;}
  :host([data-result-theme]) .rv4-app .rv4-mobile-tabs[data-slide-ready][data-slide-indicator]>button.active{text-decoration:none;}
  .rv4-app .rv4-mobile-tabs:is([data-slide-dragging],[data-slide-initial])::before{transition:none!important;}
- @media(prefers-reduced-motion:no-preference){.rv4-app .rv4-mobile-tabs[data-slide-ready]:not([data-slide-dragging])>button:active{scale:.98;transition:scale var(--rl-motion-press,120ms ease-out);}}
+ @media(prefers-reduced-motion:no-preference) and (forced-colors:none) and (prefers-contrast:no-preference){.rv4-app .rv4-mobile-tabs[data-slide-ready]:not([data-slide-dragging])>button:active{scale:.98;transition:scale var(--rl-motion-press,120ms ease-out);}}
  :host-context(.rl-reduce-motion) .rv4-app .rv4-mobile-tabs>button:active{scale:1!important;transition:none!important;}
  /* Swipe from the static summary only, not charts, controls or anatomy. */
  .rv4-app .rv4-hero[data-slide-body]{touch-action:pan-y pinch-zoom;}
 }
+@supports (mix-blend-mode:difference){
+ @media screen and (max-width:800px) and (forced-colors:none) and (prefers-contrast:no-preference){
+  :host([data-result-theme]) .rv4-app .rv4-mobile-tabs[data-slide-ready][data-slide-indicator]{
+   --rl-control-track:var(--rl-inverse-track);
+   --rl-control-choice-bg:var(--rl-inverse-fill);
+   --rl-theme-selected-border:var(--rl-inverse-edge);
+   --rl-theme-selected-text:var(--rl-inverse-ink);
+   --rl-theme-focus:var(--rl-inverse-focus-idle);
+   --rl-view-selected-ink:var(--rl-inverse-ink);
+   --rl-material-selection-glint:var(--rl-inverse-gloss);
+   --rl-material-selection-shadow:var(--rl-inverse-shadow);
+  }
+  :host([data-result-theme]) .rv4-app .rv4-mobile-tabs[data-slide-ready][data-slide-indicator]>button[aria-pressed="true"]{--rl-theme-focus:var(--rl-inverse-focus-selected)}
+  :host([data-result-theme]) .rv4-app .rv4-mobile-tabs[data-slide-ready][data-slide-indicator]>button:not(:disabled,[aria-disabled="true"]) .rv4-tab-label{
+   color:white!important;-webkit-text-fill-color:currentColor!important;mix-blend-mode:difference;
+  }
+  .rv4-app .rv4-mobile-tabs[data-slide-ready]>button:active{scale:1}
+ }
+}
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) and (prefers-contrast:no-preference){
+ :host(:not([hidden])) .rv4-hero .rv4-run-details>summary b{transition:transform var(--rl-motion-reveal,180ms ease-out)}
+ :host(:not([hidden])) .rv4-hero .rv4-run-details[open]>div{animation:rl-result-reveal var(--rl-motion-reveal,180ms ease-out)}
+ :host-context(.rl-reduce-motion) .rv4-hero .rv4-run-details>summary b{transition:none}
+ :host-context(.rl-reduce-motion) .rv4-hero .rv4-run-details[open]>div{animation:none}
+}
+@keyframes rl-result-reveal{from{opacity:.76;translate:0 -3px}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){.rv4-app .rv4-mobile-tabs[data-slide-ready]::before{transition:none!important}}
 :host-context(.rl-reduce-motion) .rv4-app .rv4-mobile-tabs[data-slide-ready]::before{transition:none!important}
 @media(forced-colors:active){.rv4-app .rv4-mobile-tabs[data-slide-ready][data-slide-indicator]::before{background:Canvas!important;border:2px solid Highlight!important;box-shadow:none!important}.rv4-app .rv4-mobile-tabs[data-slide-ready][data-slide-indicator]>button.active{outline:2px solid Highlight!important;outline-offset:-3px}}

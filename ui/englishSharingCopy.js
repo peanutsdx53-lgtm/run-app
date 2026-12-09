@@ -15,7 +15,7 @@ export const ENGLISH_SHARING_COPY=Object.freeze({
  "▦　一定期間": "▦  Date Range",
  "記録や状態の推移を伝える": "Describe Changes Across Records",
  "共有する情報を選択": "Select Information to Share",
- "共有する情報は必要なものだけ選んでください。本人の主観・自由記述は初期状態で出力しません。": "Include only what is needed. Subjective responses and free-text comments are excluded by default.",
+ "共有する情報は必要なものだけ選んでください。本人の主観・自由記述は初期状態で出力しません。": "Include only what is needed. Subjective responses and free‑text comments are excluded by default.",
  "運動記録の概要": "Activity Summary",
  "コンディション": "Daily Condition",
  "人体図・12部位参考値と説明": "Body Diagram & 12 Research Values (with Explanations)",

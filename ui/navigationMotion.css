@@ -1,5 +1,36 @@
 /* Material layer only: no changes to content colors or scientific meaning. */
-:root {--rl-nav-motion:260ms cubic-bezier(.22,.8,.28,1);--rl-motion-press:120ms cubic-bezier(.2,.8,.2,1);--rl-motion-arrival:170ms ease-out;}
+:root {
+ --rl-nav-motion:235ms cubic-bezier(.24,.87,.32,1);
+ --rl-motion-press:105ms cubic-bezier(.2,.8,.2,1);
+ --rl-motion-reveal:180ms cubic-bezier(.22,.8,.28,1);
+ --rl-motion-arrival:185ms ease-out;
+}
+:root[data-app-theme] {
+ --rl-inverse-track:#182536;
+ --rl-inverse-fill:#dceafa;
+ --rl-inverse-edge:#e3effb;
+ --rl-inverse-ink:#142236;
+ --rl-inverse-focus-idle:#bee0ff;
+ --rl-inverse-focus-selected:#142a44;
+ --rl-inverse-gloss:#fff6;
+ --rl-inverse-shadow:0 4px 11px #05112188,inset 0 1px #fff9;
+}
+:root[data-app-theme="light"] {
+ --rl-inverse-track:#f2f6fb;
+ --rl-inverse-fill:#263c56;
+ --rl-inverse-edge:#24374e;
+ --rl-inverse-ink:#fff;
+ --rl-inverse-focus-idle:#173d71;
+ --rl-inverse-focus-selected:#f9f8ff;
+ --rl-inverse-gloss:#a2c1e514;
+ --rl-inverse-shadow:0 4px 10px #1c355347,inset 0 1px #b7d5f541;
+}
+@media (forced-colors:active), (prefers-contrast:more) {
+ :root {--rl-nav-motion:0ms;--rl-motion-press:0ms;--rl-motion-reveal:0ms;--rl-motion-arrival:0ms;}
+}
+@media screen and (forced-colors:none) and (prefers-contrast:no-preference){
+ :root #app .mobile-nav[data-slide-navigation]{--rl-nav-motion:var(--slide-duration,235ms) cubic-bezier(.24,.87,.32,1)}
+}
 @media screen and (max-width:800px){
  /* Rail material (background, edge, radius, shadow and blur) is owned
     by visualMaterial.css. This file retains motion and isolation only. */
@@ -17,6 +48,44 @@
  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]>.mobile-link[data-slide-preview]{color:var(--rl-theme-selected-text)!important;}
  :root #app .app-shell>.mobile-nav:is([data-slide-dragging],[data-slide-initial])::before{transition:none!important;}
 }
+:root #app .mobile-link .mobile-label{font-size:inherit;line-height:inherit}
+
+/* The label and icon invert against the painted rail. Text crossing the
+   capsule edge follows the actual surface, without a second label tree. */
+@supports (mix-blend-mode:difference) {
+ @media screen and (max-width:800px) and (forced-colors:none) and (prefers-contrast:no-preference) {
+  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]{
+   --rl-material-nav:var(--rl-inverse-track);
+   --rl-material-opacity:100%;
+   --rl-control-choice-bg:var(--rl-inverse-fill);
+   --rl-theme-selected-border:var(--rl-inverse-edge);
+   --rl-theme-selected-text:var(--rl-inverse-ink);
+   --rl-theme-focus:var(--rl-inverse-focus-idle);
+   --rl-material-selection-glint:var(--rl-inverse-gloss);
+   --rl-material-selection-shadow:var(--rl-inverse-shadow);
+  }
+  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]>.mobile-link[aria-current="page"]{--rl-theme-focus:var(--rl-inverse-focus-selected)}
+  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]>.mobile-link :is(.nav-icon svg,.mobile-label){
+   color:white;
+   mix-blend-mode:difference;
+  }
+  /* A steady surface under the caption keeps it readable as the capsule's
+     graded rim crosses it. Use the same ink and fill as the rail itself. */
+  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]:is([data-slide-dragging],[data-slide-label-settling])>.mobile-link .mobile-label{
+   --rl-caption-fill:var(--rl-inverse-track);
+   --rl-caption-ink:var(--rl-inverse-focus-idle);
+   color:var(--rl-caption-ink);
+   mix-blend-mode:normal;
+   background:var(--rl-caption-fill);
+   border-radius:3px;
+   box-shadow:0 0 0 2px var(--rl-caption-fill);
+  }
+  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]:is([data-slide-dragging],[data-slide-label-settling])>.mobile-link:is([aria-current="page"],[data-slide-preview]) .mobile-label{
+   --rl-caption-fill:var(--rl-inverse-fill);
+   --rl-caption-ink:var(--rl-inverse-ink);
+  }
+ }
+}
 @media (prefers-reduced-motion:reduce){:root #app .app-shell>.mobile-nav[data-slide-ready]::before{transition:none!important;}}
 :root.rl-reduce-motion #app .app-shell>.mobile-nav[data-slide-ready]::before{transition:none!important;}
 @media (forced-colors:active){
@@ -24,11 +93,30 @@
  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]>.mobile-link.is-active{outline:2px solid Highlight!important;outline-offset:-3px;}
 }
 
-/* Short, non-blocking cues; no scaling of charts, article content or forms. */
-@media screen and (max-width:800px) and (prefers-reduced-motion:no-preference){
- :root:not(.rl-reduce-motion) #app .app-shell>.mobile-nav[data-slide-navigation]:not([data-slide-dragging])>.mobile-link:active {scale:.98;transition:scale var(--rl-motion-press);}
- :root:not(.rl-reduce-motion) #app .main-frame>.main-content[data-motion-arrival]{animation:rl-route-arrive var(--rl-motion-arrival);}
+/* Feedback stays on named browsing controls. The native disclosure opens
+   immediately and keeps its ordinary focus, flow and close behavior. */
+@media screen and (forced-colors:none) and (prefers-contrast:no-preference) and (prefers-reduced-motion:no-preference){
+ :root:not(.rl-reduce-motion) #app .s2-item>summary .s2-chevron{transition:transform var(--rl-motion-reveal)}
+ :root:not(.rl-reduce-motion) #app .s2-item[open]>.s2-item-content{animation:rl-settings-reveal var(--rl-motion-reveal)}
 }
-@keyframes rl-route-arrive {from{opacity:.88}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){#app .main-content[data-motion-arrival]{animation:none!important;}}
-:root.rl-reduce-motion #app .main-content[data-motion-arrival]{animation:none!important;}
+@media screen and (max-width:800px) and (forced-colors:none) and (prefers-contrast:no-preference) and (prefers-reduced-motion:no-preference){
+ @layer rl-control-contract {
+  :root:not(.rl-reduce-motion) #app :is(.home-v3 .hx-start-primary,.record-v3.rv-manual .rv-main-button):not(:disabled,[aria-disabled="true"]){
+   transition:scale var(--rl-motion-press)!important;
+  }
+ }
+ :root:not(.rl-reduce-motion) #app :is(.home-v3 .hx-start-primary,.record-v3.rv-manual .rv-main-button):not(:disabled,[aria-disabled="true"]):active{scale:.985}
+ :root:not(.rl-reduce-motion) #app .app-shell>.mobile-nav[data-slide-navigation]:not([data-slide-ready],[data-slide-dragging])>.mobile-link{transition:scale var(--rl-motion-press)}
+ :root:not(.rl-reduce-motion) #app .app-shell>.mobile-nav[data-slide-navigation]:not([data-slide-ready],[data-slide-dragging])>.mobile-link:active{scale:.98}
+ :root:not(.rl-reduce-motion) #app .main-frame>.main-content[data-motion-arrival]{animation:rl-route-arrive var(--rl-motion-arrival)}
+}
+@keyframes rl-route-arrive {from{opacity:.94}to{opacity:1}}
+@keyframes rl-settings-reveal {from{opacity:.76;translate:0 -3px}to{opacity:1;translate:0 0}}
+
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) and (prefers-contrast:no-preference){
+ :root:not(.rl-reduce-motion) #app .toast-notice[role=status]{animation:rl-settings-reveal 160ms ease-out}
+ :root:not(.rl-reduce-motion) #app .app-shell .mobile-link:active .nav-icon{translate:0 1px}
+ :root:not(.rl-reduce-motion) #app .record-v3 .rv-gait-options button:not(:disabled):active{
+  box-shadow:inset 0 0 0 2px currentColor!important;
+ }
+}

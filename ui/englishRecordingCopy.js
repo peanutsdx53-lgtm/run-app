@@ -69,7 +69,7 @@ export const ENGLISH_RECORDING_COPY=Object.freeze({
  "反映せず戻る": "Return Without Applying",
  "記録の入力画面へ戻ります。": "Return to the activity entry screen.",
  "保存コースとして残す": "Save as a Reusable Course",
- "このコースを保存": "Save This Course",
+ "コースを保存": "Save This Course",
  "コースの保存・削除は過去の記録に影響しません。": "Saving or deleting courses does not affect past records.",
  "区間で設定": "Set by Segments",
  "坂道は未設定": "Gradient Not Set",

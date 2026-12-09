@@ -17,7 +17,13 @@ export function direction(dx,dy){
 export function nearestItem(items,x){
   return items.reduce((best,item)=>!best||Math.abs(item.center-x)<Math.abs(best.center-x)?item:best,null);
 }
-const reduceMotion=()=>document.documentElement.classList.contains('rl-reduce-motion')||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduceMotion=()=>document.documentElement.classList.contains('rl-reduce-motion')||window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active), (prefers-contrast: more)').matches;
+const editingField=()=>{
+  let field=document.activeElement;
+  while(field?.shadowRoot?.activeElement)field=field.shadowRoot.activeElement;
+  return Boolean(field?.matches?.('textarea,select,input:not([type="button"],[type="checkbox"],[type="radio"],[type="range"]),[contenteditable="true"]'));
+};
+const settleDuration=(from,to)=>Math.round(limit(155+Math.abs(from[0]-to[0])*.36,165,235));
 const visible=el=>el.getClientRects().length>0&&!el.closest('[hidden],[inert]');
 const enabled=el=>visible(el)&&!el.matches('[disabled],[aria-disabled="true"]');
 const active=el=>el.matches('[aria-current="page"],[aria-pressed="true"],[aria-selected="true"]');
@@ -33,17 +39,18 @@ function blockedBody(target,area){
 }
 export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=>true,body=null,scrollFeedback=false,useSurfaceElement=false}={}){
   if(!group||bound.has(group))return;
-  let gesture=null, clickBlockUntil=0, current=null, pendingClick=null, resize, observer, disposed=false, settleTimer=0, scrollFrame=0, preview=null;
+  let gesture=null, clickBlockUntil=0, current=null, pendingClick=null, resize, observer, disposed=false, settleTimer=0, labelTimer=0, scrollFrame=0, preview=null;
   const controller=new AbortController();
   // The consultation workspace uses a real surface with explicit time-based
-  // interpolation: native CSS transitions stalled on WebKit during preview.
+  // interpolation. Start its clock on the first timer update so opening
+  // a large preview cannot consume the animation before it is painted.
   // Other navigation surfaces retain their existing CSS motion.
   const surface=useSurfaceElement?group.ownerDocument.createElement('span'):null;
   if(surface){surface.setAttribute('data-slide-surface','');surface.setAttribute('aria-hidden','true');group.prepend(surface);group.setAttribute('data-slide-element','');}
-  let surfacePosition=null,surfaceTarget=null,surfaceFrame=0,surfaceTimer=0;
+  let surfacePosition=null,surfaceTarget=null,surfaceTick=0;
   const stopSurfaceMotion=()=>{
-    if(surfaceFrame)cancelAnimationFrame(surfaceFrame);
-    clearTimeout(surfaceTimer);surfaceFrame=0;surfaceTimer=0;
+    clearInterval(surfaceTick);
+    surfaceTick=0;
     surface?.removeAttribute('data-slide-animating');
   };
   function drawSurface(v){
@@ -55,22 +62,24 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
     const immediate=!surfacePosition||disposed||!group.isConnected||group.hasAttribute('data-slide-dragging')||group.hasAttribute('data-slide-initial')||reduceMotion();
     const same=surfaceTarget&&next.every((v,i)=>Math.abs(v-surfaceTarget[i])<.01);
     if(same&&!immediate)return;
+    const from=paintedPosition();
     stopSurfaceMotion();surfaceTarget=next;
-    if(immediate||next.every((v,i)=>Math.abs(v-surfacePosition[i])<.01)){drawSurface(next);return;}
-    const from=surfacePosition.slice(),start=performance.now(),duration=260;
+    if(immediate||!from||next.every((v,i)=>Math.abs(v-from[i])<.01)){drawSurface(next);return;}
+    const duration=settleDuration(from,next);
     surface.setAttribute('data-slide-animating','');
     const finish=()=>{stopSurfaceMotion();if(!disposed&&group.isConnected)drawSurface(next);};
+    let start;
     const tick=()=>{
       if(disposed||!group.isConnected){stopSurfaceMotion();return;}
       if(reduceMotion()){finish();return;}
-      const t=limit((performance.now()-start)/duration,0,1);
+      const now=performance.now();
+      start??=now-16;
+      const t=limit((now-start)/duration,0,1);
       if(t>=1){finish();return;}
       const eased=1-Math.pow(1-t,3);
       drawSurface(from.map((v,i)=>v+(next[i]-v)*eased));
-      surfaceFrame=requestAnimationFrame(tick);
     };
-    // The final position does not depend on receiving another animation frame.
-    surfaceFrame=requestAnimationFrame(tick);surfaceTimer=setTimeout(finish,duration);
+    surfaceTick=setInterval(tick,16);
   }
   const buttons=()=>[...group.querySelectorAll(selector)].filter(enabled);
   function geometry(){
@@ -80,15 +89,26 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
     const single=items.length>1&&items.every(i=>i.w>0&&i.h>0&&Math.abs(i.y-items[0].y)<3);
     return {rect,items,single};
   }
+  function setGeometry([x,y,w,h]){
+    group.style.setProperty('--slide-x',`${x}px`);
+    group.style.setProperty('--slide-y',`${y}px`);
+    group.style.setProperty('--slide-w',`${w}px`);
+    group.style.setProperty('--slide-h',`${h}px`);
+  }
   function paint(item,center=item?.center){
     if(!item){group.removeAttribute('data-slide-indicator');if(surface){stopSurfaceMotion();surfacePosition=null;surfaceTarget=null;}return;}
     group.setAttribute('data-slide-indicator','');
-    const x=`${center-item.w/2+3}px`,y=`${item.y+2}px`,w=`${Math.max(0,item.w-6)}px`,h=`${Math.max(0,item.h-4)}px`;
-    group.style.setProperty('--slide-x',x);
-    group.style.setProperty('--slide-y',y);
-    group.style.setProperty('--slide-w',w);
-    group.style.setProperty('--slide-h',h);
-    if(surface)moveSurface([parseFloat(x),parseFloat(y),parseFloat(w),parseFloat(h)]);
+    const position=[center-item.w/2+3,item.y+2,Math.max(0,item.w-6),Math.max(0,item.h-4)];
+    setGeometry(position);
+    if(surface)moveSurface(position);
+  }
+  function paintedPosition(){
+    if(surface)return surfacePosition?.slice()??null;
+    if(typeof getComputedStyle!=='function'||typeof DOMMatrixReadOnly!=='function')return null;
+    const style=getComputedStyle(group,'::before');
+    if(!style.transform||style.transform==='none')return null;
+    const {m41,m42}=new DOMMatrixReadOnly(style.transform);
+    return [m41,m42,parseFloat(style.width),parseFloat(style.height)];
   }
   function refresh({initial=false}={}){
     if(gesture||disposed)return;
@@ -104,7 +124,17 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
       // A local selection may replace the entire shadow subtree. Carry its
       // visible starting geometry forward only when it fits the new rail.
       const p=handoff.position;
-      if(initial&&surface&&p&&!reduceMotion()&&p.every(Number.isFinite)&&p[0]>=0&&p[1]>=0&&p[0]+p[2]<=group.clientWidth+2&&p[1]+p[3]<=group.clientHeight+2)drawSurface(p);
+      group.style.setProperty('--slide-duration',`${handoff.duration}ms`);
+      if(initial&&p&&!reduceMotion()&&p.every(Number.isFinite)&&p[0]>=0&&p[1]>=0&&p[0]+p[2]<=group.clientWidth+2&&p[1]+p[3]<=group.clientHeight+2){
+        if(surface)drawSurface(p);
+        else{
+          group.setAttribute('data-slide-indicator','');
+          group.setAttribute('data-slide-initial','');
+          setGeometry(p);
+          void getComputedStyle(group,'::before').transform;
+          group.removeAttribute('data-slide-initial');
+        }
+      }
       paint(current);return;}
     else if(handoff&&!initial&&keyOf(current.el)===handoff.from&&items.some(i=>keyOf(i.el)===handoff.target))return;
     else if(handoff)memory.delete(scopeKey);
@@ -118,28 +148,35 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
   }
   function setPreview(el){if(preview===el)return;preview?.removeAttribute('data-slide-preview');preview=el;preview?.setAttribute('data-slide-preview','');}
   function clearPreview(){group.removeAttribute('data-slide-dragging');setPreview(null);}
+  const settleLabels=duration=>{
+    if(disposed||!scrollFeedback||reduceMotion())return;
+    clearTimeout(labelTimer);
+    group.setAttribute('data-slide-label-settling','');
+    labelTimer=setTimeout(()=>group.removeAttribute('data-slide-label-settling'),duration+45);
+  };
   function settle(item,from){
     const target=keyOf(item.el),previous=keyOf(from.el);
     if(!target||target===previous)return;
-    const memory=handoffFor(scopeKey);const next={target,from:previous,at:performance.now(),position:surfacePosition?.slice()??null};
+    // Read the painted geometry on commit only. The router or tab renderer
+    // can replace this group during the same click.
+    const position=!reduceMotion()&&group.hasAttribute('data-slide-indicator')?paintedPosition():null;
+    const memory=handoffFor(scopeKey);
+    const duration=settleDuration(position||[from.x],[item.x]);
+    group.style.setProperty('--slide-duration',`${duration}ms`);
+    settleLabels(duration);
+    const next={target,from:previous,at:performance.now(),position,duration};
     memory.set(scopeKey,next);setPreview(item.el);
-    // Commit only: establish the old computed pseudo transform before the
-    // target geometry, then flush the new style. This avoids deferred WebKit
-    // pseudo-element transitions when the view's own click handler redraws.
-    // Never force style/layout on the continuous pointermove path.
-    const flush=!surface&&group.isConnected&&group.hasAttribute('data-slide-indicator')&&!reduceMotion()&&typeof getComputedStyle==='function';
-    if(flush)void (surface?getComputedStyle(surface):getComputedStyle(group,'::before')).transform;
     paint(item);
-    if(flush)void (surface?getComputedStyle(surface):getComputedStyle(group,'::before')).transform;
+    if(position&&!surface)void getComputedStyle(group,'::before').transform;
     clearTimeout(settleTimer);settleTimer=setTimeout(()=>{if(memory.get(scopeKey)===next)memory.delete(scopeKey);refresh();},HANDOFF_MS);
   }
   function cancel(suppress=false,restore=true){const g=gesture;gesture=null;clearPreview();if(g&&(g.locked||suppress===true))clickBlockUntil=performance.now()+350;
     if(g&&g.element.hasPointerCapture?.(g.id))try{g.element.releasePointerCapture(g.id);}catch{}
-    if(restore)refresh();}
+    if(restore){if(g?.locked)settleLabels(235);refresh();}}
   function start(e,source){
     if(gesture){if(e.pointerId!==gesture.id)cancel(true);return;}
-    if(disposed||!allow()||!e.isPrimary||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
-    const memory=handoffFor(scopeKey);if(memory.has(scopeKey)){memory.delete(scopeKey);clearTimeout(settleTimer);refresh();}
+    if(disposed||editingField()||!allow()||!e.isPrimary||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    const memory=handoffFor(scopeKey);if(memory.has(scopeKey)){memory.delete(scopeKey);clearTimeout(settleTimer);}
     clickBlockUntil=0; // A genuinely new pointer sequence is not the suppressed click of the old drag.
     const {rect,items,single}=geometry();const activeItems=items.filter(i=>active(i.el));
     if(!single||activeItems.length!==1)return;
@@ -151,7 +188,7 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
   }
   function move(e){
     const g=gesture;if(!g||g.id!==e.pointerId)return;
-    if(!allow()){cancel();return;}
+    if(editingField()||!allow()){cancel();return;}
     const dx=e.clientX-g.x,dy=e.clientY-g.y;
     if(!g.locked){const d=direction(dx,dy);if(d==='vertical'){cancel(true);return;}if(d!=='horizontal')return;g.locked=true;group.setAttribute('data-slide-dragging','');try{g.element.setPointerCapture(e.pointerId);}catch{}}
     if(e.cancelable)e.preventDefault();
@@ -170,7 +207,7 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
     if(!g.locked){cancel(Math.max(Math.abs(e.clientX-g.x),Math.abs(e.clientY-g.y))>=GESTURE.lock);return;}
     const dx=e.clientX-g.x,dy=e.clientY-g.y;
     const within=e.clientY>=g.rect.top-32&&e.clientY<=g.rect.bottom+32;
-    const commit=allow()&&g.selected.el.isConnected&&active(g.selected.el)&&Math.abs(dx)>=(g.source==='body'?GESTURE.commit:GESTURE.lock)&&Math.abs(dx)>=Math.abs(dy)*GESTURE.ratio&&(g.source==='body'||within)&&g.candidate!==g.selected&&enabled(g.candidate.el);
+    const commit=!editingField()&&allow()&&g.selected.el.isConnected&&active(g.selected.el)&&Math.abs(dx)>=(g.source==='body'?GESTURE.commit:GESTURE.lock)&&Math.abs(dx)>=Math.abs(dy)*GESTURE.ratio&&(g.source==='body'||within)&&g.candidate!==g.selected&&enabled(g.candidate.el);
     const target=g.candidate.el;
     cancel(false,!commit);
     if(commit){settle(g.candidate,g.selected);pendingClick=target;try{target.click();}finally{pendingClick=null;queueMicrotask(()=>refresh());}}
@@ -202,21 +239,28 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
   group.addEventListener('dragstart',e=>{if(group.matches('.mobile-nav')&&e.target.closest?.('a.mobile-link')||gesture&&allow())e.preventDefault();},{signal:controller.signal});
   if(body){body.setAttribute('data-slide-body','');attach(body,'body');}
   group.setAttribute('data-slide-navigation','');
+  const updateClearance=()=>{
+    if(!scrollFeedback||!group.parentElement?.style)return;
+    const box=group.getBoundingClientRect();
+    const space=box.height>0?Math.max(0,innerHeight-box.top):0;
+    group.parentElement.style.setProperty('--rl-nav-clearance',`${space}px`);
+  };
   if(scrollFeedback){
+    updateClearance();
     const update=()=>{scrollFrame=0;if(!disposed)group.toggleAttribute('data-motion-scrolled',window.scrollY>16);};
     window.addEventListener('scroll',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(update);},{passive:true,signal:controller.signal});update();
   }
   refresh({initial:true});
   if(typeof ResizeObserver==='function'){
-    resize=new ResizeObserver(()=>{if(!group.isConnected){resize.disconnect();return;}if(gesture)cancel();refresh();});resize.observe(group);buttons().forEach(el=>resize.observe(el));
+    resize=new ResizeObserver(()=>{if(!group.isConnected){resize.disconnect();return;}if(gesture)cancel();updateClearance();refresh();});resize.observe(group);buttons().forEach(el=>resize.observe(el));
   }
   if(typeof MutationObserver==='function'){
     observer=new MutationObserver(()=>{if(gesture)cancel(true);else refresh();});
     observer.observe(group,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-current','aria-pressed','aria-selected','aria-disabled','disabled','hidden','inert']});
   }
-  const dispose=()=>{disposed=true;controller.abort();clearTimeout(settleTimer);if(scrollFrame)cancelAnimationFrame(scrollFrame);resize?.disconnect();observer?.disconnect();cancel();group.removeAttribute('data-motion-scrolled');
-    for(const attr of ['data-slide-navigation','data-slide-ready','data-slide-gesture-allowed','data-slide-indicator','data-slide-initial'])group.removeAttribute(attr);
-    for(const prop of ['--slide-x','--slide-y','--slide-w','--slide-h'])group.style.removeProperty?.(prop);
+  const dispose=()=>{disposed=true;controller.abort();clearTimeout(settleTimer);clearTimeout(labelTimer);if(scrollFrame)cancelAnimationFrame(scrollFrame);resize?.disconnect();observer?.disconnect();cancel();group.removeAttribute('data-motion-scrolled');
+    for(const attr of ['data-slide-navigation','data-slide-ready','data-slide-gesture-allowed','data-slide-indicator','data-slide-initial','data-slide-label-settling'])group.removeAttribute(attr);
+    for(const prop of ['--slide-x','--slide-y','--slide-w','--slide-h','--slide-duration'])group.style.removeProperty?.(prop);
     stopSurfaceMotion();surface?.remove();group.removeAttribute('data-slide-element');
     body?.removeAttribute('data-slide-body');
   };
@@ -230,6 +274,9 @@ export function disposeSlideNavigation(group){bound.get(group)?.();bound.delete(
 // never bind inputs, article chapters, save/share actions or anatomy graphics.
 const SECONDARY_STYLE=`
  [data-slide-element]>[data-slide-surface]{display:none;}
+@media screen and (forced-colors:none) and (prefers-contrast:no-preference){
+ [data-rl-view-switch][data-slide-navigation]{--rl-nav-motion:var(--slide-duration,235ms) cubic-bezier(.24,.87,.32,1)}
+}
 @media screen and (max-width:800px){
  :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]{position:relative;isolation:isolate;border-radius:18px;padding:3px;gap:4px;background:var(--rl-view-track,var(--rl-control-track));border:1px solid var(--rl-view-line,var(--rl-theme-control-border));box-shadow:var(--rl-material-track-shadow,inset 0 1px 2px #0001);}
  :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-gesture-allowed]{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;}
@@ -241,7 +288,7 @@ const SECONDARY_STYLE=`
  :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]>button[aria-pressed=true]{font-weight:800;text-decoration:none;}
  :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready][data-slide-indicator]>button:focus-visible{outline:2px solid var(--rl-view-focus,var(--rl-theme-focus));outline-offset:-3px;}
  :is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch]):is([data-slide-dragging],[data-slide-initial])::before,:is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch]):is([data-slide-dragging],[data-slide-initial])>[data-slide-surface]{transition:none!important;}
- @media(prefers-reduced-motion:no-preference){:is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready]:not([data-slide-dragging])>button:active{scale:.98;transition:scale var(--rl-motion-press,120ms ease-out);}}
+ @media(prefers-reduced-motion:no-preference) and (forced-colors:none) and (prefers-contrast:no-preference){:is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])[data-slide-ready]:not([data-slide-dragging])>button:active{scale:.98;transition:scale var(--rl-motion-press,120ms ease-out);}}
  :host-context(.rl-reduce-motion) [data-rl-view-switch]>button:active,:root.rl-reduce-motion [data-rl-view-switch]>button:active{scale:1!important;transition:none!important;}
 }
 @media(prefers-reduced-motion:reduce){:is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])::before,:is(#app .cp-app [data-rl-view-switch],[data-rl-view-switch])>[data-slide-surface]{transition:none!important;}}

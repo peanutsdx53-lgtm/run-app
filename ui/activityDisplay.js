@@ -26,8 +26,8 @@ export function comparisonDifference(row,english=false){
 export function comparisonRecordDetails(r,activity){
  return r.distanceKm.toFixed(2)+' km ・ '+activityDuration(r.durationSeconds)+' ・ '+paceClock(averagePaceSeconds(r.durationSeconds,r.distanceKm))+' /km ・ '+activity;
 }
-export function comparisonRecordLabels(records,activityName){
- const bases=records.map(r=>r.date+' ・ '+comparisonRecordDetails(r,activityName(r))),counts=new Map(),seen=new Map();
+export function comparisonRecordLabels(records,activityName, details=comparisonRecordDetails){
+ const bases=records.map(r=>r.date+' ・ '+details(r,activityName(r))),counts=new Map(),seen=new Map();
  for(const base of bases)counts.set(base,(counts.get(base)||0)+1);
  return records.map((r,i)=>{const base=bases[i],count=counts.get(base),ordinal=(seen.get(base)||0)+1;seen.set(base,ordinal);
   const sequence=count>1?ordinal+'/'+count:null;
