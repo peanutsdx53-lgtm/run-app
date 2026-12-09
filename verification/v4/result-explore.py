@@ -75,8 +75,8 @@ with server as s,sync_playwright() as pw:
    page.goto(base)
    expect(q(f'script[src$="app.js?v={a.release}"]')).to_have_count(1)
    expect(q('html')).to_have_attribute('data-app-theme',theme)
-   assert q('html').evaluate('e=>e.classList.contains("rl-text-large")')==(text_size=='large')
    step('home','.hx-start-primary')
+   page.wait_for_function("large=>document.documentElement.classList.contains('rl-text-large')===large",arg=text_size=='large')
    # The Home start card has a moving surface on operating systems that allow
    # motion. A real touch hits the visible control even while it's animating.
    start=q('.hx-start-primary').bounding_box()
