@@ -126,14 +126,18 @@ with server as s,sync_playwright() as pw:
    q('[data-rfv2-text]').fill(memo)
    step('memo','[data-rfv2-text]')
    hint_lines=q('.rfv2-personal-hint').evaluate("""e=>{
-    const node=e.firstChild,range=document.createRange(),lines=new Map();
-    for(let i=0;i<node.length;i++){range.setStart(node,i);range.setEnd(node,i+1);const b=range.getBoundingClientRect();
-      const key=Math.round(b.top);lines.set(key,(lines.get(key)||'')+node.data[i]);}
+    const walk=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),range=document.createRange(),lines=new Map();
+    for(let node=walk.nextNode();node;node=walk.nextNode()){
+      for(let i=0;i<node.length;i++){range.setStart(node,i);range.setEnd(node,i+1);const b=range.getBoundingClientRect();
+        const key=Math.round(b.top);lines.set(key,(lines.get(key)||'')+node.data[i]);}
+    }
     return [...lines.values()];
    }""")
    case['hint_lines']=hint_lines
    if a.expect_resume and lang=='ja':
     assert len(hint_lines)<2 or len(hint_lines[-1].strip())>=5,hint_lines
+    if a.release.endswith('r13'):
+     assert any('確かめたい' in line for line in hint_lines),hint_lines
    click('[data-rfv2-review]')
    step('memo-review','[data-rfv2-save]')
    click('[data-rfv2-save]')

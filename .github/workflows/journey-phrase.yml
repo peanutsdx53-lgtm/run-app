@@ -1,0 +1,60 @@
+name: RunLoad Japanese memo instruction and connected journey
+on:
+  push:
+    branches: ['verify/work-runload-journey-phrase-20261209', 'verify/work-runload-journey-phrase-public-20261209']
+permissions:
+  contents: read
+jobs:
+  journey:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      ENGINE: ${{ matrix.engine }}
+      PUBLIC: ${{ github.ref_name == 'verify/work-runload-journey-phrase-public-20261209' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "$ENGINE"
+      - name: Use the app from manual entry through saved reflection
+        run: |
+          set -euo pipefail
+          mkdir -p candidate previous evidence
+          git archive HEAD | tar --exclude=.github --exclude=verification -xf - -C candidate
+          git archive 1688db258d3a420f9a38af24318a51760c77eab6 | tar -xf - -C previous
+          git diff --no-index --name-only previous candidate > evidence/changed.txt || test "$?" -eq 1
+          test "$(wc -l < evidence/changed.txt)" = 4
+          test "$(find candidate -type f | wc -l)" = 316
+          node --input-type=module --check < candidate/ui/runArticle.js
+          node verification/quality7/static_cache.cjs candidate > evidence/cache.json
+          if [[ "$PUBLIC" == true ]]; then
+            url=https://peanutsdx53-lgtm.github.io/run-app
+            for attempt in {1..30}; do
+              if curl -fsS --max-time 12 "$url/sw.js?ux_journey=r13" -o /tmp/ux-actual && cmp -s sw.js /tmp/ux-actual; then break; fi
+              sleep 6
+            done
+            cmp sw.js /tmp/ux-actual
+            for file in index.html ui/runFileV2View.css ui/runFileV2View.js; do
+              curl -fsS --max-time 18 "$url/$file?ux_journey=r13" -o /tmp/ux-actual
+              cmp "$file" /tmp/ux-actual
+            done
+            python verification/v4/journey.py --public --release 20261209.uxv4r13 --expect-resume --engine "$ENGINE" --out evidence/public
+          else
+            python verification/v4/journey.py --product candidate --release 20261209.uxv4r13 --expect-resume --engine "$ENGINE" --out evidence/local
+            python verification/v4/update_preview.py --old previous --candidate candidate --engine "$ENGINE" --out evidence/update
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: journey-${{ matrix.engine }}
+          path: evidence/
