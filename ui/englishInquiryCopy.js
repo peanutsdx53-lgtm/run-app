@@ -38,7 +38,6 @@ export const ENGLISH_INQUIRY_COPY=Object.freeze({
  "保存済み記録を確認する": "Check Saved Records",
  "記録がなくても、一般的な過去比較の説明と既存の観察ガイドを読むことはできます。": "General comparison guidance and observation prompts remain available without saved records.",
  "本人の記録について考える": "Reflect on Your Records",
- "ここは本人の問いを考える場です。比較の計算・適格判定は結果画面が担い、知識の正誤は学習・復習のみが扱います。": "This is a place to form personal questions. Calculations and eligibility checks belong in Results; general-knowledge correctness is addressed only in Learning.",
  "以前の走りとの違いから、何が気になった？": "What Caught Your Attention About Differences From an Earlier Run?",
  "自分で選んだ2件の走行について、比べられる内容と比べられない内容を確かめる": "Review What Can and Cannot Be Compared Across Two Selected Runs",
  "走行記録はまだ選ばれていません": "No Run Has Been Selected",
