@@ -11,9 +11,6 @@ export function provisionalFigures(lang='ja'){
 const tr=(j,e)=>lang==='en'?e:j;const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const tx=(x,y,t,cls='')=>`<text x="${x}" y="${y}" class="svgtext ${cls}" text-anchor="middle">${esc(t)}</text>`;
 const svg=(a,content,h=160)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 ${h}" role="img" aria-label="${esc(a)}">${content}</svg>`;
-const box=(x,y,w,h)=>`<rect class="labelbg" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>`;
-const ln=(x,y,a,b)=>`<path class="stroke" d="M${x},${y} L${a},${b}"/>`;
-const arrow=(x,y,a,b)=>{const angle=Math.atan2(b-y,a-x);return ln(x,y,a,b)+ln(a,b,a-8*Math.cos(angle-.5),b-8*Math.sin(angle-.5))+ln(a,b,a-8*Math.cos(angle+.5),b-8*Math.sin(angle+.5))};
 const fig=(title,body,cap='',extra='')=>`<figure>${body}${extra}<figcaption>${esc(title)}${cap?' — '+esc(cap):''}</figcaption></figure>`;
 const chips=(labels)=>`<div class="demo">${labels.map((x,i)=>`<button type="button" data-demo="${i}" aria-pressed="${i===0}">${esc(x)}</button>`).join('')}</div>`;
 // Article illustration helpers. No records or network access.
@@ -162,7 +159,7 @@ function lessonScene(kind,n){if(["arch","wet","humid","surface","place","week","
 }
 function secondDiagram(id){if(id==='B06')return RL.conditioningPurpose();if(id==='B04')return fig(tr('最初に接地する場所の違い','Different initial contact locations'),lessonDemo('strike',[tr('踵寄り','Rearfoot'),tr('中央付近','Midfoot'),tr('前足部寄り','Forefoot')]),tr('接地様式の例。推奨・採点ではありません。','Examples, not recommendations or a score.'));if(id==='B03')return fig(tr('アーチの形の変化','How arch shape can change'),lessonDemo('arch',[tr('荷重前の例','Before loading'),tr('荷重時の例','Under load')]),tr('大きさは説明用です。','Illustrative, not quantitative.'));if(id==='C04')return fig(tr('濡れと風の影響','Wetness and wind'),lessonDemo('wet',[tr('乾いた衣服','Dry clothing'),tr('濡れた衣服と風','Wet / windy')]),tr('冷えの仕組みの概念図。体温予測ではありません。','Conceptual cooling illustration, not a body-temperature prediction.'));return '';}
 
-function diagram(id){const revised=RL.main(id);if(revised!==null)return revised;let s='',label='',cap=''; switch(id){
+function diagram(id){const revised=RL.main(id);if(revised!==null)return revised;switch(id){
 case 'A02':return fig(tr('配分を変えてみる','Explore pacing patterns'),`<div data-v2-demoviz aria-live="polite">${pace(0)}</div>`,tr('合計・平均が同じでも区間の時間は変わります。','Different splits can have the same total and average.'),chips([tr('一定','Even'),tr('序盤速め','Fast start'),tr('序盤控えめ','Gentle start')]));
 case 'B04':return fig(tr('一歩の動きを追う','Explore a stride'),lessonDemo('phase',[tr('接地','Contact'),tr('支持中','Stance'),tr('離地直前','Before toe-off'),tr('遊脚','Swing')]),tr('Aの印が付いた靴の脚を追います。代表的な動作の模式図であり、時間・角度の計測値ではありません。','Follow the shoe marked A. Illustrative phases, not measured timings or angles.'));
 case 'B07':return ''; // Safety is immediate plain text, no game or simulated triage.

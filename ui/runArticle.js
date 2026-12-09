@@ -1,4 +1,4 @@
-import {bindViewSwitch,disposeViewSwitch} from './navigationMotion.js';
+import {bindViewSwitch} from './navigationMotion.js';
 import {findLinkableRun,linkedReflectionNotes} from './noteRunLink.js';
 import {readCourseDraft} from './explorationReadAdapter.js';
 import {recordedSurfaceContext} from './explorationEvidenceView.js';

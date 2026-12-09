@@ -11,7 +11,7 @@ import {compareBodyReferenceRows} from './regionReferenceComparison.js';
 import {calculateActivityReference,ACTIVITY_LABELS} from '../core/activity/activityReference.js';
 import {describeRegionEvidence} from './referenceEvidenceInfo.js';
 import {explorationHref} from './explorationLinkPolicy.js';
-import {isRunId,linkedReflectionNotes} from './noteRunLink.js';
+import {isRunId} from './noteRunLink.js';
 import {resultExportDisclosure,sourceProvenance} from './resultSharingPolicy.js';
 import {englishResultImageCopy} from './englishResultExport.js';
 import {ROF_J_ANCHORS,ROF_J_RIGHTS} from './rofJScale.js';
@@ -445,7 +445,6 @@ export function mountResult(host,inputDraft={},options={}){
   return '<section class="rv4-card rv4-history" data-pane="radar"><div class="rv4-card-heading"><span class="rv4-icon">'+icon('radar')+'</span><div><h2>過去と比較</h2><p>保存した走行の違いを確かめる</p></div></div>'+selector+provenance+regionCmpView+compareTable+(fromGps?'<a class="rv4-history-back" href="#/history">保存履歴でほかの記録を確認する</a><details class="rv4-gps-compare-method"><summary>GPS比較の条件と限界</summary><p>保存方法・活動条件・計算基準を確認できない参考値は同列に並べません。</p></details>':'')+questionPanel+
    '</section>';
  };
-  const reflectionNotes=options.reflectionData?linkedReflectionNotes(options.reflectionData,options.recordId):null;
   const reflectionInvite=()=>{
    const explore=fromGps?explorationHref({sourceType:'GPS_V2',recordId:gps.id}):resultReflectionHref;
    if(!explore)return '';
