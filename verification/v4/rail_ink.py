@@ -29,9 +29,11 @@ def capture(group,name,drag=False):
  data=group.evaluate("""g=>{let r=g.getBoundingClientRect();return {ready:g.hasAttribute('data-slide-ready')&&g.hasAttribute('data-slide-indicator'),drag:g.hasAttribute('data-slide-dragging'),labels:[...g.querySelectorAll('.hx-rail-label,.rv4-tab-label')].map(e=>{let b=e.getBoundingClientRect(),s=getComputedStyle(e),btn=e.closest('button');return {label:e.textContent,pressed:btn.getAttribute('aria-pressed'),preview:btn.hasAttribute('data-slide-preview'),ink:s.color,blend:s.mixBlendMode,x:b.left-r.left,y:b.top-r.top,w:b.width,h:b.height,buttonHeight:btn.getBoundingClientRect().height}})}}""")
  def shot():return Image.open(BytesIO(group.screenshot(scale='css',animations='allow'))).convert('RGB')
  before=shot();before.save(a.out/(name+'.png'))
- group.evaluate("""g=>{const s=document.createElement('style');s.dataset.railInkTestMask='';s.textContent='.hx-rail-label,.rv4-tab-label{-webkit-text-fill-color:transparent!important;color:transparent!important}';g.getRootNode().append(s)}""")
- try:bg=shot()
- finally:group.evaluate("g=>g.getRootNode().querySelector('style[data-rail-ink-test-mask]').remove()")
+ original=group.evaluate("""g=>[...g.querySelectorAll('.hx-rail-label,.rv4-tab-label')].map(e=>{const old=e.getAttribute('style');e.style.setProperty('-webkit-text-fill-color','transparent','important');return old})""")
+ try:
+  assert group.evaluate("g=>[...g.querySelectorAll('.hx-rail-label,.rv4-tab-label')].every(e=>getComputedStyle(e).webkitTextFillColor==='rgba(0, 0, 0, 0)')"),'paint mask ineffective'
+  bg=shot()
+ finally:group.evaluate("""(g,old)=>[...g.querySelectorAll('.hx-rail-label,.rv4-tab-label')].forEach((e,i)=>old[i]===null?e.removeAttribute('style'):e.setAttribute('style',old[i]))""",original)
  assert before.size==bg.size,(name,before.size,bg.size)
  for box in data['labels']:
   vals=[]
