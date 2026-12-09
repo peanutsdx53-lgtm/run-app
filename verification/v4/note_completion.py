@@ -29,7 +29,7 @@ try:
    index.locator('[data-xv2-field=A]').click()
    index.locator('[data-xv2-related-only]').click()
    article=index.locator('[data-xv2-topic="distance-time-pace"]');expect(article).to_be_visible()
-   term='ペース' if lang=='ja' else 'pace'
+   term='ペース' if lang=='ja' else 'Pacing'
    index.locator('[data-xv2-search]').fill(term);expect(article).to_be_visible()
    def notes():return page.evaluate("(k)=>JSON.parse(localStorage.getItem(k)||'[]')",key)
    def enter():
