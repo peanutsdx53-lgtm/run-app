@@ -27,7 +27,7 @@ jobs:
           status=0
           python verification/static_audit.py --out evidence > evidence/static.log 2>&1 || status=1
           node verification/static_cache.cjs . > evidence/cache.json 2>&1 || status=1
-          for f in smoke persistence phase6 integration legacy-cleanup context-only; do
+          for f in smoke persistence phase6 integration legacy-cleanup context-only resource-compatibility; do
             node --experimental-default-type=module "verification/$f.test.mjs" > "evidence/$f.json" 2>&1 || status=1
           done
           exit "$status"

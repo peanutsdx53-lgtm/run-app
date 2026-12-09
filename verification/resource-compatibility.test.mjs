@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import {existsSync,readFileSync,readdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {EXPLORATION_V2} from '../ui/explorationV2Data.js';
+import {provisionalFigures,trackedPhaseMarkup} from '../ui/explorationV2Figures.js';
+import {ROF_J_ANCHORS,referenceImageUrl} from '../ui/rofJScale.js';
+import {environmentPhotos} from '../ui/environmentPhotos.js';
+import {mountLearningContent,LESSON_IDS} from '../ui/learningContentView.js';
+import {currentTopicId} from '../ui/inquiryTopics.js';
+import {parseLegacyOrTypedLink} from '../ui/recordRef.js';
+import {DATA_KEYS,PORTABLE_LOCAL_FIELDS,PORTABLE_FORMAT,PORTABLE_VERSION,inspectPortableBackup,validDisplayPreferences} from '../ui/dataManagement.js';
+import {GPS_ACTIVITY,GPS_HISTORIC_ACTIVITY} from '../ui/gpsMeasurementCore.js';
+import {prepareGpsMeasurement} from '../ui/gpsMeasurementValidation.js';
+import {validGpsExperience} from '../ui/gpsReplayIndexedDbStore.js';
+import {makeUi,EXPLORATION_NOTE_KEY} from '../ui/inquiryNotes.js';
+const removed=["assets/editorial/body-study-reference-thumb.svg","assets/editorial/comparison-thumb.svg","assets/editorial/fatigue-thumb.svg","assets/editorial/entry/course-location.svg","assets/editorial/entry/practice-during.svg","assets/editorial/entry/recovery-context.svg","assets/editorial/entry/voluntary-reflection.svg","assets/editorial/indoor-track-article.webp","assets/editorial/park-path-article.webp","assets/editorial/post-run-meal-article.webp","assets/editorial/walk-article.webp","assets/editorial/walk-thumb.webp","assets/environment/05_surface_treadmill.webp","assets/environment/06_surface_trail.webp","assets/environment/07_surface_natural_grass.webp","assets/environment/08_surface_artificial_turf.webp","assets/environment/09_surface_sand.webp","assets/environment/10_weather_winter_park.webp"];
+const refs=new Set(),check=p=>{const q=p.replace(/^\.\//,'');assert(existsSync(q),q);refs.add(q);};
+const htmlPaths=h=>{for(const m of h.matchAll(/src="((?:\.\/)?assets\/[^"]+)"/g))check(m[1]);};
+for(const a of EXPLORATION_V2.articles){for(const v of a.photo?.variants??[])check(v.path);for(const l of ['ja','en'])for(let i=0;i<a.content[l].parts.length;i++)htmlPaths(provisionalFigures(l).figureForPart(a.id,i));}
+for(let i=0;i<4;i++)htmlPaths(trackedPhaseMarkup(i));
+for(const anchor of ROF_J_ANCHORS)check(referenceImageUrl(anchor));
+for(const l of ['ja','en']){for(const kind of ['surface','weather'])htmlPaths(environmentPhotos(l,kind));for(const lessonId of LESSON_IDS){const host={innerHTML:'',addEventListener(){},removeEventListener(){},querySelector(){return null},replaceChildren(){}};const dispose=mountLearningContent(host,{language:l,lessonId});htmlPaths(host.innerHTML);dispose();}}
+const entrySource=readFileSync('ui/inquiryIntegration.js','utf8');
+const entry=entrySource.match(/const entryArt=Object.freeze\(\{([^}]+)\}\);/)[1];for(const m of entry.matchAll(/:'([^']+)'/g))check('assets/editorial/'+m[1]);
+for(const f of ['body-study-strike0.svg','body-study-strike1.svg','body-study-strike2.svg','effort-talk.svg','effort-breath.svg'])check('assets/editorial/'+f);
+for(const f of ['assets/explore-recovery/muscle-lengthening-light.svg','assets/explore-recovery/muscle-lengthening-dark.svg'])check(f);
+for(const f of ['manifest.webmanifest','manifest.en.webmanifest']){const m=JSON.parse(readFileSync(f,'utf8'));for(const i of m.icons)check(i.src);}
+for(const f of ['assets/editorial/ATTRIBUTION.json','assets/environment/ATTRIBUTION.json'])for(const r of JSON.parse(readFileSync(f,'utf8'))){for(const v of r.variants??[{path:'assets/environment/'+r.name,sha256:r.sha256}]){check(v.path);assert.equal(createHash('sha256').update(readFileSync(v.path)).digest('hex'),v.sha256);}}
+for(const p of removed)assert(!existsSync(p),p);
+const present=[...readdirSync('assets',{recursive:true}),...readdirSync('icons',{recursive:true}).map(x=>'../icons/'+x)].filter(x=>/\.(svg|jpg|png|webp)$/.test(x)).map(x=>x.startsWith('../')?x.slice(3):'assets/'+x);
+assert.equal(present.length,47);assert.deepEqual(present.filter(p=>!refs.has(p)),[]);
+const oldTopics={'fatigue-reading':'felt-fatigue','personal-record-use':'voluntary-reflection','body-upper':'body-posture','life-daily':'recovery-context','practice-warmup':'practice-during','practice-after':'practice-during','goal-choices':'goal-meaning','goal-enjoyment':'goal-meaning'};for(const [k,v] of Object.entries(oldTopics))assert.equal(currentTopicId(k),v);assert.equal(currentTopicId('unknown'),'unknown');
+const mid='run-v1-11111111-1111-4111-8111-111111111111',gid='gps-v2-12345678';
+assert.deepEqual(parseLegacyOrTypedLink('#/result?record='+mid,'result').value,{sourceType:'MANUAL',recordId:mid});
+assert.deepEqual(parseLegacyOrTypedLink('#/result?gps='+gid,'result').value,{sourceType:'GPS_V2',recordId:gid});
+assert(!parseLegacyOrTypedLink('#/result?gps='+gid+'&record='+mid,'result').ok);
+assert(!parseLegacyOrTypedLink('#/result?source=manual&record='+gid,'result').ok);
+assert(!Object.hasOwn(GPS_ACTIVITY,'MIXED'));assert(Object.hasOwn(GPS_HISTORIC_ACTIVITY,'MIXED'));assert(!prepareGpsMeasurement({phase:'finished',activity:'MIXED'}).ok);
+const exp={source:'USER_REPORTED',rofBefore:0,rofAfter:null,beforeCapturedAt:null,afterCapturedAt:null,memo:''};assert(validGpsExperience(exp));assert(validGpsExperience({...exp,surface:'UNKNOWN'}));assert(!validGpsExperience({...exp,rofAfter:11}));
+assert(validDisplayPreferences({textSize:'standard',motion:'system'}));assert(!validDisplayPreferences({textSize:'standard',motion:'system',unknown:true}));
+const base={format:PORTABLE_FORMAT,version:PORTABLE_VERSION,exportedAt:'2026-12-09T00:00:00.000Z',gps:null};
+const oldFields=Object.fromEntries(DATA_KEYS.map(k=>[k,null]));const publicFields=Object.fromEntries(DATA_KEYS.map(k=>[PORTABLE_LOCAL_FIELDS[k],null]));assert(inspectPortableBackup(JSON.stringify({...base,local:oldFields})).ok);assert(inspectPortableBackup(JSON.stringify({...base,local:publicFields})).ok);assert(!inspectPortableBackup(JSON.stringify({...base,local:{...publicFields,[DATA_KEYS[0]]:null}})).ok);
+const note={id:'old-1',category:'01',text:'old note',createdAt:'2026-12-01T00:00:00.000Z'};let writes=0;const storage={getItem:k=>k===EXPLORATION_NOTE_KEY?JSON.stringify([note]):null,setItem(){writes++}};const u=makeUi(storage);assert(u.canSave);assert.deepEqual(u.notes,[note]);assert.equal(writes,0);
+console.log(JSON.stringify({passed:true,removed:removed.length,retainedAssets:present.length,checkedAssetPaths:refs.size,legacyTopicMappings:8,legacyContracts:'isolated old links, GPS gait and experience, display, backup namespaces, read-only historical note; not real IndexedDB migration'}));
