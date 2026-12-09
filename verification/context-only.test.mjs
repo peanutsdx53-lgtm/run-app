@@ -36,3 +36,8 @@ assert.equal(ENGLISH_BACKUP_COPY['削除対象：週間予定、補助回答・�
 const m=JSON.parse(readFileSync('manifest.webmanifest','utf8'));
 assert.equal(m.shortcuts.find(x=>x.url==='./#/exploration-tree').name,'探究');
 console.log(JSON.stringify({routeCases,copyChecks:4,manifestShortcut:true}));
+
+import {LESSON_CONTENT} from '../ui/learningContent.js';
+assert.equal(LESSON_CONTENT.length,21);
+for(const item of LESSON_CONTENT){for(const key of ['group','topic','question','relatedLessons'])assert(!Object.hasOwn(item,key),item.id+': '+key);for(const key of ['title','goal','concept','example','limit','sources','practice','review','headline','lead'])assert(Object.hasOwn(item,key),item.id+': '+key);if(item.repetition)assert(!Object.hasOwn(item.repetition,'question'));}
+console.log(JSON.stringify({retiredMetadataAbsent:true,contextCount:21}));

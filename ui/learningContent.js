@@ -2,7 +2,6 @@ const freeze=x=>{if(x&&typeof x==='object'&&!Object.isFrozen(x)){Object.values(x
 export const LESSON_CONTENT=freeze([
   {
     "id": "pace-basics",
-    "group": 0,
     "title": [
       "平均ペースと区間ペース",
       "Average pace and splits"
@@ -27,7 +26,6 @@ export const LESSON_CONTENT=freeze([
       "A",
       "D"
     ],
-    "topic": "distance-time-pace",
     "practice": {
       "prompt": [
         "4kmを24分で走ると？",
@@ -98,10 +96,6 @@ export const LESSON_CONTENT=freeze([
         ]
       ]
     },
-    "question": [
-      "同じ平均ペースでも走り方は違う？",
-      "Can runs with the same average pace differ?"
-    ],
     "headline": [
       "平均ペースはどうやって求める？",
       "How is average pace calculated?"
@@ -113,7 +107,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "record-origin-missing",
-    "group": 0,
     "title": [
       "記録の出所と欠けている情報",
       "Record origins and missing information"
@@ -140,7 +133,6 @@ export const LESSON_CONTENT=freeze([
       "R",
       "S"
     ],
-    "topic": "voluntary-reflection",
     "practice": {
       "prompt": [
         "GPS距離だけで路面の種類は分かる？",
@@ -203,10 +195,6 @@ export const LESSON_CONTENT=freeze([
         ]
       ]
     },
-    "question": [
-      "この数字はどこから来た？",
-      "Where did this value come from?"
-    ],
     "headline": [
       "記録の数字は、どこから来た？",
       "Where did the numbers come from?"
@@ -218,7 +206,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "step-pace",
-    "group": 0,
     "title": [
       "歩幅・歩数と速さ",
       "Step length, step rate and speed"
@@ -242,7 +229,6 @@ export const LESSON_CONTENT=freeze([
     "sources": [
       "A"
     ],
-    "topic": "distance-time-pace",
     "practice": {
       "prompt": [
         "一歩1m、毎分150歩なら？",
@@ -297,10 +283,6 @@ export const LESSON_CONTENT=freeze([
         ]
       ]
     },
-    "question": [
-      "一歩の長さと歩数で速さはどう変わる？",
-      "How do step length and step rate change speed?"
-    ],
     "headline": [
       "一歩の長さと歩数で速さはどう変わる？",
       "How do step length and step rate affect speed?"
@@ -312,7 +294,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "running-motion-basics",
-    "group": 1,
     "title": [
       "走る身体の動き",
       "Running movement"
@@ -339,7 +320,6 @@ export const LESSON_CONTENT=freeze([
       "L",
       "N"
     ],
-    "topic": "body-posture",
     "practice": {
       "prompt": [
         "離地から同じ足が再び接地するまでを何と呼ぶ？",
@@ -394,10 +374,6 @@ export const LESSON_CONTENT=freeze([
         ]
       ]
     },
-    "question": [
-      "脚はどう動き、何を測れる？",
-      "How does the leg move, and what can be measured?"
-    ],
     "headline": [
       "同じ足の接地から次の接地まで",
       "From one foot contact to the next"
@@ -409,7 +385,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "speed-motion",
-    "group": 1,
     "title": [
       "速さと身体の動き",
       "Speed and body movement"
@@ -433,7 +408,6 @@ export const LESSON_CONTENT=freeze([
     "sources": [
       "F"
     ],
-    "topic": "body-posture",
     "practice": {
       "prompt": [
         "2.5m/sの2歩分1.86mを一歩に直すと？",
@@ -488,10 +462,6 @@ export const LESSON_CONTENT=freeze([
         ]
       ]
     },
-    "question": [
-      "速く走ると身体の動きはどう変わる？",
-      "What changes when people run faster?"
-    ],
     "headline": [
       "走る速さが変わると、身体の動きは？",
       "How does movement change with running speed?"
@@ -503,7 +473,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "joint-work",
-    "group": 2,
     "title": [
       "関節の仕事",
       "Joint work"
@@ -528,7 +497,6 @@ export const LESSON_CONTENT=freeze([
       "F",
       "S"
     ],
-    "topic": "reference-reading",
     "practice": {
       "prompt": [
         "関節仕事のJ/kgのkgは？",
@@ -583,10 +551,6 @@ export const LESSON_CONTENT=freeze([
         ]
       ]
     },
-    "question": [
-      "関節の仕事は何を表す？",
-      "What does joint work mean?"
-    ],
     "headline": [
       "股関節や足首の「仕事」とは？",
       "What is mechanical work at the hip and ankle?"
@@ -598,7 +562,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "muscle-signal",
-    "group": 2,
     "title": [
       "筋肉の電気信号",
       "Muscle electrical signals"
@@ -623,7 +586,6 @@ export const LESSON_CONTENT=freeze([
       "G",
       "S"
     ],
-    "topic": "reference-reading",
     "practice": {
       "prompt": [
         "皮膚に貼る電極で直接記録するものは？",
@@ -678,10 +640,6 @@ export const LESSON_CONTENT=freeze([
         ]
       ]
     },
-    "question": [
-      "筋肉の電気信号で何が分かる？",
-      "What does a muscle signal tell us?"
-    ],
     "headline": [
       "筋肉の電気信号は何を測っている？",
       "What does a muscle electrical signal measure?"
@@ -693,7 +651,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "tissue-stress",
-    "group": 2,
     "title": [
       "内部の力と時間",
       "Internal stress and time"
@@ -719,7 +676,6 @@ export const LESSON_CONTENT=freeze([
       "S",
       "A"
     ],
-    "topic": "reference-reading",
     "practice": {
       "prompt": [
         "同じ力で面積が2倍になる仮想例では？",
@@ -774,10 +730,6 @@ export const LESSON_CONTENT=freeze([
         ]
       ]
     },
-    "question": [
-      "同じ力でも面積が違ったら？",
-      "What if the same force acts over different areas?"
-    ],
     "headline": [
       "同じ力でも、面積や回数で何が変わる？",
       "How do area and repetition change what a force represents?"
@@ -864,16 +816,11 @@ export const LESSON_CONTENT=freeze([
             "Both quantities determine the total."
           ]
         ]
-      },
-      "question": [
-        "一歩が小さければ合計も小さい？",
-        "Does a smaller amount per step mean a smaller total?"
-      ]
+      }
     }
   },
   {
     "id": "tendon-strain",
-    "group": 2,
     "title": [
       "腱の伸び",
       "Tendon strain"
@@ -899,7 +846,6 @@ export const LESSON_CONTENT=freeze([
       "S",
       "A"
     ],
-    "topic": "reference-reading",
     "practice": {
       "prompt": [
         "50mmが51mmになったら？",
@@ -954,13 +900,6 @@ export const LESSON_CONTENT=freeze([
         ]
       ]
     },
-    "question": [
-      "腱の伸びをどう表す？",
-      "How is tendon elongation expressed?"
-    ],
-    "relatedLessons": [
-      "tissue-stress"
-    ],
     "headline": [
       "腱が伸びる割合は、どう表す？",
       "How is tendon strain expressed?"
@@ -972,7 +911,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "sole-force",
-    "group": 2,
     "title": [
       "足裏の力と圧力",
       "Force and pressure under the foot"
@@ -998,7 +936,6 @@ export const LESSON_CONTENT=freeze([
       "S",
       "A"
     ],
-    "topic": "reference-reading",
     "practice": {
       "prompt": [
         "同じ力が狭い面積に均等にかかる仮想例の圧力は？",
@@ -1053,10 +990,6 @@ export const LESSON_CONTENT=freeze([
         ]
       ]
     },
-    "question": [
-      "足裏の力と圧力はどう違う？",
-      "How do force and pressure differ?"
-    ],
     "headline": [
       "足裏の力と圧力は何が違う？",
       "What is the difference between sole force and pressure?"
@@ -1068,7 +1001,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "slope-body",
-    "group": 3,
     "title": [
       "坂道と身体",
       "Hills and the body"
@@ -1092,7 +1024,6 @@ export const LESSON_CONTENT=freeze([
     "sources": [
       "V"
     ],
-    "topic": "slope-running",
     "practice": {
       "prompt": [
         "膝蓋大腿関節部の重み付き指標13.2と平坦11.5の概算差は？",
@@ -1147,10 +1078,6 @@ export const LESSON_CONTENT=freeze([
         ]
       ]
     },
-    "question": [
-      "坂道で研究の指標はどう変わる？",
-      "How do research measures change on hills?"
-    ],
     "headline": [
       "坂道によって、研究の身体指標はどう変わる？",
       "How do hills change research measures?"
@@ -1162,7 +1089,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "surface-measures",
-    "group": 3,
     "title": [
       "路面と研究で測るもの",
       "Surfaces and research measures"
@@ -1186,7 +1112,6 @@ export const LESSON_CONTENT=freeze([
     "sources": [
       "M"
     ],
-    "topic": "course-surface",
     "practice": {
       "prompt": [
         "すねの加速度と床反力は同じもの？",
@@ -1241,10 +1166,6 @@ export const LESSON_CONTENT=freeze([
         ]
       ]
     },
-    "question": [
-      "路面で何が変わると分かった？",
-      "What did surface research find?"
-    ],
     "headline": [
       "柔らかい路面と硬い路面で何が違う？",
       "What differs between softer and harder surfaces?"
@@ -1256,7 +1177,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "weather-safety",
-    "group": 3,
     "title": [
       "暑さと運動",
       "Heat and exercise"
@@ -1280,7 +1200,6 @@ export const LESSON_CONTENT=freeze([
     "sources": [
       "H"
     ],
-    "topic": "course-weather",
     "practice": {
       "prompt": [
         "同じ気温でも追加で確認したい情報は？",
@@ -1335,10 +1254,6 @@ export const LESSON_CONTENT=freeze([
         ]
       ]
     },
-    "question": [
-      "同じ気温でも暑さは違う？",
-      "Can heat conditions differ at the same temperature?"
-    ],
     "headline": [
       "暑さ指数を知って、走る環境を考える",
       "Use WBGT to understand exercise conditions"
@@ -1350,7 +1265,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "effort-fatigue-recovery",
-    "group": 4,
     "title": [
       "運動中の努力・疲労感・休養",
       "Effort, fatigue and rest"
@@ -1377,7 +1291,6 @@ export const LESSON_CONTENT=freeze([
       "A",
       "D"
     ],
-    "topic": "felt-fatigue",
     "practice": {
       "prompt": [
         "同じ距離と平均ペースなら疲労感は必ず同じ？",
@@ -1432,10 +1345,6 @@ export const LESSON_CONTENT=freeze([
         ]
       ]
     },
-    "question": [
-      "運動中の努力の程度と疲労感は同じ感覚？",
-      "Are exertion and fatigue the same feeling?"
-    ],
     "headline": [
       "運動中の努力の程度と疲労感の違い",
       "How do exertion and fatigue differ?"
@@ -1447,7 +1356,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "sleep-rest",
-    "group": 4,
     "title": [
       "睡眠時間と休養",
       "Sleep duration and rest"
@@ -1473,7 +1381,6 @@ export const LESSON_CONTENT=freeze([
       "W",
       "D"
     ],
-    "topic": "sleep-recovery",
     "practice": {
       "prompt": [
         "22時から翌6時まで寝床にいた時間は？",
@@ -1528,10 +1435,6 @@ export const LESSON_CONTENT=freeze([
         ]
       ]
     },
-    "question": [
-      "寝床にいた時間は睡眠時間と同じ？",
-      "Is time in bed the same as sleep time?"
-    ],
     "headline": [
       "寝床にいた時間から、睡眠時間は分かる？",
       "Does time in bed reveal sleep duration?"
@@ -1543,7 +1446,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "exercise-safety",
-    "group": 4,
     "title": [
       "運動前・中・後の注意",
       "Before, during and after exercise"
@@ -1568,7 +1470,6 @@ export const LESSON_CONTENT=freeze([
       "Q",
       "H"
     ],
-    "topic": "practice-boundaries",
     "practice": {
       "prompt": [
         "運動前の確認に当たるのは？",
@@ -1623,10 +1524,6 @@ export const LESSON_CONTENT=freeze([
         ]
       ]
     },
-    "question": [
-      "走る前・中・後に何を確かめる？",
-      "What should you check before, during and after exercise?"
-    ],
     "headline": [
       "走る前の準備と、途中で体調が変わったとき",
       "Preparation and responding to changes during a run"
@@ -1638,7 +1535,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "distance-patterns",
-    "group": 0,
     "title": [
       "走行距離の増え方",
       "How running distance changes"
@@ -1646,10 +1542,6 @@ export const LESSON_CONTENT=freeze([
     "goal": [
       "週間距離と一回の距離を別々に見る",
       "Consider weekly distance and distance per run separately"
-    ],
-    "question": [
-      "合計が同じでも、一回の距離は違う？",
-      "Can individual run distances differ when totals match?"
     ],
     "concept": [
       "一週間の合計距離に加え、一回にどのくらい走ったか、最近経験した距離との違いにも注目しましょう。",
@@ -1667,7 +1559,6 @@ export const LESSON_CONTENT=freeze([
       "A",
       "DIST"
     ],
-    "topic": "saved-comparison",
     "practice": {
       "prompt": [
         "どちらの配分も合計12km。最長の一回は？",
@@ -1753,7 +1644,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "perceived-intensity",
-    "group": 0,
     "title": [
       "ペースと運動強度",
       "Pace and exercise intensity"
@@ -1761,10 +1651,6 @@ export const LESSON_CONTENT=freeze([
     "goal": [
       "相対的な運動強度を理解する",
       "Understand relative exercise intensity"
-    ],
-    "question": [
-      "同じペースでも、運動強度は異なる？",
-      "Can the same pace feel different?"
     ],
     "concept": [
       "同じ速さでも体力や走行条件によって、運動がどれほど大変に感じられるかは異なります。会話の余裕は相対的な運動強度を考える手掛かりです。",
@@ -1781,7 +1667,6 @@ export const LESSON_CONTENT=freeze([
     "sources": [
       "INTENSITY"
     ],
-    "topic": "running-effort",
     "practice": {
       "prompt": [
         "同じ6分/kmで、Aは会話でき、Bは数語で息継ぎ。何が違う？",
@@ -1863,7 +1748,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "fueling-basics",
-    "group": 4,
     "title": [
       "走る時間と補給",
       "Running duration and fuelling"
@@ -1871,10 +1755,6 @@ export const LESSON_CONTENT=freeze([
     "goal": [
       "糖質と水分の役割、補給機会を考える",
       "Distinguish carbohydrate, fluids and opportunities to refuel"
-    ],
-    "question": [
-      "走る時間や環境で補給の考え方は変わる？",
-      "How do duration and conditions affect fuelling considerations?"
     ],
     "concept": [
       "身体は糖質や脂質をエネルギー源として使います。長い持久的運動では途中で糖質を補うことも選択肢です。水分補給には汗などで失われる水分を補う役割があります。",
@@ -1893,7 +1773,6 @@ export const LESSON_CONTENT=freeze([
       "FLUID",
       "Q"
     ],
-    "topic": "life-food",
     "practice": {
       "prompt": [
         "水分補給と糖質補給の役割は？",
@@ -1975,7 +1854,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "conditioning",
-    "group": 1,
     "title": [
       "ランニングを支える身体づくり",
       "Conditioning to support running"
@@ -1983,10 +1861,6 @@ export const LESSON_CONTENT=freeze([
     "goal": [
       "補助運動の目的と研究プログラムの違いを知る",
       "Understand exercise purposes and study programmes"
-    ],
-    "question": [
-      "走る動きと、身体づくりはどう関わる？",
-      "How can conditioning relate to running movement?"
     ],
     "concept": [
       "走るときは脚を動かしながら身体を支えます。体幹を支える運動や、股関節周囲を動かす運動は身体づくりの選択肢です。",
@@ -2005,7 +1879,6 @@ export const LESSON_CONTENT=freeze([
       "CONDREVIEW",
       "CONDMOTION"
     ],
-    "topic": "body-movement",
     "practice": {
       "prompt": [
         "体幹を支える運動の目的として適切なのは？",
@@ -2091,7 +1964,6 @@ export const LESSON_CONTENT=freeze([
   },
   {
     "id": "activity-types",
-    "group": 1,
     "title": [
       "活動種目の違い",
       "Activity types"
@@ -2115,11 +1987,6 @@ export const LESSON_CONTENT=freeze([
     "sources": [
       "G",
       "D"
-    ],
-    "topic": "body-posture",
-    "question": [
-      "平均速度だけで活動種目が分かる？",
-      "Can average speed alone identify your activity?"
     ],
     "practice": {
       "prompt": [
@@ -2175,10 +2042,6 @@ export const LESSON_CONTENT=freeze([
         ]
       ]
     },
-    "relatedLessons": [
-      "running-motion-basics",
-      "pace-basics"
-    ],
     "headline": [
       "歩く・ゆっくり走る・走る",
       "Walking, jogging and running"
