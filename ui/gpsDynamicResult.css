@@ -90,7 +90,7 @@
 .gd-body-path{stroke:#8ab9bd;stroke-width:.9}
 .gd-body-path.selected{stroke:#e0ffff;stroke-width:2;filter:drop-shadow(0 0 3px #e3ffff45)}
 
-/* REVIEW ONLY: synced anatomy/course/flag preview. */
+/* Synchronized anatomy, course and flag preview. */
 .gd-view-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;margin:1px 0 10px;border:1px solid #2b6979;border-radius:13px;background:#0d2e3e}
 .gd-view-bar-copy{display:flex;gap:11px;align-items:baseline;min-width:0}.gd-view-bar-copy strong{font-size:13px}.gd-view-bar-copy span{color:#9ebec8;font-size:11px}
 .gd-tabs{flex:0 0 auto;white-space:nowrap}.gd-tabs button{min-width:50px}

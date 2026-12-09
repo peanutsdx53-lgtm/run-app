@@ -109,7 +109,7 @@
   .app-shell:has(.cj-screen) .mobile-link.is-active{color:#55dce3;background:transparent}
 }
 
-/* UX-026: force readable native select controls on WebKit and Chromium. */
+/* force readable native select controls on WebKit and Chromium. */
 .cj-controls select,.cj-controls select option{color-scheme:dark;background-color:var(--condition-bg);color:var(--condition-text)}
 
 /* full-width native selectors on phones; the source-method label must never be clipped at 390px. */

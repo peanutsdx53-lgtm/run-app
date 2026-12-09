@@ -199,7 +199,7 @@
  .cp-app select#cp-target{display:block;box-sizing:border-box;min-width:0;max-width:100%;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }}@media screen and (min-width:801px){@container content-pane (min-width:0px){.cp-app .cp-panel div:has(> select#cp-target){min-width:0;max-width:100%;overflow-x:hidden}.cp-app select#cp-target{display:block;box-sizing:border-box;min-width:0;max-width:100%;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}}
 
-/* UX-029: avoid pale-on-light native record selectors in Safari/WebKit. */
+/* avoid pale-on-light native record selectors in Safari/WebKit. */
 .cp-app .cp-select,.cp-app .cp-select option{color-scheme:dark;background-color:#0c2634;color:#ebf8fc}
 
 /* preserve explicit report selection and preview; reduce heading noise. */
@@ -348,7 +348,7 @@
 @container content-pane (max-width:18rem){:root #app .cp-app .cp-mode-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:350px){:root #app .cp-app .cp-mode-grid{grid-template-columns:minmax(0,1fr)}}
 
-/* V4 B+: on-screen editor only. Printed report and data/figure semantics untouched. */
+/* on-screen editor only. Printed report and data/figure semantics untouched. */
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .cp-app :is(.cp-panel,.cp-preview-panel){background:var(--rl-v4-surface);border-color:var(--rl-v4-edge);border-radius:var(--rl-v4-radius);box-shadow:var(--rl-v4-shadow);min-width:0}
  :root[data-app-theme] #app .cp-app .cp-panel::before{display:none}

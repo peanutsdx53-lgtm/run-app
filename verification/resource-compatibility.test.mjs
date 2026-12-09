@@ -50,3 +50,9 @@ for(const k of ["アプリ内の表示には日本語を使用します。","初
 for(const phrase of ['30分の時間枠 · 5分/km','30分走る（一定ペース）','5分走る → 2分歩く · 7分サイクル','走る5分 ＋ 歩く2分','目標距離まで 30分','30分間、入力したペースが変わらないと仮定すると、Aは6km、Bは5kmです。進行距離の差は1kmです。実際の道路上の到達地点は不明です。手動設定だけでは位置・坂道の順序を特定できません。'])assert.equal(translateContextualText(phrase),null);
 assert.equal(translateContextualText('目標 5 km ／ 残り 2 km',{element:{matches:s=>s==='[data-gps-goal]'}}),'Goal 5 km / Remaining 2 km');
 console.log(JSON.stringify({obsoleteTranslationChecks:13,currentGpsGoalPreserved:true}));
+
+import {ENGLISH_SETTINGS_COPY} from '../ui/englishSettingsCopy.js';
+import {ENGLISH_INQUIRY_COPY} from '../ui/englishInquiryCopy.js';
+assert(!Object.hasOwn(ENGLISH_SETTINGS_COPY,'日本語・English (preview)'));
+for(const k of ['一般知識・比較計算・記録編集とは別の問いです。ここでは保存も採点もしません。既存テーマの任意メモはそのまま利用できます。','ここは新しい睡眠・休養入力や比較計算ではありません。学習の採点や自動的な走行処方も行いません。既存テーマの任意メモとは独立した読取専用の問いです。'])assert(!Object.hasOwn(ENGLISH_INQUIRY_COPY,k));
+console.log(JSON.stringify({obsoleteGuideAndInquiryEntries:3}));

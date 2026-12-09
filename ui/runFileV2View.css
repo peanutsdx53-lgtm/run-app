@@ -271,7 +271,7 @@
 .xv2-screen .rl-tracked-phase img{display:block;width:100%;height:100%;max-height:none;object-fit:contain;border-radius:8px}
 .xv2-screen .rl-tracked-phase .rl-tracked-overlay{position:absolute;inset:0;width:100%;height:100%;background:transparent;pointer-events:none;max-height:none}
 
-/* V4: distinct unread dot / opened check. Same reserved footprint,
+/* distinct unread dot / opened check. Same reserved footprint,
    not a separate button. Keep the article and list structure intact. */
 .xv2-screen .xv2-end .relation-mark[data-xv2-related-mark]{
  width:16px;height:16px;flex:0 0 16px;box-sizing:border-box;
@@ -289,7 +289,7 @@
  .xv2-screen .xv2-end .relation-mark[data-xv2-related-mark][data-relation-state="reviewed"]{background:transparent;color:CanvasText}
 }
 
-/* V4 common run summary; only the index and chooser, not article layout. */
+/* common run summary; only the index and chooser, not article layout. */
 .xv2-screen .xv2-context{
  background:var(--rl-v4-surface);border-color:var(--rl-v4-edge);
  border-radius:var(--rl-v4-radius);box-shadow:var(--rl-v4-shadow);
@@ -327,7 +327,7 @@
 .xv2-screen .xv2-context-links [data-xv2-record-file]{font-weight:750}
 .xv2-screen .xv2-context-links a:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
 
-/* V4 knowledge library: only index surfaces, never the article or diagram palette. */
+/* knowledge library: only index surfaces, never the article or diagram palette. */
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .app-shell:has(.xv2-screen[data-xv2-page=index])>.main-frame,
  :root[data-app-theme] #app .app-shell:has(.xv2-screen[data-xv2-page=index])>.main-frame>.main-content{background:var(--rl-v4-canvas)!important}
@@ -345,7 +345,7 @@
  .xv2-screen[data-xv2-page=index] .xv2-runfile-panel{border:1px solid var(--rl-v4-edge);border-radius:18px;padding:1rem;background:var(--rl-v4-surface)}
 }
 
-/* V4: Warm notebook editor; article/supplement layouts untouched.
+/* Warm notebook editor; article/supplement layouts untouched.
    Writing first, suggestions optional. No additional save or selection step. */
 @media screen and (forced-colors:none){
  .xv2-screen[data-xv2-page=runfile] .rfv2-editor{--rf-paper:#243442;--rf-panel:#2d3e48;--rf-ink:#eef5f8;--rf-muted:#c0d0d6;--rf-rule:#536777;--rf-edge:#8cabb5;--rf-warm:#e2c8a5;display:grid;gap:.8rem}

@@ -8,7 +8,6 @@ export const ENGLISH_SETTINGS_COPY=Object.freeze({
  "この端末の記録と設定を削除します。": "Delete records and preferences stored on this device.",
  "「削除」を入力": "Enter DELETE",
  "保存対象・対象外": "Included and Excluded Data",
- "日本語・English (preview)": "Japanese · English (preview)",
  "身長・体重・走る目的など": "Height, Weight, Goals, and More",
  "設定はこの端末に保存されます": "Preferences Are Stored on This Device",
  "プロフィールをこの端末に保存しました。": "Your profile was saved on this device.",

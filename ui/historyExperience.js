@@ -56,7 +56,7 @@ function hero(ui,records,connected){const month=records.filter(r=>r.date.startsW
 }
 function calendar(ui,records){const [y,m]=ui.month.split('-').map(Number),start=new Date(Date.UTC(y,m-1,1)).getUTCDay(),limit=new Date(Date.UTC(y,m,0)).getUTCDate();const monthRecords=records.filter(r=>r.date.startsWith(ui.month));const days=Array.from({length:start+limit},(_,i)=>{const n=i-start+1;if(n<1)return '<span class="day-empty"></span>';const date=ui.month+'-'+String(n).padStart(2,'0');const entries=monthRecords.filter(r=>r.date===date),isRun=entries.some(r=>r.type==='run'),isRest=entries.some(r=>r.type==='rest');const now=new Date(),isToday=y===now.getFullYear()&&m===now.getMonth()+1&&n===now.getDate();return `<button type="button" data-day="${n}" class="${entries.length?'has-record':''} ${isRest&&!isRun?'has-rest':''} ${ui.day===n?'selected':''} ${isToday?'today':''}" aria-label="${n}日、${entries.length}件" aria-pressed="${ui.day===n}">${n}</button>`;});
 return `<section class="surface calendar-panel" aria-label="記録カレンダー"><div class="section-head"><h2>カレンダー</h2><div class="month-nav"><button class="round-btn" data-month="-1" aria-label="前の月">${ico('back')}</button><strong>${y}年${m}月</strong><button class="round-btn" data-month="1" aria-label="次の月">${ico('arrow')}</button></div></div><div class="week-grid">${['日','月','火','水','木','金','土'].map(x=>`<span>${x}</span>`).join('')}</div><div class="day-grid">${days.join('')}</div><div class="legend"><span><i></i>運動記録</span><span><i class="rest"></i>休養記録</span></div><div class="calendar-footer"><span>${ui.day?`${ui.day}日を選択中`:'日付を選ぶと一覧を絞れます'}</span>${ui.day?'<button type="button" class="link-button" data-clear-day>解除</button>':'<button type="button" class="link-button" data-month="0">今月へ</button>'}</div></section>`;}
-// V4: one date, followed by activity/source, course and three independent metrics.
+// one date, followed by activity/source, course and three independent metrics.
 const row=(r,selected,allMonths=false,showYear=false,english=false)=>{
  const t=(ja,en)=>english?en:ja,run=r.type==='run',p=dateParts(r.date),day=english?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(Date.UTC(p.y,p.m-1,p.d)).getUTCDay()]:weekday(r.date)+'曜日';
  const date=allMonths?(showYear?p.y+'/':'')+p.m+'/'+p.d:t(p.d+'日',String(p.d));
@@ -164,7 +164,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
 `;
  root.querySelector('style[data-history-inline-styles]').textContent+=HISTORY_LIGHT_STYLES;
  root.querySelector('style[data-history-inline-styles]').textContent+=String.raw`
- /* V4: Keep the monthly value whole, wrap groups on narrow/large text. */
+ /* Keep the monthly value whole, wrap groups on narrow/large text. */
  :host .stage .hero .stats{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px;}
  :host .stage .hero .stats .stat{flex:1 1 auto;min-width:min-content;max-width:100%;padding:0;border:0;display:grid;align-content:start;gap:4px;}
  :host .stage .hero .stats .stat strong{font-size:clamp(1rem,calc(4.8 * var(--content-unit, 1vw)),1.5rem);line-height:1.25;white-space:nowrap;overflow-wrap:normal;margin:0;font-variant-numeric:tabular-nums;}

@@ -76,7 +76,7 @@ export const PRACTICE_DIRECT_EDIT_CSS=`
 #kind{width:100%;min-height:44px;font:inherit}
 #planNav,#guideNav{min-height:44px;white-space:normal;overflow-wrap:break-word;word-break:normal}
 
-/* V4 B+: weekly planner. Keep the native seven-day layout and original plan states. */
+/* weekly planner. Keep the native seven-day layout and original plan states. */
 @media screen and (forced-colors:none){
  :host([data-theme]){--bg:var(--rl-v4-canvas);--card:var(--rl-v4-surface);--ink:var(--rl-v4-ink);--muted:var(--rl-v4-muted);--line:var(--rl-v4-edge);--accent:var(--rl-v4-accent);--soft:var(--rl-v4-detail)}
  :host([data-theme]) :is(.pr-week,#editPanel,#reviewPanel,.pr-save,.pr-guide-picker){background:var(--rl-v4-surface);border:1px solid var(--rl-v4-edge);border-radius:var(--rl-v4-radius);padding:.9rem;box-shadow:var(--rl-v4-shadow);min-width:0}

@@ -495,8 +495,8 @@ function recordExtras(){
     let stopHomeDrag=null;
     let focusRenderedRoute=null,focusRenderedInputs=null;
     function focusInputSnapshot(){
-      // Learning reads no canonical run data. Do not detach a tapped lesson or
-      // reset its local chapter/quiz state merely because window focus returns.
+      // Contextual explanations read no canonical run data. Preserve local
+      // interactive figure state when window focus returns.
       if(currentPage()==='practice')return JSON.stringify(['practice',settingsUi.display.language,settingsUi.display.textSize,settingsUi.display.theme]);
       if(currentPage()==='learning')return JSON.stringify(['learning',settingsUi.display.language,settingsUi.display.textSize,settingsUi.display.motion,settingsUi.display.theme]);
       if(!['consultation','exploration-tree'].includes(currentPage()))return null;

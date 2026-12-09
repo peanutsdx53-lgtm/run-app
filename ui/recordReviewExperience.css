@@ -225,7 +225,7 @@ button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:f
 @media screen and (max-width:375px){.rr-page .rr-gait-options{grid-template-columns:minmax(0,1fr)}}
 @container review-narrow (max-width:250px){.rr-page .rr-gait-options{grid-template-columns:minmax(0,1fr)}}
 
-/* V4 manual review: compact fact sheet, optional details as rows, explicit save scope. */
+/* manual review: compact fact sheet, optional details as rows, explicit save scope. */
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .rr-page{--rl-control-rest-shadow:0 1px 3px color-mix(in srgb,var(--rl-theme-text) 9%,transparent),inset 0 1px 0 var(--rl-material-rim);--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border),var(--rl-material-selection-shadow);}
  :root[data-app-theme] #app .rr-page .rr-main-wrap{background:transparent!important;box-shadow:none;padding-inline:0}
