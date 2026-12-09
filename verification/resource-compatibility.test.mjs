@@ -42,3 +42,11 @@ const base={format:PORTABLE_FORMAT,version:PORTABLE_VERSION,exportedAt:'2026-12-
 const oldFields=Object.fromEntries(DATA_KEYS.map(k=>[k,null]));const publicFields=Object.fromEntries(DATA_KEYS.map(k=>[PORTABLE_LOCAL_FIELDS[k],null]));assert(inspectPortableBackup(JSON.stringify({...base,local:oldFields})).ok);assert(inspectPortableBackup(JSON.stringify({...base,local:publicFields})).ok);assert(!inspectPortableBackup(JSON.stringify({...base,local:{...publicFields,[DATA_KEYS[0]]:null}})).ok);
 const note={id:'old-1',category:'01',text:'old note',createdAt:'2026-12-01T00:00:00.000Z'};let writes=0;const storage={getItem:k=>k===EXPLORATION_NOTE_KEY?JSON.stringify([note]):null,setItem(){writes++}};const u=makeUi(storage);assert(u.canSave);assert.deepEqual(u.notes,[note]);assert.equal(writes,0);
 console.log(JSON.stringify({passed:true,removed:removed.length,retainedAssets:present.length,checkedAssetPaths:refs.size,legacyTopicMappings:8,legacyContracts:'isolated old links, GPS gait and experience, display, backup namespaces, read-only historical note; not real IndexedDB migration'}));
+
+import {ENGLISH_CONTEXTUAL_COPY,translateContextualText} from '../ui/englishContextualCopy.js';
+import {ENGLISH_GUIDE_COPY} from '../ui/englishGuideCopy.js';
+for(const k of ["条件を変えて考える","学習の一覧へ戻る","疲れと回復、2026-11-11 に保存したROF-Jの入力に関連","走りの記録、入力中の走行距離・時間などに関連"])assert(!Object.hasOwn(ENGLISH_CONTEXTUAL_COPY,k));
+for(const k of ["アプリ内の表示には日本語を使用します。","初回の利用規約・プライバシー確認は日本語です。英語プレビューは利用開始後の設定で選択できます。","この設定画面で英語プレビューを選べます。初回の利用規約・プライバシー確認は正式な日本語の文書で行います。"])assert(!Object.hasOwn(ENGLISH_GUIDE_COPY,k));
+for(const phrase of ['30分の時間枠 · 5分/km','30分走る（一定ペース）','5分走る → 2分歩く · 7分サイクル','走る5分 ＋ 歩く2分','目標距離まで 30分','30分間、入力したペースが変わらないと仮定すると、Aは6km、Bは5kmです。進行距離の差は1kmです。実際の道路上の到達地点は不明です。手動設定だけでは位置・坂道の順序を特定できません。'])assert.equal(translateContextualText(phrase),null);
+assert.equal(translateContextualText('目標 5 km ／ 残り 2 km',{element:{matches:s=>s==='[data-gps-goal]'}}),'Goal 5 km / Remaining 2 km');
+console.log(JSON.stringify({obsoleteTranslationChecks:13,currentGpsGoalPreserved:true}));

@@ -221,7 +221,7 @@ a:focus-visible,button:focus-visible{outline-offset:3px}
 
 /* Activity / mood controls match the high-density record layout, without claims of storage. */
 
-/* Result screen fidelity pass: mobile uses a dense drill-down list in place of tiny 12-card tiles. */
+/* Mobile result layout: mobile uses a dense drill-down list in place of tiny 12-card tiles. */
 
 /* Home overview: match the reference's greeting, compact summary and four equal entry cards. */
 
@@ -420,7 +420,7 @@ a:focus-visible,button:focus-visible{outline-offset:3px}
 /* Result-specific chroma reconciliation: the result reference uses teal, slate and amber.
    Do not recolor the other five screens in this iteration. */
 
-/* Result visual pass 4 — reference-style ROF-J circles and legible radar, valid ROF-J values only. */
+/* Result presentation — reference-style ROF-J circles and legible radar, valid ROF-J values only. */
 
 /* All region pictograms are cropped views of the body SVG. */
 
@@ -650,7 +650,7 @@ a:focus-visible,button:focus-visible{outline-offset:3px}
 
 /* GPS-first record flow, author-confirmed ROF-J, and bounded zoomable exploration. */
 
-/* First-run guidance is a preview until reviewed terms/privacy policy are available. */
+/* First-use guide and consent dialog. */
 .onboard-overlay{position:fixed;inset:0;z-index:390;display:grid;place-items:center;background:#102a41ae;padding:15px;overflow-y:auto;overscroll-behavior:contain}
 .onboard-dialog{width:min(100%,620px);max-height:calc(100dvh - 28px);overflow:auto;display:grid;background:#fff;border:1px solid #d9e8f0;border-radius:20px;box-shadow:0 22px 70px #0c31496a}
 
@@ -898,7 +898,6 @@ html:has(#activity-result),body:has(#activity-result),body:has(#activity-result)
 }}@media screen and (min-width:801px){@media (max-width:800px){.app-shell:has(.cj-screen) .mobile-nav,.app-shell:has(#consultation-root) .mobile-nav,.app-shell:has([data-settings-v2]) .mobile-nav,.app-shell:has([data-measurement-v2]) .mobile-nav{height:auto;min-height:63px;grid-auto-rows:minmax(45px,auto);align-items:stretch}.app-shell:has(.cj-screen) .mobile-link,.app-shell:has(#consultation-root) .mobile-link,.app-shell:has([data-settings-v2]) .mobile-link,.app-shell:has([data-measurement-v2]) .mobile-link{height:auto;min-height:45px;align-content:center;line-height:1.25;white-space:normal;overflow-wrap:anywhere}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.app-shell:has(.cj-screen) .main-content,.app-shell:has(#consultation-root) .main-content,.app-shell:has([data-settings-v2]) .main-content,.app-shell:has([data-measurement-v2]) .main-content,.app-shell:has(.sm-page) .main-content{padding-bottom:max(calc(110px + env(safe-area-inset-bottom,0px)),calc(6rem + env(safe-area-inset-bottom,0px)))}}}
 @media print{.rl-screen-help{display:none!important}}
 
-/* Display-only English preview notice. No impact on Japanese default layout. */
 
 /* Narrow screens: keep page titles readable at enlarged text sizes. */
 @media (max-width:800px), print{@media(max-width:430px){

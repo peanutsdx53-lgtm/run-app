@@ -27,7 +27,6 @@ export const ENGLISH_CONTEXTUAL_COPY=Object.freeze({
  '30分以上':'At Least 30 min',
  '累計100 km':'Total 100 km',
  '累計50 km':'Total 50 km',
- '条件を変えて考える':'Explore Different Conditions',
  '対象外':'Not Applicable',
  // Manual recording, review and optional fields
  '休養':'Rest',
@@ -130,8 +129,6 @@ export const ENGLISH_CONTEXTUAL_COPY=Object.freeze({
  '水曜日':'Wednesday',
  '保存済み 0件':'0 Saved Records',
  // Explore, guides, observations
- '疲れと回復、2026-11-11 に保存したROF-Jの入力に関連':'Fatigue & Recovery: Related to ROF-J Responses Saved on 2026-11-11',
- '走りの記録、入力中の走行距離・時間などに関連':'Running Records: Related to Entered Distance, Duration, and Other Details',
  '坂道の方向':'Hill Direction',
  '探し方':'How to Browse',
  'ふり返りノート':'Reflection Notes',
@@ -160,7 +157,6 @@ export const ENGLISH_CONTEXTUAL_COPY=Object.freeze({
  '例：上り坂は思っていたより息が上がった。次回はペースを意識してみたい。':'Example: Uphill running felt harder than expected. Next time I want to pay attention to my pace.',
  // Daily condition and dated records
  'ホームに戻る':'Return to Home',
- '学習の一覧へ戻る':'Back to Learning',
  '記録なし':'No Record',
  '表示期間':'Displayed Period',
  'コンディションの見方':'How to Read Condition History',
@@ -454,11 +450,6 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
  if((m=s.match(/^(本人申告の睡眠時間|就床から起床までの経過時間)：(\d+)日分(?: ／ 棒の基準：最大(\d+)時間(\d{2})分)?$/)))
   return (m[1]==='本人申告の睡眠時間'?'Self-Reported Sleep Duration':'Elapsed Time in Bed') +': '+m[2]+(m[2]==='1'?' Day':' Days')+(m[3]?' / Chart Maximum: '+m[3]+' h '+m[4]+' min':'');
  if((m=s.match(/^(\d{4}-\d{2}-\d{2}) (記録なし|選択した方法の記録なし)$/)))return m[1]+' '+(m[2]==='記録なし'?'No Record':'No Record for the Selected Method');
- if((m=s.match(/^(\d+)分の時間枠 · ([\d.]+)分\/km$/)))return 'Time Budget '+m[1]+' min · '+m[2]+' min/km';
- if((m=s.match(/^(\d+)分走る（一定ペース）$/)))return 'Run for '+m[1]+' min (Constant Pace)';
- if((m=s.match(/^(\d+)分走る → (\d+)分歩く · (\d+)分サイクル$/)))
-  return 'Run '+m[1]+' min → Walk '+m[2]+' min · '+m[3]+' min Cycle';
- if((m=s.match(/^走る(\d+)分 ＋ 歩く(\d+)分$/)))return 'Run '+m[1]+' min + Walk '+m[2]+' min';
   if(element?.matches?.('[data-gps-accuracy]')&&(m=s.match(/^受信精度 ±(\d+)m$/)))
    return 'GPS accuracy ±'+m[1]+' m';
   if(element?.matches?.('[data-gps-notice]')&&(m=s.match(/^フラッグ（(\d+)）を地図に記録しました。メモは測定終了後に追加できます。$/)))
@@ -467,9 +458,6 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
    return '⚑ '+m[1]+' flag'+(m[1]==='1'?'':'s')+' on the map';
   if(element?.matches?.('[data-gps-goal]')&&(m=s.match(/^目標 ([\d.]+) (km|分) ／ 残り (.+)$/)))
    return 'Goal '+m[1]+' '+(m[2]==='分'?'min':'km')+' / Remaining '+m[3];
- if((m=s.match(/^目標距離まで ([\d.]+)分$/)))return m[1]+' min to Target Distance';
- if((m=s.match(/^(\d+)分間、入力したペースが変わらないと仮定すると、Aは([\d.]+)km、Bは([\d.]+)kmです。進行距離の差は([\d.]+)kmです。実際の道路上の到達地点は不明です。手動設定だけでは位置・坂道の順序を特定できません。$/)))
-  return 'Assuming the entered paces remain unchanged for '+m[1]+' minutes, scenario A covers '+m[2]+' km and B covers '+m[3]+' km, a difference of '+m[4]+' km. The actual destination on a road is unknown. Manual settings do not determine positions or the order of hills.';
  if((m=s.match(/^活動種別：(.+)。平均速度：([\d.]+) m\/s。文献条件に合う(\d+)\/12部位のみ算出。路面・勾配は数値補正していません。 この色は各部位自身の文献基準100との差を示し、危険度や部位間の順位ではありません。個人の身体負荷を直接測定した値ではありません。$/))){
   const gait={'ランニング':'Running','ウォーキング':'Walking','ジョギング':'Jogging'}[m[1]]||m[1];
   return 'Activity: '+gait+'. Average Speed: '+m[2]+' m/s. Values are calculated only for '+m[3]+' of 12 regions meeting the source-study conditions; road surface and grade do not numerically adjust them. Each color shows the difference from that region’s own study reference of 100, not danger or rankings between regions. These values do not directly measure the individual’s physical tissue load.';

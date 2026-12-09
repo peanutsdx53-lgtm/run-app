@@ -106,7 +106,7 @@
 }
 @media(forced-colors:active){:root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav[data-motion-scrolled]:not([hidden]){box-shadow:none!important;}}
 
-/* Batch 5: the no-context learning entrance is ordinary content, not a
+/* the no-context learning entrance is ordinary content, not a
    lesson's dark reading surface. Keep the existing lesson styling intact. */
 @media screen {
  :root #app .app-shell:has(#learning-root > .card.stack[data-inquiry-localized]) {
@@ -161,7 +161,7 @@
 }
 
 
-/* V4 UX-003/007/016: latest run metrics. Keep the original labels,
+/* latest run metrics. Keep the original labels,
    data, links and formatters. A value and its unit form one layout item.
    Wrap metric columns rather than splitting a pace or duration. */
 :root #app .home-v3 .hx-latest-fig {
@@ -195,7 +195,7 @@
  :root #app .home-v3 .hx-latest-fig>div {border-bottom:1px solid CanvasText;}
 }
 
-/* V4 UX-002/014: single outer course card; use whitespace and row
+/* single outer course card; use whitespace and row
    separators inside it. Keep the two distinct actions and confirmation. */
 :root #app .record-v3.rv-course .rv-course-setup .rv-course-select-strip{
  background:transparent!important;border:0!important;box-shadow:none!important;
@@ -223,7 +223,7 @@
  :root #app .record-v3.rv-course .rv-preset-actions button{forced-color-adjust:auto;}
 }
 
-/* V4 B+ shared material tokens. Opt in surface by surface; never repurpose
+/* shared material tokens. Opt in surface by surface; never repurpose
    science, warning, selection, figure or series colors for decoration. */
 :root{
  --rl-v4-canvas:#111c29;--rl-v4-surface:#203142;--rl-v4-detail:#182737;
@@ -298,7 +298,7 @@
  }
 }
 
-/* V4 B+ application: everyday dashboard, ordered history, quiet input.
+/* application: everyday dashboard, ordered history, quiet input.
    Keep semantic controls, selected fills and figures on their original tokens. */
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .app-shell:has(:is(.home-v3,#activity-history,.record-v3:is(.rv-method,.rv-manual,.rv-course)))>.main-frame,
@@ -402,7 +402,7 @@
  }
 }
 
-/* Warm preview inside the common B+ dashboard, not a second journal renderer. */
+/* Warm preview inside the common shared dashboard, not a second journal renderer. */
 @media screen and (forced-colors:none){
  :root #app .home-v3 .hx-reflection-card{--hj-paper:#243442;--hj-panel:#2d3e48;--hj-rule:#536777;--hj-ink:#eef5f8;--hj-muted:#c0d0d6;--hj-accent:#e2c8a5;--hj-control:#8cabb5}
  :root[data-app-theme=light] #app .home-v3 .hx-reflection-card{--hj-paper:#f8f5ee;--hj-panel:#eee9df;--hj-rule:#c6c0b4;--hj-ink:#24353c;--hj-muted:#4c6067;--hj-accent:#80613c;--hj-control:#75858a}
@@ -424,7 +424,7 @@
  :root[data-app-theme] #app .app-shell:has(:is(#practice-root,[data-measurement-v2],[data-gps-review],#consultation-root))>.main-frame>.main-content{background:var(--rl-v4-canvas)!important}
 }
 
-/* V4 follow-up: a single enclosing card per step, no decorative inner frames.
+/* follow-up: a single enclosing card per step, no decorative inner frames.
    Real inputs, buttons, warning states, and explicit delete confirmation remain. */
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .record-v3.rv-course .rv-course-setup :is(.rv-course-select-strip,.rv-preset-list,.rv-preset-item,.rv-inline-preset-tools),
@@ -468,7 +468,7 @@
  :root[data-app-theme] #app .main-content .record-v3.rv-course.rv-proposed-desk .rv-course-grid.rv-course-flow>section.rv-course-conditions .rv-condition-pair>section.rv-panel::after{display:none}
 }
 
-/* V4 course picker: an entry-sized control, and distinct native modals for
+/* course picker: an entry-sized control, and distinct native modals for
    choosing vs deleting. Modal height is independent of saved-course count. */
 #app .record-v3.rv-course .rv-course-picker{display:flex;align-items:center;justify-content:space-between;text-align:start;gap:.75rem;width:100%;min-height:64px;padding:.8rem .9rem;border:1px solid var(--rl-v4-control);border-radius:12px;background:var(--rl-v4-detail);color:var(--rl-v4-ink);font:inherit}
 #app .record-v3.rv-course .rv-course-row-copy{display:grid;gap:.25rem;min-width:0;overflow-wrap:anywhere;text-align:start}
@@ -500,7 +500,7 @@
 #app .record-v3.rv-course .rv-library-list .rv-course-confirm p{overflow-wrap:anywhere}
 @media(forced-colors:active){#app .record-v3.rv-course .rv-course-library[open]{background:Canvas;color:CanvasText;border:1px solid CanvasText}#app .record-v3.rv-course .rv-library-choice,#app .record-v3.rv-course .rv-library-manage-link button{color:ButtonText}}
 
-/* V4: optional record input screens. One surface per task; actual controls,
+/* optional record input screens. One surface per task; actual controls,
    pending/invalid states, anatomy and licensed ROF illustrations stay intact. */
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .app-shell:has(:is(.environment-v4,.gait-v4,.cx-page,.rv4-page[data-rof-v4-root],.rr-page))>.main-frame,
@@ -538,7 +538,7 @@
  :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-meta-intro{background:transparent!important;border:0!important;color:var(--rl-v4-muted);padding-inline:0}
 }
 
-/* V4 legacy ownership cleanup, manual entry only. The control contract owns
+/* legacy ownership cleanup, manual entry only. The control contract owns
    enabled/selected/disabled controls; native inputs and warning colors remain.
    This is a cascade repair, not an approved new palette. */
 @media screen and (forced-colors:none){
@@ -589,7 +589,7 @@
 
 @media(prefers-contrast:more){:root,:root[data-app-theme="light"]{--rl-v4-elevation:none;--rl-v4-hero:none;--rl-v4-canvas-wash:none;--rl-v4-pattern:transparent;--rl-v4-shadow:none;}}
 
-/* B+ material pass 2: compact metric group and a quiet condition feature.
+/* compact metric group and a quiet condition feature.
    Card-local palette: do not recolor the condition history or editor. */
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .home-v3 .dashboard-widget:not(.dashboard-widget--hidden) .hx-condition{
