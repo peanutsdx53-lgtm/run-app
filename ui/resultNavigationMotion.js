@@ -36,25 +36,31 @@ const CSS=`
  /* Swipe from the static summary only, not charts, controls or anatomy. */
  .rv4-app .rv4-hero[data-slide-body]{touch-action:pan-y pinch-zoom;}
 }
-@supports (mix-blend-mode:difference){
+/* Match the mobile navigation's direct ink: iOS compositing can lose difference blending. */
  @media screen and (max-width:800px) and (forced-colors:none) and (prefers-contrast:no-preference){
   :host([data-result-theme]) .rv4-app .rv4-mobile-tabs[data-slide-ready][data-slide-indicator]{
-   --rl-control-track:var(--rl-inverse-track);
-   --rl-control-choice-bg:var(--rl-inverse-fill);
-   --rl-theme-selected-border:var(--rl-inverse-edge);
-   --rl-theme-selected-text:var(--rl-inverse-ink);
-   --rl-theme-focus:var(--rl-inverse-focus-idle);
-   --rl-view-selected-ink:var(--rl-inverse-ink);
-   --rl-material-selection-glint:var(--rl-inverse-gloss);
-   --rl-material-selection-shadow:var(--rl-inverse-shadow);
+   --rl-control-track:var(--rl-inverse-track);--rl-control-choice-bg:var(--rl-inverse-fill);--rl-theme-selected-border:var(--rl-inverse-edge);--rl-theme-selected-text:var(--rl-inverse-ink);
+   --rl-view-ink:var(--rl-inverse-focus-idle);--rl-view-selected-ink:var(--rl-inverse-ink);
+   --rl-view-focus:var(--rl-inverse-focus-idle);--rl-theme-focus:var(--rl-inverse-focus-idle);
+   --rl-material-selection-glint:var(--rl-inverse-gloss);--rl-material-selection-shadow:var(--rl-inverse-shadow);
   }
-  :host([data-result-theme]) .rv4-app .rv4-mobile-tabs[data-slide-ready][data-slide-indicator]>button[aria-pressed="true"]{--rl-theme-focus:var(--rl-inverse-focus-selected)}
+  :host([data-result-theme]) .rv4-app .rv4-mobile-tabs[data-slide-ready][data-slide-indicator]>button:not(:disabled,[aria-disabled="true"]){
+   --rl-rail-ink:var(--rl-inverse-focus-idle);--rl-rail-label-surface:var(--rl-inverse-track);
+  }
+  :host([data-result-theme]) .rv4-app .rv4-mobile-tabs[data-slide-ready][data-slide-indicator]:not([data-slide-dragging])>button:not(:disabled,[aria-disabled="true"])[aria-pressed="true"],
+  :host([data-result-theme]) .rv4-app .rv4-mobile-tabs[data-slide-ready][data-slide-indicator][data-slide-dragging]>button:not(:disabled,[aria-disabled="true"])[data-slide-preview]{
+   --rl-rail-ink:var(--rl-inverse-ink);--rl-rail-label-surface:var(--rl-inverse-fill);
+   --rl-theme-focus:var(--rl-inverse-focus-selected);
+  }
   :host([data-result-theme]) .rv4-app .rv4-mobile-tabs[data-slide-ready][data-slide-indicator]>button:not(:disabled,[aria-disabled="true"]) .rv4-tab-label{
-   color:white!important;-webkit-text-fill-color:currentColor!important;mix-blend-mode:difference;
+   color:var(--rl-rail-ink)!important;-webkit-text-fill-color:currentColor!important;mix-blend-mode:normal;
+  }
+  /* Keep the text readable where the moving selection crosses a glyph. */
+  :host([data-result-theme]) .rv4-app .rv4-mobile-tabs[data-slide-ready][data-slide-indicator]:is([data-slide-dragging],[data-slide-label-settling])>button:not(:disabled,[aria-disabled="true"]) .rv4-tab-label{
+   background:var(--rl-rail-label-surface);border-radius:4px;box-shadow:0 0 0 2px var(--rl-rail-label-surface);
   }
   .rv4-app .rv4-mobile-tabs[data-slide-ready]>button:active{scale:1}
  }
-}
 @media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) and (prefers-contrast:no-preference){
  :host(:not([hidden])) .rv4-hero .rv4-run-details>summary b{transition:transform var(--rl-motion-reveal,180ms ease-out)}
  :host(:not([hidden])) .rv4-hero .rv4-run-details[open]>div{animation:rl-result-reveal var(--rl-motion-reveal,180ms ease-out)}

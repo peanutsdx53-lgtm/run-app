@@ -234,18 +234,28 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  :host .stage .hx-run-row .entry-type{flex-wrap:wrap;gap:4px 6px;margin:0 0 4px}
  :host .stage .hx-run-row .entry-title{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;font-size:.95rem;line-height:1.4}
  :host .stage .hx-run-row .entry-side{display:flex;align-items:center;justify-content:center;min-width:16px}
- @supports (mix-blend-mode:difference){
-  @media screen and (max-width:800px) and (forced-colors:none) and (prefers-contrast:no-preference){
-   :host .stage :is(.hx-scope,.hx-source-controls,.segmented)[data-slide-ready][data-slide-indicator]{
-    --rl-view-track:var(--rl-inverse-track);--rl-view-selection:var(--rl-inverse-fill);
-    --rl-view-selected-line:var(--rl-inverse-edge);--rl-view-selected-ink:var(--rl-inverse-ink);
-    --rl-view-focus:var(--rl-inverse-focus-idle);--rl-theme-focus:var(--rl-inverse-focus-idle);
-    --rl-material-selection-glint:var(--rl-inverse-gloss);--rl-material-selection-shadow:var(--rl-inverse-shadow);
-   }
-   :host .stage [data-slide-ready][data-slide-indicator]>button[aria-pressed="true"]{--rl-view-focus:var(--rl-inverse-focus-selected);--rl-theme-focus:var(--rl-inverse-focus-selected)}
-   :host .stage [data-slide-ready][data-slide-indicator]>button:not(:disabled,[aria-disabled="true"]) .hx-rail-label{
-    color:white;-webkit-text-fill-color:currentColor;mix-blend-mode:difference;
-   }
+ /* Match the mobile navigation's direct ink: iOS compositing can lose difference blending. */
+ @media screen and (max-width:800px) and (forced-colors:none) and (prefers-contrast:no-preference){
+  :host .stage :is(.hx-scope,.hx-source-controls,.segmented)[data-slide-ready][data-slide-indicator]{
+   --rl-view-track:var(--rl-inverse-track);--rl-view-selection:var(--rl-inverse-fill);--rl-view-selected-line:var(--rl-inverse-edge);
+   --rl-view-ink:var(--rl-inverse-focus-idle);--rl-view-selected-ink:var(--rl-inverse-ink);
+   --rl-view-focus:var(--rl-inverse-focus-idle);--rl-theme-focus:var(--rl-inverse-focus-idle);
+   --rl-material-selection-glint:var(--rl-inverse-gloss);--rl-material-selection-shadow:var(--rl-inverse-shadow);
+  }
+  :host .stage :is(.hx-scope,.hx-source-controls,.segmented)[data-slide-ready][data-slide-indicator]>button:not(:disabled,[aria-disabled="true"]){
+   --rl-rail-ink:var(--rl-inverse-focus-idle);--rl-rail-label-surface:var(--rl-inverse-track);
+  }
+  :host .stage :is(.hx-scope,.hx-source-controls,.segmented)[data-slide-ready][data-slide-indicator]:not([data-slide-dragging])>button:not(:disabled,[aria-disabled="true"])[aria-pressed="true"],
+  :host .stage :is(.hx-scope,.hx-source-controls,.segmented)[data-slide-ready][data-slide-indicator][data-slide-dragging]>button:not(:disabled,[aria-disabled="true"])[data-slide-preview]{
+   --rl-rail-ink:var(--rl-inverse-ink);--rl-rail-label-surface:var(--rl-inverse-fill);
+   --rl-view-focus:var(--rl-inverse-focus-selected);--rl-theme-focus:var(--rl-inverse-focus-selected);
+  }
+  :host .stage :is(.hx-scope,.hx-source-controls,.segmented)[data-slide-ready][data-slide-indicator]>button:not(:disabled,[aria-disabled="true"]) .hx-rail-label{
+   color:var(--rl-rail-ink)!important;-webkit-text-fill-color:currentColor!important;mix-blend-mode:normal;
+  }
+  /* Keep the text readable where the moving selection crosses a glyph. */
+  :host .stage :is(.hx-scope,.hx-source-controls,.segmented)[data-slide-ready][data-slide-indicator]:is([data-slide-dragging],[data-slide-label-settling])>button:not(:disabled,[aria-disabled="true"]) .hx-rail-label{
+   background:var(--rl-rail-label-surface);border-radius:4px;box-shadow:0 0 0 2px var(--rl-rail-label-surface);
   }
  }
  :host .stage .hx-run-row{container:history-run / inline-size}
