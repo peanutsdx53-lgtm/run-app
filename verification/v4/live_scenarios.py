@@ -9,6 +9,8 @@ from time import perf_counter
 
 from playwright.sync_api import expect, sync_playwright
 
+from live_network import NetworkCut
+
 parser = argparse.ArgumentParser()
 parser.add_argument("--engine", choices=["chromium", "webkit"], required=True)
 parser.add_argument("--release", required=True)
@@ -22,7 +24,11 @@ report = {"base": base, "engine": args.engine, "release": args.release, "cases":
 
 with sync_playwright() as playwright:
     binary = os.getenv("RUNLOAD_" + args.engine.upper())
-    browser = getattr(playwright, args.engine).launch(**({"executable_path": binary} if binary else {}))
+    launch = {"executable_path": binary} if binary else {}
+    transport = NetworkCut() if args.engine == "webkit" and args.local_port is None else None
+    if transport:
+        launch["proxy"] = transport.browser_proxy
+    browser = getattr(playwright, args.engine).launch(**launch)
     try:
         for language, theme in [("ja", "light"), ("en", "dark")]:
             case = report["cases"][language] = {"steps": [], "times": []}
@@ -222,12 +228,22 @@ with sync_playwright() as playwright:
             cache_keys = page.evaluate("caches.keys()")
             assert len([key for key in cache_keys if key.startswith("running-app-ui-shell-")]) == 1
             assert any(args.release in key for key in cache_keys)
-            if args.engine == "webkit":
-                # WebKit's runtime-level offline switch can abort all navigations before the
-                # worker runs. Deny network fallback while preserving the worker response path.
-                context.route(re.compile(r"^" + re.escape(base)), lambda route: route.abort())
+            if transport:
+                case["closed_live_tunnels"] = transport.disconnect()
             else:
                 context.set_offline(True)
+            # Check that an uncached request actually fails, distinct from the shell reload.
+            control = context.new_page()
+            try:
+                control.goto(base + "#/home", wait_until="load")
+                expect(control.locator(".hx-start-primary")).to_be_visible()
+                unavailable = control.evaluate("""async()=>{try {
+                    await fetch(new URL('./work-offline-negative-'+crypto.randomUUID(),location.href),{cache:'no-store'});
+                    return false;
+                }catch(e){return true}}""")
+                assert unavailable
+            finally:
+                control.close()
             page.reload(wait_until="load")
             expect(page.locator(f'script[src$="app.js?v={args.release}"]')).to_have_count(1)
             nav("history", ".hx-scope")
@@ -235,6 +251,8 @@ with sync_playwright() as playwright:
             expect(page.locator(selector)).to_be_visible()
             case["steps"].append("consultation, image and backup export with private fields initially off, settings, exact cache and offline restart")
             context.close()
+            if transport:
+                transport.connect_enabled = True
         assert not report["errors"], report["errors"]
         report["passed"] = True
     except Exception as failure:
@@ -243,3 +261,5 @@ with sync_playwright() as playwright:
     finally:
         (args.out / "live.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
         browser.close()
+        if transport:
+            transport.close()

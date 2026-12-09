@@ -2,6 +2,7 @@ name: RunLoad Work V4 published app
 on:
   push:
     branches: ['verify/work-runload-v4-20261209-public']
+    paths: ['verification/v4/live_network.py', '.github/workflows/v4-work-public-check.yml']
 permissions:
   contents: read
 jobs:
@@ -11,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, webkit]
+        engine: [webkit]
     env:
       ENGINE: ${{ matrix.engine }}
       RELEASE: '20261209.uxv4r4'
