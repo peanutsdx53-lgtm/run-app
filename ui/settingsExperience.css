@@ -49,8 +49,8 @@ html.rl-text-large{font-size:112.5%}html.rl-reduce-motion *,html.rl-reduce-motio
 .s3-field>select option{background:#08263b;color:#fff}
 .s3-profile-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .s3-measure{display:flex;align-items:center;gap:6px;padding-right:14px}
-.s3-measure input{min-width:0;width:100%;background:transparent;border:0;color:#f3feff;font-size:17px;padding:13px 7px 13px 15px;min-height:52px;outline:none}
-.s3-measure>span{font-size:13px;font-weight:750;color:#b4d6e0}
+.s3-measure input{flex:1 1 0;min-width:0;width:0;background:transparent;border:0;color:#f3feff;font-size:17px;padding:13px 7px 13px 15px;min-height:52px;outline:none}
+.s3-measure>span{flex:0 0 auto;min-width:max-content;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:13px;font-weight:750;color:#b4d6e0}
 
 .s3-profile-action{border-top:1px solid #2d5d6a;padding-top:24px;margin-top:2px;display:flex;flex-direction:column;gap:12px}
 .s3-save-primary{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:55px;border-radius:13px;font-size:15px;letter-spacing:.015em;box-shadow:0 14px 28px #0ba4af29,0 3px 8px #0005}
@@ -63,18 +63,10 @@ html.rl-text-large{font-size:112.5%}html.rl-reduce-motion *,html.rl-reduce-motio
 /* A slightly brighter group identity, without competing with interactive states. */
 .s2-panel[data-settings-tone] .s2-panel-head{border-radius:11px;padding:8px 9px 10px;margin:-7px -8px 8px;background:linear-gradient(90deg,color-mix(in srgb,var(--tone) 9%,transparent),transparent 75%)}
 
-/* Full-width, native and accessible single-row purpose picker.
+/* Native purpose picker now shares the standard select frame.
    Option count does not increase the settings page height. */
 .s4-purpose-field{min-width:0}
-.s4-purpose-select{display:flex;align-items:center;position:relative;min-width:0;width:100%;height:59px;background:linear-gradient(110deg,#0c354a,#08283d 65%,#073043);border:1px solid #37928f;border-radius:13px;box-shadow:inset 0 1px #b8fff016,0 8px 18px #001a2766;overflow:hidden;transition:border-color .15s ease,box-shadow .15s ease}
-.s4-purpose-select:focus-within{border-color:#6cf3df;box-shadow:0 0 0 2px #37c8c52e,0 8px 18px #001a2766}
-.s4-purpose-icon{flex:none;display:grid;place-items:center;margin-left:16px;width:28px;height:28px;border-radius:8px;background:#105861;color:#80fbe7;font-size:19px;font-weight:800}
-.s4-purpose-select select{appearance:none;-webkit-appearance:none;display:block;flex:1;width:100%;min-width:0;height:100%;margin:0;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:#f5ffff!important;font-weight:710;font-size:16px;line-height:1.3;padding:12px 42px 12px 13px;cursor:pointer}
-.s4-purpose-select select option{background:#0a3047;color:#f4ffff}
-.s4-purpose-chevron{pointer-events:none;position:absolute;right:21px;top:21px;width:10px;height:10px;border-right:2px solid #86efe5;border-bottom:2px solid #86efe5;transform:rotate(45deg)}
 .s4-purpose-help{margin:-1px 0 0!important;font-size:11px!important;color:#85aebc!important;line-height:1.4!important}
-@media (max-width:800px), print{@media(max-width:480px){.s4-purpose-select{height:56px}.s4-purpose-icon{margin-left:12px}.s4-purpose-chevron{right:17px;top:19px}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.s4-purpose-select{height:56px}.s4-purpose-icon{margin-left:12px}.s4-purpose-chevron{right:17px;top:19px}}}
-@media(prefers-reduced-motion:reduce){.s4-purpose-select{transition:none}}
 
 /* Settings header and panel styling.
    No duplicate app chrome; preserve the install guide within Settings. */
@@ -151,7 +143,7 @@ html.rl-text-large{font-size:112.5%}html.rl-reduce-motion *,html.rl-reduce-motio
 :root[data-app-theme="light"] .s2-page .s2-panel[data-settings-tone="violet"]{--tone:#624b83}
 :root[data-app-theme="light"] .s2-page .s2-panel[data-settings-tone="slate"]{--tone:var(--rl-theme-muted)}
 :root[data-app-theme="light"] .s2-page .s2-panel[data-settings-tone] .s2-panel-head{background:none}
-:root[data-app-theme="light"] .s2-page :is(.s2-panel-icon,.s2-item-icon,.s4-purpose-icon){background:var(--rl-theme-subsurface);color:var(--tone,var(--rl-theme-action));border-color:var(--rl-theme-control-border);box-shadow:none}
+:root[data-app-theme="light"] .s2-page :is(.s2-panel-icon,.s2-item-icon){background:var(--rl-theme-subsurface);color:var(--tone,var(--rl-theme-action));border-color:var(--rl-theme-control-border);box-shadow:none}
 :root[data-app-theme="light"] .s2-page .s2-item{border-color:var(--rl-theme-divider)}
 :root[data-app-theme="light"] .s2-page .s2-panel[data-settings-tone] .s2-item[open] .s2-item-icon{color:var(--tone)}
 :root[data-app-theme="light"] .s2-page .s2-panel:has(.s3-profile-form) .s2-indicator{color:var(--rl-theme-muted)!important}
@@ -164,12 +156,11 @@ html.rl-text-large{font-size:112.5%}html.rl-reduce-motion *,html.rl-reduce-motio
 @media print,(forced-colors:active){
 :root[data-app-theme="light"] .s2-page .s2-save{background:var(--rl-theme-action);color:var(--rl-theme-on-action);border-color:var(--rl-theme-action);-webkit-text-fill-color:currentColor;box-shadow:none}
 }
-:root[data-app-theme="light"] .s2-page :is(.s3-field>input,.s3-field>select,.s3-measure,.s4-purpose-select){background:var(--rl-theme-surface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border);box-shadow:none}
+:root[data-app-theme="light"] .s2-page :is(.s3-field>input,.s3-field>select,.s3-measure){background:var(--rl-theme-surface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border);box-shadow:none}
 :root[data-app-theme="light"] .s2-page :is(input,select,textarea){color-scheme:light;accent-color:var(--rl-theme-action);color:var(--rl-theme-text);-webkit-text-fill-color:currentColor}
-:root[data-app-theme="light"] .s2-page :is(.s3-measure input,.s4-purpose-select select){background:transparent}
+:root[data-app-theme="light"] .s2-page :is(.s3-measure input){background:transparent}
 :root[data-app-theme="light"] .s2-page select option{background:var(--rl-theme-surface);color:var(--rl-theme-text)}
 :root[data-app-theme="light"] .s2-page input::placeholder{color:var(--rl-theme-muted);-webkit-text-fill-color:var(--rl-theme-muted);opacity:1}
-:root[data-app-theme="light"] .s2-page .s4-purpose-chevron{border-color:var(--rl-theme-action)}
 :root[data-app-theme="light"] .s2-page .s2-notice{background:var(--rl-theme-subsurface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border)}
 :root[data-app-theme="light"] .s2-page :is(button,input,select,textarea,summary):focus-visible{outline:3px solid var(--rl-theme-focus)!important;outline-offset:2px}
 @media print,(forced-colors:active){
@@ -177,9 +168,7 @@ html.rl-text-large{font-size:112.5%}html.rl-reduce-motion *,html.rl-reduce-motio
 }
 :root[data-app-theme="light"] .s2-page button:disabled:not(:where(.s2-choice-row button,.s2-inline-btn,.s2-save,.dm-btn)){background:var(--rl-theme-disabled)!important;color:var(--rl-theme-disabled-text)!important;-webkit-text-fill-color:currentColor!important;border-color:var(--rl-theme-control-border)!important;opacity:1!important;box-shadow:none}
 /* The legacy custom select uses important ink and suppresses its own outline. */
-:root[data-app-theme="light"] .s2-page .s4-purpose-select select{color:var(--rl-theme-text)!important;-webkit-text-fill-color:var(--rl-theme-text)!important}
 :root[data-app-theme="light"] .s2-page .s4-purpose-help{color:var(--rl-theme-muted)!important}
-:root[data-app-theme="light"] .s2-page .s4-purpose-select:focus-within{outline:3px solid var(--rl-theme-focus);outline-offset:2px;box-shadow:none}
 :root[data-app-theme="light"] .s2-page .s2-panel::after{display:none}
 
 /* disclosure glyphs have a stronger visible stroke. */
@@ -217,7 +206,7 @@ html.rl-text-large{font-size:112.5%}html.rl-reduce-motion *,html.rl-reduce-motio
    No truncation of warnings or confirmations; allow natural text wrapping. */
 :root #app .s2-page .s2-panel :is(.s2-rows,.s2-item,.s2-item-content,.s3-profile-form,.s3-profile-action,.s3-field,.dm-stack,.dm-section,.dm-preview,.dm-confirm,.dm-file,.dm-details,.dm-details-body){min-width:0;max-width:100%;overflow-wrap:anywhere}
 :root #app .s2-page .s2-panel :is(p,label,button,summary,.dm-choice span,.dm-summary li,.s3-profile-action>p){white-space:normal;overflow-wrap:anywhere}
-:root #app .s2-page .s2-panel :is(.s3-field>input,.s3-field>select,.s3-measure,.s4-purpose-select,.dm-confirm input,.dm-file input){min-width:0;max-width:100%;box-sizing:border-box}
+:root #app .s2-page .s2-panel :is(.s3-field>input,.s3-field>select,.s3-measure,.dm-confirm input,.dm-file input){min-width:0;max-width:100%;box-sizing:border-box}
 :root #app .s2-page .s2-panel :is(.dm-stack,.dm-section,.dm-details-body,.dm-preview,.dm-confirm,.dm-file,.s3-profile-form){grid-template-columns:minmax(0,1fr)}
 :root #app .s2-page .s2-panel :is(.dm-btn,.s2-save,.s2-inline-btn){min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:44px;height:auto}
 :root #app .s2-page .s2-panel .dm-choice span{min-width:0;flex:1 1 0}
@@ -256,8 +245,6 @@ html.rl-text-large{font-size:112.5%}html.rl-reduce-motion *,html.rl-reduce-motio
   --rl-control-font:min(1rem,max(16px,7.5cqi));
   padding-inline:10px 28px;
  }
- :root #app .s2-page .s4-purpose-icon{display:none}
- :root #app .s2-page .s4-purpose-chevron{right:12px}
  :root[data-app-theme] #app .s2-page .s2-item>summary{grid-template-columns:minmax(0,1fr) auto}
  :root[data-app-theme] #app .s2-page .s2-item-copy{grid-column:1/-1;grid-row:2}
  :root[data-app-theme] #app .s2-page .s2-item-icon{grid-column:1;grid-row:1;align-self:start}
