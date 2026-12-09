@@ -77,6 +77,6 @@ export const ENGLISH_BACKUP_COPY=Object.freeze({
  "確認事項": "Follow-up Items",
  "週間予定": "Weekly Plans",
  "保存対象：運動記録、週間予定、体調、保存コース、メモ、プロフィール、表示設定、任意回答・後日追記。": "Includes activity records, weekly plans, conditions, saved courses, notes, profile, display settings, optional responses and later entries.",
- "削除対象：週間予定、補助回答・後日追記、プロフィール、学習済みチェック、利用開始時の確認記録など、本アプリが端末に保存したデータ。": "Deletes weekly plans, optional responses and later entries, profiles, initial confirmations and other data saved by this app on the device.",
+ "削除対象：週間予定、補助回答・後日追記、プロフィール、利用開始時の確認記録など、本アプリが端末に保存したデータ。": "Deletes weekly plans, optional responses and later entries, profiles, initial confirmations and other data saved by this app on the device.",
  "表示設定": "Display Preferences"
 });
