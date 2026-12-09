@@ -1,0 +1,70 @@
+name: RunLoad Explore scroll affordance regression
+on:
+  push:
+    branches: ['verify/explore-rail-affordance-20261209']
+permissions:
+  contents: read
+env:
+  CLEAN_COMMIT: '765d6d945dbdef3493dfde1798986cddcd22f34b'
+  OLD_COMMIT: 'e2460a9e459210137279fafb0c0fb372b8eb1b35'
+jobs:
+  exact:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify product identity and cache
+        run: |
+          set -euo pipefail
+          mkdir candidate
+          git archive "$CLEAN_COMMIT" | tar -xf - -C candidate
+          python - <<'PY'
+          import pathlib,subprocess,os
+          def entries(ref):
+              return {r.split('\t',1)[1]:r.split('\t',1)[0] for r in subprocess.check_output(['git','ls-tree','-r',ref],text=True).splitlines() if not r.split('\t',1)[1].startswith(('.github/','verification/'))}
+          expected=entries(os.environ['CLEAN_COMMIT'])
+          assert len(expected)==316 and entries('HEAD')==expected
+          assert {p for p in expected if expected[p]!=entries(os.environ['OLD_COMMIT'])[p]}=={'index.html','sw.js','ui/explorationV2Screen.js','ui/runFileV2View.css','ui/buttonDesignSystem.js'}
+          for p in expected: assert pathlib.Path('candidate',p).read_bytes()==subprocess.check_output(['git','show',os.environ['CLEAN_COMMIT']+':'+p]),p
+          PY
+          node --experimental-default-type=module --check candidate/ui/explorationV2Screen.js
+          node --experimental-default-type=module --check candidate/ui/buttonDesignSystem.js
+          node --check candidate/sw.js
+          node verification/quality7/static_cache.cjs candidate
+  browser:
+    needs: exact
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+      - name: Check scroll cues and existing filter behavior
+        run: |
+          mkdir candidate evidence
+          git archive "$CLEAN_COMMIT" | tar -xf - -C candidate
+          python verification/v4/rail_affordance.py --candidate candidate --engine "${{ matrix.engine }}" --out evidence/filters
+          python verification/v4/note_completion.py --candidate candidate --engine "${{ matrix.engine }}" --out evidence/notes
+      - name: Same-origin update and offline preservation
+        run: |
+          mkdir previous
+          git archive "$OLD_COMMIT" | tar -xf - -C previous
+          python verification/v4/update_preview.py --old previous --candidate candidate --engine "${{ matrix.engine }}" --transport http10 --trigger online --out evidence/update
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rail-affordance-${{ matrix.engine }}
+          path: evidence/
