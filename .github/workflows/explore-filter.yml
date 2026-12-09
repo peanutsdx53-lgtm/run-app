@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  CLEAN_COMMIT: '4e5972f8651c101d59f3329937a1c7e1dfd472ad'
+  CLEAN_COMMIT: '1d7081aadff3b1050929f6ce3609b0c253a00a3c'
   OLD_COMMIT: 'd361a7873663f8ce414728054eeed1aae71f334d'
 jobs:
   exact:
@@ -26,10 +26,11 @@ jobs:
               return {r.split('\t',1)[1]:r.split('\t',1)[0] for r in subprocess.check_output(['git','ls-tree','-r',ref],text=True).splitlines() if not r.split('\t',1)[1].startswith(('.github/','verification/'))}
           expected=entries(os.environ['CLEAN_COMMIT'])
           assert len(expected)==316 and entries('HEAD')==expected
-          assert {p for p in expected if expected[p]!=entries(os.environ['OLD_COMMIT'])[p]}=={'index.html','sw.js','ui/runFileV2View.css','ui/explorationV2Screen.js'}
+          assert {p for p in expected if expected[p]!=entries(os.environ['OLD_COMMIT'])[p]}=={'index.html','sw.js','ui/runFileV2View.css','ui/explorationV2Screen.js','ui/buttonDesignSystem.js'}
           for p in expected: assert pathlib.Path('candidate',p).read_bytes()==subprocess.check_output(['git','show',os.environ['CLEAN_COMMIT']+':'+p]),p
           PY
           node --experimental-default-type=module --check candidate/ui/explorationV2Screen.js
+          node --experimental-default-type=module --check candidate/ui/buttonDesignSystem.js
           node --check candidate/sw.js
           node verification/quality7/static_cache.cjs candidate
   browser:

@@ -279,6 +279,29 @@ export function buttonRoleStyles(scope){
   :root[data-app-theme] #app .record-v3 .rv-step-slope .rv-choice{padding-inline:4px!important}
   :root[data-app-theme] #app .record-v3 .rv-gait-options button{padding-inline:4px!important}
   :root[data-app-theme] #app .home-v3 .hx-start-actions>a{min-height:var(--rl-control-primary-height)!important}
+  /* The exploration categories are a non-wrapping chip rail, not ordinary
+     multiline choice buttons. Keep this exception inside the control layer. */
+  :root[data-app-theme] #app .xv2-screen[data-xv2-page=index] .xv2-fields>button[data-xv2-field]{
+   max-width:none!important;min-height:44px!important;padding:.45rem .75rem!important;
+   border-radius:999px!important;white-space:nowrap!important;overflow-wrap:normal!important;
+   word-break:normal!important;text-wrap:nowrap!important;font-weight:700!important;
+  }
+
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .xv2-screen[data-xv2-page=index] .xv2-fields>button[data-xv2-field][aria-pressed=true]:not(:disabled,[aria-disabled=true]){
+  background:var(--rl-inverse-fill,var(--rl-control-choice-bg))!important;
+  color:var(--rl-inverse-ink,var(--rl-theme-selected-text))!important;
+  -webkit-text-fill-color:currentColor!important;
+  border-color:var(--rl-inverse-edge,var(--rl-theme-selected-border))!important;
+  outline:none!important;box-shadow:var(--rl-material-selection-shadow,none)!important;
+ }
+ :root[data-app-theme] #app .xv2-screen[data-xv2-page=index] .xv2-fields>button[data-xv2-field][aria-pressed=true]:focus-visible{
+  outline:3px solid var(--rl-inverse-focus-selected,var(--rl-theme-focus))!important;outline-offset:-4px!important;
+ }
+}
+@media(prefers-contrast:more){
+ :root[data-app-theme] #app .xv2-screen[data-xv2-page=index] .xv2-fields>button[data-xv2-field][aria-pressed=true]{outline:2px solid currentColor!important;outline-offset:-4px!important;box-shadow:none!important}
+}
   /* Course list actions: preserve explicit danger confirmation; make the
      initial delete request subordinate to applying the saved course. */
   :root[data-app-theme] #app .record-v3.rv-course .rv-preset-actions [data-course-delete]:not(:disabled,[aria-disabled="true"]){background:transparent!important;color:var(--rl-theme-error-text)!important;border-color:var(--rl-theme-error-border)!important;text-decoration:underline!important;text-underline-offset:.18em;}
