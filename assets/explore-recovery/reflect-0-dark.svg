@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" role="img"><title>Example: Hills and pace. Experience, note, next question. Revisiting is optional.</title><desc>坂とペースの例。経験、メモ、次の問い。後から見直すこともできる。</desc>
-<rect x="0" y="0" width="480" height="220" rx="16" fill="#112933" stroke="none" stroke-width="2"/>
-<g stroke-linejoin="round" stroke-linecap="round">
-<rect x="11" y="19" width="122" height="139" rx="16" fill="#1A3843" stroke="#587C87" stroke-width="2"/><g transform="translate(22 38) scale(1)"><path d="M9 82 87 24V82Z" fill="#28594F" stroke="#77DDC6" stroke-width="4"/><path d="M10 62 70 17 54 17M70 17 66 33" fill="none" stroke="#A4CEF8" stroke-width="5"/></g>
-<rect x="179" y="19" width="122" height="139" rx="16" fill="#1A3843" stroke="#587C87" stroke-width="2"/><g transform="translate(190 38) scale(1)"><rect x="14" y="10" width="64" height="80" rx="8" fill="#1A3843" stroke="#E0F1EF" stroke-width="4"/><path d="M28 29h34M28 43h27M28 57h14" fill="none" stroke="#77DDC6" stroke-width="4"/><path d="M47 82 51 67 84 34 96 46 63 79Z" fill="#684925" stroke="#FFBE74" stroke-width="4"/><path d="M51 67 63 79" fill="none" stroke="#FFBE74" stroke-width="3"/></g>
-<rect x="347" y="19" width="122" height="139" rx="16" fill="#1A3843" stroke="#587C87" stroke-width="2"/><g transform="translate(358 38) scale(1)"><circle cx="50" cy="50" r="39" fill="#684925" stroke="#FFBE74" stroke-width="4"/><path d="M35 38C35 17 69 19 65 39Q64 45 56 50Q50 53 50 60" fill="none" stroke="#E0F1EF" stroke-width="6"/><circle cx="50" cy="73" r="4" fill="#E0F1EF" stroke="none" stroke-width="3"/></g>
-<path d="M142 89h28m-10-10 10 10-10 10" fill="none" stroke="#77DDC6" stroke-width="5"/><path d="M310 89h28m-10-10 10 10-10 10" fill="none" stroke="#77DDC6" stroke-width="5"/><path d="M409 168C398 211 82 211 71 168" fill="none" stroke="#77DDC6" stroke-width="3" stroke-dasharray="6 8"/><path d="M67 181 71 168 85 173" fill="none" stroke="#77DDC6" stroke-width="3"/>
-</g>
-</svg>
