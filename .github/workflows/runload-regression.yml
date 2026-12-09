@@ -25,6 +25,7 @@ jobs:
           git ls-tree -r HEAD > evidence/tree.txt
           node --version > evidence/node.txt
           status=0
+          python verification/publication_inventory.py > evidence/publication-inventory.json 2>&1 || status=1
           python verification/static_audit.py --out evidence > evidence/static.log 2>&1 || status=1
           node verification/static_cache.cjs . > evidence/cache.json 2>&1 || status=1
           for f in smoke persistence phase6 integration legacy-cleanup context-only resource-compatibility; do
