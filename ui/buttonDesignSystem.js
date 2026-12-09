@@ -36,7 +36,7 @@ export const BUTTON_ROLES = Object.freeze({
   secondary: [
    ".xv2-context-links a",
    ".xc-root [data-xc-action='record']",
-   "[data-xv2-complete-article]","[data-xv2-select-run]","[data-xv2-reset]","[data-xv2-retry-notes]","[data-xv2-runfile-list]","[data-xv2-interest-choose]","[data-rfv2-stage]","[data-rfv2-mode]","[data-xv2-note-edit]","[data-xv2-dialog-close]","[data-rfv2-close]",
+   "[data-xv2-complete-article]",".xv2-context:not(.xv2-context-selected) [data-xv2-select-run]","[data-xv2-reset]","[data-xv2-retry-notes]","[data-xv2-interest-choose]","[data-rfv2-stage]","[data-rfv2-mode]","[data-xv2-note-edit]","[data-xv2-dialog-close]","[data-rfv2-close]",
    ".xc-root.atlas-index .xc-record-result",
    ".xc-root [data-xc-action='memories']",
    ".xc-root [data-xc-action='review-notes']",
@@ -175,7 +175,7 @@ export const COMPONENT_ROLES=Object.freeze({
   articleCard:['.atlas-entry-row','.rr-link'],
   articleRow:['.xv2-item','[data-v2-supplement]','[data-xv2-lesson]','.atlas-row:not(.atlas-entry-row):not(.rr-link)','.atlas-linked-lesson','.ba-related-inline','[data-xc-connected]:not(.atlas-entry-row):not(.rr-link)','[data-lc-related]'],
   science:['.rv4-anchor','.lc-bar-row','.cx-region-hit'],
-  auxiliaryLink:['.rv-manual .activity-knowledge-link','.rv-course .rv-library-manage-link button','[data-xv2-clear-run]'],
+  auxiliaryLink:['.rv-manual .activity-knowledge-link','.rv-course .rv-library-manage-link button','.xv2-context-selection button'],
   featureLink:['.home-v3 .hx-condition .hx-condition-explore'],
   disclosure:['summary'],
   input:['select'],

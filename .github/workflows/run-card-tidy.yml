@@ -1,0 +1,62 @@
+name: RunLoad selected-run card and centered Explore button
+on:
+  push:
+    branches: ['verify/work-runload-run-card-tidy-20261209', 'verify/work-runload-run-card-tidy-public-20261209']
+permissions:
+  contents: read
+jobs:
+  journey:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      ENGINE: ${{ matrix.engine }}
+      PUBLIC: ${{ github.ref_name == 'verify/work-runload-run-card-tidy-public-20261209' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "$ENGINE"
+      - name: Use the app from manual entry through saved reflection
+        run: |
+          set -euo pipefail
+          mkdir -p candidate previous evidence
+          git archive HEAD | tar --exclude=.github --exclude=verification -xf - -C candidate
+          git archive bf4cb760aa9a3a1c6e0782f088dec77be013c84e | tar -xf - -C previous
+          git diff --no-index --name-only previous candidate > evidence/changed.txt || test "$?" -eq 1
+          test "$(wc -l < evidence/changed.txt)" = 6
+          test "$(find candidate -type f | wc -l)" = 316
+          for file in sw.js ui/explorationV2Screen.js ui/resultExperience.js ui/buttonDesignSystem.js; do
+            node --input-type=module --check < "candidate/$file"
+          done
+          node verification/quality7/static_cache.cjs candidate > evidence/cache.json
+          if [[ "$PUBLIC" == true ]]; then
+            url=https://peanutsdx53-lgtm.github.io/run-app
+            for attempt in {1..30}; do
+              if curl -fsS --max-time 12 "$url/sw.js?ux_journey=r15" -o /tmp/ux-actual && cmp -s sw.js /tmp/ux-actual; then break; fi
+              sleep 6
+            done
+            cmp sw.js /tmp/ux-actual
+            for file in index.html ui/runFileV2View.css ui/explorationV2Screen.js ui/resultExperience.js ui/buttonDesignSystem.js; do
+              curl -fsS --max-time 18 "$url/$file?ux_journey=r15" -o /tmp/ux-actual
+              cmp "$file" /tmp/ux-actual
+            done
+            python verification/v4/run-card-tidy.py --public --release 20261209.uxv4r15 --expect-resume --engine "$ENGINE" --out evidence/public
+          else
+            python verification/v4/run-card-tidy.py --product candidate --release 20261209.uxv4r15 --expect-resume --engine "$ENGINE" --out evidence/local
+            python verification/v4/update_preview.py --old previous --candidate candidate --engine "$ENGINE" --out evidence/update
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: journey-${{ matrix.engine }}
+          path: evidence/
