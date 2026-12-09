@@ -462,3 +462,15 @@
  .xv2-field-track{background:Canvas;border:1px solid CanvasText;height:6px;forced-color-adjust:none}
  .xv2-field-track>span{background:CanvasText}
 }
+
+
+/* Keep the editor's short instruction legible above the writing surface. */
+.xv2-screen .rfv2-editor .rfv2-personal-hint{
+ min-height:0;
+ overflow-wrap:normal;
+ text-wrap:balance;
+}
+.xv2-screen .rfv2-editor:lang(ja) .rfv2-personal-hint{
+ line-break:strict;
+ word-break:auto-phrase;
+}
