@@ -1,0 +1,69 @@
+name: RunLoad reusable regression
+on:
+  push:
+    branches: [verification]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static-unit:
+    if: github.ref_name == 'verification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Static and isolated regression
+        shell: bash
+        run: |
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          git ls-tree -r HEAD > evidence/tree.txt
+          node --version > evidence/node.txt
+          status=0
+          python verification/static_audit.py --out evidence > evidence/static.log 2>&1 || status=1
+          node verification/static_cache.cjs . > evidence/cache.json 2>&1 || status=1
+          for f in smoke persistence phase6 integration; do
+            node --experimental-default-type=module "verification/$f.test.mjs" > "evidence/$f.json" 2>&1 || status=1
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: static-unit
+          path: evidence/
+  journey:
+    if: github.ref_name == 'verification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+      - name: Exercise saved manual run, result, history, exploration and note
+        run: |
+          mkdir -p "$RUNNER_TEMP/runload-product" evidence
+          git rev-parse HEAD > evidence/commit.txt
+          git archive HEAD | tar --exclude=.github --exclude=verification -xf - -C "$RUNNER_TEMP/runload-product"
+          release=$(sed -n 's/^const RELEASE="\(.*\)";.*/\1/p' sw.js)
+          test -n "$release"
+          python verification/journey.py --product "$RUNNER_TEMP/runload-product" --release "$release" --expect-resume --engine "${{ matrix.engine }}" --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: journey-${{ matrix.engine }}
+          path: evidence/

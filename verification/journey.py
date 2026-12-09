@@ -1,0 +1,273 @@
+"""Browser audit of the RunLoad journey in a disposable, pre-onboarded test profile."""
+import argparse,json,re
+from contextlib import nullcontext
+from functools import partial
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from playwright.sync_api import sync_playwright,expect
+
+p=argparse.ArgumentParser()
+p.add_argument("--product",type=Path,default=Path('journey-r11'))
+p.add_argument("--out",type=Path,required=True)
+p.add_argument("--release",default="20261209.uxv4r11")
+p.add_argument("--engine",choices=("chromium","webkit"),default="chromium")
+p.add_argument("--binary")
+p.add_argument("--public",action="store_true")
+p.add_argument("--expect-resume",action="store_true")
+a=p.parse_args()
+a.out.mkdir(parents=True,exist_ok=True)
+class Quiet(SimpleHTTPRequestHandler):
+ def log_message(self,*_):pass
+server=nullcontext() if a.public else ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=a.product.resolve()))
+d={'release':a.release,'engine':a.engine,'cases':[]}
+with server as s,sync_playwright() as pw:
+ if s:
+  Thread(target=s.serve_forever,daemon=True).start()
+ base=f'http://127.0.0.1:{s.server_port}/' if s else 'https://peanutsdx53-lgtm.github.io/run-app/'
+ d['base']=base
+ b=getattr(pw,a.engine).launch(**({'executable_path':a.binary} if a.binary else {}))
+ try:
+  for lang,theme,width,text_size in [('ja','light',390,'standard'),('en','dark',320,'large')]:
+   c=b.new_context(viewport={'width':width,'height':844},is_mobile=True,has_touch=True,color_scheme=theme)
+   case={'language':lang,'theme':theme,'width':width,'text_size':text_size,'screens':{},'errors':[]}
+   d['cases'].append(case)
+   init='''(()=>{if(sessionStorage.getItem('journey-profile'))return;sessionStorage.setItem('journey-profile','1');
+    localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:LANG}));
+    localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:LANG,theme:THEME,textSize:SIZE,motion:MOTION}));
+   })()'''.replace('LANG',json.dumps(lang)).replace('THEME',json.dumps(theme)).replace('SIZE',json.dumps(text_size)).replace('MOTION',json.dumps('system' if lang=='ja' else 'reduce'))
+   c.add_init_script(init)
+   page=c.new_page()
+   page.set_default_timeout(4500)
+   page.on('pageerror',lambda e:case['errors'].append(str(e)))
+   q=page.locator
+   def shown(sel):expect(q(sel).first).to_be_visible()
+   def click(sel):q(sel).first.click()
+   def step(name,sel,clip=True):
+    shown(sel)
+    observed=q(sel).first.evaluate('e=>({heading:document.querySelector("main h1")?.textContent||"",scroll:window.scrollY,outer:document.documentElement.scrollWidth-innerWidth,top:e.getBoundingClientRect().top})')
+    case['screens'][name]=observed
+    print(lang,name,observed,flush=True)
+    if clip:page.screenshot(path=a.out/f'{lang}-{name}.png',animations='disabled',timeout=12000)
+   def option(link,ready,act,return_sel):
+    click(f'main a[href="#/{link}"]')
+    shown(ready)
+    act()
+    click(return_sel)
+    shown('[data-draft=distance]')
+    expect(q('[data-draft=distance]')).to_have_value('6')
+   def assert_tap_only(from_link,to_link):
+    rail=q('.mobile-nav')
+    assert rail.get_attribute('data-slide-gesture-allowed') is None
+    origin=q('.mobile-nav a[href="#/'+from_link+'"]').bounding_box()
+    destination=q('.mobile-nav a[href="#/'+to_link+'"]').bounding_box()
+    x=origin['x']+origin['width']/2
+    y=origin['y']+origin['height']/2
+    before=page.url
+    page.mouse.move(x,y)
+    page.mouse.down()
+    pressed=q('.mobile-nav a[href="#/'+from_link+'"]').evaluate("""e=>({width:getComputedStyle(e).outlineWidth,style:getComputedStyle(e).outlineStyle,active:e.matches(':active'),rect:[e.offsetWidth,e.offsetHeight]})""")
+    assert pressed['active'] and pressed['style']=='solid' and int(pressed['width'].removesuffix('px'))>=2,(pressed,x,y,page.evaluate('([x,y])=>document.elementFromPoint(x,y)?.outerHTML.slice(0,180)',[x,y]))
+    page.mouse.move(destination['x']+destination['width']/2,y,steps=10)
+    assert rail.get_attribute('data-slide-dragging') is None
+    page.mouse.up()
+    assert page.url==before,(before,page.url)
+   page.goto(base)
+   expect(q(f'script[src$="app.js?v={a.release}"]')).to_have_count(1)
+   expect(q('html')).to_have_attribute('data-app-theme',theme)
+   step('home','.hx-start-primary')
+   page.wait_for_function("large=>document.documentElement.classList.contains('rl-text-large')===large",arg=text_size=='large')
+   # The Home start card has a moving surface on operating systems that allow
+   # motion. A real touch hits the visible control even while it's animating.
+   start=q('.hx-start-primary').bounding_box()
+   x,y=start['x']+start['width']/2,start['y']+start['height']/2
+   assert page.evaluate('([x,y])=>Boolean(document.elementFromPoint(x,y)?.closest(".hx-start-primary"))',[x,y])
+   page.touchscreen.tap(x,y)
+   q('[data-draft=date]').fill('2026-12-08')
+   q('[data-draft=distance]').fill('6')
+   q('[data-draft=minutes]').fill('33')
+   click('[data-manual-gait=RUNNING]')
+   step('manual','[data-draft=distance]')
+   assert_tap_only('record-start','exploration-tree')
+   expect(q('[data-draft=distance]')).to_have_value('6')
+   def course():
+    q('[data-draft=courseName]').fill('RunLoad UX test loop')
+    click('[data-rv-grade=FLAT]')
+    click('[data-rv-surface-mode=SINGLE]')
+    click('[data-rv-surface=track]')
+   option('record-course','[data-draft=courseName]',course,'[data-rv-apply]')
+   def fatigue():
+    for phase,val in [('before',1),('after',4)]:
+     click(f'[data-rof-v4-phase={phase}]')
+     slider=q('[data-rof-v4-range]')
+     slider.press('Home')
+     for _ in range(val):slider.press('ArrowRight')
+     expect(q('[data-rof-v4-number]')).to_have_text(str(val))
+   option('record-rof','[data-rof-v4-range]',fatigue,'.rv4-next-actions .rl-record-return')
+   option('record-compare','[data-draft=steps]',lambda:q('[data-draft=steps]').fill('5700'),'[data-g4-apply]')
+   def environment():
+    q('[data-draft=temperatureC]').fill('14')
+    click('[data-e4-weather=SUN]')
+    click('[data-e4-commit]')
+   option('record-environment','[data-draft=temperatureC]',environment,'main a[href="#/record"].rl-record-return')
+   def body():
+    q('[data-draft=shoeName]').fill('Test shoes')
+    q('[data-draft=memo]').fill('Synthetic entry memo')
+   option('record-reflection','[data-draft=shoeName]',body,'[data-apply]')
+   click('[data-open-record-review]')
+   step('review','.rr-hero')
+   expect(q('[data-review-empty=false]')).to_have_count(5)
+   step('review-detail','.rr-summary',False)
+   click('[data-review-jump-scope]')
+   step('save-scope','#rr-save-scope')
+   click('[data-manual-run-save]')
+   step('result','.rv4-distance strong')
+   rid=page.url.split('record=')[-1].split('&')[0]
+   assert rid.startswith('run-v1-')
+   expect(q('.rv4-distance strong')).to_have_text('6.00')
+   for k in ['fatigue','radar','body']:
+    click(f'.rv4-mobile-tabs [data-tab={k}]')
+    expect(q(f'.rv4-mobile-tabs [data-tab={k}]')).to_have_attribute('aria-pressed','true')
+   assert_tap_only('record-start','exploration-tree')
+   click('.rv4-mobile-tabs [data-tab=fatigue]')
+   invitation=q('[data-result-knowledge=explore]')
+   expect(invitation).to_have_attribute('href',f'#/exploration-tree?source=manual&record={rid}')
+   page.evaluate("scrollTo(0,document.documentElement.scrollHeight)")
+   step('next-phase','[data-result-knowledge=explore]')
+   layout=q('.rv4-explore-next').evaluate("""e=>({
+    width:e.getBoundingClientRect().width,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,
+    color:getComputedStyle(e.querySelector('a')).color,fill:getComputedStyle(e.querySelector('a')).webkitTextFillColor,background:getComputedStyle(e.querySelector('a')).backgroundImage,
+    actions:[...e.parentElement.querySelectorAll('a')].map(a=>({text:a.textContent.trim(),width:a.clientWidth,scrollWidth:a.scrollWidth,height:a.offsetHeight}))
+   })""")
+   case['result_invitation']=layout
+   def luminance(rgb):
+    linear=[n/12.92 if n<=.04045 else ((n+.055)/1.055)**2.4 for n in (int(v)/255 for v in rgb)]
+    return sum(w*n for w,n in zip((.2126,.7152,.0722),linear))
+   rgb_pattern=r'rgb\((\d+), (\d+), (\d+)\)'
+   fg=luminance(re.fullmatch(rgb_pattern,layout['color']).groups())
+   backgrounds=[luminance(rgb) for rgb in re.findall(rgb_pattern,layout['background'])]
+   assert layout['color']==layout['fill'] and backgrounds,layout
+   layout['minimum_gradient_contrast']=min((max(fg,bg)+.05)/(min(fg,bg)+.05) for bg in backgrounds)
+   assert layout['minimum_gradient_contrast']>=4.5,layout
+   assert layout['scrollWidth']<=layout['clientWidth']+1 and all(a['height']>=44 and a['scrollWidth']<=a['width']+1 for a in layout['actions']),layout
+   invitation.evaluate('e=>e.addEventListener("click",()=>window.__resultDeparture={scroll:scrollY,top:e.getBoundingClientRect().top},{capture:true,once:true})')
+   click('[data-result-knowledge=explore]')
+   expect(q('.xv2-run-summary')).to_contain_text('6.00')
+   expect(q('[data-xv2-related-mark]').first).to_be_visible()
+   card=q('.xv2-context-selected')
+   expect(card.locator('button[data-xv2-select-run]')).to_be_visible()
+   expect(card.locator('.xv2-context-selection button')).to_have_count(2)
+   expect(card.locator('.xv2-context-links a')).to_have_count(2)
+   expect(card.locator('.xv2-run-metric')).to_have_count(3)
+   expect(card.locator('.xv2-run-course')).to_have_text('RunLoad UX test loop')
+   dimensions=card.evaluate("""e=>{
+    const bounds=e.getBoundingClientRect(),r=s=>e.querySelector(s).getBoundingClientRect();
+    const links=[...e.querySelectorAll('.xv2-context-links a')].map(a=>[a.clientWidth,a.scrollWidth,a.offsetHeight]);
+    return {client:e.clientWidth,scroll:e.scrollWidth,heading:r('.xv2-context-header').bottom,summary:r('.xv2-run-summary').top,unit:r('.xv2-run-source').right,edge:bounds.right,links};
+   }""")
+   assert dimensions['scroll']<=dimensions['client']+1 and dimensions['heading']<=dimensions['summary'] and dimensions['unit']<=dimensions['edge'],dimensions
+   assert all(height>=44 and scroll<=client+1 for client,scroll,height in dimensions['links']),dimensions
+   case['selected_run_layout']=dimensions
+   click('[data-xv2-select-run]')
+   shown('.rfv2-dialog')
+   click('[data-xv2-dialog-close]')
+   expect(q('[data-xv2-select-run]')).to_be_focused()
+   click('[data-xv2-runfile-list]')
+   shown('.xv2-runfile-panel')
+   expect(q('[data-xv2-runfile-list]')).to_have_attribute('aria-expanded','true')
+   click('[data-xv2-runfile-list]')
+   expect(q('.xv2-runfile-panel')).to_have_count(0)
+   page.evaluate('window.scrollTo(0,0)')
+   step('result-to-explore','.knowledge-return')
+   click('.knowledge-return')
+   expect(q('.rv4-mobile-tabs [data-tab=fatigue]')).to_have_attribute('aria-pressed','true')
+   page.wait_for_function("document.querySelector('#activity-result')?.shadowRoot.activeElement?.dataset.resultKnowledge==='explore'")
+   center=invitation.evaluate("""e=>{
+    const r=e.getBoundingClientRect(), label=e.firstElementChild.getBoundingClientRect();
+    const secondary=e.closest('.rv4-next-phase').querySelector('.rv4-reflection-next a').getBoundingClientRect();
+    return {center:r.x+r.width/2,label:label.x+label.width/2,secondary:secondary.x+secondary.width/2,align:getComputedStyle(e).textAlign};
+   }""")
+   assert center['align']=='center' and abs(center['center']-center['label'])<=1 and abs(center['label']-center['secondary'])<=1,center
+   case['center_alignment']=center
+   departure=page.evaluate('window.__resultDeparture')
+   page.wait_for_function('y=>Math.abs(scrollY-Math.min(y,document.scrollingElement.scrollHeight-innerHeight))<=3',arg=departure['scroll'])
+   assert abs(invitation.bounding_box()['y']-departure['top'])<=8
+   case['result_return']={'tab':'fatigue','focus':'explore','before':departure,'after':{'scroll':page.evaluate('scrollY'),'top':invitation.bounding_box()['y']}}
+   click('[data-result-reflection-entry] a')
+   expect(q('[data-ra-tab=record]')).to_be_visible()
+   assert page.url.endswith(f'record={rid}&report=1')
+   page.go_back(wait_until='commit')
+   shown('.rv4-distance strong')
+   click('.mobile-nav [href="#/history"]')
+   click('[data-history-scope=all]')
+   target=f'[data-select-id="{rid}"]'
+   click(target)
+   step('history','.selected-footer')
+   expect(q('.selected-footer button')).to_have_count(2)
+   click('.selected-footer [data-open-record]')
+   shown('.rv4-distance strong')
+   page.go_back(wait_until='commit')
+   expect(q(target)).to_have_attribute('aria-pressed','true')
+   active=q('#activity-history').evaluate('e=>e.shadowRoot.activeElement?.hasAttribute("data-open-record")')
+   case['history_return_focus']=active
+   click('.mobile-nav [href="#/exploration-tree"]')
+   click('[data-xv2-select-run]')
+   click('[data-xv2-run-index]')
+   step('explore','.xv2-run-summary')
+   click('[data-xv2-topic="running-effort"]')
+   step('article','[data-v2-article="running-effort"]')
+   click('[data-v2-open-runfile]')
+   memo='試験用メモ。次回も序盤のペースを意識する。' if lang=='ja' else 'Synthetic note. Observe the opening pace next time.'
+   q('[data-rfv2-text]').fill(memo)
+   step('memo','[data-rfv2-text]')
+   hint_lines=q('.rfv2-personal-hint').evaluate("""e=>{
+    const walk=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),range=document.createRange(),lines=new Map();
+    for(let node=walk.nextNode();node;node=walk.nextNode()){
+      for(let i=0;i<node.length;i++){range.setStart(node,i);range.setEnd(node,i+1);const b=range.getBoundingClientRect();
+        const key=Math.round(b.top);lines.set(key,(lines.get(key)||'')+node.data[i]);}
+    }
+    return [...lines.values()];
+   }""")
+   case['hint_lines']=hint_lines
+   if a.expect_resume and lang=='ja':
+    assert len(hint_lines)<2 or len(hint_lines[-1].strip())>=5,hint_lines
+    if a.release.endswith('r13'):
+     assert any('確かめたい' in line for line in hint_lines),hint_lines
+   click('[data-rfv2-review]')
+   step('memo-review','[data-rfv2-save]')
+   click('[data-rfv2-save]')
+   step('memo-saved','[data-xv2-save-complete]')
+   click('[data-xv2-complete-top]')
+   step('explore-return','[data-xv2-record-file]')
+   expect(q('.xv2-run-summary')).to_contain_text('6.00')
+   click('[data-xv2-record-file]')
+   step('record-file','[data-ra-tab=record]')
+   click('[data-ra-tab=notes]')
+   step('record-notes','[data-run-file-memos]')
+   expect(q('[data-run-file-memos]')).to_contain_text(memo)
+   case['saved_note_white_space']=q('[data-run-file-memos] p[data-user-authored]').first.evaluate('e=>getComputedStyle(e).whiteSpace')
+   if a.expect_resume:
+    assert case['saved_note_white_space']=='pre-wrap',case['saved_note_white_space']
+   expect(q('[data-ra-panel=notes]')).to_contain_text('Synthetic entry memo')
+   click('.ra-file-back')
+   shown('[data-xv2-record-file]')
+   case['record_file_return_focus']=q('[data-xv2-record-file]').evaluate('e=>e.matches(":focus")')
+   case['record_file_return_scroll']=page.evaluate('scrollY')
+   if a.expect_resume:assert case['record_file_return_focus'],case
+   page.wait_for_function("navigator.serviceWorker.controller?.state==='activated'",timeout=30000)
+   c.set_offline(True) if a.engine=='chromium' else None
+   page.reload()
+   shown('[data-xv2-select-run]')
+   click('[data-xv2-select-run]')
+   click('[data-xv2-run-index]')
+   click('[data-xv2-record-file]')
+   click('[data-ra-tab=notes]')
+   expect(q('[data-run-file-memos]')).to_contain_text(memo)
+   case['restart_memo_confirmed']=True
+   assert not case['errors'],case['errors']
+   c.close()
+  d['passed']=True
+ finally:
+  (a.out/'report.json').write_text(json.dumps(d,ensure_ascii=False,indent=2))
+  b.close()
+  if s:s.shutdown()
