@@ -41,6 +41,7 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
   if(!group||bound.has(group))return;
   let gesture=null, clickBlockUntil=0, current=null, pendingClick=null, resize, observer, disposed=false, settleTimer=0, labelTimer=0, scrollFrame=0, preview=null;
   const controller=new AbortController();
+  let tapPointer=null;
   // The consultation workspace uses a real surface with explicit time-based
   // interpolation. Start its clock on the first timer update so opening
   // a large preview cannot consume the animation before it is painted.
@@ -175,7 +176,17 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
     if(restore){if(g?.locked)settleLabels(235);refresh();}}
   function start(e,source){
     if(gesture){if(e.pointerId!==gesture.id)cancel(true);return;}
-    if(disposed||editingField()||!allow()||!e.isPrimary||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    if(disposed||!e.isPrimary||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    if(source==='bar'){
+      clickBlockUntil=0;
+      tapPointer=null;
+      if(scrollFeedback&&e.target.closest(selector)&&
+        (editingField()||!allow()||!group.hasAttribute('data-slide-gesture-allowed'))){
+        tapPointer={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+        return;
+      }
+    }
+    if(editingField()||!allow())return;
     const memory=handoffFor(scopeKey);if(memory.has(scopeKey)){memory.delete(scopeKey);clearTimeout(settleTimer);}
     clickBlockUntil=0; // A genuinely new pointer sequence is not the suppressed click of the old drag.
     const {rect,items,single}=geometry();const activeItems=items.filter(i=>active(i.el));
@@ -186,7 +197,11 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
     if(source==='bar'&&!items.some(i=>i.el.contains(e.target)))return;
     gesture={id:e.pointerId,x:e.clientX,y:e.clientY,source,rect,items,selected,locked:false,candidate:selected,element:source==='bar'?group:body};
   }
+  function movedFromTap(e){
+    return Math.max(Math.abs(e.clientX-tapPointer.x),Math.abs(e.clientY-tapPointer.y))>=GESTURE.lock;
+  }
   function move(e){
+    if(tapPointer?.id===e.pointerId){tapPointer.moved||=movedFromTap(e);return;}
     const g=gesture;if(!g||g.id!==e.pointerId)return;
     if(editingField()||!allow()){cancel();return;}
     const dx=e.clientX-g.x,dy=e.clientY-g.y;
@@ -203,6 +218,12 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
     setPreview(g.candidate.el);
   }
   function finish(e){
+    if(tapPointer?.id===e.pointerId){
+      // A wrap can keep a full drag within one link's hit area.
+      if(tapPointer.moved||movedFromTap(e))clickBlockUntil=performance.now()+350;
+      tapPointer=null;
+      return;
+    }
     const g=gesture;if(!g||g.id!==e.pointerId)return;
     if(!g.locked){cancel(Math.max(Math.abs(e.clientX-g.x),Math.abs(e.clientY-g.y))>=GESTURE.lock);return;}
     const dx=e.clientX-g.x,dy=e.clientY-g.y;
@@ -217,8 +238,15 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
     if(e.isTrusted&&e.detail!==0&&performance.now()<clickBlockUntil){e.preventDefault();e.stopImmediatePropagation();clickBlockUntil=0;return;}
     const target=e.target.closest(selector);if(!target||!group.contains(target)||!enabled(target))return;
     // Existing click handler/anchor remains authoritative. This only paints.
-    const item=geometry().items.find(i=>i.el===target);
-    if(item&&current&&item.el!==current.el&&group.hasAttribute('data-slide-ready')&&!e.defaultPrevented&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey)settle(item,current);
+    if(!e.defaultPrevented&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+      if(scrollFeedback&&e.isTrusted&&!group.hasAttribute('data-slide-gesture-allowed')&&!reduceMotion()){
+        const pressed=target.animate([{outlineWidth:'2px',outlineStyle:'solid',outlineOffset:'-3px'},
+          {outlineWidth:'0px',outlineStyle:'solid',outlineOffset:'-3px'}],{duration:210,easing:'ease-out'});
+        pressed.onfinish=()=>pressed.cancel();
+      }
+      const item=geometry().items.find(i=>i.el===target);
+      if(item&&current&&item.el!==current.el&&group.hasAttribute('data-slide-ready'))settle(item,current);
+    }
     // Actual active state (not the pointer preview) owns the final indicator.
     queueMicrotask(()=>refresh());
   }
@@ -227,7 +255,10 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
     el.addEventListener('pointerdown',e=>start(e,source),{signal});
     el.addEventListener('pointermove',move,{passive:false,signal});
     el.addEventListener('pointerup',finish,{signal});
-    el.addEventListener('pointercancel',()=>cancel(true),{signal});
+    el.addEventListener('pointercancel',e=>{
+      if(tapPointer?.id===e.pointerId)tapPointer=null;
+      cancel(true);
+    },{signal});
     // Touch starts with implicit capture on the button. Transferring it to the bar
     // bubbles a lostpointercapture from that button; only losing our own capture cancels.
     el.addEventListener('lostpointercapture',e=>{if(gesture?.id===e.pointerId&&e.target===gesture.element&&!gesture.element.hasPointerCapture?.(e.pointerId))cancel(true);},{signal});

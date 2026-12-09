@@ -118,3 +118,9 @@
   box-shadow:inset 0 0 0 2px currentColor!important;
  }
 }
+
+@media screen and (max-width:800px){
+ :root #app .app-shell>.mobile-nav[data-slide-navigation]:not([data-slide-gesture-allowed])>.mobile-link:active{
+  outline:2px solid currentColor;outline-offset:-3px;
+ }
+}

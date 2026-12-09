@@ -529,7 +529,10 @@ function recordExtras(){
       const recordKey=ref.sourceType+':'+ref.recordId;
       return {knowledgeState:returnedKnowledge?.result?.recordKey===recordKey?returnedKnowledge.result:null,
         onKnowledge(kind,snapshot){const target=referenceKnowledge(ref,snapshot.chosen,kind);if(!target)return;
-          openKnowledge(target.href,{origin,result:{...snapshot,recordKey},region:target.region,focus:kind});}};
+          openKnowledge(target.href,{origin,result:{...snapshot,recordKey},region:target.region,focus:kind});},
+        onExplore(snapshot){
+          openKnowledge(inquiryHref(ref),{origin,result:{...snapshot,recordKey},focus:'explore'});
+        }};
     }
     let historyReturn=null;
     function openFromHistory(destination,id,action){
