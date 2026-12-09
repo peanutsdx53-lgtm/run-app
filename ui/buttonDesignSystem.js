@@ -168,7 +168,7 @@ export const COMPONENT_ROLES=Object.freeze({
  document:{
   nav:['.mobile-link','.side-link'],
   back:['[data-xv2-back]','.rv-back','.rr-back','.cx-back','.cj-back','.ax-back','.gps-v2-back','.cp-back','.gd-back','.ra-file-back','.lc-back','.xc-back','.atlas-local-back','.lc-related-back'],
-  icon:['.hc-help','.hx-dialog-close','.hx-guide-close','.widget-drag-handle','[data-home-cal-help-close]','[data-home-cal-close]','[data-onboard-close]','.fu-doc-close','.inquiry-dialog [data-close]','[data-rof-v4-step]','[data-rv-step]','[data-rv-surface-step]','[data-flag-step]','.rv-course [data-course-close]','.hx-practice-calendar [data-home-cal-date]:not(.hc-day):not(.hc-today)'],
+  icon:['[data-xv2-field-scroll]','.hc-help','.hx-dialog-close','.hx-guide-close','.widget-drag-handle','[data-home-cal-help-close]','[data-home-cal-close]','[data-onboard-close]','.fu-doc-close','.inquiry-dialog [data-close]','[data-rof-v4-step]','[data-rv-step]','[data-rv-surface-step]','[data-flag-step]','.rv-course [data-course-close]','.hx-practice-calendar [data-home-cal-date]:not(.hc-day):not(.hc-today)'],
   calendar:['.hc-day','[data-cj-day]','.hc-today','.hx-practice-calendar .hc-day','.inquiry-dialog [data-day]'],
   recordCard:['.rv-link','.hx-reflection-row','.rv-method-card','.rv-course .rv-course-picker'],
   recordRow:['.rr-row','.hx-title-button','.rv-course .rv-library-choice'],shortcut:['.hx-shortcut'],
@@ -279,6 +279,14 @@ export function buttonRoleStyles(scope){
   :root[data-app-theme] #app .record-v3 .rv-step-slope .rv-choice{padding-inline:4px!important}
   :root[data-app-theme] #app .record-v3 .rv-gait-options button{padding-inline:4px!important}
   :root[data-app-theme] #app .home-v3 .hx-start-actions>a{min-height:var(--rl-control-primary-height)!important}
+  /* Small round chevrons, with a full 44px hit area, never cover a chip. */
+  :root[data-app-theme] #app .xv2-field-controls>button[data-xv2-field-scroll]{
+   display:grid!important;place-items:center;box-sizing:border-box;width:44px;min-width:44px;max-width:44px;min-height:44px!important;height:44px;padding:0!important;
+   border-radius:50%!important;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;
+   color:var(--rl-theme-focus)!important;-webkit-text-fill-color:currentColor!important;
+  }
+  :root[data-app-theme] #app .xv2-field-controls>button[data-xv2-field-scroll]:focus-visible{outline:3px solid var(--rl-theme-focus)!important;outline-offset:-3px!important}
+  @media(hover:hover){:root[data-app-theme] #app .xv2-field-controls>button[data-xv2-field-scroll]:hover{background:var(--rl-theme-surface)!important}}
   /* The exploration categories are a non-wrapping chip rail, not ordinary
      multiline choice buttons. Keep this exception inside the control layer. */
   :root[data-app-theme] #app .xv2-screen[data-xv2-page=index] .xv2-fields>button[data-xv2-field]{
