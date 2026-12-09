@@ -28,14 +28,14 @@ with server as s,sync_playwright() as pw:
  d['base']=base
  b=getattr(pw,a.engine).launch(**({'executable_path':a.binary} if a.binary else {}))
  try:
-  for lang,theme,width in [('ja','light',390),('en','dark',320)]:
+  for lang,theme,width,text_size in [('ja','light',390,'standard'),('en','dark',320,'large')]:
    c=b.new_context(viewport={'width':width,'height':844},is_mobile=True,has_touch=True,color_scheme=theme)
-   case={'language':lang,'theme':theme,'width':width,'screens':{},'errors':[]}
+   case={'language':lang,'theme':theme,'width':width,'text_size':text_size,'screens':{},'errors':[]}
    d['cases'].append(case)
    init='''(()=>{if(sessionStorage.getItem('journey-profile'))return;sessionStorage.setItem('journey-profile','1');
     localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:LANG}));
-    localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:LANG,theme:THEME,textSize:'standard',motion:MOTION}));
-   })()'''.replace('LANG',json.dumps(lang)).replace('THEME',json.dumps(theme)).replace('MOTION',json.dumps('system' if lang=='ja' else 'reduce'))
+    localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:LANG,theme:THEME,textSize:SIZE,motion:MOTION}));
+   })()'''.replace('LANG',json.dumps(lang)).replace('THEME',json.dumps(theme)).replace('SIZE',json.dumps(text_size)).replace('MOTION',json.dumps('system' if lang=='ja' else 'reduce'))
    c.add_init_script(init)
    page=c.new_page()
    page.set_default_timeout(4500)
@@ -75,6 +75,7 @@ with server as s,sync_playwright() as pw:
    page.goto(base)
    expect(q(f'script[src$="app.js?v={a.release}"]')).to_have_count(1)
    expect(q('html')).to_have_attribute('data-app-theme',theme)
+   assert q('html').evaluate('e=>e.classList.contains("rl-text-large")')==(text_size=='large')
    step('home','.hx-start-primary')
    # The Home start card has a moving surface on operating systems that allow
    # motion. A real touch hits the visible control even while it's animating.
