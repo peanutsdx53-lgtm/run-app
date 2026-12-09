@@ -1,27 +1,40 @@
 """Same-origin old public release -> exact V4 candidate, isolated synthetic data."""
 import argparse,json,re,threading,hashlib,time
+from urllib.parse import urlsplit
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright,expect
-p=argparse.ArgumentParser();p.add_argument('--old',type=Path,required=True);p.add_argument('--candidate',type=Path,required=True);p.add_argument('--engine',choices=['chromium','webkit'],required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--old',type=Path,required=True);p.add_argument('--candidate',type=Path,required=True);p.add_argument('--engine',choices=['chromium','webkit'],required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--transport',choices=['http10','http11'],default='http10');p.add_argument('--trigger',choices=['registration','online'],default='registration');a=p.parse_args()
 a.out.mkdir(parents=True,exist_ok=True)
 root=[a.old.resolve()]
 requests=[]
 connections=[]
+scripts=[]
 class Handler(SimpleHTTPRequestHandler):
+ protocol_version='HTTP/1.1' if a.transport=='http11' else 'HTTP/1.0'
  def __init__(self,*args,**kw):super().__init__(*args,directory=str(root[0]),**kw)
+ def translate_path(self,path):
+  # Persistent connections must resolve the root switched for this request.
+  return str(root[0] / 'sw.js') if urlsplit(path).path=='/sw.js' else super().translate_path(path)
+ def do_GET(self):
+  self.directory=str(root[0])
+  if urlsplit(self.path).path=='/sw.js':
+   body=(root[0] / 'sw.js').read_bytes()
+   scripts.append({'time':time.monotonic(),'length':len(body),'sha256':hashlib.sha256(body).hexdigest(),'release':re.search(rb'const RELEASE="([^"]+)"',body).group(1).decode(),'conditional':self.headers.get('If-Modified-Since')})
+  super().do_GET()
  def log_message(self,*args):pass
  def log_request(self,code='-',size='-'):
   requests.append((time.monotonic(),root[0].name,self.path,int(code)))
  def end_headers(self):self.send_header('Cache-Control','no-store');super().end_headers()
 class Origin(ThreadingHTTPServer):
+ request_queue_size=128 if a.transport=='http11' else 5
  def handle_error(self,request,address):
   connections.append((time.monotonic(),root[0].name))
 
 server=Origin(('127.0.0.1',0),Handler)
 thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
 base=f'http://127.0.0.1:{server.server_port}/'
-report={'engine':a.engine,'old':'20261208.uxv4preview2','candidate':'20261209.uxv4r4','errors':[]}
+report={'engine':a.engine,'old':'20261208.uxv4preview2','candidate':'20261209.uxv4r4','errors':[],'transport':a.transport,'trigger':a.trigger}
 worker="""async()=>{const w=navigator.serviceWorker.controller;if(!w)return null;return new Promise((resolve,reject)=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(null)},1500);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.release||null)};try{w.postMessage({type:'RUNNING_APP_GET_RELEASE'},[ch.port2])}catch(e){clearTimeout(timer);ch.port1.close();reject(e)}})}"""
 snapshot="""async()=>{const keys=['running-app-v2-course-presets-v1','running-app-v2-display-preferences-v1','running-app-v2-user-profile-v1'];const local=Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]));const manual=await new Promise((resolve,reject)=>{const req=indexedDB.open('running-app-v2-manual-authoritative-v1');req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result;const tx=db.transaction('envelopes','readonly');const q=tx.objectStore('envelopes').get('current');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);tx.oncomplete=()=>db.close()}});return {local,manual}}"""
 def wait_release(page,expected):
@@ -39,7 +52,7 @@ try:
   ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1:)'),lambda route:route.abort())
   page=ctx.new_page();page.set_default_timeout(15000)
   page.on('console',lambda msg: report.setdefault('browser_warnings',[]).append(msg.text) if msg.type in ('warning','error') else None)
-  ctx.add_init_script('''()=>{
+  ctx.add_init_script('''(()=>{
    const sw=navigator.serviceWorker;
    if(!sw)return;
    const trace=[];
@@ -52,7 +65,7 @@ try:
      installing?.addEventListener('statechange',()=>trace.push({event:'statechange',state:installing.state}));
     });
    });
-  }''')
+  })()''')
   page.on('pageerror',lambda e:report['errors'].append(str(e)))
   def go(route):
    target=base+'#/'+route
@@ -76,7 +89,15 @@ try:
   before=page.evaluate(snapshot);assert before['manual'] and 'V4 migration synthetic memo' in json.dumps(before['manual']) and 'V4 migration course' in before['local']['running-app-v2-course-presets-v1']
   switched=time.monotonic()
   root[0]=a.candidate.resolve()
-  page.evaluate("async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()}")
+  if a.trigger=='registration':
+   report['update_request']=page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();
+    await r.update();return {installing:r.installing?.state,waiting:r.waiting?.state,active:r.active?.state};
+   }""")
+  else:
+   ctx.set_offline(True)
+   page.wait_for_function('navigator.onLine === false')
+   ctx.set_offline(False)
+   page.wait_for_function('navigator.onLine === true')
   # Some WebKit environments do not deliver controllerchange promptly.
   # Exercise the application's documented foreground handshake as well.
   page.wait_for_timeout(1000)
@@ -121,6 +142,7 @@ try:
 finally:
  if not stopped:server.shutdown();server.server_close()
  report['candidate_requests']=[{'ms':round(1000*(t-switched),1),'path':path,'status':code} for t,tree,path,code in requests if 'switched' in globals() and t>=switched and tree==a.candidate.resolve().name]
+ report['worker_scripts']=[{**{k:v for k,v in s.items() if k!='time'},'ms':round(1000*(s['time']-switched),1)} for s in scripts if 'switched' in globals() and s['time']>=switched]
  report['server_errors_after_switch']=sum(t>=switched and tree==a.candidate.resolve().name for t,tree in connections) if 'switched' in globals() else 0
  (a.out/'update.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
 assert not report['errors'],report['errors']

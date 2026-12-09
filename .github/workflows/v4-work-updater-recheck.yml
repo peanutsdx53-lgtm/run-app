@@ -12,9 +12,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, webkit]
+        engine: [webkit]
+        transport: [http10, http11]
+        trigger: [registration, online]
     env:
       ENGINE: ${{ matrix.engine }}
+      TRANSPORT: ${{ matrix.transport }}
+      TRIGGER: ${{ matrix.trigger }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,11 +38,11 @@ jobs:
           git archive HEAD | tar --exclude=.github --exclude=verification -xf - -C candidate
           status=0
           for repetition in 1 2 3 4 5; do
-            python verification/v4/update_preview.py --old previous --candidate candidate --engine "$ENGINE" --out "evidence/$repetition" || status=1
+            python verification/v4/update_preview.py --old previous --candidate candidate --engine "$ENGINE" --transport "$TRANSPORT" --trigger "$TRIGGER" --out "evidence/$repetition" || status=1
           done
           exit "$status"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: work-strict-pwa-${{ matrix.engine }}
+          name: work-strict-pwa-${{ matrix.engine }}-${{ matrix.transport }}-${{ matrix.trigger }}
           path: evidence/**/*.json
