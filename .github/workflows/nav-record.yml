@@ -1,0 +1,92 @@
+name: RunLoad mobile navigation contrast and record choices
+on:
+  push:
+    branches: ['verify/work-runload-nav-record-20261209', 'verify/work-runload-nav-record-public-20261209']
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check product bytes and cache
+        run: |
+          set -euo pipefail
+          mkdir candidate
+          git archive HEAD | tar --exclude=.github --exclude=verification -xf - -C candidate
+          python - <<'PY'
+          import pathlib,subprocess
+          def git(*args): return subprocess.check_output(('git',*args))
+          entries=dict(reversed(row.split('\t',1)) for row in git('ls-tree','-r','HEAD').decode().splitlines() if not row.split('\t',1)[1].startswith(('.github/','verification/')))
+          previous=dict(reversed(row.split('\t',1)) for row in git('ls-tree','-r','ed7148d88677536a5c43fb410e373955bc16f4ca').decode().splitlines())
+          assert len(entries)==316 and entries.keys()==previous.keys()
+          assert {p for p in entries if entries[p]!=previous[p]}=={'index.html','sw.js','ui/navigationMotion.css','ui/recordExperience.css','ui/visualMaterial.css'}
+          for file,metadata in entries.items():
+              path=pathlib.Path('candidate',file)
+              assert path.read_bytes()==git('show','HEAD:'+file),file
+              assert bool(path.stat().st_mode & 0o111)==metadata.startswith('100755'),file
+          PY
+          node --check candidate/sw.js
+          node verification/quality7/static_cache.cjs candidate
+  browser:
+    needs: exact
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, chromium]
+        group: [visual, cache]
+    env:
+      ENGINE: ${{ matrix.engine }}
+      GROUP: ${{ matrix.group }}
+      PUBLIC: ${{ github.ref_name == 'verify/work-runload-nav-record-public-20261209' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.65.1 pillow
+          python -m playwright install --with-deps "$ENGINE"
+      - name: Test rendered contrast, navigation and update
+        run: |
+          set -euo pipefail
+          mkdir candidate previous evidence
+          git archive HEAD | tar --exclude=.github --exclude=verification -xf - -C candidate
+          git archive ed7148d88677536a5c43fb410e373955bc16f4ca | tar -xf - -C previous
+          if [[ "$PUBLIC" == true ]]; then
+            root=https://peanutsdx53-lgtm.github.io/run-app
+            if [[ "$GROUP" == visual ]]; then
+              for attempt in {1..25}; do
+                if curl -fsS --max-time 15 "$root/sw.js?work_verify=20261209.uxv4r6" -o /tmp/published && cmp -s sw.js /tmp/published; then break; fi
+                sleep 6
+              done
+              cmp sw.js /tmp/published
+              for f in index.html ui/navigationMotion.css ui/recordExperience.css ui/visualMaterial.css; do
+                curl -fsS --max-time 15 "$root/$f?work_verify=20261209.uxv4r6" -o /tmp/published
+                cmp "$f" /tmp/published
+                sha256sum "$f" >> evidence/published-sha256.txt
+              done
+              python verification/v4/nav_record.py --candidate candidate --public --engine "$ENGINE" --out evidence/record
+            fi
+          elif [[ "$GROUP" == visual ]]; then
+            python verification/v4/nav_record.py --candidate candidate --engine "$ENGINE" --out evidence/record
+            python verification/quality7/navigation-browser.py --candidate candidate --engine "$ENGINE" --out evidence/navigation
+          else
+            python verification/quality7/offline_browser.py --candidate candidate --engine "$ENGINE" --out evidence/offline
+            for trigger in online registration; do
+              python verification/v4/update_preview.py --old previous --candidate candidate --engine "$ENGINE" --transport http10 --trigger "$trigger" --out "evidence/update-$trigger"
+            done
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nav-record-${{ matrix.engine }}-${{ matrix.group }}
+          path: evidence/

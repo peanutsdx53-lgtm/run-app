@@ -50,40 +50,38 @@
 }
 :root #app .mobile-link .mobile-label{font-size:inherit;line-height:inherit}
 
-/* The label and icon invert against the painted rail. Text crossing the
-   capsule edge follows the actual surface, without a second label tree. */
-@supports (mix-blend-mode:difference) {
- @media screen and (max-width:800px) and (forced-colors:none) and (prefers-contrast:no-preference) {
-  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]{
-   --rl-material-nav:var(--rl-inverse-track);
-   --rl-material-opacity:100%;
-   --rl-control-choice-bg:var(--rl-inverse-fill);
-   --rl-theme-selected-border:var(--rl-inverse-edge);
-   --rl-theme-selected-text:var(--rl-inverse-ink);
-   --rl-theme-focus:var(--rl-inverse-focus-idle);
-   --rl-material-selection-glint:var(--rl-inverse-gloss);
-   --rl-material-selection-shadow:var(--rl-inverse-shadow);
-  }
-  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]>.mobile-link[aria-current="page"]{--rl-theme-focus:var(--rl-inverse-focus-selected)}
-  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]>.mobile-link :is(.nav-icon svg,.mobile-label){
-   color:white;
-   mix-blend-mode:difference;
-  }
-  /* A steady surface under the caption keeps it readable as the capsule's
-     graded rim crosses it. Use the same ink and fill as the rail itself. */
-  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]:is([data-slide-dragging],[data-slide-label-settling])>.mobile-link .mobile-label{
-   --rl-caption-fill:var(--rl-inverse-track);
-   --rl-caption-ink:var(--rl-inverse-focus-idle);
-   color:var(--rl-caption-ink);
-   mix-blend-mode:normal;
-   background:var(--rl-caption-fill);
-   border-radius:3px;
-   box-shadow:0 0 0 2px var(--rl-caption-fill);
-  }
-  :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]:is([data-slide-dragging],[data-slide-label-settling])>.mobile-link:is([aria-current="page"],[data-slide-preview]) .mobile-label{
-   --rl-caption-fill:var(--rl-inverse-fill);
-   --rl-caption-ink:var(--rl-inverse-ink);
-  }
+/* Paint legible foregrounds directly. A fixed, blurred rail can composite
+   blend layers differently when installed on iOS. */
+@media screen and (max-width:800px) and (forced-colors:none) and (prefers-contrast:no-preference) {
+ :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]{
+  --rl-material-nav:var(--rl-inverse-track);
+  --rl-material-opacity:100%;
+  --rl-control-choice-bg:var(--rl-inverse-fill);
+  --rl-theme-selected-border:var(--rl-inverse-edge);
+  --rl-theme-selected-text:var(--rl-inverse-ink);
+  --rl-theme-focus:var(--rl-inverse-focus-idle);
+  --rl-material-selection-glint:var(--rl-inverse-gloss);
+  --rl-material-selection-shadow:var(--rl-inverse-shadow);
+ }
+ :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]>.mobile-link{
+  --rl-nav-ink:var(--rl-inverse-focus-idle);
+  --rl-nav-glyph-surface:var(--rl-inverse-track);
+ }
+ :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]:not([data-slide-dragging])>.mobile-link[aria-current="page"],
+ :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator][data-slide-dragging]>.mobile-link[data-slide-preview]{
+  --rl-nav-ink:var(--rl-inverse-ink);
+  --rl-nav-glyph-surface:var(--rl-inverse-fill);
+  --rl-theme-focus:var(--rl-inverse-focus-selected);
+ }
+ :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]>.mobile-link :is(.nav-icon,.nav-icon svg,.mobile-label){
+  color:var(--rl-nav-ink);
+  -webkit-text-fill-color:currentColor;
+ }
+ /* Both the label and icon keep their own surface as the rim passes them. */
+ :root #app .app-shell>.mobile-nav[data-slide-ready][data-slide-indicator]:is([data-slide-dragging],[data-slide-label-settling])>.mobile-link :is(.nav-icon,.mobile-label){
+  background:var(--rl-nav-glyph-surface);
+  border-radius:4px;
+  box-shadow:0 0 0 2px var(--rl-nav-glyph-surface);
  }
 }
 @media (prefers-reduced-motion:reduce){:root #app .app-shell>.mobile-nav[data-slide-ready]::before{transition:none!important;}}
