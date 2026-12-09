@@ -217,8 +217,15 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
     if(e.isTrusted&&e.detail!==0&&performance.now()<clickBlockUntil){e.preventDefault();e.stopImmediatePropagation();clickBlockUntil=0;return;}
     const target=e.target.closest(selector);if(!target||!group.contains(target)||!enabled(target))return;
     // Existing click handler/anchor remains authoritative. This only paints.
-    const item=geometry().items.find(i=>i.el===target);
-    if(item&&current&&item.el!==current.el&&group.hasAttribute('data-slide-ready')&&!e.defaultPrevented&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey)settle(item,current);
+    if(!e.defaultPrevented&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+      if(scrollFeedback&&e.isTrusted&&!allow()&&!reduceMotion()){
+        const pressed=target.animate([{outlineWidth:'2px',outlineStyle:'solid',outlineOffset:'-3px'},
+          {outlineWidth:'0px',outlineStyle:'solid',outlineOffset:'-3px'}],{duration:210,easing:'ease-out'});
+        pressed.onfinish=()=>pressed.cancel();
+      }
+      const item=geometry().items.find(i=>i.el===target);
+      if(item&&current&&item.el!==current.el&&group.hasAttribute('data-slide-ready'))settle(item,current);
+    }
     // Actual active state (not the pointer preview) owns the final indicator.
     queueMicrotask(()=>refresh());
   }

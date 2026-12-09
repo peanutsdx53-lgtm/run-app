@@ -64,6 +64,27 @@ export function resultReflectionEntry({saved=false,recordId=null,record=null}={}
  return explorationHref({sourceType:'MANUAL',recordId});
 }
 const RESULT_REFLECTION_ENTRY_STYLES=String.raw`
+.rv4-next-phase{display:grid;gap:9px;margin:16px 0 8px}
+.rv4-explore-next{
+ display:grid;gap:14px;padding:clamp(14px,4vw,22px);
+ border:1px solid var(--rl-theme-control-border,#66829a);border-radius:16px;
+ color:var(--rl-theme-text,#eefbfc);
+ background:
+  repeating-radial-gradient(circle at 100% 0,transparent 0 13px,color-mix(in srgb,var(--rl-theme-accent,#7295b7) 13%,transparent) 14px 15px,transparent 16px 22px) right top / 110px 85px no-repeat,
+  linear-gradient(130deg,var(--rl-theme-surface,#153049),var(--rl-theme-subsurface,#10283d));
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--rl-theme-text,#fff) 12%,transparent);
+}
+.rv4-explore-next header{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px}
+.rv4-explore-next svg{display:block;width:2.5rem;height:2.5rem;padding:.58rem;border-radius:11px;border:1px solid var(--rl-theme-control-border,#66829a);color:var(--rl-theme-action,#aad6eb);background:var(--rl-theme-surface,#153049)}
+.rv4-explore-next h2{margin:0;color:inherit;font-size:1.125rem;line-height:1.35;word-break:keep-all}
+.rv4-explore-next p{margin:5px 0 0;color:inherit;font-size:.875rem;line-height:1.6;text-wrap:balance}
+.rv4-explore-next .rv4-explore-action{
+ display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;
+}
+.rv4-explore-next .rv4-explore-action:active{outline:2px solid currentColor;outline-offset:-4px}
+.rv4-explore-next p span{display:inline-block}
+.rv4-next-phase>.rv4-reflection-next{margin:0}
+.rv4-next-phase>.rv4-reflection-next>div{flex-basis:135px}
 .rv4-reflection-next{margin:12px 0 8px;padding:14px 16px;border:1px solid #4a8c9b;border-radius:15px;background:#0c2d3d;color:#eefbfc;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .rv4-reflection-next>div{flex:1 1 230px;min-width:0}
 .rv4-reflection-next h2{font-size:16px;margin:3px 0 6px;color:#ecffff}
@@ -82,7 +103,7 @@ const RESULT_REFLECTION_ENTRY_STYLES=String.raw`
 .rv4-condition-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:12px 0 0;padding:10px 12px;border:1px solid #526f83;border-radius:11px;color:#d8d1fb;text-decoration:none;font-size:.875rem;overflow-wrap:anywhere}
 .rv4-condition-link:focus-visible,.rv4-run-details>summary:focus-visible{outline:3px solid #a1f6e8;outline-offset:3px}
 .rv4-body .rv4-method-disclosure{margin:12px 0 0}
-@media print{.rv4-condition-link,.rv4-run-details{display:none!important}.rv4-reflection-next{display:none!important}}
+@media print{.rv4-condition-link,.rv4-run-details{display:none!important}.rv4-next-phase{display:none!important}}
 `;
 const RESULT_HELP_RIGHT_STYLES=String.raw`
 /* Screen help: identical control to all ordinary application screen headers. */
@@ -423,7 +444,23 @@ export function mountResult(host,inputDraft={},options={}){
    '</section>';
  };
   const reflectionNotes=options.reflectionData?linkedReflectionNotes(options.reflectionData,options.recordId):null;
-  const reflectionInvite=()=>!(resultReflectionHref||fromGps)?'':'<section class="rv4-reflection-next" data-result-reflection-entry aria-label="記録ファイル"><div><h2>記録ファイル</h2><p>この走行の記録とメモ</p></div><a href="#/result?'+(fromGps?'gps='+encodeURIComponent(gps.id):'record='+encodeURIComponent(options.recordId))+'&amp;report=1">記録ファイルを開く</a></section>';
+  const reflectionInvite=()=>{
+   const explore=fromGps?explorationHref({sourceType:'GPS_V2',recordId:gps.id}):resultReflectionHref;
+   if(!explore)return '';
+   const recordQuery=fromGps?'gps='+encodeURIComponent(gps.id):'record='+encodeURIComponent(options.recordId);
+   const en=document.documentElement.lang==='en';
+   return `<div class="rv4-next-phase">
+    <section class="rv4-explore-next" aria-labelledby="rv4-explore-title">
+     <header>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M10.5 7v7M7 10.5h7"/></svg>
+      <div><h2 id="rv4-explore-title">${en?'Explore this run':'この走行から探究する'}</h2>
+       <p>${en?'Read related articles and save what you notice in a note.':'<span>関連する記事を読み、</span><span>気づきをメモに残せます。</span>'}</p></div>
+     </header>
+     <a href="${clean(explore)}" class="rv4-explore-action" data-result-knowledge="explore"><span>${en?'Open Explore':'探究を開く'}</span><span aria-hidden="true">→</span></a>
+    </section>
+    <section class="rv4-reflection-next" data-result-reflection-entry aria-label="${en?'Record File':'記録ファイル'}"><div><h2>記録ファイル</h2><p>この走行の記録とメモ</p></div><a href="#/result?${recordQuery}&amp;report=1">記録ファイルを開く</a></section>
+   </div>`;
+  };
   const extras=()=>!hasInput?'':'<details class="rv4-details rv4-run-details"><summary><span><strong>走行の詳細</strong></span><b aria-hidden="true">⌄</b></summary><div class="rv4-extra-grid"><div><small>シューズ</small><strong data-user-authored>'+clean(draft.shoeName||'—')+'</strong></div><div><small>歩数</small><strong>'+(positive(draft.steps)!==null?format(positive(draft.steps))+' 歩':'—')+'</strong></div><div><small>上り割合</small><strong>'+(number(draft.upPercent)!==null?format(number(draft.upPercent))+'%':'—')+'</strong></div></div><div class="rv4-note"><small>記録時のメモ</small><p '+(draft.memo?'data-user-authored':'')+'>'+clean(draft.memo||'記録がありません')+'</p></div></details>';
 
  const missingActivityPanel=()=>!activityMissing?'':`<section class="rv4-activity-missing" role="group" aria-label="保存済み記録の活動種別を設定"><div><strong>12部位の参考値を表示するために、活動種別を選択してください</strong><p>この記録は活動種別が未設定です。距離と時間から活動の種類を推測しないため、数値は未取得となっています。</p></div><div class="rv4-activity-options">${[['RUNNING','ランニング'],['JOGGING','ジョギング'],['WALK','ウォーキング']].map(([id,label])=>`<button type="button" data-result-gait="${id}">${label}</button>`).join('')}</div><small>選択した活動種別だけをこの記録に保存します。走歩混在や文献の適用速度範囲外では、数値を算出できない場合があります。</small></section>`;
@@ -479,6 +516,11 @@ export function mountResult(host,inputDraft={},options={}){
    }
   }
   app.innerHTML='<div class="rv4-frame"><header class="rv4-header"><div class="rv4-header-left"><h1>結果</h1></div>'+resultActions()+reflectionPath()+'</header>'+hero()+(hasInput?'':resultNotice())+missingActivityPanel()+nav()+'<div class="rv4-grid" data-tab-state="'+tab+'">'+body()+'<div class="rv4-side">'+fatigue()+radar()+'</div></div>'+(options.getPostHocHtml?'<section class="rv4-posthoc-summary" data-posthoc-summary aria-label="記録時と後日申告の区別">'+options.getPostHocHtml()+'</section>':'')+reflectionInvite()+'</div>';
+  app.querySelector('[data-result-knowledge="explore"]')?.addEventListener('click',event=>{
+   if(!options.onExplore||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+   event.preventDefault();
+   options.onExplore({chosen,view,tab,showBodyNumbers,compareId,openEvidence:app.querySelector('.rv4-region-evidence')?.open===true});
+  });
   if(!rendered&&options.knowledgeState?.recordKey===recordKey&&options.knowledgeState?.openEvidence===true){const detail=app.querySelector('.rv4-region-evidence');if(detail)detail.open=true;}
   for(const [selector,open] of openState){
    const el=app.querySelector(selector);

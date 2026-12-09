@@ -151,7 +151,7 @@ export const BUTTON_ROLES = Object.freeze({
   compact:['.link-button'], danger:['.hx-gps-delete']
  },
  result: {
-  primary:['.rv4-actions [data-download]'],
+  primary:['.rv4-actions [data-download]','.rv4-explore-action'],
   secondary:['.rv4-reflection-next>a','.rv4-posthoc-entry','[data-gps-dynamic-gate]','.rv4-actions button:not([data-download])'],
   choice:['.rv4-mobile-tabs button','.rv4-view-tabs button','.rv4-gait-selector button','[data-result-gait]'],
   compact:['.rv4-body .rv4-figure-actions button','[data-rof-correct-save]','[data-run-question-save]']
