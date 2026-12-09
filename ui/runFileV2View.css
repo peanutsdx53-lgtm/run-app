@@ -474,3 +474,11 @@
  line-break:strict;
  word-break:auto-phrase;
 }
+
+
+/* Keep Japanese instructions on phrase boundaries, including when WebKit
+   applies its own balanced wrapping or the text size is enlarged. */
+.rfv2-personal-hint:lang(ja) span{
+ display:inline-block;
+ max-inline-size:100%;
+}
