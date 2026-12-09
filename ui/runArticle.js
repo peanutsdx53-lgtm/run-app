@@ -136,7 +136,7 @@ const unifiedStyle=`<style>.ra-unified{max-width:48rem;margin:auto;padding:1rem;
 .ra-unified [data-ra-panel][hidden]{display:none!important}
 .ra-unified .ra-page-card{border:1px solid var(--ra-line);border-radius:18px;background:var(--ra-paper);padding:1rem;margin:.85rem 0;box-shadow:var(--rl-v4-shadow)}
 
-.ra-unified :is(.ra-activity-title,.ra-page-card h2,.ra-fatigue h2,.ra-page-card p){
+.ra-unified :is(.ra-activity-title,.ra-page-card h2,.ra-fatigue h2,.ra-page-card p:not([data-user-authored])){
  overflow-wrap:normal;text-wrap:balance;
 }
 .ra-unified .ra-page-card h2,.ra-unified .ra-fatigue h2{font-size:1.16rem;margin:0 0 .35rem}
@@ -171,7 +171,11 @@ const unifiedStyle=`<style>.ra-unified{max-width:48rem;margin:auto;padding:1rem;
 .ra-unified .ra-memo-group{padding:1rem;border:1px solid var(--ra-line);margin:.85rem 0}
 .ra-unified .ra-note{padding:.8rem .75rem;border:0;border-left:3px solid var(--ra-paper-accent);background:var(--ra-panel);border-radius:0 10px 10px 0;margin:.7rem 0}
 .ra-unified .ra-note h4{color:var(--ra-ink);font-size:.92rem}
-.ra-unified .ra-note p[data-user-authored]{line-height:1.85;font-size:1rem;color:var(--ra-ink)}
+.ra-unified .ra-note p[data-user-authored]{
+ line-height:1.85;font-size:1rem;color:var(--ra-ink);
+ white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:pretty;
+}
+.ra-unified:lang(ja) .ra-note p[data-user-authored]{line-break:strict;word-break:auto-phrase}
 .ra-unified .ra-actions a{color:var(--ra-link);border-color:var(--ra-control)}
 .ra-unified .ra-file-back{color:var(--ra-link);border-color:var(--ra-control)}
 @media(forced-colors:active){.ra-unified .ra-tabs button[aria-pressed=true]{border:2px solid Highlight}.ra-unified .ra-scale-dot{forced-color-adjust:none;background:CanvasText;border-color:Canvas}.ra-unified .ra-scale-fill{display:none}}
