@@ -56,3 +56,12 @@ import {ENGLISH_INQUIRY_COPY} from '../ui/englishInquiryCopy.js';
 assert(!Object.hasOwn(ENGLISH_SETTINGS_COPY,'日本語・English (preview)'));
 for(const k of ['一般知識・比較計算・記録編集とは別の問いです。ここでは保存も採点もしません。既存テーマの任意メモはそのまま利用できます。','ここは新しい睡眠・休養入力や比較計算ではありません。学習の採点や自動的な走行処方も行いません。既存テーマの任意メモとは独立した読取専用の問いです。'])assert(!Object.hasOwn(ENGLISH_INQUIRY_COPY,k));
 console.log(JSON.stringify({obsoleteGuideAndInquiryEntries:3}));
+
+import {ENGLISH_GPS_EXPLORATION_COPY} from '../ui/englishGpsExplorationCopy.js';
+for(const retired of [
+ '学習から探究に移りました。走行記録は未選択です。',
+ '学びの内容は一般的な知識です。あなたの身体や調子の原因を自動的に判定しているわけではありません。'
+])assert(!Object.hasOwn(ENGLISH_GPS_EXPLORATION_COPY,retired),retired);
+assert.equal(ENGLISH_GPS_EXPLORATION_COPY['指定された走行記録が見つかりません。保存済み記録との関連づけは行いません。'],
+ 'The specified saved activity was not found. No link to another record is created.');
+console.log(JSON.stringify({retiredIndependentLearningCopy:2,currentMissingRecordCopy:true}));
