@@ -1,0 +1,50 @@
+name: RunLoad Work V4 published app
+on:
+  push:
+    branches: ['verify/work-runload-v4-20261209-public']
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      ENGINE: ${{ matrix.engine }}
+      RELEASE: '20261209.uxv4r4'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "$ENGINE"
+      - name: Verify delivered bytes and use the published app in a fresh context
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          for attempt in {1..30}; do
+            if curl -fsS -H "Cache-Control: no-cache" --max-time 12 "https://peanutsdx53-lgtm.github.io/run-app/sw.js?work_release=$RELEASE" -o /tmp/runload-candidate-sw && cmp -s sw.js /tmp/runload-candidate-sw; then
+              break
+            fi
+            sleep 8
+          done
+          cmp sw.js /tmp/runload-candidate-sw
+          for entry in index.html sw.js "app.js?v=$RELEASE" "pwa.js?v=$RELEASE" "ui/navigationMotion.css?v=$RELEASE" "ui/visualMaterial.css?v=$RELEASE"; do
+            name="${entry%%\?*}"
+            curl -fsS --max-time 20 "https://peanutsdx53-lgtm.github.io/run-app/$entry" -o /tmp/runload-published
+            cmp "$name" /tmp/runload-published
+            sha256sum "$name" >> evidence/published-sha256.txt
+          done
+          python verification/v4/live_scenarios.py --engine "$ENGINE" --release "$RELEASE" --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: work-public-${{ matrix.engine }}
+          path: evidence/
