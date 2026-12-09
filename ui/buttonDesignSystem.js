@@ -31,12 +31,12 @@ export const BUTTON_ROLES = Object.freeze({
    '.cp-app .cp-button.primary','.ax-page [data-ax-save]',
    '.xc-root .atlas-search button','.lc-root .atlas-search button',
    '.xc-root .xc-reflect-unified button[data-xc-action="note"]','.lc-root button.atlas-primary',
-   '.fu-button.fu-primary','.dm-btn.dm-primary','.cj-screen [data-cj-save-insight]', '[data-v2-open-runfile]', '[data-rfv2-review]', '[data-rfv2-save]'
+   '.fu-button.fu-primary','.dm-btn.dm-primary','.cj-screen [data-cj-save-insight]', '[data-v2-open-runfile]', '[data-rfv2-review]', '[data-rfv2-save]', '[data-xv2-complete-top]'
   ],
   secondary: [
    ".xv2-context-links a",
    ".xc-root [data-xc-action='record']",
-   "[data-xv2-select-run]","[data-xv2-reset]","[data-xv2-retry-notes]","[data-xv2-runfile-list]","[data-xv2-interest-choose]","[data-rfv2-stage]","[data-rfv2-mode]","[data-xv2-note-edit]","[data-xv2-dialog-close]","[data-rfv2-close]",
+   "[data-xv2-complete-article]","[data-xv2-select-run]","[data-xv2-reset]","[data-xv2-retry-notes]","[data-xv2-runfile-list]","[data-xv2-interest-choose]","[data-rfv2-stage]","[data-rfv2-mode]","[data-xv2-note-edit]","[data-xv2-dialog-close]","[data-rfv2-close]",
    ".xc-root.atlas-index .xc-record-result",
    ".xc-root [data-xc-action='memories']",
    ".xc-root [data-xc-action='review-notes']",

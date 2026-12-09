@@ -433,3 +433,12 @@
 @container inquiry-run (max-width:11rem){
  :is(.xv2-screen,.rfv2-dialog[data-inquiry-localized]) .xv2-run-metric{display:grid;gap:2px}
 }
+
+/* Confirmed-save exit: reuse the app's primary/secondary control roles. */
+.xv2-screen .xv2-save-complete{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;padding:1rem;border:1px solid var(--rl-theme-divider);border-radius:16px;background:var(--rl-theme-surface);color:var(--rl-theme-text);box-shadow:var(--rl-v4-shadow,none)}
+.xv2-screen .xv2-save-complete h2{display:flex;align-items:center;gap:.55rem;line-height:1.4;font-size:1.15rem;margin:0}
+.xv2-screen .xv2-save-complete h2>span{flex:none;display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--rl-theme-selected);color:var(--rl-theme-selected-text)}
+.xv2-screen .xv2-save-complete p{margin:0;color:var(--rl-theme-muted)}
+.xv2-screen .xv2-complete-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}
+.xv2-screen .xv2-complete-actions>button{width:100%;min-width:0;min-height:44px}
+@media(prefers-contrast:more),(forced-colors:active){.xv2-screen .xv2-save-complete{box-shadow:none}}
