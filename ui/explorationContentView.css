@@ -219,7 +219,7 @@
  .xc-root.atlas-detail .xc-article .atlas-concepts{grid-template-columns:minmax(0,1fr)}
 }}@media screen and (min-width:801px){@container content-pane (min-width:0px){.xc-root.atlas-detail .xc-article :is(.atlas-concept,.atlas-figure,.atlas-context,.xc-panel,.xc-reflect,.atlas-linked-copy,.atlas-linked-lesson){min-width:0;max-width:100%;box-sizing:border-box}.xc-root.atlas-detail .xc-article :is(h2,h3,p,b,strong,small,span,button,a,summary){min-width:0;overflow-wrap:anywhere;word-break:normal;white-space:normal}.xc-root.atlas-detail .xc-article .atlas-concepts{grid-template-columns:minmax(0,1fr)}}}
 
-/* Next-revision candidate: visual field selection; no science or content changes. */
+/* Visual field selection. */
 .atlas-field-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.5rem;min-width:0}
 :is(.xc-root,.lc-root) .atlas-field-card{display:grid;grid-template-columns:1fr;justify-items:start;align-content:start;gap:.45rem;min-width:0;min-height:44px;width:100%;border:1px solid var(--atlas-control-line);border-radius:10px;background:var(--atlas-card);color:var(--atlas-ink);padding:.55rem;text-align:left;white-space:normal;overflow-wrap:anywhere;font:inherit}
 :is(.xc-root,.lc-root) .atlas-field-card[aria-pressed=true]{outline:2px solid var(--atlas-action);outline-offset:-2px;font-weight:750}

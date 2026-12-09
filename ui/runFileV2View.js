@@ -1,4 +1,4 @@
-// UI candidate. Host owns routing, the real persistence adapter, and the verified run context.
+// Record file view. Host owns routing, the real persistence adapter, and the verified run context.
 import {RUN_FILE_CHOICES} from './runFileChoiceData.js';
 const byTopic=new Map(RUN_FILE_CHOICES.articles.map(a=>[a.topicId,a]));
 const tr=(l,j,e)=>l==='en'?e:j;

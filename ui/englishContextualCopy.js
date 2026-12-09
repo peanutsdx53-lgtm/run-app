@@ -177,18 +177,10 @@ export const ENGLISH_CONTEXTUAL_COPY=Object.freeze({
  '同意記録、利用開始時の案内の完了状態及びブラウザのキャッシュはバックアップに含まれません。':'Consent records, first-use guide completion status, and browser caches are not included in the backup.',
  '外観':'Appearance',
  '記録方法に戻る':'Return to Recording Options',
- // What-if simulation
- '仮のコース距離':'Hypothetical Course Distance',
- '歩くペース':'Walking Pace',
- '歩く時間':'Walking Duration',
- '走るペース':'Running Pace',
  'GPS測定はスマートフォン専用':'GPS Measurement Is Available Only on Smartphones',
  '測定前に確認':'Before Measurement',
  '位置情報の許可が必要です。測定した距離・時間は終了後に確認して保存し、詳細な軌跡は本人が選択した場合だけ保存します。':'Location permission is required. Review measured distance and duration before saving; detailed routes are saved only if you choose to include them.',
  '未保存の測定は再読み込み・強制終了で失われます。':'Unsaved measurements are lost after reloading or force-closing the app.',
- '03 比較結果':'03 Comparison Results',
- 'GPS実走履歴':'Saved GPS Activity History',
- 'GPX読込':'Import GPX'
 });
 const MONTHS=Object.freeze(['January','February','March','April','May','June','July','August','September','October','November','December']);
 const ANCHOR=Object.freeze({

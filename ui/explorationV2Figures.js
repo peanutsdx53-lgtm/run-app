@@ -1,4 +1,4 @@
-// Article SVG candidate. Existing body geometry, motion images and binding API preserved.
+// Article SVG illustrations. Existing body geometry, motion images and binding API preserved.
 import {BODY_REGION_VIEWS} from '../assets/bodyRegionVisuals.js';
 // Separate annotation layer. Coordinates are derived from the unchanged protected shoe transforms.
 // The artwork is not redrawn, recoloured, or cropped.
@@ -16,7 +16,7 @@ const ln=(x,y,a,b)=>`<path class="stroke" d="M${x},${y} L${a},${b}"/>`;
 const arrow=(x,y,a,b)=>{const angle=Math.atan2(b-y,a-x);return ln(x,y,a,b)+ln(a,b,a-8*Math.cos(angle-.5),b-8*Math.sin(angle-.5))+ln(a,b,a-8*Math.cos(angle+.5),b-8*Math.sin(angle+.5))};
 const fig=(title,body,cap='',extra='')=>`<figure>${body}${extra}<figcaption>${esc(title)}${cap?' — '+esc(cap):''}</figcaption></figure>`;
 const chips=(labels)=>`<div class="demo">${labels.map((x,i)=>`<button type="button" data-demo="${i}" aria-pressed="${i===0}">${esc(x)}</button>`).join('')}</div>`;
-// Scoped to the supplied article prototype. No records or network access.
+// Article illustration helpers. No records or network access.
 const RL=(()=>{
  const c='var(--c)',k='var(--k)',w='var(--w)',p='var(--p)',b='var(--b)';
  const path=(d,s=c,f='none',width=3,attr='')=>`<path d="${d}" stroke="${s}" stroke-width="${width}" fill="${f}" stroke-linejoin="round" stroke-linecap="round" ${attr}/>`;
