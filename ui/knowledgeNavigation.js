@@ -7,7 +7,7 @@ const enabledLessons=new Set(LESSON_IDS);
 export function regionKnowledge(bodyId){
  const region=bodyReferenceEngineId(bodyId);
  if(!region)return null;
- const lesson=lessonLinks('reference-reading',region,enabledLessons)[0]?.id;
+ const lesson=lessonLinks(region,enabledLessons)[0]?.id;
  return lesson?{region,lesson}:null;
 }
 export const activityLesson='#/learning?lesson=activity-types&context=1';
