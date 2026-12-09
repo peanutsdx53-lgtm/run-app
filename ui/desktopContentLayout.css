@@ -9,7 +9,6 @@
  :root #app .app-shell>.mobile-nav{display:none!important}
  :root #app .app-shell>.sidebar{display:flex!important}
  /* Keep catalog sections in the same vertical order at wider reading widths. */
- #app .atlas-index .atlas-groups,#app .atlas-index .atlas-related .atlas-rows,#app .atlas-index .atlas-tools{grid-template-columns:minmax(0,1fr)!important}
 
  .fu-overlay .fu-shell,.fu-overlay .onboard-dialog.fu-shell{width:min(430px,100%);max-height:calc(100dvh - 24px);height:calc(100dvh - 24px);container-type:inline-size;container-name:onboarding-pane;--content-unit:4.3px;box-sizing:border-box}
  .fu-overlay .fu-layout{height:100%;grid-template-columns:minmax(0,1fr)}

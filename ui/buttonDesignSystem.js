@@ -35,17 +35,17 @@ export const BUTTON_ROLES = Object.freeze({
   ],
   secondary: [
    ".xv2-context-links a",
-   ".xc-root [data-xc-action='record']",
+   
    "[data-xv2-complete-article]",".xv2-context:not(.xv2-context-selected) [data-xv2-select-run]","[data-xv2-reset]","[data-xv2-retry-notes]","[data-xv2-interest-choose]","[data-rfv2-stage]","[data-rfv2-mode]","[data-xv2-note-edit]","[data-xv2-dialog-close]","[data-rfv2-close]",
-   ".xc-root.atlas-index .xc-record-result",
-   ".xc-root [data-xc-action='memories']",
-   ".xc-root [data-xc-action='review-notes']",
-   ".xc-root [data-xc-action='reveal']",
-   ".xc-root [data-xc-slope-add]",
-   ".xc-root [data-ba-add]",
-   ".xc-root [data-xc-action='clear']",
-   ".xc-root [data-xc-action='clear-region']",
-   ".xc-root [data-xc-weather-reset]",
+   
+   
+   
+   
+   
+   
+   
+   
+   
    ".lc-root [data-lc-reset]",
    ".record-v3 [data-rv-add]",
    ".record-v3 [data-course-cancel-delete]",
@@ -83,19 +83,19 @@ export const BUTTON_ROLES = Object.freeze({
    '.ra-unified .ra-actions a','.fu-button.fu-secondary',
    '.ax-page [data-ax-retry]','.gd-reading-actions button','.gd-flag-actions button',
    '.rr-page .rr-jump-scope','.gps-v2 .activity-knowledge-link','.dm-btn:not(.dm-primary):not(.dm-danger)',
-   '.xc-root .xc-keep-question','.xc-root [data-xc-action="compare"]','.xc-root [data-xc-action="past-note"]',
-   '.xc-root [data-xc-action="day"]','.xc-root [data-xc-action="goal-note"]','.xc-root .xc-hill-next',
+   
+   
    '.gps-history-tools-content .gps-history-backup-actions button:not([data-delete])',
    '.gps-history-tools-content .gps-history-backup-actions label'
   ],
   choice: [
-   ".xc-root [data-rr-choice]",
+   
    "[data-xv2-related-only]","[data-xv2-field]","[data-xv2-run-index]","[data-rfv2-choice]", ".xv2-screen [data-choice]", ".xv2-screen [data-demo]",
-   ".xc-root [data-xc-choice]",
-   ".xc-root [data-xc-region]",
-   ".xc-root [data-xc-interest]",
-   ".xc-root [data-xc-relation-filter]",
-   ".xc-root [data-xc-review]",
+   
+   
+   
+   
+   
    ".lc-root [data-lc-set]:not(.lc-bar-row)",
    ".record-v3 [data-rv-surface-focus]",
    ".gait-v4 .g4-chip",
@@ -112,10 +112,10 @@ export const BUTTON_ROLES = Object.freeze({
    '.s2-page .s2-choice-row button','.gps-v2 .gps-v2-tabs>button',
    '.gd-tabs button','.cp-app .cp-mobile-switch button','.ra-unified .ra-tabs>button[data-ra-tab]',
    '.lc-root.atlas-detail .lc-options button',
-   '.xc-root .relation-interest-grid button','.xc-root .relation-legend button',
-   '.xc-root .relation-review button','.cj-screen .cj-range button',
-   '.xc-root [data-xc-view]','.xc-root [data-xc-extra]','.xc-root [data-angle-choice]',
-   '.xc-root [data-ra-pattern]','.xc-root [data-ba-select]','.xc-root [data-rr-chapter]',
+   '.xc-root .relation-legend button',
+   '.cj-screen .cj-range button',
+   '.xc-root [data-angle-choice]',
+   
    '.xc-root [data-xc-hill-chapter][aria-pressed]'
   ],
   cardChoice: ['.xc-root.atlas-index .atlas-field-card','.lc-root.atlas-index .atlas-field-card',
@@ -163,13 +163,13 @@ export const BUTTON_ROLES = Object.freeze({
 export const COMPONENT_ROLES=Object.freeze({
  document:{
   nav:['.mobile-link','.side-link'],
-  back:['[data-xv2-back]','.rv-back','.rr-back','.cx-back','.cj-back','.ax-back','.gps-v2-back','.cp-back','.gd-back','.ra-file-back','.lc-back','.xc-back','.atlas-local-back','.lc-related-back'],
+  back:['[data-xv2-back]','.rv-back','.rr-back','.cx-back','.cj-back','.ax-back','.gps-v2-back','.cp-back','.gd-back','.ra-file-back'],
   icon:['[data-xv2-field-scroll]','.hc-help','.hx-dialog-close','.hx-guide-close','.widget-drag-handle','[data-home-cal-help-close]','[data-home-cal-close]','[data-onboard-close]','.fu-doc-close','.inquiry-dialog [data-close]','[data-rof-v4-step]','[data-rv-step]','[data-rv-surface-step]','[data-flag-step]','.rv-course [data-course-close]','.hx-practice-calendar [data-home-cal-date]:not(.hc-day):not(.hc-today)'],
   calendar:['.hc-day','[data-cj-day]','.hc-today','.hx-practice-calendar .hc-day','.inquiry-dialog [data-day]'],
   recordCard:['.rv-link','.hx-reflection-row','.rv-method-card','.rv-course .rv-course-picker'],
   recordRow:['.rr-row','.hx-title-button','.rv-course .rv-library-choice'],shortcut:['.hx-shortcut'],
-  articleCard:['.atlas-entry-row','.rr-link'],
-  articleRow:['.xv2-item','[data-v2-supplement]','[data-xv2-lesson]','.atlas-row:not(.atlas-entry-row):not(.rr-link)','.atlas-linked-lesson','.ba-related-inline','[data-xc-connected]:not(.atlas-entry-row):not(.rr-link)','[data-lc-related]'],
+  articleCard:['.atlas-entry-row'],
+  articleRow:['.xv2-item','[data-v2-supplement]','[data-xv2-lesson]','.atlas-row:not(.atlas-entry-row):not(.rr-link)'],
   science:['.rv4-anchor','.lc-bar-row','.cx-region-hit'],
   auxiliaryLink:['.rv-manual .activity-knowledge-link','.rv-course .rv-library-manage-link button','.xv2-context-selection button'],
   featureLink:['.home-v3 .hx-condition .hx-condition-explore'],

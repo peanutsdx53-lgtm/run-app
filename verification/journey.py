@@ -75,6 +75,27 @@ with server as s,sync_playwright() as pw:
    page.goto(base)
    expect(q(f'script[src$="app.js?v={a.release}"]')).to_have_count(1)
    expect(q('html')).to_have_attribute('data-app-theme',theme)
+   original_viewport=page.viewport_size
+   page.set_viewport_size({'width':1280,'height':900})
+   for name in ('desktopContentLayout','explorationContentView','learningContentView'):
+    stylesheet=q(f'link[rel=stylesheet][href*="/{name}.css"]')
+    expect(stylesheet).to_have_count(1)
+    assert stylesheet.evaluate('link=>link.sheet.cssRules.length')>0,name
+   assert q(f'link[href$="desktopContentLayout.css?v={a.release}"]').count()==1
+   assert q('style[data-runload-button-design]').evaluate('style=>style.sheet.cssRules.length')>0
+   page.goto(base+'#/learning?lesson=perceived-intensity&context=1')
+   step('context-help','[data-context-help="perceived-intensity"]')
+   click('[data-experiment] > summary')
+   shown('[data-lc-activity]')
+   click('[data-lc-reset]')
+   expect(q('.lc-reset-message')).not_to_be_empty()
+   page.goto(base+'#/learning?lesson=perceived-intensity&context=0')
+   step('context-invalid','#learning-root [role=status]')
+   expect(q('[data-context-help]')).to_have_count(0)
+   expect(q('[data-lc-reset]')).to_have_count(0)
+   case['css_context']=True
+   page.set_viewport_size(original_viewport)
+   page.goto(base+'#/home')
    step('home','.hx-start-primary')
    page.wait_for_function("large=>document.documentElement.classList.contains('rl-text-large')===large",arg=text_size=='large')
    # The Home start card has a moving surface on operating systems that allow
@@ -216,6 +237,11 @@ with server as s,sync_playwright() as pw:
    step('explore','.xv2-run-summary')
    click('[data-xv2-topic="running-effort"]')
    step('article','[data-v2-article="running-effort"]')
+   click('[data-v2-supplement="running-effort"]')
+   step('article-supplement','[data-v2-supplement-page="running-effort"]')
+   click('[data-xv2-back]')
+   shown('[data-v2-article="running-effort"]')
+   case['css_article_supplement_return']=True
    click('[data-v2-open-runfile]')
    memo='試験用メモ。次回も序盤のペースを意識する。' if lang=='ja' else 'Synthetic note. Observe the opening pace next time.'
    q('[data-rfv2-text]').fill(memo)
