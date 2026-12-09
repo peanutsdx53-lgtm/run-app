@@ -13,3 +13,26 @@ for(const language of ['ja','en'])for(const lessonId of [...LESSON_IDS,'step-rep
 assert.equal(hashes.length,48);
 assert.equal(createHash('sha256').update(hashes.join('\n')).digest('hex'),'855dc79fd60a962de1e1af0c5961e2f2e1ccad0e990c0f9565eda22969cf53b9','Baseline context HTML changed; review and explicitly update golden only for approved copy/UI changes');
 console.log(JSON.stringify({passed:true,contextStates:48,oldQuizControls:0,scope:'initial markup and listener cleanup; not a browser interaction test'}));
+
+import {createInquiryIntegration} from '../ui/inquiryIntegration.js';
+import {renderDataBackup,renderDataDelete,makeDataUi} from '../ui/dataManagementUi.js';
+import {ENGLISH_BACKUP_COPY} from '../ui/englishBackupCopy.js';
+import {readFileSync} from 'node:fs';
+let routeCases=0;
+for(const language of ['ja','en'])for(const [hash,expected] of [['#/learning',false],['#/learning?lesson=step-repeat',true],['#/learning?lesson=pace-basics&context=1',true],['#/learning?lesson=pace-basics&lesson=step-repeat',false],['#/learning?lesson=pace-basics&context=0',false],['#/learning?lesson=unknown',false]]){
+ const host={innerHTML:'',isConnected:true,addEventListener(){},removeEventListener(){},querySelector(){return null},replaceChildren(){}};
+ const app=createInquiryIntegration({language:()=>language});
+ app.mountLearn(host,hash);
+ assert.equal(host.innerHTML.includes('data-context-help'),expected);
+ assert(!/data-lc-answer|data-lc-chapter|data-lc-open/.test(host.innerHTML));
+ if(!expected){assert(host.innerHTML.includes('#/practice'));assert(host.innerHTML.includes('#/exploration-tree'))}
+ app.dispose();routeCases++;
+}
+for(const html of [renderDataBackup(makeDataUi()),renderDataDelete(makeDataUi())]){
+ assert(!html.includes('学習済み'));
+}
+assert.equal(ENGLISH_BACKUP_COPY['GPS由来の走行に結び付いた補助回答は、GPSを含めると選んだ場合だけ含まれます。'],'Responses linked to GPS runs are included only when you opt to include GPS.');
+assert.equal(ENGLISH_BACKUP_COPY['削除対象：週間予定、補助回答・後日追記、プロフィール、利用開始時の確認記録など、本アプリが端末に保存したデータ。'],'Deletes weekly plans, optional responses and later entries, profiles, initial confirmations and other data saved by this app on the device.');
+const m=JSON.parse(readFileSync('manifest.webmanifest','utf8'));
+assert.equal(m.shortcuts.find(x=>x.url==='./#/exploration-tree').name,'探究');
+console.log(JSON.stringify({routeCases,copyChecks:4,manifestShortcut:true}));

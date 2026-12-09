@@ -1,7 +1,7 @@
 // Settings: user-directed backup, review, restore, and deletion controls.
 import {DATA_KEYS,BACKUP_NOTICE} from "./dataManagement.js";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&quot;"}[c]));
-// Keep the full 10-key backup contract aligned with the labels shown before restore.
+// Keep the full backup contract aligned with the labels shown before restore.
 export const fieldTitles=Object.freeze({
  [DATA_KEYS[0]]:"手入力の運動記録",
  [DATA_KEYS[1]]:"休養日の記録",
@@ -40,7 +40,7 @@ export function renderDataBackup(ui){
   +'<button class="dm-btn dm-primary" type="button" data-dm-export '+(ui.busy?'disabled':'')+'>バックアップファイルを保存</button>'
   +'<details class="dm-details"><summary>保存対象・対象外</summary><div class="dm-details-body">'
   +'<p>保存対象：運動記録、週間予定、体調、保存コース、メモ、プロフィール、表示設定、任意回答・後日追記。</p>'
-  +'<p>GPS由来の走行に結び付いた補助回答は、GPSを含めると選んだ場合だけ含まれます。学習教材の「学習済み」チェックは含まれません。</p>'
+  +'<p>GPS由来の走行に結び付いた補助回答は、GPSを含めると選んだ場合だけ含まれます。</p>'
   +'<p>'+esc(BACKUP_NOTICE)+'</p>'
   +'</div></details>'
   +'</div>'
@@ -73,7 +73,7 @@ export function renderDataDelete(ui,language='ja'){
   +'<p class="dm-warning dm-critical"><strong>削除後は元に戻せません。</strong> 必要な記録は先にバックアップしてください。</p>'
   +'<p class="dm-lead">'+(en?'Close all other tabs and older versions before deleting.':'削除前にほかのタブや旧版のアプリを閉じてください。')+'</p>'
   +'<details class="dm-details"><summary>削除する情報・削除されない情報</summary><div class="dm-details-body">'
-  +'<p>削除対象：週間予定、補助回答・後日追記、プロフィール、学習済みチェック、利用開始時の確認記録など、本アプリが端末に保存したデータ。</p>'
+  +'<p>削除対象：週間予定、補助回答・後日追記、プロフィール、利用開始時の確認記録など、本アプリが端末に保存したデータ。</p>'
   +'<p>削除されないもの：ダウンロード済みのJSONファイルやPDF、ブラウザのキャッシュ、他のWebサイトの情報。</p>'
   +'</div></details>'
     +'<label class="dm-choice"><input type="checkbox" data-dm-delete-agree '+(ui.deleteAgreed?'checked':'')+'><span>削除する内容と、復元できないことを確認しました。</span></label>'

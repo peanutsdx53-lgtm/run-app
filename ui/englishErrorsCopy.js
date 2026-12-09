@@ -74,7 +74,6 @@ export const ENGLISH_ERRORS_COPY=Object.freeze({
  "保存されたコースを使用できません": "The saved course cannot be used.",
  "保存の準備または保存時刻を確認できません": "The save could not be prepared or its time could not be verified.",
  "対応する保存済み手入力の単独活動がないため、12部位参考値は表示できません。": "No matching saved manual single-type activity is available, so the 12 regional reference values cannot be displayed.",
- "この端末の学習記録を読み取れません": "The learning checklist on this device cannot be read.",
  "この画面では保存履歴を確認できません": "Saved history cannot be verified on this screen.",
  "追加の記録がありません": "No additional record is available.",
  "原因を判定できません": "The cause cannot be determined.",
