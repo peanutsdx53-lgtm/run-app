@@ -405,9 +405,34 @@
 .xv2-screen[data-xv2-page=index] .xv2-context-copy .xv2-context-links a{
  display:block;text-align:center;align-content:center;
 }
-.xv2-screen[data-xv2-page=index] .xv2-context-copy .xv2-context-links .xv2-action-unit{
- display:inline-block;white-space:nowrap;
+
+/* Selected run: management in the header, facts on one baseline,
+   and destinations aligned below the data. */
+#app .main-content .xv2-screen[data-xv2-page=index] .xv2-context-selected{
+ grid-template-columns:minmax(0,1fr);gap:.35rem;
 }
+.xv2-context-header{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 .5rem;
+ border-bottom:1px solid var(--rl-v4-edge);
+}
+.xv2-context-header>strong{color:var(--muted);font-size:.83rem}
+.xv2-context-selection{display:flex;align-items:center;gap:.4rem}
+.xv2-context-selection button{min-width:44px;justify-content:center;text-align:center;white-space:nowrap}
+.xv2-context-selected .xv2-run-summary{margin:.25rem 0 .75rem}
+.xv2-context-selected .xv2-run-course{font-size:1.04rem}
+.xv2-context-selected .xv2-run-card{row-gap:.5rem}
+.xv2-context-selected .xv2-run-head{color:var(--muted)}
+.xv2-context-selected .xv2-run-head time{color:var(--rl-v4-ink)}
+.xv2-context-selected .xv2-run-source{margin-inline-start:auto}
+.xv2-context-selected [data-xv2-runfile-list]{
+ display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+ width:100%;margin-top:.45rem;padding:.35rem 0;
+ background:transparent;color:var(--rl-theme-text);border:0;border-radius:0;
+ text-align:start;font-size:.875rem;font-weight:650;
+}
+.xv2-context-chevron{border:solid currentColor;border-width:0 2px 2px 0;inline-size:.45em;block-size:.45em;margin-inline-end:.15em;transform:rotate(45deg)}
+.xv2-context-selected [aria-expanded=true] .xv2-context-chevron{transform:rotate(225deg)}
+.xv2-context-selected [data-xv2-runfile-list]:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
 
 /* One native horizontal filter rail; never wrap the category controls into
    a second row. Keep full labels, touch targets and visible keyboard focus. */

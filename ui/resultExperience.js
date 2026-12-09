@@ -79,8 +79,10 @@ const RESULT_REFLECTION_ENTRY_STYLES=String.raw`
 .rv4-explore-next h2{margin:0;color:inherit;font-size:1.125rem;line-height:1.35;word-break:keep-all}
 .rv4-explore-next p{margin:5px 0 0;color:inherit;font-size:.875rem;line-height:1.6;text-wrap:balance}
 .rv4-explore-next .rv4-explore-action{
- display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;
+ display:grid;grid-template-columns:1em minmax(0,1fr) 1em;align-items:center;gap:.35em;padding:10px 13px;text-align:center;
 }
+.rv4-explore-next .rv4-explore-action>span:first-child{grid-column:2}
+.rv4-explore-next .rv4-explore-action>span:last-child{grid-column:3}
 .rv4-explore-next .rv4-explore-action:active{outline:2px solid currentColor;outline-offset:-4px}
 .rv4-explore-next p span{display:inline-block}
 .rv4-next-phase>.rv4-reflection-next{margin:0}
