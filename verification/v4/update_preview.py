@@ -6,11 +6,19 @@ from playwright.sync_api import sync_playwright,expect
 p=argparse.ArgumentParser();p.add_argument('--old',type=Path,required=True);p.add_argument('--candidate',type=Path,required=True);p.add_argument('--engine',choices=['chromium','webkit'],required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
 a.out.mkdir(parents=True,exist_ok=True)
 root=[a.old.resolve()]
+requests=[]
+connections=[]
 class Handler(SimpleHTTPRequestHandler):
  def __init__(self,*args,**kw):super().__init__(*args,directory=str(root[0]),**kw)
  def log_message(self,*args):pass
+ def log_request(self,code='-',size='-'):
+  requests.append((time.monotonic(),root[0].name,self.path,int(code)))
  def end_headers(self):self.send_header('Cache-Control','no-store');super().end_headers()
-server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+class Origin(ThreadingHTTPServer):
+ def handle_error(self,request,address):
+  connections.append((time.monotonic(),root[0].name))
+
+server=Origin(('127.0.0.1',0),Handler)
 thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
 base=f'http://127.0.0.1:{server.server_port}/'
 report={'engine':a.engine,'old':'20261208.uxv4preview2','candidate':'20261209.uxv4r4','errors':[]}
@@ -30,6 +38,21 @@ try:
   browser=getattr(pw,a.engine).launch(headless=True);ctx=browser.new_context(viewport={'width':390,'height':844},has_touch=True,locale='ja',service_workers='allow')
   ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1:)'),lambda route:route.abort())
   page=ctx.new_page();page.set_default_timeout(15000)
+  page.on('console',lambda msg: report.setdefault('browser_warnings',[]).append(msg.text) if msg.type in ('warning','error') else None)
+  ctx.add_init_script('''()=>{
+   const sw=navigator.serviceWorker;
+   if(!sw)return;
+   const trace=[];
+   window.__migrationTrace=trace;
+   sw.addEventListener('controllerchange',()=>trace.push({event:'controllerchange',state:sw.controller?.state}));
+   sw.ready.then(reg=>{
+    reg.addEventListener('updatefound',()=>{
+     const installing=reg.installing;
+     trace.push({event:'updatefound',state:installing?.state});
+     installing?.addEventListener('statechange',()=>trace.push({event:'statechange',state:installing.state}));
+    });
+   });
+  }''')
   page.on('pageerror',lambda e:report['errors'].append(str(e)))
   def go(route):
    target=base+'#/'+route
@@ -51,6 +74,7 @@ try:
   go('record');page.locator('[data-open-record-review]').click();page.locator('[data-manual-run-save]').click();page.wait_for_url(re.compile(r'#/result\?record=run-v1-'))
   rid=page.url.split('record=')[1];go('history');page.locator('[data-history-scope="all"]').click();expect(page.locator('[data-select-id="'+rid+'"]')).to_be_visible()
   before=page.evaluate(snapshot);assert before['manual'] and 'V4 migration synthetic memo' in json.dumps(before['manual']) and 'V4 migration course' in before['local']['running-app-v2-course-presets-v1']
+  switched=time.monotonic()
   root[0]=a.candidate.resolve()
   page.evaluate("async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()}")
   # Some WebKit environments do not deliver controllerchange promptly.
@@ -59,8 +83,18 @@ try:
   report['notice_before_foreground']=page.locator('#app-update-notice').is_visible()
   if not report['notice_before_foreground']:
    page.evaluate("window.dispatchEvent(new Event('focus'))")
-  expect(page.locator('#app-update-notice')).to_be_visible(timeout=20000)
+  try:
+   expect(page.locator('#app-update-notice')).to_be_visible(timeout=20000)
+  except AssertionError:
+   report['failed_registration']=page.evaluate('''async()=>{
+    const reg=await navigator.serviceWorker.getRegistration();
+    return {waiting:reg?.waiting?.state,installing:reg?.installing?.state,active:reg?.active?.state,
+      controller:navigator.serviceWorker.controller?.state,keys:await caches.keys(),trace:window.__migrationTrace}
+   }''')
+   report['failed_controller_release']=page.evaluate(worker)
+   raise
   report['notice_after_foreground']=True
+  report['notice_elapsed_ms']=round(1000*(time.monotonic()-switched),1)
   # Installation can prepare the cache, but may not replace the open document.
   assert page.locator('script[src*="app.js?v='+report['old']+'"]').count()==1
   assert page.locator('script[src*="app.js?v='+report['candidate']+'"]').count()==0
@@ -86,5 +120,7 @@ try:
   ctx.close();browser.close()
 finally:
  if not stopped:server.shutdown();server.server_close()
+ report['candidate_requests']=[{'ms':round(1000*(t-switched),1),'path':path,'status':code} for t,tree,path,code in requests if 'switched' in globals() and t>=switched and tree==a.candidate.resolve().name]
+ report['server_errors_after_switch']=sum(t>=switched and tree==a.candidate.resolve().name for t,tree in connections) if 'switched' in globals() else 0
  (a.out/'update.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
 assert not report['errors'],report['errors']
