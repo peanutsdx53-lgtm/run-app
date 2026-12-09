@@ -1,0 +1,50 @@
+name: RunLoad Work V4 published typography follow-up
+on:
+  push:
+    branches: ['verify/work-runload-v4-20261209-polish-public']
+permissions:
+  contents: read
+jobs:
+  published:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ENGINE: ${{ matrix.engine }}
+      RELEASE: '20261209.uxv4r5'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "$ENGINE"
+      - name: Check the exact deployed files and both consultation modes
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          for attempt in {1..30}; do
+            if curl -fsS -H 'Cache-Control: no-cache' --max-time 12 "https://peanutsdx53-lgtm.github.io/run-app/sw.js?work_release=$RELEASE" -o /tmp/runload-published && cmp -s sw.js /tmp/runload-published; then
+              break
+            fi
+            sleep 8
+          done
+          cmp sw.js /tmp/runload-published
+          for path in index.html "ui/consultationExperience.css?v=$RELEASE"; do
+            name="${path%%\?*}"
+            curl -fsS --max-time 20 "https://peanutsdx53-lgtm.github.io/run-app/$path" -o /tmp/runload-published
+            cmp "$name" /tmp/runload-published
+            sha256sum "$name" >> evidence/published-sha256.txt
+          done
+          python verification/v4/consultation_live.py . evidence --engine "$ENGINE" --assert-balanced --published-release "$RELEASE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: work-polish-published-${{ matrix.engine }}
+          path: evidence/
