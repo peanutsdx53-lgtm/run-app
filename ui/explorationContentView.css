@@ -595,7 +595,7 @@ html[data-app-theme="light"] :is(.xc-root,.lc-root) .rl-screen-help>p{background
 
 /* Body-region article maps: numbers pair names and representative points, independent of colour. */
 
-/* R60: beginner-facing findings, optional note composition. No risk-ranking colours. */
+/* beginner-facing findings, optional note composition. No risk-ranking colours. */
 
 .xc-root .xc-hill-meaning-item{display:grid;gap:8px;min-width:0;padding-block:14px;border-top:1px solid var(--atlas-border, currentColor)}
 .xc-root .xc-hill-meaning-item h4{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:1.125rem}

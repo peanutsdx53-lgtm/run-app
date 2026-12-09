@@ -181,7 +181,7 @@
 .rfv2-dialog .rfv2-confirm-context strong,.rfv2-dialog .rfv2-confirm-context small{display:block;overflow-wrap:anywhere}
 .rfv2-dialog .rfv2-confirm-context small{font-size:.85rem;line-height:1.5;color:var(--rl-theme-muted,currentColor)}
 
-/* Quality iteration 1: give long titles room without removing editorial art. */
+/* give long titles room without removing editorial art. */
 .xv2-screen .xv2-hero h1{overflow-wrap:break-word;word-break:normal;text-wrap:balance}
 .xv2-screen .xv2-hero-question{text-wrap:pretty;overflow-wrap:break-word}
 @media (min-width:361px) and (max-width:480px){
@@ -191,7 +191,7 @@
 /* Inline supplements already have an accessible disclosure title; do not render a second legacy page header. */
 .xv2-screen [data-xv2-lesson-host] .lc-root > .lc-top{display:none!important}
 
-/* Quality iteration 02: keyboard and low-motion feedback. Scope to Explore only. */
+/* keyboard and low-motion feedback. Scope to Explore only. */
 .xv2-screen :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--rl-theme-focus,var(--accent))!important;outline-offset:3px}
 .xv2-screen h1[tabindex="-1"]:focus{outline:none}
 .xv2-screen .xv2-fields button:focus-visible{outline-offset:-3px}
@@ -200,7 +200,7 @@
 .xv2-screen .xv2-context-copy .xv2-result-link{display:inline-flex;align-items:center;min-height:44px;padding-block:.15rem;text-underline-offset:.2em}
 @media(prefers-reduced-motion:reduce){.xv2-screen *,.xv2-screen *::before,.xv2-screen *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.xv2-screen .xv2-item:active{transform:none}}
 
-/* Quality iteration 03: editorial reading layouts, not new learning content. */
+/* editorial reading layouts, not new learning content. */
 .xv2-screen .xv2-article,.xv2-screen .xv2-supplement{--xv2-reading-accent:var(--xv2-category);--xv2-reading-rule:color-mix(in srgb,var(--xv2-category) 35%,var(--line));}
 :root[data-app-theme="dark"] .xv2-screen :is(.xv2-article,.xv2-supplement){--xv2-reading-accent:var(--xv2-glow)}
 /* Keep the title full width on phone-sized reading columns. Art accompanies the question, not the title. */
@@ -237,7 +237,7 @@
    Preserve its text/semantics and match the Japanese visual hierarchy. */
 .xv2-screen [data-reading-kind="anatomy"] .xv2-chapter>p>strong:first-child{display:block;font-size:1.08rem;line-height:1.5;margin:1.05rem 0 .45rem;padding:.24rem 0 .24rem .65rem;border-inline-start:2px solid var(--xv2-reading-accent);font-weight:700;text-wrap:pretty}
 
-/* Quality iteration 4: measured contrast on editorial gradients and editable fields.
+/* measured contrast on editorial gradients and editable fields.
    Keep category hues, while the bright highlight cannot wash out the small label. */
 .xv2-screen .xv2-hero{background:radial-gradient(ellipse at 95% -10%,color-mix(in srgb,var(--xv2-glow) 16%,transparent),transparent 60%),linear-gradient(145deg,var(--xv2-deep) 30%,color-mix(in srgb,var(--xv2-deep) 80%,var(--xv2-category)))}
 .xv2-screen .xv2-hero .xv2-kicker{color:color-mix(in srgb,var(--xv2-glow) 48%,white)}
@@ -248,7 +248,7 @@
 .xv2-screen .rfv2-text-section textarea::placeholder{color:var(--muted);opacity:1;-webkit-text-fill-color:currentColor}
 @media(forced-colors:active){.xv2-screen .xv2-hero{background:Canvas;color:CanvasText}.xv2-screen .xv2-hero .xv2-kicker,.xv2-screen .xv2-hero h1,.xv2-screen .xv2-hero-question{color:CanvasText}.xv2-screen .xv2-search,.xv2-screen .rfv2-text-section textarea{border-color:CanvasText}}
 
-/* Quality iteration 05: readable wide-screen measure, with intact figure aspect ratios.
+/* readable wide-screen measure, with intact figure aspect ratios.
    Use rem so increased text size does not force an artificially narrow reading column.
    The phone layout, data, SVG source, and figure interaction remain unchanged. */
 @media(min-width:800px){
@@ -259,12 +259,12 @@
  .xv2-screen [data-reading-kind="anatomy"] .diagramlist>li{padding:.2rem 0;margin:0}
 }
 
-/* Quality iteration 06: visible, local recovery states; disabled controls remain legible. */
+/* visible, local recovery states; disabled controls remain legible. */
 .xv2-screen :is([data-xv2-notice],[data-rfv2-status]):not(:empty),.xv2-screen [data-xv2-saved]>p[role="status"]{padding:.7rem .85rem;margin:.55rem 0 1rem;border-inline-start:3px solid var(--rl-theme-control-border,var(--accent));background:var(--rl-theme-surface,var(--panel));border-radius:.35rem;line-height:1.6;overflow-wrap:anywhere}
 .xv2-screen .rfv2-editor :is(button,textarea):disabled{background:var(--rl-theme-disabled,var(--panel))!important;color:var(--rl-theme-disabled-text,var(--muted))!important;-webkit-text-fill-color:currentColor!important;border-style:dashed!important;cursor:not-allowed;box-shadow:none!important}
 .xv2-screen [data-xv2-retry-notes]{min-height:44px;padding:.55rem .85rem;overflow-wrap:anywhere}
 
-/* Q23: reading bridges and annotation, limited to Explore. */
+/* reading bridges and annotation, limited to Explore. */
 .xv2-screen .xv2-reading-bridge{margin-block-start:1rem;padding-block-start:1rem;border-block-start:1px solid var(--xv2-reading-rule)}
 .xv2-screen .xv2-reading-bridge h2{font-size:1.125rem;margin:0 0 .65rem}
 .xv2-screen .rl-tracked-phase{display:block;position:relative;width:min(100%,394px);margin-inline:auto;aspect-ratio:320/260}

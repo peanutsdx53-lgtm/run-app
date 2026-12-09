@@ -2184,8 +2184,6 @@ function recordExtras(){
     }
     if(historyReturn&&destination!==historyReturn.destination)historyReturn=null;
     if(returnedKnowledge){const saved=returnedKnowledge;returnedKnowledge=null;requestAnimationFrame(()=>{if(location.hash!==destination)return;const focus=saved.result?app.querySelector('#activity-result')?.shadowRoot?.querySelector('[data-result-knowledge="'+saved.focus+'"]'):app.querySelector('[data-activity-knowledge]');focus?.focus({preventScroll:true});window.scrollTo(0,saved.scroll);});return;}
-    const inquiryPosition=inquiryIntegration.takeReturnPosition(destination);
-    if(inquiryPosition){requestAnimationFrame(()=>{if(location.hash!==destination)return;const links=[...app.querySelectorAll('#inquiry-root [data-xc-lesson]')].filter(el=>el.dataset.xcLesson===inquiryPosition.lesson);const link=links[inquiryPosition.linkIndex]??links[0];window.scrollTo(0,inquiryPosition.scroll);if(link&&link.getClientRects().length&&!link.closest('[hidden]')){link.focus({preventScroll:true});if(Number.isFinite(inquiryPosition.anchorTop))window.scrollTo(0,window.scrollY+link.getBoundingClientRect().top-inquiryPosition.anchorTop);}});return;}
     if(returningFromConsultation){exploreConsultation=null;const link=app.querySelector('[data-ex-consultation]');link?.focus({preventScroll:true});link?.scrollIntoView({block:'center',behavior:'instant'});return;}if(location.hash.includes("life=1"))app.querySelector("#interpret-life")?.scrollIntoView({block:"start",behavior:"instant"});else {window.scrollTo(0,0);markRouteArrival(app,previousHash,destination);}});
   applyHomeRestLink(location.hash);
   render();

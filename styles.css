@@ -417,8 +417,7 @@ a:focus-visible,button:focus-visible{outline-offset:3px}
  
 }}@media screen and (min-width:801px){@container content-pane (min-width:0px){.main-frame:has(.result-top) .main-content{gap:6px;padding-top:7px}}}
 
-/* Result-specific chroma reconciliation: the result reference uses teal, slate and amber.
-   Do not recolor the other five screens in this iteration. */
+/* The result palette uses teal, slate and amber. */
 
 /* Result presentation — reference-style ROF-J circles and legible radar, valid ROF-J values only. */
 
@@ -546,7 +545,7 @@ a:focus-visible,button:focus-visible{outline-offset:3px}
  
 }}
 
-/* Exploration list fidelity: prevent two-digit topic numbers from wrapping. */
+
 
 /* Independent home dashboard layout control.
    Defaults match the existing two-column home presentation.

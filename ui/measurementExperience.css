@@ -206,7 +206,7 @@
  .gps-v35-metrics small{font-size:.68rem;margin-left:2px}
 }}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-v35-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gps-v35-metrics>div:first-child{grid-column:1/-1}.gps-v35-metrics>div{padding:11px 12px}.gps-v35-metrics strong{font-size:1.35rem}.gps-v35-metrics span{font-size:.72rem}.gps-v35-metrics small{font-size:.68rem;margin-left:2px}}}
 
-/* C09: responsive text-only zoom at 390px. Keep the existing layout and
+/* responsive text-only zoom at 390px. Keep the existing layout and
  * palette; avoid the 3.1rem clock and no-wrap stage labels exceeding the
  * available mobile column when root font is scaled to 200%. */
 @media (max-width:800px), print{@media(max-width:800px){
@@ -230,7 +230,7 @@
   overflow-wrap:anywhere;
  }}}
 
-/* C09: container-width guard for CSS zoom:2. Ordinary mobile layouts
+/* container-width guard for CSS zoom:2. Ordinary mobile layouts
  * remain unchanged; the research measurement and save contracts remain intact. */
 .gps-v35{container-name:gps-narrow;container-type:inline-size}
 @container gps-narrow (max-width:250px){
@@ -245,7 +245,7 @@
  .gps-v35-metrics span,.gps-v35-metrics strong{overflow-wrap:anywhere}
 }
 
-/* C09 cross-engine fallback: intrinsic minmax tracks and the container
+/* cross-engine fallback: intrinsic minmax tracks and the container
  * relative clock size cope with zoom without changing the GPS data model. */
 @media (max-width:800px), print{@media(max-width:800px){
  .gps-v35 .gps-live-steps{grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr))}

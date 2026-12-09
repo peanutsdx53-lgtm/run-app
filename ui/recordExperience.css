@@ -845,7 +845,7 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
   overflow-wrap:anywhere;
  }}}
 
-/* D28: English course-mode choices get full-word labels at phone widths,
+/* English course-mode choices get full-word labels at phone widths,
    including 200% root-font user text preferences. Keep all four options,
    their values and aria-pressed state; only change the responsive grid. */
 @media (max-width:800px), print{@media(max-width:430px){
@@ -877,7 +877,7 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
   line-height:1.25;
  }}}
 
-/* D28 high-density selection: keep long English surface names readable with
+/* high-density selection: keep long English surface names readable with
    full words and the chosen share. The local self-report & saved draft remain. */
 @media (max-width:800px), print{@media(max-width:430px){
  html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-surfaces,
@@ -955,7 +955,7 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
  }
 }}
 
-/* D28 surface mode: the three-way control includes the long action
+/* surface mode: the three-way control includes the long action
    "Multiple Surfaces by Proportion"; show it in a full-width row and keep
    "Total 100%" below the surface chart heading when type is enlarged. */
 @media (max-width:800px), print{@media(max-width:430px){

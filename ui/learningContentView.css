@@ -40,7 +40,7 @@
  .lc-bar-row>.lc-track{grid-column:1;grid-row:3;width:100%;min-width:0}
 }
 
-/* Lesson chapters use the application dark surface and action roles. */
+/* Contextual explanations use the application dark surface and action roles. */
 .lc-root.atlas-detail button.atlas-source-link{background:transparent;color:var(--atlas-accent);border:0;-webkit-text-fill-color:var(--atlas-accent)}.lc-root.atlas-detail :focus-visible{outline:3px solid var(--atlas-accent);outline-offset:2px}.lc-root.atlas-detail .atlas-study-chart button.lc-bar-row{color:var(--atlas-ink);-webkit-text-fill-color:var(--atlas-ink)}
 
 /* Atlas chapter system: aligned comparisons, no mandatory accordion. */
@@ -136,7 +136,7 @@
 .lc-root[data-context-help] .lc-options:has(>button:nth-child(3):last-child){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
 @container(max-width:21rem){.lc-root[data-context-help] .lc-options:has(>button:nth-child(3):last-child){grid-template-columns:minmax(0,1fr)}}
 
-/* P5c3: contextual display only; retain the original lesson renderer for rollback. */
+/* Contextual explanations share the same layout without standalone chapter controls. */
 .lc-root[data-context-help] .lc-visual-grid:has(> :nth-child(3):last-child),.lc-root[data-context-help] .lc-tiles:has(> :nth-child(3):last-child){grid-template-columns:minmax(0,1fr)}
 .lc-root[data-context-help] .lc-options:has(>button:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 .lc-root[data-context-help] .context-destinations{display:grid;gap:.5rem}
@@ -355,7 +355,7 @@
  .xv2-screen .xv2-article figure :is(.rl-art,.rl-list) svg{border:0;border-radius:0;background:transparent}
 .xv2-screen .xv2-media .rl-thumb,.xv2-screen .xv2-hero-art .rl-thumb{display:block;width:100%;height:100%;max-height:9rem}
 
-/* Q23: semantic figure marks, scoped to affected educational components. */
+/* semantic figure marks, scoped to affected educational components. */
 .lc-root.atlas-detail .q23-split-mark{stroke:#17333b;stroke-width:2}
 :root[data-app-theme="dark"] .lc-root.atlas-detail .q23-split-mark{stroke:#17333b;stroke-width:2}
 .lc-root.atlas-detail .q23-work-area{stroke:var(--rl-course);stroke-width:2;stroke-linejoin:round}
