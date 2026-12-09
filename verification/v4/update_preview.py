@@ -1,5 +1,5 @@
 """Same-origin old public release -> exact V4 candidate, isolated synthetic data."""
-import argparse,json,re,threading,hashlib
+import argparse,json,re,threading,hashlib,time
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright,expect
@@ -17,7 +17,13 @@ report={'engine':a.engine,'old':'20261208.uxv4preview2','candidate':'20261209.ux
 worker="""async()=>{const w=navigator.serviceWorker.controller;if(!w)return null;return new Promise((resolve,reject)=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(null)},1500);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.release||null)};try{w.postMessage({type:'RUNNING_APP_GET_RELEASE'},[ch.port2])}catch(e){clearTimeout(timer);ch.port1.close();reject(e)}})}"""
 snapshot="""async()=>{const keys=['running-app-v2-course-presets-v1','running-app-v2-display-preferences-v1','running-app-v2-user-profile-v1'];const local=Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]));const manual=await new Promise((resolve,reject)=>{const req=indexedDB.open('running-app-v2-manual-authoritative-v1');req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result;const tx=db.transaction('envelopes','readonly');const q=tx.objectStore('envelopes').get('current');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);tx.oncomplete=()=>db.close()}});return {local,manual}}"""
 def wait_release(page,expected):
- page.wait_for_function('async expected=>await ('+worker+')()===expected',arg=expected,timeout=60000)
+ deadline=time.monotonic()+60
+ last=None
+ while time.monotonic()<deadline:
+  last=page.evaluate(worker)
+  if last==expected:return
+  page.wait_for_timeout(250)
+ raise AssertionError(f'Controller release: expected {expected!r}, observed {last!r}')
 stopped=False
 try:
  with sync_playwright() as pw:
@@ -47,7 +53,6 @@ try:
   before=page.evaluate(snapshot);assert before['manual'] and 'V4 migration synthetic memo' in json.dumps(before['manual']) and 'V4 migration course' in before['local']['running-app-v2-course-presets-v1']
   root[0]=a.candidate.resolve()
   page.evaluate("async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()}")
-  wait_release(page,report['candidate'])
   # Some WebKit environments do not deliver controllerchange promptly.
   # Exercise the application's documented foreground handshake as well.
   page.wait_for_timeout(1000)
@@ -61,6 +66,9 @@ try:
   assert page.locator('script[src*="app.js?v='+report['candidate']+'"]').count()==0
   assert page.evaluate(snapshot)==before
   report['explicit_update_required']=True
+  # Observe the alert before probing the worker: GET_RELEASE can activate a waiting install.
+  wait_release(page,report['candidate'])
+  report['confirmed_controller_before_reload']=report['candidate']
   page.locator('#app-update-notice button').first.click()
   page.wait_for_function("document.querySelector('script[src*=\"app.js?v=20261209.uxv4r4\"]')!==null",timeout=30000)
   wait_release(page,report['candidate'])
