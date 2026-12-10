@@ -1,3 +1,4 @@
+import {mountConsultationPdf} from './consultationPdf.js';
 import {isValidRofJ} from './rofJScale.js';
 import {bindViewSwitch} from "./navigationMotion.js";
 /* Consultation and sharing interface. No mutations of science, GPS or record stores. */
@@ -137,6 +138,7 @@ export function mountConsultation(host,source,entry={}){
  const period=()=>periodRecords(records(),state.periodDays);
  const lastCondition=date=>state.mode==='single'?conditions.find(c=>c.date===date)||null:conditions.filter(c=>c.date<=isoLocal(new Date())&&c.date>=periodStart(state.periodDays)).sort((a,b)=>b.date.localeCompare(a.date))[0]||null;
  const chosenScience=()=>{const r=state.mode==='single'?select():period().find(x=>x.source==='manual'&&x.draft?.runningFormat!=='RUN_WALK');return r?.source==='manual'?r:null;};
+ let invalidatePdf=()=>{};
  const draw=()=>{
   const group=state.mode==='single'?(select()?[select()]:[]):period();
   const single=state.mode==='single'?select():null, newest=group[0]||null;
@@ -211,6 +213,7 @@ export function mountConsultation(host,source,entry={}){
   host.querySelector('.cp-preview-top p').textContent=en?'A4 portrait · Pages depend on the selected information and text length.':'A4縦・選択項目や文章量に応じてページ数が変わります。';
   if(!any){const msg=en?'Select at least one item to print.':'出力する情報を1項目以上選択してください。';host.querySelector('.cp-source-banner').textContent=msg;}
   updateScale();
+  invalidatePdf();
  };
  const updateScale=()=>{
   const width=panel.clientWidth-(((document.querySelector('.main-frame')?.clientWidth||window.innerWidth)<=800)?22:35);
@@ -267,7 +270,7 @@ export function mountConsultation(host,source,entry={}){
   window.scrollTo(0,0);
  }));
  host.querySelector('#cp-show-full').addEventListener('click',()=>{if(((document.querySelector('.main-frame')?.clientWidth||window.innerWidth)<=800))selectMobileView('preview');host.querySelector('#cp-report')?.scrollIntoView({block:'start',behavior:'smooth'});draw();});
- host.querySelector('#cp-print').addEventListener('click',()=>{draw();if(!host.querySelector('#cp-print').disabled)window.print();});
+ invalidatePdf=mountConsultationPdf(host,draw,hostSignal(host));
  window.addEventListener('resize',updateScale,{signal:hostSignal(host)});
  selectMobileView('edit');app.dataset.modePreview='single';options();draw();
  bindViewSwitch(host.querySelector('.cp-mobile-switch'),{selector:'button[data-switch]'});
