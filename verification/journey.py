@@ -5,7 +5,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
-from playwright.sync_api import sync_playwright,expect
+from playwright.sync_api import sync_playwright,expect,TimeoutError
 
 p=argparse.ArgumentParser()
 p.add_argument("--product",type=Path,default=Path('journey-r11'))
@@ -84,11 +84,24 @@ with server as s,sync_playwright() as pw:
    assert q(f'link[href$="desktopContentLayout.css?v={a.release}"]').count()==1
    assert q('style[data-runload-button-design]').evaluate('style=>style.sheet.cssRules.length')>0
    page.goto(base+'#/learning?lesson=perceived-intensity&context=1')
-   step('context-help','[data-context-help="perceived-intensity"]')
-   click('[data-experiment] > summary')
+   # Capture evidence after the disclosure and reset have been exercised.
+   step('context-help','[data-context-help="perceived-intensity"]',clip=False)
+   summary=q('[data-experiment] > summary')
+   expect(q('[data-experiment]')).not_to_have_attribute('open','')
+   try:
+    summary.click()
+   except TimeoutError:
+    case['context_click_timeout']=summary.evaluate('''e=>{
+     const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+     return {rect:r.toJSON(),hit:hit?.tagName??null,hitSummary:!!hit&&e.contains(hit),
+      visibility:document.visibilityState,animations:document.getAnimations().map(a=>a.playState)};
+    }''',timeout=2000)
+    raise
+   expect(q('[data-experiment]')).to_have_attribute('open','')
    shown('[data-lc-activity]')
    click('[data-lc-reset]')
    expect(q('.lc-reset-message')).not_to_be_empty()
+   step('context-help-open','.lc-reset-message')
    page.goto(base+'#/learning?lesson=perceived-intensity&context=0')
    step('context-invalid','#learning-root [role=status]')
    expect(q('[data-context-help]')).to_have_count(0)
