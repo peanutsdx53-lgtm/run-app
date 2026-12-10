@@ -29,7 +29,8 @@ export function compareSavedRuns(current,other){
  const beforeA=fatigue(other.rofBefore),beforeB=fatigue(current.rofBefore);
  const afterA=fatigue(other.rofAfter),afterB=fatigue(current.rofAfter);
  const rows=[
-  makeRow('distance','距離',distanceText(other),distanceText(current),round(current.distanceKm-other.distanceKm), 'km'),
+  {...makeRow('distance','距離',distanceText(other),distanceText(current),round(current.distanceKm-other.distanceKm), 'km'),
+   displayChange:round(Number(current.distanceKm.toFixed(2))-Number(other.distanceKm.toFixed(2)))},
   makeRow('duration','経過時間',durationText(other),durationText(current),(current.durationSeconds-other.durationSeconds)/60,'分'),
   makeRow('pace','平均ペース',paceText(paceSeconds(other)),paceText(paceSeconds(current)),(paceSeconds(current)-paceSeconds(other))/60,'分/km'),
   makeRow('rofBefore','運動前に感じた疲れ',beforeA===null?'未回答':String(beforeA),beforeB===null?'未回答':String(beforeB),beforeA!==null&&beforeB!==null?beforeB-beforeA:null,'点'),

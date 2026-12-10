@@ -21,7 +21,8 @@ export function comparisonDifference(row,english=false){
   const amount=english?(m?m+' min ':'')+(s?s+' sec':''):(m?m+'分':'')+(s?s+'秒':'');
   return english?amount.trim()+(seconds<0?' faster/km':' slower/km'):'1kmあたり'+amount+(seconds<0?'速い':'遅い');
  }
- return (row.change>0?'+':'')+row.change+' '+(english&&row.unit==='点'?'points':row.unit);
+ const change=row.displayChange??row.change;
+ return (change>0?'+':'')+change+' '+(english&&row.unit==='点'?'points':row.unit);
 }
 export function comparisonRecordDetails(r,activity){
  return r.distanceKm.toFixed(2)+' km ・ '+activityDuration(r.durationSeconds)+' ・ '+paceClock(averagePaceSeconds(r.durationSeconds,r.distanceKm))+' /km ・ '+activity;

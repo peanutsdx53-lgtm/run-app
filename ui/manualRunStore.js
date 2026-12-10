@@ -87,6 +87,10 @@ export function readManualRuns(storage){
   return {ok:true,records:data.records,revision:data.revision};
  }catch{return {ok:false,reason:'保存済み走行記録を安全に読み取れません。元のデータは変更しません',records:[],revision:0};}
 }
+const draftRof=value=>{
+ if(value==null||typeof value==='string'&&value.trim()==='')return null;
+ return typeof value==='number'||typeof value==='string'?Number(value):NaN;
+};
 export function validateManualRunDraft(draft,{source='manual',type='run'}={}){
  if(source!=='manual'||type!=='run')return {ok:false,reason:'この保存方式は手入力の走行記録に限ります'};
  if(!draft||typeof draft!=='object')return {ok:false,reason:'入力を読み取れません'};
@@ -110,17 +114,13 @@ export function validateManualRunDraft(draft,{source='manual',type='run'}={}){
   if(string.length>MAX_CHARS)return {ok:false,reason:'文字数が上限を超える項目があります'};
   snapshot[key]=string;
  }
- for(const k of ['rofBefore','rofAfter']){
-  const value=draft[k];
-  const x=value==null||value===''?null:Number(value);
-  if(!rof(x))return {ok:false,reason:'運動前後の疲労感は0〜10で記録してください'};
- }
+ const rofBefore=draftRof(draft.rofBefore),rofAfter=draftRof(draft.rofAfter);
+ if(!rof(rofBefore)||!rof(rofAfter))return {ok:false,reason:'運動前後の疲労感は0〜10で記録してください'};
  const step=draft.steps==null||String(draft.steps).trim()===''?null:Number(draft.steps);
  if(!nullable(step,0,10000000)||step!==null&&!Number.isInteger(step))return {ok:false,reason:'歩数は整数で入力してください'};
  const cleaned={
   date:draft.date,distanceKm:distance,durationSeconds:seconds,
-  rofBefore:draft.rofBefore==null||draft.rofBefore===''?null:Number(draft.rofBefore),
-  rofAfter:draft.rofAfter==null||draft.rofAfter===''?null:Number(draft.rofAfter),
+  rofBefore,rofAfter,
   steps:step,
   courseName:String(draft.courseName??'').slice(0,100),
   shoeName:String(draft.shoeName??'').slice(0,100),
@@ -128,8 +128,8 @@ export function validateManualRunDraft(draft,{source='manual',type='run'}={}){
   draft:snapshot,
   exerciseTiming:cleanExerciseTiming(draft.exerciseTimingDraft),
   rofEvidence:{
-   before:makeEvidence(draft.rofBefore==null||draft.rofBefore===''?null:Number(draft.rofBefore),draft.rofEntryEvidence?.before),
-   after:makeEvidence(draft.rofAfter==null||draft.rofAfter===''?null:Number(draft.rofAfter),draft.rofEntryEvidence?.after)
+   before:makeEvidence(rofBefore,draft.rofEntryEvidence?.before),
+   after:makeEvidence(rofAfter,draft.rofEntryEvidence?.after)
   },
   rofCorrections:[]
  };
