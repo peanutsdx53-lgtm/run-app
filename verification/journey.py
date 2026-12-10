@@ -31,18 +31,24 @@ with server as s,sync_playwright() as pw:
  b=getattr(pw,a.engine).launch(headless=not a.headed,**({'executable_path':a.binary} if a.binary else {}))
  try:
   for lang,theme,width,text_size in [('ja','light',390,'standard'),('en','dark',320,'large')]:
-   c=b.new_context(viewport={'width':width,'height':844},is_mobile=True,has_touch=True,color_scheme=theme)
    case={'language':lang,'theme':theme,'width':width,'text_size':text_size,'screens':{},'errors':[]}
    d['cases'].append(case)
    init='''(()=>{if(sessionStorage.getItem('journey-profile'))return;sessionStorage.setItem('journey-profile','1');
     localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:LANG}));
     localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:LANG,theme:THEME,textSize:SIZE,motion:MOTION}));
    })()'''.replace('LANG',json.dumps(lang)).replace('THEME',json.dumps(theme)).replace('SIZE',json.dumps(text_size)).replace('MOTION',json.dumps('system' if lang=='ja' else 'reduce'))
-   c.add_init_script(init)
-   if a.engine=='webkit':c.add_init_script(f"({METER})()")
-   page=c.new_page()
-   page.set_default_timeout(4500)
-   page.on('pageerror',lambda e:case['errors'].append(str(e)))
+   def start_viewport(width,height,mobile):
+    context=b.new_context(viewport={'width':width,'height':height},is_mobile=mobile,has_touch=mobile,color_scheme=theme)
+    context.add_init_script(init)
+    if a.engine=='webkit':context.add_init_script(f"({METER})()")
+    view=context.new_page()
+    view.set_default_timeout(4500)
+    view.on('pageerror',lambda e:case['errors'].append(str(e)))
+    view.goto(base)
+    expect(view.locator(f'script[src$="app.js?v={a.release}"]')).to_have_count(1)
+    expect(view.locator('html')).to_have_attribute('data-app-theme',theme)
+    return context,view
+   c,page=start_viewport(1280,900,False)
    q=page.locator
    def shown(sel):expect(q(sel).first).to_be_visible()
    def click(sel):
@@ -90,11 +96,7 @@ with server as s,sync_playwright() as pw:
     assert rail.get_attribute('data-slide-dragging') is None
     page.mouse.up()
     assert page.url==before,(before,page.url)
-   page.goto(base)
-   expect(q(f'script[src$="app.js?v={a.release}"]')).to_have_count(1)
-   expect(q('html')).to_have_attribute('data-app-theme',theme)
-   original_viewport=page.viewport_size
-   page.set_viewport_size({'width':1280,'height':900})
+   assert page.evaluate('innerWidth')==1280
    for name in ('desktopContentLayout','explorationContentView','learningContentView'):
     stylesheet=q(f'link[rel=stylesheet][href*="/{name}.css"]')
     expect(stylesheet).to_have_count(1)
@@ -124,7 +126,12 @@ with server as s,sync_playwright() as pw:
    expect(q('.atlas-chart-summary')).to_contain_text('基準と同じ' if lang=='ja' else 'Baseline')
    step('slope-level',level)
    case['slope_axis_label_updated']=True
-   page.set_viewport_size(original_viewport)
+   # WebKit can retain the layout viewport across a resize of a touch
+   # context. Desktop and mobile checks do not share any saved records.
+   c.close()
+   c,page=start_viewport(width,844,True)
+   q=page.locator
+   assert page.evaluate('innerWidth')==width
    page.goto(base+'#/home')
    step('home','.hx-start-primary')
    page.wait_for_function("large=>document.documentElement.classList.contains('rl-text-large')===large",arg=text_size=='large')
