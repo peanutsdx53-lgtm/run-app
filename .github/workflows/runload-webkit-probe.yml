@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/runload-webkit-probe.yml
       - verification/webkit_probe.py
+      - verification/journey.py
   workflow_dispatch:
     inputs:
       baseline:
@@ -55,6 +56,24 @@ jobs:
           else
             "${command[@]}"
           fi
+      - name: Run the same complete journey on both trees
+        env:
+          DISPLAY_MODE: ${{ matrix.display }}
+        run: |
+          for label in base candidate; do
+            product="$RUNNER_TEMP/paired/$label"
+            release=$(sed -n 's/^const RELEASE="\(.*\)";.*/\1/p' "$product/sw.js")
+            test -n "$release"
+            out="$RUNNER_TEMP/full-journey/$label"
+            command=(python verification/journey.py --out "$out" --engine webkit --product "$product" --release "$release" --expect-resume)
+            if [[ "$DISPLAY_MODE" == headed ]]; then
+              command=(xvfb-run -a "${command[@]}" --headed)
+            fi
+            status=0
+            "${command[@]}" > "evidence/$label-journey.log" 2>&1 || status=$?
+            printf '%s\n' "$status" > "evidence/$label-journey-exit.txt"
+            cp "$out/report.json" "evidence/$label-journey.json"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

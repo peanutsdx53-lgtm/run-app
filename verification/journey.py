@@ -5,7 +5,8 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
-from playwright.sync_api import sync_playwright,expect
+from playwright.sync_api import sync_playwright,expect,TimeoutError
+from webkit_probe import METER,SNAPSHOT
 
 p=argparse.ArgumentParser()
 p.add_argument("--product",type=Path,default=Path('journey-r11'))
@@ -15,18 +16,19 @@ p.add_argument("--engine",choices=("chromium","webkit"),default="chromium")
 p.add_argument("--binary")
 p.add_argument("--public",action="store_true")
 p.add_argument("--expect-resume",action="store_true")
+p.add_argument("--headed",action="store_true")
 a=p.parse_args()
 a.out.mkdir(parents=True,exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*_):pass
 server=nullcontext() if a.public else ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=a.product.resolve()))
-d={'release':a.release,'engine':a.engine,'cases':[]}
+d={'release':a.release,'engine':a.engine,'headed':a.headed,'cases':[]}
 with server as s,sync_playwright() as pw:
  if s:
   Thread(target=s.serve_forever,daemon=True).start()
  base=f'http://127.0.0.1:{s.server_port}/' if s else 'https://peanutsdx53-lgtm.github.io/run-app/'
  d['base']=base
- b=getattr(pw,a.engine).launch(**({'executable_path':a.binary} if a.binary else {}))
+ b=getattr(pw,a.engine).launch(headless=not a.headed,**({'executable_path':a.binary} if a.binary else {}))
  try:
   for lang,theme,width,text_size in [('ja','light',390,'standard'),('en','dark',320,'large')]:
    c=b.new_context(viewport={'width':width,'height':844},is_mobile=True,has_touch=True,color_scheme=theme)
@@ -37,27 +39,27 @@ with server as s,sync_playwright() as pw:
     localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:LANG,theme:THEME,textSize:SIZE,motion:MOTION}));
    })()'''.replace('LANG',json.dumps(lang)).replace('THEME',json.dumps(theme)).replace('SIZE',json.dumps(text_size)).replace('MOTION',json.dumps('system' if lang=='ja' else 'reduce'))
    c.add_init_script(init)
+   if a.engine=='webkit':c.add_init_script(f"({METER})()")
    page=c.new_page()
    page.set_default_timeout(4500)
    page.on('pageerror',lambda e:case['errors'].append(str(e)))
    q=page.locator
    def shown(sel):expect(q(sel).first).to_be_visible()
-   def click(sel):q(sel).first.click()
-   def open_experiment(key):
+   def click(sel):
+    try:
+     q(sel).first.click()
+    except TimeoutError as error:
+     if a.engine=='webkit':
+      case['click_timeout']={'selector':sel,'message':str(error)}
+      try:
+       case['click_timeout']['snapshot']=page.evaluate(SNAPSHOT,sel)
+      except Exception as diagnostic_error:
+       case['click_timeout']['diagnostic_error']=str(diagnostic_error)
+     raise
+   def open_experiment():
     experiment=q('[data-experiment]')
-    summary=experiment.locator(':scope > summary')
     expect(experiment).not_to_have_attribute('open','')
-    expect(summary).to_be_visible()
-    # Exercise the desktop mouse at the rendered target. WebKit's locator
-    # stability wait can time out even when this visible summary is hit-testable.
-    target=summary.evaluate('''e=>{
-     const r=e.getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2;
-     const hit=document.elementFromPoint(x,y);
-     return {x,y,hit:hit?.tagName??null,hitSummary:!!hit&&e.contains(hit)};
-    }''')
-    case[key]=target
-    assert target['hitSummary'],(key,target)
-    page.mouse.click(target['x'],target['y'])
+    click('[data-experiment] > summary')
     expect(experiment).to_have_attribute('open','')
    def step(name,sel,clip=True):
     shown(sel)
@@ -102,7 +104,7 @@ with server as s,sync_playwright() as pw:
    page.goto(base+'#/learning?lesson=perceived-intensity&context=1')
    # Capture evidence after the disclosure and reset have been exercised.
    step('context-help','[data-context-help="perceived-intensity"]',clip=False)
-   open_experiment('context_intensity_pointer')
+   open_experiment()
    shown('[data-lc-activity]')
    click('[data-lc-reset]')
    expect(q('.lc-reset-message')).not_to_be_empty()
@@ -114,7 +116,7 @@ with server as s,sync_playwright() as pw:
    case['css_context']=True
    page.goto(base+'#/learning?lesson=slope-body&context=1')
    shown('[data-context-help="slope-body"]')
-   open_experiment('context_slope_pointer')
+   open_experiment()
    level='[data-lc-set="angle"][data-value="2"]'
    expect(q(level)).to_have_attribute('aria-pressed','false')
    click(level)
