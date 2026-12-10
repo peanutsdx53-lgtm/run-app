@@ -44,9 +44,17 @@ export const ENGLISH_CONTEXTUAL_COPY=Object.freeze({
  '自分が感じたことを記入':'Describe what you noticed or felt',
  '歩数（歩）':'Step Count (steps)',
  '気温（℃）':'Temperature (°C)',
+ '気温（摂氏）':'Temperature (°C)',
  '時間：入力済み':'Duration: Entered',
  '活動種目：入力済み':'Activity Type: Entered',
  '距離：入力済み':'Distance: Entered',
+ '時間：要入力':'Duration: Required',
+ '活動種目：要入力':'Activity Type: Required',
+ '距離：要入力':'Distance: Required',
+ '要入力':'Required',
+ '記録後に参考値を表示します。':'Reference values appear after you record an activity.',
+ '保存済み走行の後日補完':'Add details to a saved run',
+ 'ホームへ戻る':'Back to Home',
  '編集 ↗':'Edit ↗',
  '入力済み':'Entered',
  '坂道は未設定・路面は未設定':'Hills not set · Surface not set',
@@ -275,6 +283,17 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
  if(inView('[data-dm-ui]')&&(m=s.match(/^GPS自由記述：現在本文(\d+)件、改訂履歴(\d+)件。別の保存領域は一括復元ではなく、途中で失敗すると部分復元の可能性があります。$/)))
   return 'GPS private reflections: '+m[1]+' current texts, '+m[2]+' revision events. Other storage areas are not restored atomically; partial restore is possible if a step fails.';
  const is=selector=>!!element?.matches?.(selector);
+ if(is('[data-gps-capacity-status]')){
+  const match=s.match(/^(?:サイト全体の使用率 (\d+)%／使用 (\d+(?:\.\d+)?) MiB・上限目安 (\d+(?:\.\d+)?) MiB|容量の割合は取得できません)。永続化：(許可済み|未許可|確認できません)。(容量不足に注意してください。バックアップを推奨します。)?$/);
+  if(match){
+   const [,percent,used,quota,permission,warning]=match;
+   const estimate=percent===undefined?'Storage usage percentage is unavailable.':
+    'Site-wide storage: '+percent+'% used · '+used+' MiB used of about '+quota+' MiB.';
+   const persistence={'許可済み':'Granted','未許可':'Not granted','確認できません':'Unknown'};
+   return estimate+' Persistent storage: '+persistence[permission]+'.'+
+    (warning?' Storage is running low. Keep a backup.':'');
+  }
+ }
  if(inView('.rv-course')){
   // Generated course conditions and focus messages, never user-authored names.
   const surfaceLabels={'舗装路':'Paved Road','陸上トラック':'Athletics Track',

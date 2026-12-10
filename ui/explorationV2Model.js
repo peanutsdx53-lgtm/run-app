@@ -14,10 +14,24 @@ export function findArticles({language='ja',query='',group=null,relatedOnly=fals
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const local=(language,ja,en)=>l(language)==='ja'?ja:en;
 const safeLink=v=>typeof v==='string'&&/^https:\/\//.test(v)?esc(v):'';
-const credit=p=>`<li>${esc(p.title)} — ${esc(p.author)} · <a href="${safeLink(p.license_url)}" target="_blank" rel="noopener noreferrer">${esc(p.license)}</a> · <a href="${safeLink(p.source_url)}" target="_blank" rel="noopener noreferrer">${esc(p.source_url)}</a><br>${esc(p.modifications)}</li>`;
+const localizedCreditTitles={
+ 'existing-surface':'Asphalt surface',
+ 'existing-weather':'Sun and shade'
+};
+const localizedPhotoEdits={
+ 'Received WebP resized with aspect ratio preserved; WebP re-encoding. Original JPEG not independently obtained.':'受領したWebPを縦横比を保って縮小し、WebPで再圧縮しました。元のJPEGは独自取得していません。',
+ 'Resize preserving aspect ratio; WebP re-encoding; metadata omitted; no crop or colour edits.':'縦横比を保って縮小し、WebPで再圧縮しました。メタデータは省略し、切り抜きと色の編集は行っていません。',
+ 'Resize preserving aspect ratio; WebP re-encoding; no crop or colour edits.':'縦横比を保って縮小し、WebPで再圧縮しました。切り抜きと色の編集は行っていません。',
+ 'resize preserving aspect ratio; WebP re-encoding; no crop or color edits':'縦横比を保って縮小し、WebPで再圧縮しました。切り抜きと色の編集は行っていません。'
+};
+const credit=(p,language)=>{
+ const title=l(language)==='en'?localizedCreditTitles[p.id]??p.title:p.title;
+ const edits=l(language)==='ja'?localizedPhotoEdits[p.modifications]??p.modifications:p.modifications;
+ return `<li>${esc(title)} — ${esc(p.author)} · <a href="${safeLink(p.license_url)}" target="_blank" rel="noopener noreferrer">${esc(p.license)}</a> · <a href="${safeLink(p.source_url)}" target="_blank" rel="noopener noreferrer">${esc(p.source_url)}</a><br>${esc(edits)}</li>`;
+};
 export function photoCredits(photos,language='ja'){
  const unique=new Map(photos.filter(p=>p&&safeLink(p.source_url)&&safeLink(p.license_url)).map(p=>[p.id,p]));
- return unique.size?`<details class="xv2-sources" data-v2-photo-credits><summary>${local(language,'写真の出典','Photo credits')}</summary><ul>${[...unique.values()].map(credit).join('')}</ul></details>`:'';
+ return unique.size?`<details class="xv2-sources" data-v2-photo-credits><summary>${local(language,'写真の出典','Photo credits')}</summary><ul>${[...unique.values()].map(p=>credit(p,language)).join('')}</ul></details>`:'';
 }
 // Layout only: the original trusted renderer still receives its original part index.
 // These first illustrations explain the second chapter, not the opening chapter.
