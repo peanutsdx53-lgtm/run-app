@@ -223,7 +223,6 @@
 .xv2-screen [data-reading-kind="anatomy"] .xv2-chapter>ul>li::marker{color:var(--xv2-reading-accent)}
 .xv2-screen .xv2-article figure figcaption,.xv2-screen .xv2-supplement figure figcaption{border-inline-start:2px solid var(--xv2-reading-rule);padding:.15rem .65rem;margin:.55rem 0 0;text-wrap:pretty}
 /* Safety text stays in its original order, visible without tapping, and independent of category color. */
-.xv2-screen [data-reading-kind="safety"] .xv2-hero{background:var(--xv2-deep)}
 .xv2-screen [data-reading-kind="safety"] .xv2-chapter[data-reading-role="safety"]{background:var(--rl-theme-warning);color:var(--rl-theme-text);border-inline-start:3px solid var(--rl-theme-warning-border);padding:.9rem 1rem;margin:1.35rem 0;border-radius:0 12px 12px 0}
 .xv2-screen [data-reading-kind="safety"] .xv2-chapter[data-reading-role="safety"]>h2{border:0!important;padding:0!important;color:var(--rl-theme-warning-text)}
 /* Flat document treatment for supplementary text and inline disclosures. */

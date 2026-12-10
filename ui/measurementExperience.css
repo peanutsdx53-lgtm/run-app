@@ -281,7 +281,7 @@
 .gps-review-note textarea{display:block;min-width:0;max-width:100%;width:100%;box-sizing:border-box;border:1px solid #659eac;border-radius:10px;background:#082d3e;color:#f4ffff;font:inherit;font-size:16px;padding:12px;line-height:1.6}
 .gps-review .gps-live-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .gps-review .gps-live-actions>*{text-align:center;min-width:0;display:flex;align-items:center;justify-content:center;white-space:normal;text-decoration:none;line-height:1.4}
-@media (max-width:800px), print{@media(max-width:450px){.gps-review-facts dl{grid-template-columns:minmax(0,1fr)}.gps-review .gps-live-actions{grid-template-columns:minmax(0,1fr)}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-review-facts dl{grid-template-columns:minmax(0,1fr)}.gps-review .gps-live-actions{grid-template-columns:minmax(0,1fr)}}}
+@media (max-width:800px), print{@media(max-width:450px){.gps-review-facts dl{grid-template-columns:minmax(0,1fr)}.gps-review .gps-live-actions{grid-template-columns:minmax(0,1fr)}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-review-facts dl{grid-template-columns:minmax(0,1fr)}}}
 
 /* GPS mobile editorial pass: always a three-step rail; only the current phase
    panel is shown. No changes to timer, watcher, or scientific calculations. */
