@@ -13,16 +13,20 @@ export function sharedGithubPagesOrigin(url){
  try{const u=new URL(url);return /\.github\.io$/i.test(u.hostname)&&u.pathname.split('/').filter(Boolean).length>0;}
  catch{return false;}
 }
-export async function readGpsOriginStorage(storage=globalThis.navigator?.storage){
- if(typeof storage?.estimate!=='function')return {ok:false,reason:'このブラウザーは保存容量の照会に対応していません'};
- try{const estimate=await storage.estimate();let persisted=null;
-  if(typeof storage.persisted==='function')try{persisted=await storage.persisted();}catch{}
+export async function readGpsOriginStorage(storage){
+ try{
+  if(storage===undefined)storage=globalThis.navigator?.storage;
+  if(typeof storage?.estimate!=='function')return {ok:false,reason:'このブラウザーは保存容量の照会に対応していません'};
+  const estimate=await storage.estimate();let persisted=null;
+  try{if(typeof storage.persisted==='function')persisted=await storage.persisted();}catch{}
   return summarizeGpsOriginStorage(estimate,persisted);
  }catch{return {ok:false,reason:'保存容量を確認できませんでした。記録は変更していません'};}
 }
-export async function requestGpsStoragePersistence(storage=globalThis.navigator?.storage){
- if(typeof storage?.persist!=='function')return {ok:false,reason:'このブラウザーは保存領域の永続化要求に対応していません'};
- try{const granted=(await storage.persist())===true;
+export async function requestGpsStoragePersistence(storage){
+ try{
+  if(storage===undefined)storage=globalThis.navigator?.storage;
+  if(typeof storage?.persist!=='function')return {ok:false,reason:'このブラウザーは保存領域の永続化要求に対応していません'};
+  const granted=(await storage.persist())===true;
   return {ok:true,granted,message:granted?'ブラウザーが保存領域の永続化を許可しました。手動削除や端末故障からは保護されません。':'ブラウザーは永続化を許可しませんでした。GPSバックアップを保管してください。'};
  }catch{return {ok:false,reason:'保存領域の永続化を要求できませんでした'};}
 }
