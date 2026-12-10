@@ -1,3 +1,4 @@
+import {isValidRofJ} from './rofJScale.js';
 import {bindViewSwitch} from "./navigationMotion.js";
 /* Consultation and sharing interface. No mutations of science, GPS or record stores. */
 import {BODY_REGION_VIEWS} from '../assets/bodyRegionVisuals.js';
@@ -160,11 +161,10 @@ export function mountConsultation(host,source,entry={}){
   setText(host,'[data-report-overview-label]',state.mode==='single'?'運動記録の概要':'期間中の運動記録');
   const byType=group.reduce((acc,r)=>{const k=r.source;acc[k]=(acc[k]||0)+1;return acc;},{});
   setText(host,'[data-activity-source]',single?(single.source==='manual'?'取得方法：手入力':single.source==='gps-v2'?'取得方法：GPSの保存記録（本人選択。詳細位置・旗・メモなし）':'取得方法：GPS測定'):'保存済み記録の内訳：'+(group.length?Object.entries(byType).map(([k,n])=>({manual:'手入力','gps-v2':'GPSの保存記録'}[k]||'取得元不明')+' '+n+'件').join('・'):'対象記録なし')+'。距離・時間は活動の実績であり、12部位参考値の合計ではありません。');
-  const validRof=value=>Number.isInteger(value)&&value>=0&&value<=10;
-  const rof=state.mode==='single'?single:group.find(r=>r.source==='manual'&&(validRof(r.rofBefore)||validRof(r.rofAfter)));
-  const hasRof=!!(rof&&rof.source==='manual'&&(validRof(rof.rofBefore)||validRof(rof.rofAfter)));
+  const rof=state.mode==='single'?single:group.find(r=>r.source==='manual'&&(isValidRofJ(r.rofBefore)||isValidRofJ(r.rofAfter)));
+  const hasRof=!!(rof&&rof.source==='manual'&&(isValidRofJ(rof.rofBefore)||isValidRofJ(rof.rofAfter)));
   setText(host,'[data-rof-heading]',hasRof?'運動前後の疲労感（'+dateLabel(rof.date)+'）':'運動前後の疲労感');
-  const bubbles=host.querySelectorAll('.cp-bubble');if(bubbles[0])bubbles[0].textContent=hasRof&&validRof(rof.rofBefore)?String(rof.rofBefore):'—';if(bubbles[1])bubbles[1].textContent=hasRof&&validRof(rof.rofAfter)?String(rof.rofAfter):'—';
+  const bubbles=host.querySelectorAll('.cp-bubble');if(bubbles[0])bubbles[0].textContent=hasRof&&isValidRofJ(rof.rofBefore)?String(rof.rofBefore):'—';if(bubbles[1])bubbles[1].textContent=hasRof&&isValidRofJ(rof.rofAfter)?String(rof.rofAfter):'—';
    setSourceNote(host,'.cp-wellbeing[data-output-section="rof"]','rof',hasRof?reportRecordContext(rof,state.mode)+'。'+reportRofInterpretation():(state.mode==='period'?'期間内に有効な疲労感の回答がある手入力記録はありません。':'選択記録に有効な疲労感の回答がありません。'));
   // A V2 overview must not auto-associate a separately saved personal life entry.
   const life=state.mode==='single'&&(!single||single.source!=='manual')?null:lastCondition(single?.date||newest?.date||isoLocal(new Date()));

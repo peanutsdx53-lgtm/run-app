@@ -1,4 +1,4 @@
-/* Real GPS presentation. Unlike the former mock, the UI never fabricates metrics.
+/* Real GPS presentation. The UI never fabricates metrics.
  * Measurement is user-triggered and GPS samples remain device-local by default.
  */
 import {GPS_ACTIVITY,formatGpsClock,gpsPace,isGpsGoalValid} from './gpsMeasurementCore.js';

@@ -1,6 +1,5 @@
 import {installButtonDesign} from './ui/buttonDesignSystem.js';
 import {bindSlideNavigation,disposeSlideNavigation,disposeViewSwitch,markRouteArrival} from "./ui/navigationMotion.js";
-import {disposeResultNavigation} from "./ui/resultNavigationMotion.js";
 import {mountUnifiedReflection} from './ui/runArticle.js';
 import {createPracticeIntegration} from './ui/practiceExperience.js';
 import {activityLesson,referenceKnowledge,createKnowledgeReturn} from './ui/knowledgeNavigation.js';
@@ -110,15 +109,6 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
     if(trigger?.isConnected)trigger.focus({preventScroll:true});
   }
   const esc=(v)=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const CATEGORIES=[
-    {id:"01",name:"走りの記録",color:"#2579dc",tint:"#e8f3ff",icon:"◷",topics:["距離・時間・ペース","自分が感じた疲れ","過去の走りとの比較","気付きと次の確認"]},
-    {id:"02",name:"身体のしくみ",color:"#db8c28",tint:"#fff2df",icon:"◉",topics:["足・膝・股関節","姿勢と走る動作","体幹と腕の動き","12部位の参考値の見方"]},
-    {id:"03",name:"コースと環境",color:"#16996f",tint:"#e2f9ec",icon:"△",topics:["上り坂・下り坂","路面","気温・天候","屋外・室内"]},
-    {id:"04",name:"疲れと回復",color:"#b448d1",tint:"#f8e9ff",icon:"♡",topics:["疲れの感じ方","筋肉痛・違和感","休養と回復","疲れを考える視点"]},
-    {id:"05",name:"暮らしと気持ち",color:"#129b9f",tint:"#e2fbf6",icon:"✦",topics:["睡眠","食事・水分","日々のコンディション"]},
-    {id:"06",name:"走る前後の工夫",color:"#7658dc",tint:"#efebff",icon:"✳",topics:["ウォームアップ","走行中の対応","クールダウン・ストレッチ","無理をしない判断"]},
-    {id:"07",name:"目的と楽しみ方",color:"#d44a86",tint:"#ffeaf2",icon:"⚑",topics:["走る目的","目標との付き合い方","楽しみ方","自分に合う記録の使い方"]}
-  ];
   const state={mode:"today",category:"03",topic:"上り坂・下り坂",recordType:"run",feeling:"",recordDraft:{distance:"",hours:"",minutes:"",seconds:"",date:new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),memo:"",rofBefore:null,rofAfter:null,steps:"",stepsProvenance:"UNKNOWN",activityGait:"UNKNOWN",runningFormat:"UNKNOWN",runWalkRunningDistanceKm:"",runWalkRunningDurationMinutes:"",courseName:"",gradeMode:"UNKNOWN",upPercent:"",downPercent:"",upGradePercent:"",downGradePercent:"",surfaceMode:"UNKNOWN",primarySurface:"",temperatureC:"",environmentNote:"",bodyObservation:"",shoeName:"",...Object.fromEntries(Array.from({length:5},(_,i)=>[[`sectionShare${i}`,""],[`sectionDirection${i}`,"FLAT"],[`sectionGrade${i}`,""],[`sectionSurface${i}`,"UNKNOWN"]]).flat()),...Object.fromEntries(["paved","track","treadmill","soil","trail","naturalGrass","artificialTurf","sand"].map(k=>[`surface${k}`,""]))},recordReviewSource:"manual",recordReviewReturn:false,recordOpenSections:[],treeZoom:1,treeScroll:null,toast:""};
   state.recordCourseUi=recordExperience.initialCourseUi(state.recordDraft);
   const homePreferenceStorage=(()=>{try{return window.localStorage}catch{return null}})();
@@ -495,8 +485,8 @@ function recordExtras(){
     let stopHomeDrag=null;
     let focusRenderedRoute=null,focusRenderedInputs=null;
     function focusInputSnapshot(){
-      // Learning reads no canonical run data. Do not detach a tapped lesson or
-      // reset its local chapter/quiz state merely because window focus returns.
+      // Contextual explanations read no canonical run data. Preserve local
+      // interactive figure state when window focus returns.
       if(currentPage()==='practice')return JSON.stringify(['practice',settingsUi.display.language,settingsUi.display.textSize,settingsUi.display.theme]);
       if(currentPage()==='learning')return JSON.stringify(['learning',settingsUi.display.language,settingsUi.display.textSize,settingsUi.display.motion,settingsUi.display.theme]);
       if(!['consultation','exploration-tree'].includes(currentPage()))return null;
@@ -545,8 +535,8 @@ function recordExtras(){
       const oldShell=app.querySelector(":scope > .app-shell");
       disposeSlideNavigation(app.querySelector(".cp-mobile-switch"));
       disposeViewSwitch(app.querySelector(".ra-tabs"));
-      const oldResultRoot=app.querySelector("#activity-result")?.shadowRoot;
-      if(oldResultRoot)disposeResultNavigation(oldResultRoot);
+      resultExperience.disposeResult(app.querySelector("#activity-result"));
+      historyExperience.disposeHistory(app.querySelector("#activity-history"));
       inquiryIntegration.dispose();
       measurementExperience.releaseGpsControlSpace(app.querySelector('[data-gps-live-page]'));
       if(dynamicPlayback){dynamicPlayback.dispose?.();dynamicPlayback=null;}
@@ -2184,8 +2174,6 @@ function recordExtras(){
     }
     if(historyReturn&&destination!==historyReturn.destination)historyReturn=null;
     if(returnedKnowledge){const saved=returnedKnowledge;returnedKnowledge=null;requestAnimationFrame(()=>{if(location.hash!==destination)return;const focus=saved.result?app.querySelector('#activity-result')?.shadowRoot?.querySelector('[data-result-knowledge="'+saved.focus+'"]'):app.querySelector('[data-activity-knowledge]');focus?.focus({preventScroll:true});window.scrollTo(0,saved.scroll);});return;}
-    const inquiryPosition=inquiryIntegration.takeReturnPosition(destination);
-    if(inquiryPosition){requestAnimationFrame(()=>{if(location.hash!==destination)return;const links=[...app.querySelectorAll('#inquiry-root [data-xc-lesson]')].filter(el=>el.dataset.xcLesson===inquiryPosition.lesson);const link=links[inquiryPosition.linkIndex]??links[0];window.scrollTo(0,inquiryPosition.scroll);if(link&&link.getClientRects().length&&!link.closest('[hidden]')){link.focus({preventScroll:true});if(Number.isFinite(inquiryPosition.anchorTop))window.scrollTo(0,window.scrollY+link.getBoundingClientRect().top-inquiryPosition.anchorTop);}});return;}
     if(returningFromConsultation){exploreConsultation=null;const link=app.querySelector('[data-ex-consultation]');link?.focus({preventScroll:true});link?.scrollIntoView({block:'center',behavior:'instant'});return;}if(location.hash.includes("life=1"))app.querySelector("#interpret-life")?.scrollIntoView({block:"start",behavior:"instant"});else {window.scrollTo(0,0);markRouteArrival(app,previousHash,destination);}});
   applyHomeRestLink(location.hash);
   render();

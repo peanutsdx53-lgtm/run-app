@@ -21,7 +21,7 @@
 .xv2-context-copy{min-width:0}.xv2-screen .xv2-context-copy strong{font-size:.9rem}.xv2-screen .xv2-context-copy p{font-size:.9rem;margin:.2rem 0;line-height:1.5}.xv2-context-copy small{display:block;color:var(--muted);line-height:1.45}.xv2-context-copy .xv2-result-link{display:inline-block;margin-top:.25rem}.xv2-context-actions{display:flex;gap:.5rem;flex-wrap:wrap}.xv2-context-actions button{min-width:0;flex:1 1 auto}
 .xv2-discover{margin-bottom:1.3rem}.xv2-screen .xv2-discover h2{font-size:1.1rem;margin:0 0 .7rem}.xv2-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.xv2-fields button{display:flex;flex-direction:column;justify-content:center;align-items:start;min-width:0;text-align:left;gap:.2rem;min-height:64px}.xv2-fields small{font-weight:400;color:var(--muted);font-size:.8rem}.xv2-filter-line{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-top:.7rem}.xv2-filter-line button{display:flex;align-items:center;gap:.35rem;min-width:0}.xv2-legend{display:flex;align-items:center;gap:.45rem;font-size:.8rem;color:var(--muted);margin:.75rem 0 0}
 .xv2-screen .xv2-list-group{margin:1.35rem 0 1.75rem}.xv2-screen .xv2-list-group h2{font-size:1.12rem;line-height:1.4;margin:0 0 .65rem}.xv2-rows{display:grid;gap:.5rem}
-#app .app-shell .main-content .xv2-screen .xv2-item,.xv2-screen .xv2-item{display:grid;grid-template-columns:76px minmax(0,1fr) 24px;align-items:center;gap:.7rem;width:100%;min-height:88px;padding:.7rem!important;margin:0!important;border:1px solid var(--line)!important;border-radius:10px!important;background:var(--xv2-panel)!important;text-align:start;box-sizing:border-box;box-shadow:none!important}
+#app .app-shell .main-content .xv2-screen .xv2-item,.xv2-screen .xv2-item{display:grid;grid-template-columns:76px minmax(0,1fr) 24px;align-items:center;gap:.7rem;width:100%;min-height:88px;padding:.7rem!important;margin:0!important;border:1px solid var(--line)!important;border-radius:10px!important;background:var(--xv2-panel)!important;text-align:start;box-sizing:border-box}
 .xv2-screen .xv2-media{display:block;flex:none;width:76px;height:57px;max-width:100%;overflow:hidden;border-radius:6px;background:var(--bg);border:1px solid transparent;box-sizing:border-box}.xv2-screen .xv2-media[data-entry-kind=pending]{border-color:var(--line);background:var(--bg)}.xv2-screen .xv2-media img{display:block;width:100%;height:100%;max-width:none;object-fit:contain;margin:0}.xv2-screen .xv2-media[data-entry-kind=photo] img{object-fit:cover;object-position:center}.xv2-screen .xv2-copy{min-width:0;display:block}.xv2-screen .xv2-copy strong{display:block;font-size:1rem;line-height:1.4;font-weight:700;overflow-wrap:break-word}.xv2-screen .xv2-copy small{display:block;line-height:1.45;margin:.3rem 0 0;font-size:.83rem;color:var(--muted);overflow-wrap:break-word}.xv2-screen .xv2-end{display:flex;align-items:center;gap:4px;justify-content:flex-end;line-height:1}.xv2-screen .xv2-end .relation-mark{flex:none;width:12px;height:12px}.xv2-screen .xv2-end>span:last-child{font-size:1.25rem}
 .xv2-screen .rfv2-context{padding:0 0 .85rem;margin:0 0 .9rem;border-bottom:1px solid var(--line)}.xv2-screen .rfv2-context h2{font-size:1.12rem;line-height:1.4;margin:0 0 .35rem}.xv2-screen .rfv2-context p{font-size:.85rem;color:var(--muted);line-height:1.45;margin:0}.rfv2-composer{display:grid;gap:.8rem;margin:0 0 1.15rem}.xv2-screen .rfv2-stage{display:grid;gap:.35rem;margin:0}.rfv2-stage h3{display:flex;align-items:center;gap:.45rem;font-size:1rem;line-height:1.4;margin:0}.rfv2-step-number{display:inline-grid;place-items:center;width:1.45rem;height:1.45rem;flex:none;border:1px solid var(--line);border-radius:50%;font-size:.8rem;color:var(--muted)}.xv2-screen .rfv2-stage button{min-height:44px;margin:0;padding:.55rem .7rem!important}.rfv2-text-section{padding:.9rem;background:var(--xv2-panel);border:1px solid var(--line);border-radius:10px;margin-bottom:.65rem}.rfv2-text-section h2{font-size:1.05rem;margin:0 0 .55rem}.rfv2-text-section p{margin:0 0 .5rem;min-height:2.4rem;line-height:1.6}.rfv2-text-section small{display:block;text-align:end;color:var(--muted);font-size:.8rem}.rfv2-text-section textarea{margin:0 0 .35rem}.xv2-screen .rfv2-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem;margin-top:.7rem}.rfv2-editor [data-rfv2-status]:empty,.xv2-screen [data-xv2-notice]:empty{display:none}.rfv2-draft-note{line-height:1.45}
 .xv2-saved-section{margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--line)}.xv2-saved-details>summary{min-height:44px;display:flex;align-items:center;gap:.5rem;cursor:pointer;list-style:none}.xv2-saved-details>summary::-webkit-details-marker{display:none}.xv2-saved-details>summary::before{content:'▸';font-size:.9em;color:var(--muted)}.xv2-saved-details[open]>summary::before{content:'▾'}.xv2-saved-details>summary span{margin-left:auto;color:var(--muted);font-size:.85rem}.xv2-note-list{display:grid;gap:.85rem;margin:.5rem 0 0}.xv2-note{padding:.85rem;border:1px solid var(--line);border-radius:10px;background:var(--xv2-panel)}.xv2-note h3{font-size:.98rem;line-height:1.45;margin:0 0 .55rem}.xv2-note p{font-weight:400;margin:0 0 .75rem;line-height:1.65}.xv2-note-actions{display:flex;justify-content:flex-end;gap:.55rem;flex-wrap:wrap}.xv2-note-actions button{min-width:64px;min-height:44px}.xv2-dialog-body{display:grid;gap:.6rem;margin:.6rem 0 .9rem}.xv2-dialog-body>button{display:block;width:100%;text-align:start}.rfv2-dialog h2{font-size:1.1rem;line-height:1.45;margin:0 0 .8rem}.rfv2-dialog h2:focus{outline:none}.rfv2-dialog [data-xv2-dialog-close],.rfv2-dialog [data-rfv2-close]{width:100%;margin-top:.6rem}.xv2-screen .rfv2-dialog{max-height:80dvh}.rfv2-dialog .rfv2-options button{padding:.65rem;align-items:flex-start}
@@ -181,7 +181,7 @@
 .rfv2-dialog .rfv2-confirm-context strong,.rfv2-dialog .rfv2-confirm-context small{display:block;overflow-wrap:anywhere}
 .rfv2-dialog .rfv2-confirm-context small{font-size:.85rem;line-height:1.5;color:var(--rl-theme-muted,currentColor)}
 
-/* Quality iteration 1: give long titles room without removing editorial art. */
+/* give long titles room without removing editorial art. */
 .xv2-screen .xv2-hero h1{overflow-wrap:break-word;word-break:normal;text-wrap:balance}
 .xv2-screen .xv2-hero-question{text-wrap:pretty;overflow-wrap:break-word}
 @media (min-width:361px) and (max-width:480px){
@@ -191,7 +191,7 @@
 /* Inline supplements already have an accessible disclosure title; do not render a second legacy page header. */
 .xv2-screen [data-xv2-lesson-host] .lc-root > .lc-top{display:none!important}
 
-/* Quality iteration 02: keyboard and low-motion feedback. Scope to Explore only. */
+/* keyboard and low-motion feedback. Scope to Explore only. */
 .xv2-screen :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--rl-theme-focus,var(--accent))!important;outline-offset:3px}
 .xv2-screen h1[tabindex="-1"]:focus{outline:none}
 .xv2-screen .xv2-fields button:focus-visible{outline-offset:-3px}
@@ -200,7 +200,7 @@
 .xv2-screen .xv2-context-copy .xv2-result-link{display:inline-flex;align-items:center;min-height:44px;padding-block:.15rem;text-underline-offset:.2em}
 @media(prefers-reduced-motion:reduce){.xv2-screen *,.xv2-screen *::before,.xv2-screen *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.xv2-screen .xv2-item:active{transform:none}}
 
-/* Quality iteration 03: editorial reading layouts, not new learning content. */
+/* editorial reading layouts, not new learning content. */
 .xv2-screen .xv2-article,.xv2-screen .xv2-supplement{--xv2-reading-accent:var(--xv2-category);--xv2-reading-rule:color-mix(in srgb,var(--xv2-category) 35%,var(--line));}
 :root[data-app-theme="dark"] .xv2-screen :is(.xv2-article,.xv2-supplement){--xv2-reading-accent:var(--xv2-glow)}
 /* Keep the title full width on phone-sized reading columns. Art accompanies the question, not the title. */
@@ -223,7 +223,6 @@
 .xv2-screen [data-reading-kind="anatomy"] .xv2-chapter>ul>li::marker{color:var(--xv2-reading-accent)}
 .xv2-screen .xv2-article figure figcaption,.xv2-screen .xv2-supplement figure figcaption{border-inline-start:2px solid var(--xv2-reading-rule);padding:.15rem .65rem;margin:.55rem 0 0;text-wrap:pretty}
 /* Safety text stays in its original order, visible without tapping, and independent of category color. */
-.xv2-screen [data-reading-kind="safety"] .xv2-hero{background:var(--xv2-deep)}
 .xv2-screen [data-reading-kind="safety"] .xv2-chapter[data-reading-role="safety"]{background:var(--rl-theme-warning);color:var(--rl-theme-text);border-inline-start:3px solid var(--rl-theme-warning-border);padding:.9rem 1rem;margin:1.35rem 0;border-radius:0 12px 12px 0}
 .xv2-screen [data-reading-kind="safety"] .xv2-chapter[data-reading-role="safety"]>h2{border:0!important;padding:0!important;color:var(--rl-theme-warning-text)}
 /* Flat document treatment for supplementary text and inline disclosures. */
@@ -237,7 +236,7 @@
    Preserve its text/semantics and match the Japanese visual hierarchy. */
 .xv2-screen [data-reading-kind="anatomy"] .xv2-chapter>p>strong:first-child{display:block;font-size:1.08rem;line-height:1.5;margin:1.05rem 0 .45rem;padding:.24rem 0 .24rem .65rem;border-inline-start:2px solid var(--xv2-reading-accent);font-weight:700;text-wrap:pretty}
 
-/* Quality iteration 4: measured contrast on editorial gradients and editable fields.
+/* measured contrast on editorial gradients and editable fields.
    Keep category hues, while the bright highlight cannot wash out the small label. */
 .xv2-screen .xv2-hero{background:radial-gradient(ellipse at 95% -10%,color-mix(in srgb,var(--xv2-glow) 16%,transparent),transparent 60%),linear-gradient(145deg,var(--xv2-deep) 30%,color-mix(in srgb,var(--xv2-deep) 80%,var(--xv2-category)))}
 .xv2-screen .xv2-hero .xv2-kicker{color:color-mix(in srgb,var(--xv2-glow) 48%,white)}
@@ -248,7 +247,7 @@
 .xv2-screen .rfv2-text-section textarea::placeholder{color:var(--muted);opacity:1;-webkit-text-fill-color:currentColor}
 @media(forced-colors:active){.xv2-screen .xv2-hero{background:Canvas;color:CanvasText}.xv2-screen .xv2-hero .xv2-kicker,.xv2-screen .xv2-hero h1,.xv2-screen .xv2-hero-question{color:CanvasText}.xv2-screen .xv2-search,.xv2-screen .rfv2-text-section textarea{border-color:CanvasText}}
 
-/* Quality iteration 05: readable wide-screen measure, with intact figure aspect ratios.
+/* readable wide-screen measure, with intact figure aspect ratios.
    Use rem so increased text size does not force an artificially narrow reading column.
    The phone layout, data, SVG source, and figure interaction remain unchanged. */
 @media(min-width:800px){
@@ -259,19 +258,19 @@
  .xv2-screen [data-reading-kind="anatomy"] .diagramlist>li{padding:.2rem 0;margin:0}
 }
 
-/* Quality iteration 06: visible, local recovery states; disabled controls remain legible. */
+/* visible, local recovery states; disabled controls remain legible. */
 .xv2-screen :is([data-xv2-notice],[data-rfv2-status]):not(:empty),.xv2-screen [data-xv2-saved]>p[role="status"]{padding:.7rem .85rem;margin:.55rem 0 1rem;border-inline-start:3px solid var(--rl-theme-control-border,var(--accent));background:var(--rl-theme-surface,var(--panel));border-radius:.35rem;line-height:1.6;overflow-wrap:anywhere}
 .xv2-screen .rfv2-editor :is(button,textarea):disabled{background:var(--rl-theme-disabled,var(--panel))!important;color:var(--rl-theme-disabled-text,var(--muted))!important;-webkit-text-fill-color:currentColor!important;border-style:dashed!important;cursor:not-allowed;box-shadow:none!important}
 .xv2-screen [data-xv2-retry-notes]{min-height:44px;padding:.55rem .85rem;overflow-wrap:anywhere}
 
-/* Q23: reading bridges and annotation, limited to Explore. */
+/* reading bridges and annotation, limited to Explore. */
 .xv2-screen .xv2-reading-bridge{margin-block-start:1rem;padding-block-start:1rem;border-block-start:1px solid var(--xv2-reading-rule)}
 .xv2-screen .xv2-reading-bridge h2{font-size:1.125rem;margin:0 0 .65rem}
 .xv2-screen .rl-tracked-phase{display:block;position:relative;width:min(100%,394px);margin-inline:auto;aspect-ratio:320/260}
 .xv2-screen .rl-tracked-phase img{display:block;width:100%;height:100%;max-height:none;object-fit:contain;border-radius:8px}
 .xv2-screen .rl-tracked-phase .rl-tracked-overlay{position:absolute;inset:0;width:100%;height:100%;background:transparent;pointer-events:none;max-height:none}
 
-/* V4: distinct unread dot / opened check. Same reserved footprint,
+/* distinct unread dot / opened check. Same reserved footprint,
    not a separate button. Keep the article and list structure intact. */
 .xv2-screen .xv2-end .relation-mark[data-xv2-related-mark]{
  width:16px;height:16px;flex:0 0 16px;box-sizing:border-box;
@@ -289,7 +288,7 @@
  .xv2-screen .xv2-end .relation-mark[data-xv2-related-mark][data-relation-state="reviewed"]{background:transparent;color:CanvasText}
 }
 
-/* V4 common run summary; only the index and chooser, not article layout. */
+/* common run summary; only the index and chooser, not article layout. */
 .xv2-screen .xv2-context{
  background:var(--rl-v4-surface);border-color:var(--rl-v4-edge);
  border-radius:var(--rl-v4-radius);box-shadow:var(--rl-v4-shadow);
@@ -327,7 +326,7 @@
 .xv2-screen .xv2-context-links [data-xv2-record-file]{font-weight:750}
 .xv2-screen .xv2-context-links a:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
 
-/* V4 knowledge library: only index surfaces, never the article or diagram palette. */
+/* knowledge library: only index surfaces, never the article or diagram palette. */
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .app-shell:has(.xv2-screen[data-xv2-page=index])>.main-frame,
  :root[data-app-theme] #app .app-shell:has(.xv2-screen[data-xv2-page=index])>.main-frame>.main-content{background:var(--rl-v4-canvas)!important}
@@ -345,7 +344,7 @@
  .xv2-screen[data-xv2-page=index] .xv2-runfile-panel{border:1px solid var(--rl-v4-edge);border-radius:18px;padding:1rem;background:var(--rl-v4-surface)}
 }
 
-/* V4: Warm notebook editor; article/supplement layouts untouched.
+/* Warm notebook editor; article/supplement layouts untouched.
    Writing first, suggestions optional. No additional save or selection step. */
 @media screen and (forced-colors:none){
  .xv2-screen[data-xv2-page=runfile] .rfv2-editor{--rf-paper:#243442;--rf-panel:#2d3e48;--rf-ink:#eef5f8;--rf-muted:#c0d0d6;--rf-rule:#536777;--rf-edge:#8cabb5;--rf-warm:#e2c8a5;display:grid;gap:.8rem}

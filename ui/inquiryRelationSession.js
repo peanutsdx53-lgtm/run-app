@@ -5,8 +5,8 @@ import {calculateActivityReference} from '../core/activity/activityReference.js'
 import {validGpsV2Pair} from './gpsReplayIndexedDbStore.js';
 import {validRestDay} from './restDayStore.js';
 import {validEntry} from './homeExperience.js';
+import {isValidRofJ} from './rofJScale.js';
 const note=v=>typeof v==='string'&&!!v.trim()&&v.length<=500;
-const rof=v=>Number.isInteger(v)&&v>=0&&v<=10;
 const key=ref=>ref?`${ref.sourceType}:${ref.recordId}`:null;
 const mixed=r=>r?.draft?.runningFormat==='RUN_WALK';
 const validMixed=r=>mixed(r)&&['RUNNING','JOGGING'].includes(r.draft.activityGait)&&Number(r.draft.runWalkRunningDistanceKm)>0&&Number(r.draft.runWalkRunningDistanceKm)<r.distanceKm&&Number(r.draft.runWalkRunningDurationMinutes)>0&&Number(r.draft.runWalkRunningDurationMinutes)*60<r.durationSeconds;
@@ -23,7 +23,7 @@ export function relationTopics(ref,reads,{day=null,dayKind=null,conditions=null,
   add('distance-time-pace','metrics','距離と時間の記録があるため','Distance and time are recorded');
   if((m&&!mixed(r)&&['RUNNING','JOGGING'].includes(gait))||split||!m&&['RUNNING','JOGGING','MIXED'].includes(gait))add('running-effort','activity','走行を含む活動の記録があるため','A running activity is recorded');
   if(relationPast(ref,reads).length)add('saved-comparison','past','比較できる以前の記録があるため','An eligible earlier record is available');
-  if([f?.rofBefore,f?.rofAfter].some(rof)){add('felt-fatigue','fatigue','疲労感の回答があるため','A fatigue response is recorded');add('recovery-context','fatigue','疲労感の回答があるため','A fatigue response is recorded');}
+  if([f?.rofBefore,f?.rofAfter].some(isValidRofJ)){add('felt-fatigue','fatigue','疲労感の回答があるため','A fatigue response is recorded');add('recovery-context','fatigue','疲労感の回答があるため','A fatigue response is recorded');}
   const surface=recordedSurfaceContext(run);
   if(surface)add('course-surface','surface','路面の申告があるため','A surface report is recorded');
   if(!m)add('course-location','gps','GPSで記録したため','The run was recorded using GPS');

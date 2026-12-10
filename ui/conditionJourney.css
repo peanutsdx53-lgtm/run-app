@@ -84,7 +84,7 @@
 .home-v3 .hx-condition-explore:focus-visible{outline:3px solid var(--condition-accent);outline-offset:3px}
 @media (max-width:800px), print{@media(max-width:800px){.app-shell:has(.cj-screen) .main-content{padding:calc(12px + env(safe-area-inset-top)) 12px calc(100px + env(safe-area-inset-bottom));box-sizing:border-box}.cj-page-head{margin:0 4px 12px}.cj-screen .cj-panel{margin:0 0 22px}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.app-shell:has(.cj-screen) .main-content{padding:calc(12px + env(safe-area-inset-top)) 12px calc(100px + env(safe-area-inset-bottom));box-sizing:border-box}.cj-page-head{margin:0 4px 12px}.cj-screen .cj-panel{margin:0 0 22px}}}
 
-/* Visual QA correction: inner chart dimensions must not enlarge the parent. */
+/* Chart layout: inner chart dimensions must not enlarge the parent. */
 .cj-screen,.cj-panel,.cj-chart-viewport,.cj-detail,.cj-context,.cj-saved{box-sizing:border-box;min-width:0}
 .cj-chart-viewport{max-width:100%}
 .cj-controls label,.cj-controls select{min-width:0;max-width:100%;box-sizing:border-box}
@@ -109,7 +109,7 @@
   .app-shell:has(.cj-screen) .mobile-link.is-active{color:#55dce3;background:transparent}
 }
 
-/* UX-026: force readable native select controls on WebKit and Chromium. */
+/* force readable native select controls on WebKit and Chromium. */
 .cj-controls select,.cj-controls select option{color-scheme:dark;background-color:var(--condition-bg);color:var(--condition-text)}
 
 /* full-width native selectors on phones; the source-method label must never be clipped at 390px. */

@@ -35,7 +35,7 @@ export const RESULT_REFLECTION_STYLES=`
 .rv4-compare-label{display:block;font-size:11px;color:#bad9e0;margin:3px 0 8px}
 .rv4-history select[data-compare-select]{appearance:none;-webkit-appearance:none;color-scheme:dark;display:block;width:100%;min-height:44px;border-radius:10px;border:1px solid #468798;background-color:#0c3344;background-image:linear-gradient(45deg,transparent 50%,#9ee7e2 50%),linear-gradient(135deg,#9ee7e2 50%,transparent 50%);background-position:calc(100% - 17px) 54%,calc(100% - 11px) 54%;background-size:6px 6px;background-repeat:no-repeat;color:#e4fafa;font-size:13px;padding:9px 30px 9px 10px;max-width:100%;margin-bottom:14px}
 
-/* UX-043/044: visually separate model-matched reference data from its limits. */
+/* visually separate model-matched reference data from its limits. */
 .rv4-region-compare{min-width:0;margin:14px 0;padding:15px;border:1px solid #377e92;border-radius:15px;background:linear-gradient(135deg,#0b3548,#092738)}
 .rv4-region-compare-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:13px}
 .rv4-region-compare-heading h3{font-size:clamp(15px,calc(1.6 * var(--content-unit, 1vw)),19px);line-height:1.45;color:#eafcfc}

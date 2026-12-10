@@ -174,7 +174,7 @@ html.rl-text-large{font-size:112.5%}html.rl-reduce-motion *,html.rl-reduce-motio
 /* disclosure glyphs have a stronger visible stroke. */
 .s2-page .s2-chevron{font-weight:800;color:var(--rl-theme-text)}
 
-/* V4 B+: quiet control center. Native disclosure and all data safeguards remain. */
+/* quiet control center. Native disclosure and all data safeguards remain. */
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .app-shell:has([data-settings-v2])>.main-frame,
  :root[data-app-theme] #app .app-shell:has([data-settings-v2])>.main-frame>.main-content{background:var(--rl-v4-canvas)!important}

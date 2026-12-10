@@ -206,7 +206,7 @@
  .gps-v35-metrics small{font-size:.68rem;margin-left:2px}
 }}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-v35-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gps-v35-metrics>div:first-child{grid-column:1/-1}.gps-v35-metrics>div{padding:11px 12px}.gps-v35-metrics strong{font-size:1.35rem}.gps-v35-metrics span{font-size:.72rem}.gps-v35-metrics small{font-size:.68rem;margin-left:2px}}}
 
-/* C09: responsive text-only zoom at 390px. Keep the existing layout and
+/* responsive text-only zoom at 390px. Keep the existing layout and
  * palette; avoid the 3.1rem clock and no-wrap stage labels exceeding the
  * available mobile column when root font is scaled to 200%. */
 @media (max-width:800px), print{@media(max-width:800px){
@@ -230,7 +230,7 @@
   overflow-wrap:anywhere;
  }}}
 
-/* C09: container-width guard for CSS zoom:2. Ordinary mobile layouts
+/* container-width guard for CSS zoom:2. Ordinary mobile layouts
  * remain unchanged; the research measurement and save contracts remain intact. */
 .gps-v35{container-name:gps-narrow;container-type:inline-size}
 @container gps-narrow (max-width:250px){
@@ -245,7 +245,7 @@
  .gps-v35-metrics span,.gps-v35-metrics strong{overflow-wrap:anywhere}
 }
 
-/* C09 cross-engine fallback: intrinsic minmax tracks and the container
+/* cross-engine fallback: intrinsic minmax tracks and the container
  * relative clock size cope with zoom without changing the GPS data model. */
 @media (max-width:800px), print{@media(max-width:800px){
  .gps-v35 .gps-live-steps{grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr))}
@@ -281,7 +281,7 @@
 .gps-review-note textarea{display:block;min-width:0;max-width:100%;width:100%;box-sizing:border-box;border:1px solid #659eac;border-radius:10px;background:#082d3e;color:#f4ffff;font:inherit;font-size:16px;padding:12px;line-height:1.6}
 .gps-review .gps-live-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .gps-review .gps-live-actions>*{text-align:center;min-width:0;display:flex;align-items:center;justify-content:center;white-space:normal;text-decoration:none;line-height:1.4}
-@media (max-width:800px), print{@media(max-width:450px){.gps-review-facts dl{grid-template-columns:minmax(0,1fr)}.gps-review .gps-live-actions{grid-template-columns:minmax(0,1fr)}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-review-facts dl{grid-template-columns:minmax(0,1fr)}.gps-review .gps-live-actions{grid-template-columns:minmax(0,1fr)}}}
+@media (max-width:800px), print{@media(max-width:450px){.gps-review-facts dl{grid-template-columns:minmax(0,1fr)}.gps-review .gps-live-actions{grid-template-columns:minmax(0,1fr)}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.gps-review-facts dl{grid-template-columns:minmax(0,1fr)}}}
 
 /* GPS mobile editorial pass: always a three-step rail; only the current phase
    panel is shown. No changes to timer, watcher, or scientific calculations. */
@@ -317,7 +317,7 @@
 .gps-platform-unavailable{padding:26px;border:1px solid #4c8695;border-radius:18px;background:#12394b}
 .gps-platform-unavailable h1{font-size:1.45rem;margin:0 0 10px;min-width:0;max-width:100%;overflow-wrap:anywhere}
 .gps-platform-unavailable p{line-height:1.65;margin:0 0 14px}
-/* UX-034: this return link is an anchor. Keep it a single block at 200%
+/* this return link is an anchor. Keep it a single block at 200%
    browser zoom rather than painting a separate fragmented inline background. */
 .gps-platform-unavailable .gps-v2-button{
  display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;
@@ -499,7 +499,7 @@
    network warning and attribution visible. Successful tiles remain unchanged. */
 .gps-v2 .gps-map-tiles img[data-gps-tile-failed]{visibility:hidden}
 
-/* V4 B+: calm preparation; live numbers take priority. No timing, permission,
+/* calm preparation; live numbers take priority. No timing, permission,
    location, status-dot, save-scope or scientific calculation changes. */
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .gps-v2 .gps-v35-panel{background:var(--rl-v4-surface);border:1px solid var(--rl-v4-edge);border-radius:var(--rl-v4-radius);box-shadow:var(--rl-v4-shadow);color:var(--rl-v4-ink)}
@@ -525,7 +525,7 @@
  :root[data-app-theme] #app .gps-v2 .gps-live-prep .gps-screen-awake-pref:not(:has(input:checked)) small{color:var(--rl-v4-muted)}
 }
 
-/* V4 GPS: measured facts, self-reports, and save consent are separate sections.
+/* GPS: measured facts, self-reports, and save consent are separate sections.
    Keep original controls, explanations and privacy defaults. */
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .gps-v2.gps-review .gps-v35-panel{background:var(--rl-v4-surface)!important;border:1px solid var(--rl-v4-edge)!important;border-radius:var(--rl-v4-radius);box-shadow:var(--rl-v4-shadow)!important;color:var(--rl-v4-ink);padding:1rem;min-width:0}

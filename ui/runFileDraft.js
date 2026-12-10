@@ -1,4 +1,4 @@
-// Production candidate: session-only drafts, no persistence or automatic experience inference.
+// Record file: session-only drafts, no persistence or automatic experience inference.
 // Host must supply existing lock/atomic persistence adapter. resolveRecord is the canonical reader.
 import {normalizeRecordRef,resolveRecord} from './recordRef.js';
 import {RUN_FILE_CHOICES} from './runFileChoiceData.js';

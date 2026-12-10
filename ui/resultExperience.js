@@ -11,7 +11,7 @@ import {compareBodyReferenceRows} from './regionReferenceComparison.js';
 import {calculateActivityReference,ACTIVITY_LABELS} from '../core/activity/activityReference.js';
 import {describeRegionEvidence} from './referenceEvidenceInfo.js';
 import {explorationHref} from './explorationLinkPolicy.js';
-import {isRunId,linkedReflectionNotes} from './noteRunLink.js';
+import {isRunId} from './noteRunLink.js';
 import {resultExportDisclosure,sourceProvenance} from './resultSharingPolicy.js';
 import {englishResultImageCopy} from './englishResultExport.js';
 import {ROF_J_ANCHORS,ROF_J_RIGHTS} from './rofJScale.js';
@@ -215,6 +215,11 @@ const KNOWLEDGE_STYLES=`
 .rv4-knowledge-links button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:start;width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:10px 12px;border:1px solid #56a4ae;border-radius:10px;background:#124456;color:#efffff;font:inherit;line-height:1.45;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
 .rv4-knowledge-links button span:first-child{min-width:0}.rv4-knowledge-links button span:last-child{flex:none}.rv4-knowledge-links button:focus-visible{outline:2px solid #a8fff0;outline-offset:2px}.rv4-knowledge-links button:active{background:#197e8e}@media print{.rv4-knowledge-links{display:none}}
 `;
+export function disposeResult(host){
+ if(!host)return;
+ host._resultFontObserver?.disconnect();
+ if(host.shadowRoot)disposeResultNavigation(host.shadowRoot);
+}
 export function mountResult(host,inputDraft={},options={}){
  // GPS summaries reuse the same result experience; never convert GPS
  // reference values into an invented manual record.
@@ -445,7 +450,6 @@ export function mountResult(host,inputDraft={},options={}){
   return '<section class="rv4-card rv4-history" data-pane="radar"><div class="rv4-card-heading"><span class="rv4-icon">'+icon('radar')+'</span><div><h2>過去と比較</h2><p>保存した走行の違いを確かめる</p></div></div>'+selector+provenance+regionCmpView+compareTable+(fromGps?'<a class="rv4-history-back" href="#/history">保存履歴でほかの記録を確認する</a><details class="rv4-gps-compare-method"><summary>GPS比較の条件と限界</summary><p>保存方法・活動条件・計算基準を確認できない参考値は同列に並べません。</p></details>':'')+questionPanel+
    '</section>';
  };
-  const reflectionNotes=options.reflectionData?linkedReflectionNotes(options.reflectionData,options.recordId):null;
   const reflectionInvite=()=>{
    const explore=fromGps?explorationHref({sourceType:'GPS_V2',recordId:gps.id}):resultReflectionHref;
    if(!explore)return '';

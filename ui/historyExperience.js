@@ -56,7 +56,7 @@ function hero(ui,records,connected){const month=records.filter(r=>r.date.startsW
 }
 function calendar(ui,records){const [y,m]=ui.month.split('-').map(Number),start=new Date(Date.UTC(y,m-1,1)).getUTCDay(),limit=new Date(Date.UTC(y,m,0)).getUTCDate();const monthRecords=records.filter(r=>r.date.startsWith(ui.month));const days=Array.from({length:start+limit},(_,i)=>{const n=i-start+1;if(n<1)return '<span class="day-empty"></span>';const date=ui.month+'-'+String(n).padStart(2,'0');const entries=monthRecords.filter(r=>r.date===date),isRun=entries.some(r=>r.type==='run'),isRest=entries.some(r=>r.type==='rest');const now=new Date(),isToday=y===now.getFullYear()&&m===now.getMonth()+1&&n===now.getDate();return `<button type="button" data-day="${n}" class="${entries.length?'has-record':''} ${isRest&&!isRun?'has-rest':''} ${ui.day===n?'selected':''} ${isToday?'today':''}" aria-label="${n}日、${entries.length}件" aria-pressed="${ui.day===n}">${n}</button>`;});
 return `<section class="surface calendar-panel" aria-label="記録カレンダー"><div class="section-head"><h2>カレンダー</h2><div class="month-nav"><button class="round-btn" data-month="-1" aria-label="前の月">${ico('back')}</button><strong>${y}年${m}月</strong><button class="round-btn" data-month="1" aria-label="次の月">${ico('arrow')}</button></div></div><div class="week-grid">${['日','月','火','水','木','金','土'].map(x=>`<span>${x}</span>`).join('')}</div><div class="day-grid">${days.join('')}</div><div class="legend"><span><i></i>運動記録</span><span><i class="rest"></i>休養記録</span></div><div class="calendar-footer"><span>${ui.day?`${ui.day}日を選択中`:'日付を選ぶと一覧を絞れます'}</span>${ui.day?'<button type="button" class="link-button" data-clear-day>解除</button>':'<button type="button" class="link-button" data-month="0">今月へ</button>'}</div></section>`;}
-// V4: one date, followed by activity/source, course and three independent metrics.
+// one date, followed by activity/source, course and three independent metrics.
 const row=(r,selected,allMonths=false,showYear=false,english=false)=>{
  const t=(ja,en)=>english?en:ja,run=r.type==='run',p=dateParts(r.date),day=english?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(Date.UTC(p.y,p.m-1,p.d)).getUTCDay()]:weekday(r.date)+'曜日';
  const date=allMonths?(showYear?p.y+'/':'')+p.m+'/'+p.d:t(p.d+'日',String(p.d));
@@ -99,7 +99,7 @@ function list(ui,records,connected,canOpen,canAnnotate=false,canDeleteGps=false,
  ].filter(Boolean).join('');
  return `<section class="surface list-panel"><div class="list-head"><div><h2>記録を探す</h2></div>${connected&&total>0&&!allMonths?'<button type="button" class="hx-recent-shortcut" data-history-recent>最近の記録を見る</button>':''}</div>
  <details class="hx-find-help"><summary aria-label="検索条件の説明">？</summary><div class="hx-find-help-body"><p class="hx-scope-hint">${hint}</p><p>全期間を選んでも、月間集計は表示中の月のみです。</p></div></details>
- <label class="search" aria-label="記録を検索">${ico('search')}<input id="hx-search" placeholder="コース・メモで検索" autocomplete="off" value="${escapeHtml(ui.query)}"/></label>
+ <label class="search">${ico('search')}<input id="hx-search" aria-label="記録を検索" placeholder="コース・メモで検索" autocomplete="off" value="${escapeHtml(ui.query)}"/></label>
   <div class="hx-filter-group"><span class="hx-filter-label">検索期間</span><div class="hx-scope" role="group" aria-label="履歴の検索範囲"><button type="button" data-history-scope="month" aria-pressed="${!allMonths}" class="${!allMonths?'active':''}"><span class="hx-rail-label">この月</span></button><button type="button" data-history-scope="all" aria-pressed="${allMonths}" class="${allMonths?'active':''}"><span class="hx-rail-label">全期間</span></button></div></div>
  <div class="hx-advanced-filters"><button type="button" class="hx-advanced-toggle" data-history-advanced aria-expanded="${ui.advancedOpen===true}" aria-controls="hx-advanced-panel"><span class="hx-advanced-icon" aria-hidden="true">${ico('info')}</span><span class="hx-advanced-text">詳細な絞り込み</span>${advancedCount?`<span class="hx-filter-count" aria-label="有効な絞り込み">${advancedCount}</span>`:''}<span class="hx-advanced-chevron" aria-hidden="true">⌄</span></button>
  <div class="hx-advanced-body" id="hx-advanced-panel" ${ui.advancedOpen===true?'':'hidden'}>
@@ -112,6 +112,11 @@ function list(ui,records,connected,canOpen,canAnnotate=false,canDeleteGps=false,
  ${selected?`<div class="selected-footer${selected.type==='run'&&canAnnotate?' with-annotation':''}"><div><span class="kicker">選択した記録</span><strong>${humanDate(selected.date)}　${selected.type==='run'?escapeHtml(activityName(selected)):'休養'}</strong></div>${selected.type==='rest'?'<span class="pill">休養日：走行結果・参考値なし</span>':canOpen?'<button class="primary" type="button" data-open-record><span>結果を開く</span><span aria-hidden="true">›</span></button>':'<span class="pill">結果を開けません</span>'}${selected.type==='run'&&canAnnotate?'<button type="button" data-annotate-record class="primary">この記録を補う</button>':''}${selected.sourceType==='GPS_V2'&&canDeleteGps?'<button type="button" class="hx-gps-delete" data-delete-gps-record>GPS記録を削除</button>':''}</div>`:''}</section>`;
 }
 export function renderHistory(ui,rawRecords=[],options={}){const records=normalizeRecords(rawRecords),connected=options.connected===true;const visible=connected?records:[];return `<div class="stage"><div class="workspace"><div class="topline"><div class="hx-title-line"><h1>履歴</h1><details class="hx-screen-help rl-screen-help"><summary aria-label="履歴の使い方">？</summary><p>日付や種類で記録を探し、選択して結果を開きます。全期間検索でも月間集計は表示月のみです。</p></details></div></div>${!connected?'<div class="review-notice" role="status"><i class="notice-dot"></i>保存記録を確認できません。記録がないと決めつけず、未保存の入力も表示しません。</div>':options.gpsReadFailed?'<div class="review-notice" role="alert" data-gps-history-partial><i class="notice-dot"></i>GPS記録を読み取れません。月間集計は読み取れた手入力・休養日だけで計算しています。</div>':''}${hero(ui,visible,connected)}<div class="layout"><div class="calendar-column"><details class="hx-calendar-fold" data-history-calendar ${ui.calendarOpen===false?'':'open'}><summary>日付を指定して探す</summary>${calendar(ui,visible)}</details>${focusCard(ui,visible,connected,options)}</div>${list(ui,visible,connected,typeof options.onOpen==='function',typeof options.onAnnotate==='function',typeof options.onDeleteGps==='function',options)}</div></div></div>`;}
+export function disposeHistory(host){
+ if(!host)return;
+ host._historyThemeObserver?.disconnect();
+ if(host.shadowRoot)disposeHistoryRails(host.shadowRoot);
+}
 export function mountHistory(host,{records=[],connected=false,gpsReadFailed=false,onOpen=null,onAnnotate=null,onDeleteGps=null,onOpenReflection=null,reflectionData=null,reportLanguage="ja",ui=createHistoryUi()}={}){
  if(!host)return;
  const root=host.shadowRoot||host.attachShadow({mode:'open'});
@@ -164,7 +169,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
 `;
  root.querySelector('style[data-history-inline-styles]').textContent+=HISTORY_LIGHT_STYLES;
  root.querySelector('style[data-history-inline-styles]').textContent+=String.raw`
- /* V4: Keep the monthly value whole, wrap groups on narrow/large text. */
+ /* Keep the monthly value whole, wrap groups on narrow/large text. */
  :host .stage .hero .stats{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px;}
  :host .stage .hero .stats .stat{flex:1 1 auto;min-width:min-content;max-width:100%;padding:0;border:0;display:grid;align-content:start;gap:4px;}
  :host .stage .hero .stats .stat strong{font-size:clamp(1rem,calc(4.8 * var(--content-unit, 1vw)),1.5rem);line-height:1.25;white-space:nowrap;overflow-wrap:normal;margin:0;font-variant-numeric:tabular-nums;}

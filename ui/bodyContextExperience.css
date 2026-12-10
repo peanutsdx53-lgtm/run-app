@@ -38,7 +38,7 @@
   .app-shell:has(.cx-page) .main-content{padding-top:13px}
   
 }}@media screen and (min-width:801px){@container content-pane (min-width:0px){.app-shell:has(.cx-page) .main-content{padding-top:13px}}}
-/* Visual QA pass 2: fill real application content width; balance desktop columns. */
+/* fill real application content width; balance desktop columns. */
 .cx-page{width:100%}
 @media (max-width:800px), print{@media(min-width:1151px){
   .cx-main-grid{grid-template-columns:minmax(0,1.18fr) minmax(370px,.86fr);gap:20px;align-items:stretch}
@@ -117,7 +117,7 @@
 }}
 @media print{.cx-page .cx-screen-help{display:none}}
 
-/* Record UI D32: 320/390px English and Japanese at 200% text.
+/* 320/390px English and Japanese at 200% text.
    Back and help occupy their own row, giving the translated heading full
    width. Keep all existing body region art and selection controls. */
 @media (max-width:800px), print{@media(max-width:430px){

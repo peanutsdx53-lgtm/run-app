@@ -58,7 +58,7 @@ button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:f
 .rr-page .rr-gait-warning strong{font-size:15px}
 @media (max-width:800px), print{@media(max-width:600px){.rr-page .rr-required-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.rr-page .rr-required-status>span{justify-content:center;text-align:center;font-size:10px;padding:7px 3px}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.rr-page .rr-required-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.rr-page .rr-required-status>span{justify-content:center;text-align:center;font-size:10px;padding:7px 3px}}}
 
-/* C09 / layer-2 reflow: a CSS-zoomed 390px viewport has ~195 CSS px
+/* layer-2 reflow: a CSS-zoomed 390px viewport has ~195 CSS px
  * of usable layout width. Preserve standard mobile cards and colors. */
 .rr-page{container-name:review-narrow;container-type:inline-size}
 @container review-narrow (max-width:250px){
@@ -82,7 +82,7 @@ button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:f
  .rr-page .rr-foot-actions .rr-save{min-width:0;width:100%;white-space:normal;overflow-wrap:anywhere}
 }
 
-/* C09 cross-engine intrinsic sizing: reflow from *available space* rather than
+/* cross-engine intrinsic sizing: reflow from *available space* rather than
  * relying on engine-specific container-query behavior under CSS zoom. */
 @media (max-width:800px), print{@media(max-width:800px){
  .rr-page .rr-date-line,.rr-page .rr-panel-label,.rr-page .rr-summary-head{flex-wrap:wrap}
@@ -225,7 +225,7 @@ button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:f
 @media screen and (max-width:375px){.rr-page .rr-gait-options{grid-template-columns:minmax(0,1fr)}}
 @container review-narrow (max-width:250px){.rr-page .rr-gait-options{grid-template-columns:minmax(0,1fr)}}
 
-/* V4 manual review: compact fact sheet, optional details as rows, explicit save scope. */
+/* manual review: compact fact sheet, optional details as rows, explicit save scope. */
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .rr-page{--rl-control-rest-shadow:0 1px 3px color-mix(in srgb,var(--rl-theme-text) 9%,transparent),inset 0 1px 0 var(--rl-material-rim);--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border),var(--rl-material-selection-shadow);}
  :root[data-app-theme] #app .rr-page .rr-main-wrap{background:transparent!important;box-shadow:none;padding-inline:0}

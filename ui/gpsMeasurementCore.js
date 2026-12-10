@@ -135,6 +135,7 @@ export function isGpsGoalValid({goalMode,goalValue}={}){
  const value=Number(goalValue);
  return Number.isFinite(value)&&value>=0.1&&value<=1000&&Math.abs(value*10-Math.round(value*10))<1e-8;
 }
+const permissionResumeNotice='位置情報の許可を確認し、明示的に再開してください';
 export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{}}={}){
  const source=geo;let watchId=null,epoch=0;
  const s={phase:'ready',activity:'RUNNING',distanceM:0,track:[],replayTrack:[],replayTrackAvailable:true,flags:[],startedAt:0,pausedAt:0,pausedMs:0,finishedAt:0,accepted:0,rejected:0,positionError:'',lastPosition:null,saveRoute:false,keepScreenAwake:false,bodyMassKg:null,trackSimplified:false,notice:'',goalMode:'free',goalValue:'',goalReached:false,finalized:false};
@@ -180,7 +181,7 @@ export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{}}={}){
    if(token!==epoch||s.phase!=='running')return;
    let code;try{code=err?.code;}catch{code=0;}
     s.positionError=code===1?'位置情報が拒否されました。端末の設定を確認してください':code===2?'GPSを受信できません。屋外などで確認してください':code===3?'GPSの取得がタイムアウトしました':'GPSで位置情報を取得できません';
-   if(code===1){s.phase='paused';s.pausedAt=now();stopWatch();s.notice='位置情報の許可を確認し、明示的に再開してください';}
+   if(code===1){s.phase='paused';s.pausedAt=now();stopWatch();s.notice=permissionResumeNotice;}
    changed();
   },{enableHighAccuracy:true,maximumAge:0,timeout:15000});
   }catch{s.positionError='GPSを開始できませんでした';changed();return false;}
@@ -188,7 +189,14 @@ export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{}}={}){
  };
  function start(){if(s.phase!=='ready')return false;if(!isGpsGoalValid(s)){s.notice='時間または距離の目標を正しく入力してください';changed();return false;}s.startedAt=now();s.phase='running';s.notice='';if(!watch()){s.phase='ready';s.startedAt=0;return false;}changed();return true;}
  function pause(){if(s.phase!=='running')return false;s.pausedAt=now();s.phase='paused';stopWatch();changed();return true;}
- function resume(){if(s.phase!=='paused')return false;s.pausedMs+=Math.max(0,now()-s.pausedAt);s.pausedAt=0;s.phase='running';s.lastPosition=null;s.nextGap=true;if(!watch()){s.phase='paused';s.pausedAt=now();return false;}changed();return true;}
+ function resume(){
+  if(s.phase!=='paused')return false;
+  s.pausedMs+=Math.max(0,now()-s.pausedAt);s.pausedAt=0;s.phase='running';
+  s.lastPosition=null;s.nextGap=true;s.positionError='';
+  if(s.notice===permissionResumeNotice)s.notice='';
+  if(!watch()){s.phase='paused';s.pausedAt=now();return false;}
+  changed();return true;
+ }
  function finish(){if(!['running','paused'].includes(s.phase))return false;const t=now();if(s.phase==='paused')s.pausedMs+=Math.max(0,t-s.pausedAt);s.finishedAt=t;s.phase='finished';stopWatch();
   if(s.distanceM<GPS_LIMITS.minFinishM||s.accepted<2){
    s.notice='GPSの有効な移動距離が10m未満のため、この測定は保存できません。下の「保存せず戻る」から終了できます。';
