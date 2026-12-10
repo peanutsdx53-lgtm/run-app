@@ -1,6 +1,5 @@
 import {installButtonDesign} from './ui/buttonDesignSystem.js';
 import {bindSlideNavigation,disposeSlideNavigation,disposeViewSwitch,markRouteArrival} from "./ui/navigationMotion.js";
-import {disposeResultNavigation} from "./ui/resultNavigationMotion.js";
 import {mountUnifiedReflection} from './ui/runArticle.js';
 import {createPracticeIntegration} from './ui/practiceExperience.js';
 import {activityLesson,referenceKnowledge,createKnowledgeReturn} from './ui/knowledgeNavigation.js';
@@ -536,8 +535,8 @@ function recordExtras(){
       const oldShell=app.querySelector(":scope > .app-shell");
       disposeSlideNavigation(app.querySelector(".cp-mobile-switch"));
       disposeViewSwitch(app.querySelector(".ra-tabs"));
-      const oldResultRoot=app.querySelector("#activity-result")?.shadowRoot;
-      if(oldResultRoot)disposeResultNavigation(oldResultRoot);
+      resultExperience.disposeResult(app.querySelector("#activity-result"));
+      historyExperience.disposeHistory(app.querySelector("#activity-history"));
       inquiryIntegration.dispose();
       measurementExperience.releaseGpsControlSpace(app.querySelector('[data-gps-live-page]'));
       if(dynamicPlayback){dynamicPlayback.dispose?.();dynamicPlayback=null;}
