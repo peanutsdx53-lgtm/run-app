@@ -92,6 +92,7 @@
     "ui/conditionJourney.js",
     "ui/consultationExperience.css",
     "ui/consultationExperience.js",
+    "ui/consultationPdf.js",
     "ui/coursePresetStore.js",
     "ui/dataManagement.css",
     "ui/dataManagement.js",
@@ -236,6 +237,7 @@
     ".github/workflows/runload-regression.yml",
     ".github/workflows/runload-webkit-probe.yml",
     "verification/README.md",
+    "verification/consultation_pdf.py",
     "verification/context-only.test.mjs",
     "verification/integration.test.mjs",
     "verification/journey.py",
@@ -248,7 +250,7 @@
     "verification/smoke.test.mjs",
     "verification/static_audit.py",
     "verification/static_cache.cjs",
-    "verification/webkit_probe.py",
-    "verification/update_preview.py"
+    "verification/update_preview.py",
+    "verification/webkit_probe.py"
   ]
 }

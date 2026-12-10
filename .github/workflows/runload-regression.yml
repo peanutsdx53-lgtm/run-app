@@ -63,6 +63,7 @@ jobs:
           release=$(sed -n 's/^const RELEASE="\(.*\)";.*/\1/p' sw.js)
           test -n "$release"
           python verification/journey.py --product "$RUNNER_TEMP/runload-product" --release "$release" --expect-resume --engine "${{ matrix.engine }}" --out evidence
+          python verification/consultation_pdf.py --product "$RUNNER_TEMP/runload-product" --engine "${{ matrix.engine }}" --out evidence
       - uses: actions/upload-artifact@v4
         if: always()
         with:

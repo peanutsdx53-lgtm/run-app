@@ -378,3 +378,9 @@
 }
 
 :lang(en) .cp-app .cp-head h1{text-wrap:balance;}
+
+/* The PDF controls are excluded from the native printed report. */
+.cp-app [data-consultation-pdf-output]:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.cp-app [data-consultation-pdf-output] [hidden]{display:none!important}
+.cp-app [data-consultation-pdf-output] p{flex-basis:100%;overflow-wrap:anywhere}
+@media print{.cp-app [data-consultation-pdf-output]{display:none!important}}
