@@ -5,7 +5,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
-from playwright.sync_api import sync_playwright,expect,TimeoutError
+from playwright.sync_api import sync_playwright,expect
 
 p=argparse.ArgumentParser()
 p.add_argument("--product",type=Path,default=Path('journey-r11'))
@@ -43,6 +43,22 @@ with server as s,sync_playwright() as pw:
    q=page.locator
    def shown(sel):expect(q(sel).first).to_be_visible()
    def click(sel):q(sel).first.click()
+   def open_experiment(key):
+    experiment=q('[data-experiment]')
+    summary=experiment.locator(':scope > summary')
+    expect(experiment).not_to_have_attribute('open','')
+    expect(summary).to_be_visible()
+    # Exercise the desktop mouse at the rendered target. WebKit's locator
+    # stability wait can time out even when this visible summary is hit-testable.
+    target=summary.evaluate('''e=>{
+     const r=e.getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2;
+     const hit=document.elementFromPoint(x,y);
+     return {x,y,hit:hit?.tagName??null,hitSummary:!!hit&&e.contains(hit)};
+    }''')
+    case[key]=target
+    assert target['hitSummary'],(key,target)
+    page.mouse.click(target['x'],target['y'])
+    expect(experiment).to_have_attribute('open','')
    def step(name,sel,clip=True):
     shown(sel)
     observed=q(sel).first.evaluate('e=>({heading:document.querySelector("main h1")?.textContent||"",scroll:window.scrollY,outer:document.documentElement.scrollWidth-innerWidth,top:e.getBoundingClientRect().top})')
@@ -86,18 +102,7 @@ with server as s,sync_playwright() as pw:
    page.goto(base+'#/learning?lesson=perceived-intensity&context=1')
    # Capture evidence after the disclosure and reset have been exercised.
    step('context-help','[data-context-help="perceived-intensity"]',clip=False)
-   summary=q('[data-experiment] > summary')
-   expect(q('[data-experiment]')).not_to_have_attribute('open','')
-   try:
-    summary.click()
-   except TimeoutError:
-    case['context_click_timeout']=summary.evaluate('''e=>{
-     const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-     return {rect:r.toJSON(),hit:hit?.tagName??null,hitSummary:!!hit&&e.contains(hit),
-      visibility:document.visibilityState,animations:document.getAnimations().map(a=>a.playState)};
-    }''',timeout=2000)
-    raise
-   expect(q('[data-experiment]')).to_have_attribute('open','')
+   open_experiment('context_intensity_pointer')
    shown('[data-lc-activity]')
    click('[data-lc-reset]')
    expect(q('.lc-reset-message')).not_to_be_empty()
@@ -109,7 +114,7 @@ with server as s,sync_playwright() as pw:
    case['css_context']=True
    page.goto(base+'#/learning?lesson=slope-body&context=1')
    shown('[data-context-help="slope-body"]')
-   click('[data-experiment] > summary')
+   open_experiment('context_slope_pointer')
    level='[data-lc-set="angle"][data-value="2"]'
    expect(q(level)).to_have_attribute('aria-pressed','false')
    click(level)
