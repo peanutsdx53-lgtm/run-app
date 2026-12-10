@@ -234,6 +234,7 @@
   ],
   "verification_only": [
     ".github/workflows/runload-regression.yml",
+    ".github/workflows/runload-webkit-probe.yml",
     "verification/README.md",
     "verification/context-only.test.mjs",
     "verification/integration.test.mjs",
@@ -247,6 +248,7 @@
     "verification/smoke.test.mjs",
     "verification/static_audit.py",
     "verification/static_cache.cjs",
+    "verification/webkit_probe.py",
     "verification/update_preview.py"
   ]
 }

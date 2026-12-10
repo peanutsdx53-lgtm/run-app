@@ -1,0 +1,62 @@
+name: RunLoad WebKit comparison
+on:
+  push:
+    branches: [verification]
+    paths:
+      - .github/workflows/runload-webkit-probe.yml
+      - verification/webkit_probe.py
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: 'Full SHA of the baseline commit'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.ref_name == 'verification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        display: [headless, headed]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps webkit
+      - name: Compare identical interactions and capture frame progression
+        env:
+          BASELINE: ${{ inputs.baseline || 'e6fb5fc39f159fe71f336c0ac08cc5acbcac4a98' }}
+          DISPLAY_MODE: ${{ matrix.display }}
+        run: |
+          mkdir -p evidence "$RUNNER_TEMP/paired"/{base,candidate}
+          [[ "$BASELINE" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$BASELINE" HEAD
+          for label in base candidate; do
+            rev=HEAD
+            if [[ "$label" == base ]]; then rev="$BASELINE"; fi
+            git rev-parse "$rev" > "evidence/$label.txt"
+            git archive "$rev" | tar --exclude=.github --exclude=verification -xf - -C "$RUNNER_TEMP/paired/$label"
+          done
+          cp /etc/os-release evidence/os-release.txt
+          python -m pip show playwright > evidence/playwright.txt
+          command=(python verification/webkit_probe.py --trees "$RUNNER_TEMP/paired" --out evidence/comparison.json)
+          if [[ "$DISPLAY_MODE" == headed ]]; then
+            xvfb-run -a "${command[@]}" --headed
+          else
+            "${command[@]}"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: webkit-probe-${{ matrix.display }}
+          path: evidence/
