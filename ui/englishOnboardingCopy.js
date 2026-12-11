@@ -36,7 +36,7 @@ export const ENGLISH_ONBOARDING_COPY=Object.freeze({
  "ホーム画面から手入力を始め、結果・過去比較を必要に応じて確認し、任意で気づきや問いを書き残せます。毎回すべての操作を行う必要はありません。": "Start a manual activity entry from Home, review results and comparisons as needed, and optionally record observations or questions. You do not have to complete every step each time.",
  "運動を記録する": "Record an Activity",
  "今回の公開版では、運動を手入力で記録します。": "In this release, record activities using manual entry.",
- "GPS測定は卒業研究の評価対象外の拡張機能のため、今回の公開版では新規測定を停止しています。走行記録は手入力をご利用ください。": "GPS measurement is an extension outside the scope of the graduation research evaluation. New GPS measurements are disabled in this release. Please use manual entry to record your runs.",
+ "今回の公開版では、GPSによる新規測定を停止しています。走行記録は手入力をご利用ください。": "New GPS measurements are disabled in this release. Please use manual entry to record your runs.",
  "運動の種類、距離、時間、コース等を入力できます。位置情報の使用は必要ありません。": "Enter activity type, distance, duration, course and other details without location permission.",
  "運動前と運動後の疲労感を、それぞれ0〜10の数値で入力できます。入力は任意です。": "You may optionally enter separate fatigue responses from 0 to 10 for the before and after categories.",
  "手入力での記録に位置情報の許可は必要ありません。": "Manual entry does not require location permission.",
