@@ -86,44 +86,26 @@ import {createGpsSession} from '../ui/gpsMeasurementCore.js';
  time+=1000;assert(gps.finish());assert.equal(gps.elapsed(),4500);assert.equal(gps.state.phase,'finished');assert.deepEqual(clears,[1,2,3,4,5,6]);
  const immediate=createGpsSession({geo:{getCurrentPosition(ok){ok()},watchPosition(ok,err){err({code:1});return 9},clearWatch(id){assert.equal(id,9)}},now:()=>1000});
  assert(!immediate.start());assert.equal(immediate.state.phase,'ready');assert(!immediate.state.permissionPending);
- const timeout=createGpsSession({geo:{getCurrentPosition(){},watchPosition(){throw Error('Unexpected watch')},clearWatch(){}},pendingTimeoutMs:5});
+ const timeout=createGpsSession({geo:{getCurrentPosition(){throw Error('Unexpected one-shot')},watchPosition(){return 1},clearWatch(){}},pendingTimeoutMs:5});
  assert(timeout.start());await new Promise(r=>setTimeout(r,20));assert(!timeout.state.permissionPending);assert.equal(timeout.state.phase,'ready');assert.equal(timeout.elapsed(),0);
  console.log(JSON.stringify({gpsPermissionLifecycle:true,initialDenial:true,resumeDenial:true,lateCallbackIgnored:true,timeout:true,backgroundGuard:true}));
 }
 
-/* Explicit one-shot acquisition: no watch on denial/cancel, no clock before foreground fix. */
+/* home3 acquisition route with pending-first-fix and cancellation retained. */
 {
- let request,watchCount=0,now=1000,fixWatch,failWatch;
- const geo={getCurrentPosition(ok,err){request={ok,err}},watchPosition(ok,err){watchCount++;fixWatch=ok;failWatch=err;return watchCount},clearWatch(){}};
- const gps=createGpsSession({geo,now:()=>now});
- assert(gps.start());assert.equal(watchCount,0);request.err({code:1});assert(!gps.state.permissionPending);assert.equal(watchCount,0);
- assert(gps.start());const cancelled=request;assert(gps.cancelPending());cancelled.ok();assert.equal(watchCount,0);
- assert(gps.start());const pending=request;now+=1000;pending.ok({coords:{latitude:37,longitude:139,accuracy:5},timestamp:now});assert.equal(watchCount,1);assert.equal(gps.elapsed(),0);assert.equal(gps.state.phase,'running');assert.equal(gps.state.accepted,1);
- now+=500;fixWatch({coords:{latitude:37,longitude:139,accuracy:5},timestamp:now});assert.equal(gps.state.distanceM,0);assert.equal(gps.state.accepted,1);
- now+=500;failWatch({code:1});assert.equal(gps.state.phase,'paused');assert.equal(gps.elapsed(),1000);
- console.log(JSON.stringify({initialPermissionRequest:true,denialNoWatch:true,cancelNoWatch:true,foregroundFixStartsClock:true}));
-}
-
-{
- let initial,watchFix,visible=true,now=1000;
- const geo={getCurrentPosition(ok){initial=ok},watchPosition(ok){watchFix=ok;return 1},clearWatch(){}};
- const gps=createGpsSession({geo,now:()=>now,canActivate:()=>visible});
- const pos=(accuracy)=>({coords:{latitude:37,longitude:139,accuracy},timestamp:now});
- assert(gps.start());initial(pos(100));assert(gps.state.permissionPending);assert.equal(gps.elapsed(),0);
- now+=1000;watchFix(pos(5));assert.equal(gps.state.phase,'running');assert.equal(gps.elapsed(),0);assert(gps.pause());
- assert(gps.resume());visible=false;now+=1000;initial(pos(5));assert(gps.state.permissionPending);assert.equal(gps.state.phase,'paused');
- visible=true;assert(gps.refreshPendingVisibility());now+=1000;watchFix(pos(5));assert.equal(gps.state.phase,'running');assert.equal(gps.state.distanceM,0);assert(gps.pause());
- console.log(JSON.stringify({invalidInitialFixWaits:true,hiddenInitialFixRequiresForegroundFix:true}));
-}
-
-{
- let fail,events=[];
- const gps=createGpsSession({geo:{getCurrentPosition(ok,err){fail=err},watchPosition(){throw Error('Unexpected watch')},clearWatch(){}},onAccess:e=>events.push(e)});
- assert(gps.start());fail({code:1,message:'Geolocation disabled by permissions policy. 37.1 139.2'});
- assert.equal(gps.state.phase,'ready');assert(!gps.state.permissionPending);
- assert.deepEqual(events,[{stage:'initial',outcome:'request',code:0,hint:'unknown'},{stage:'initial',outcome:'error',code:1,hint:'policy'}]);
- assert(!JSON.stringify(events).includes('37.1'));
- const resilient=createGpsSession({geo:{getCurrentPosition(ok,err){err({code:1})}},onAccess(){throw Error('observer') }});
+ let req,watchCount=0,clears=[],now=1000,visible=true,events=[];
+ const geo={getCurrentPosition(){throw Error('Unexpected one-shot')},watchPosition(ok,err,options){assert.deepEqual(options,{enableHighAccuracy:true,maximumAge:0,timeout:15000});req={ok,err};return ++watchCount},clearWatch(id){clears.push(id)}};
+ const gps=createGpsSession({geo,now:()=>now,canActivate:()=>visible,onAccess:e=>events.push(e)});
+ assert(gps.start());assert.equal(watchCount,1);assert.equal(gps.elapsed(),0);
+ req.err({code:1,message:'Geolocation disabled by permissions policy. 37.1 139.2'});
+ assert(!gps.state.permissionPending);assert.equal(gps.state.phase,'ready');assert.deepEqual(clears,[1]);
+ assert.deepEqual(events,[{stage:'watch',outcome:'request',code:0,hint:'unknown'},{stage:'watch',outcome:'error',code:1,hint:'policy'}]);assert(!JSON.stringify(events).includes('37.1'));
+ assert(gps.start());const cancelled=req;assert(gps.cancelPending());cancelled.ok({coords:{latitude:37,longitude:139,accuracy:5},timestamp:now});assert.equal(gps.state.accepted,0);
+ assert(gps.start());now+=1000;req.ok({coords:{latitude:37,longitude:139,accuracy:100},timestamp:now});assert(gps.state.permissionPending);assert.equal(gps.elapsed(),0);
+ now+=1000;req.ok({coords:{latitude:37,longitude:139,accuracy:5},timestamp:now});assert.equal(gps.state.phase,'running');assert.equal(gps.elapsed(),0);assert(gps.pause());
+ assert(gps.resume());visible=false;now+=1000;req.ok({coords:{latitude:37,longitude:139,accuracy:5},timestamp:now});assert(gps.state.permissionPending);
+ visible=true;assert(gps.refreshPendingVisibility());now+=1000;req.ok({coords:{latitude:37,longitude:139,accuracy:5},timestamp:now});assert.equal(gps.state.phase,'running');assert.equal(gps.state.distanceM,0);assert(gps.pause());
+ const resilient=createGpsSession({geo:{watchPosition(ok,err){err({code:1});return 1},clearWatch(){}},onAccess(){throw Error('observer')}});
  assert(!resilient.start());assert(!resilient.state.permissionPending);
- console.log(JSON.stringify({localAccessStatus:true,rawErrorExcluded:true,observerCannotBlockPermissionRequest:true}));
+ console.log(JSON.stringify({home3WatchOptions:true,noOneShot:true,permissionDenialStopsWatch:true,cancelLateFixIgnored:true,foregroundFixStartsClock:true,rawErrorExcluded:true}));
 }
