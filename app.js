@@ -9,8 +9,8 @@ import {createInquiryIntegration,inquiryHref} from './ui/inquiryIntegration.js';
 import {isCurrentArticle} from './ui/explorationV2Model.js';
 import * as restDayStore from './ui/restDayStore.js';
 import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261202.2.13';
-import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261211.record1';
-import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261211.record1';
+import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261211.record2';
+import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261211.record2';
 (async function appMain(){
   "use strict";
   installButtonDesign();
@@ -57,21 +57,21 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261211.record1';
   ]=await Promise.all([
     import("./ui/homeDashboardLayout.js?v=20261211.home1"),
     import("./ui/homeDashboardDrag.js?v=20261211.home1"),
-    import("./ui/homeExperience.js?v=20261211.record1"),
-    import("./ui/rofExperience.js?v=20261211.record1"),
+    import("./ui/homeExperience.js?v=20261211.record2"),
+    import("./ui/rofExperience.js?v=20261211.record2"),
     import("./ui/recordDraftReview.js"),
-    import("./ui/recordReviewExperience.js?v=20261211.record1"),
+    import("./ui/recordReviewExperience.js?v=20261211.record2"),
     import("./ui/manualRunStore.js?v=20261202.2"),
     import("./ui/manualRunLock.js"),
     import("./ui/manualRunCanonical.js"),
-    import("./ui/recordExperience.js?v=20261211.record1"),
+    import("./ui/recordExperience.js?v=20261211.record2"),
     import("./ui/coursePresetStore.js?v=20261202.2"),
-    import("./ui/gaitExperience.js?v=20261211.record1"),
-    import("./ui/environmentExperience.js?v=20261211.record1"),
-    import("./ui/bodyContextExperience.js?v=20261211.record1"),
+    import("./ui/gaitExperience.js?v=20261211.record2"),
+    import("./ui/environmentExperience.js?v=20261211.record2"),
+    import("./ui/bodyContextExperience.js?v=20261211.record2"),
     import("./ui/gpsPlatform.js?v=20261202.2.03"),
-    import("./ui/measurementExperience.js?v=20261211.record1"),
-    import("./ui/gpsMeasurementCore.js?v=20261202.2"),
+    import("./ui/measurementExperience.js?v=20261211.record2"),
+    import("./ui/gpsMeasurementCore.js?v=20261211.record2"),
     import("./ui/gpsReplayIndexedDbStore.js?v=20261202.2"),
     import("./ui/gpsDynamicResult.js?v=20261202.2.30"),
     import("./ui/gpsStorageHealth.js?v=20261202.2.02"),
@@ -200,12 +200,14 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261211.record1';
   const ensureGps=()=>{
     if(!gpsController)gpsController=gpsCore.createGpsSession({
       geo:(()=>{try{return navigator.geolocation}catch{return null}})(),
+      canActivate:()=>currentPage()==='measurement'&&!document.hidden,
       onChange:current=>{
-        measurementExperience.updateMeasurementDom(app.querySelector('[data-gps-live-page]'),current,gpsController?.elapsed()||0);
-        if(current.phase!=='running'){
-          refreshGpsTicker();releaseGpsWakeLock();
-          if(app.querySelector('[data-gps-live-page]')?.dataset.phase!==current.phase&&currentPage()==='measurement')render();
-        }
+        if(currentPage()!=='measurement')return;
+        const live=app.querySelector('[data-gps-live-page]');
+        const changed=live?.dataset.phase!==current.phase||live?.dataset.pending!==String(current.permissionPending);
+        if(current.phase!=='running'){refreshGpsTicker();releaseGpsWakeLock();}
+        if(changed){render();if(current.phase==='running'){refreshGpsTicker();void requestGpsWakeLock();}}
+        else measurementExperience.updateMeasurementDom(live,current,gpsController?.elapsed()||0);
       }
     });
     return gpsController;
@@ -594,6 +596,9 @@ function recordExtras(){
    nextShell.remove();
    app.append(pageMarkup.content);
  }
+ // The preserved rail belongs to the new route, not the outgoing GPS session.
+ const rail=app.querySelector('.mobile-nav');
+ if(rail)rail.hidden=page==='measurement'&&['running','paused'].includes(gpsController?.state.phase);
  if(page==="home")decorateHome(app);
  if(page!=="practice")practiceIntegration.clearHistory();
  if(page==="practice")practiceIntegration.mount(app.querySelector("#practice-root"),{...settingsUi.display,weightKg:settingsUi.profile.weightKg,ageBand:settingsUi.profile.ageBand,date:new URLSearchParams(location.hash.split("?")[1]||"").get("date")});
@@ -1584,10 +1589,11 @@ function recordExtras(){
     const gpsAction=event.target.closest('[data-gps-action]');
     if(gpsAction){
       const gps=ensureGps(),action=gpsAction.dataset.gpsAction;
+      if(action==='cancel-pending'){gps.cancelPending();render();return;}
       if(action==='start'){
         if(!gpsPlatform.currentGpsSmartphone()){gps.state.notice='GPS測定はスマートフォン専用です';render();return;}
         if(!window.isSecureContext){gps.state.notice='GPS計測はHTTPSで開いてください';render();return;}
-        if(gps.state.phase==='ready'){if(!gpsCore.isGpsGoalValid(gps.state)){measurementExperience.updateGpsGoalControls(app.querySelector('[data-gps-live-page]'),gps.state);app.querySelector('[data-gps-goal-value]')?.focus({preventScroll:true});return;}gpsConsentAction='start';render();app.querySelector('[data-gps-consent-confirm]')?.focus();return;}
+        if(gps.state.phase==='ready'&&!gps.state.permissionPending){if(!gpsCore.isGpsGoalValid(gps.state)){measurementExperience.updateGpsGoalControls(app.querySelector('[data-gps-live-page]'),gps.state);app.querySelector('[data-gps-goal-value]')?.focus({preventScroll:true});return;}gpsConsentAction='start';render();app.querySelector('[data-gps-consent-confirm]')?.focus();return;}
       }else if(action==='flag'){
         // The live view already receives the changed flag and notice; keep the scroll position and focus.
         gps.addFlag();return;
@@ -1600,7 +1606,7 @@ function recordExtras(){
         return;
       }
       else if(action==='resume'){
-        if(gps.state.phase==='paused'){gpsConsentAction='resume';render();app.querySelector('[data-gps-consent-confirm]')?.focus();return;}
+        if(gps.state.phase==='paused'&&!gps.state.permissionPending){gpsConsentAction='resume';render();app.querySelector('[data-gps-consent-confirm]')?.focus();return;}
       }
       else if(action==='finish'){
         // Native modal keeps background controls unfocusable and allows Escape.
@@ -1966,8 +1972,8 @@ function recordExtras(){
       rofExperience.setRofPhase(ui,rofTab.dataset.rofV4Phase,d);
       const y=window.scrollY;render();window.scrollTo(0,y);return;
     }
-    const rofDirect=event.target.closest('[data-rof-v4-direct]');
-    if(rofDirect){const ui=getRofUi(),data=getRofData();rofExperience.setRofScore(ui,data,rofDirect.dataset.rofV4Direct);if(gpsRofActive())syncGpsRofCapture(ui.phase);rofExperience.reflectRofPage(app,data,ui);return;}
+    const rofRange=event.target.closest('[data-rof-v4-range]');
+    if(rofRange&&app.querySelector('.rv4-current.is-empty')){const ui=getRofUi(),data=getRofData();rofExperience.setRofScore(ui,data,rofRange.value);if(gpsRofActive())syncGpsRofCapture(ui.phase);rofExperience.reflectRofPage(app,data,ui);return;}
     const rofAnchor=event.target.closest("[data-rof-v4-anchor]");
     if(rofAnchor){
       const ui=getRofUi(),d=getRofData();
@@ -2070,7 +2076,7 @@ function recordExtras(){
     releaseGpsWakeLock();
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGpsOnHidden();});
-  window.addEventListener('pagehide',pauseGpsOnHidden);
+  window.addEventListener('pagehide',()=>{gpsController?.cancelPending();pauseGpsOnHidden();});
   // Returning from browser chrome (including a full Tab cycle) is not an
   // instruction to discard a transient draft or keyboard focus. Still reread
   // canonical records and GPS summaries; changed/unreadable inputs fail closed
@@ -2102,6 +2108,7 @@ function recordExtras(){
   }
   window.addEventListener("hashchange",async()=>{
     const destination=location.hash;
+    if(currentPage()!=='measurement')gpsController?.cancelPending();
     app.querySelector('[data-course-dialog][open]')?.close();state.recordCourseUi.pendingDelete='';
     applyHomeRestLink(destination);
     knowledgeReturn.route(destination);

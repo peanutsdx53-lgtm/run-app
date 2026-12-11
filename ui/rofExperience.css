@@ -330,3 +330,21 @@
 
 /* keep disabled text readable without implying availability. */
 :root[data-app-theme="dark"] #app .rv4-page .rv4-tools>[data-rof-v4-clear]:disabled{opacity:1;background:var(--rl-theme-disabled)!important;color:#b7cbd2!important;-webkit-text-fill-color:currentColor!important;border-color:#789ba8!important;box-shadow:none!important;cursor:not-allowed}
+
+/* Continuous ROF-J scale: one native control, tick labels are not buttons. */
+#app .rv4-page .rv4-axis{margin:12px 0 0;min-width:0}
+#app .rv4-page .rv4-scale-label{display:block;margin-bottom:14px;font-size:.86rem}
+#app .rv4-page .rv4-ticks{position:relative;height:22px;margin:0 14px;font-size:clamp(10px,3vw,13px);line-height:20px}
+#app .rv4-page .rv4-ticks span{width:20px;position:absolute;left:var(--tick-position);transform:translateX(-50%);text-align:center}
+#app .rv4-page .rv4-ticks .is-selected{font-weight:900;text-decoration:none!important;color:var(--rl-theme-action)}
+#app .rv4-page .rv4-track{height:48px;padding:0;position:relative}
+:root[data-app-theme] #app .rv4-page .rv4-track:before{left:14px;right:14px;top:calc(50% - 3px);height:6px;border-radius:6px;background:linear-gradient(90deg,var(--rl-theme-action) 0 var(--rof-fill),var(--rl-v4-control) var(--rof-fill) 100%)}
+:root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] input[data-rof-v4-range]{appearance:none!important;-webkit-appearance:none!important;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;height:48px!important;min-height:48px!important;width:100%!important;touch-action:pan-y}
+:root[data-app-theme] #app .rv4-page input[data-rof-v4-range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-11px;border:3px solid var(--rl-theme-surface);background:var(--rl-theme-action);box-shadow:0 0 0 1px var(--rl-theme-action),0 3px 8px #0003}
+:root[data-app-theme] #app .rv4-page input[data-rof-v4-range]::-moz-range-thumb{width:22px;height:22px;border:3px solid var(--rl-theme-surface);background:var(--rl-theme-action);box-shadow:0 0 0 1px var(--rl-theme-action)}
+:root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] :is(.rv4-rights,.rv4-optional-meta,.rv4-end-day){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin-block:4px!important;padding:0!important}
+:root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] :is(.rv4-rights,.rv4-optional-meta,.rv4-end-day)>summary{display:flex!important;list-style:none;align-items:center;gap:8px;min-height:44px;padding:6px 0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--rl-theme-action)!important;-webkit-text-fill-color:currentColor!important;font-size:.82rem!important;font-weight:650!important;text-wrap:balance}
+#app .rv4-page :is(.rv4-rights,.rv4-optional-meta,.rv4-end-day)>summary::-webkit-details-marker{display:none}
+#app .rv4-page :is(.rv4-rights,.rv4-optional-meta,.rv4-end-day)>summary:before{content:'▸';flex:none;display:block;font-size:1rem;line-height:1}
+#app .rv4-page :is(.rv4-rights,.rv4-optional-meta,.rv4-end-day)[open]>summary:before{transform:rotate(90deg)}
+:root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-tools>[data-rof-v4-clear]{background:transparent!important;box-shadow:none!important;border:0!important;color:var(--rl-theme-action)!important;font-size:.82rem!important;text-decoration:underline;text-underline-offset:3px}

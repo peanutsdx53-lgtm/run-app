@@ -506,7 +506,6 @@
  :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] :is(.rv4-current p,.rv4-current small:not(.rv4-state-label),.rv4-description>small,.rv4-rail-top,.rv4-axis-ends,.rv4-adjust span){color:var(--rl-v4-muted)}
  :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-current>output{color:var(--rl-v4-ink)}
  :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-current.is-empty>output{color:var(--rl-v4-muted)}
- :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-optional-meta{background:var(--rl-v4-surface)!important;border-color:var(--rl-v4-control);color:var(--rl-v4-ink);box-shadow:none}
  :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-meta-intro{background:transparent!important;border:0!important;color:var(--rl-v4-muted);padding-inline:0}
 }
 
@@ -725,14 +724,10 @@
 #app .rv-optional-course .rv-r6-reuse p,#app .rv-optional-course .rv-commit-label{font-size:12px;line-height:1.5;color:var(--rl-theme-muted)}
 #app .gait-v4 .g4-r6-total{margin:6px 0 10px;font-size:12px;line-height:1.5;color:var(--rl-theme-muted)}
 #app :is(.rv4-manual,.rv4-gps) .rv4-rail-top{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between}
-#app :is(.rv4-manual,.rv4-gps) .rv4-ticks{position:static!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));height:auto!important;margin:0!important;gap:5px}
-#app :is(.rv4-manual,.rv4-gps) .rv4-ticks button{position:static!important;transform:none!important;min-width:0!important;width:100%!important;min-height:44px!important;padding:0!important;font-size:12px!important;border-radius:7px!important;border:1px solid transparent!important;background:transparent!important;color:var(--rl-theme-text)!important;box-shadow:none!important}
-#app :is(.rv4-manual,.rv4-gps) .rv4-ticks button.is-selected{border-color:var(--rl-theme-selected-border)!important;background:var(--rl-theme-selected)!important;font-weight:900!important;text-decoration:none!important}
 #app :is(.rv4-manual,.rv4-gps):has(.rv4-current.is-empty) .rv4-track input::-webkit-slider-thumb{opacity:0}
 #app :is(.rv4-manual,.rv4-gps):has(.rv4-current.is-empty) .rv4-track input::-moz-range-thumb{opacity:0}
 #app :is(.rv4-manual,.rv4-gps):has(.rv4-current.is-empty) .rv4-track input:focus-visible::-webkit-slider-thumb{opacity:1}
 #app :is(.rv4-manual,.rv4-gps):has(.rv4-current.is-empty) .rv4-track input:focus-visible::-moz-range-thumb{opacity:1}
-#app :is(.rv4-manual,.rv4-gps) .rv4-optional-meta{margin:14px 0 0!important}
 
 /* R6.1: secondary body-picker actions are quiet text controls, not filled cards. */
 :root[data-app-theme] #app .main-content .cx-page .cx-toolbar-actions :is(.cx-picker-trigger,.cx-clear){display:inline-flex!important;align-items:center;justify-content:center;gap:4px;width:auto!important;min-width:44px;min-height:44px!important;padding:4px!important;border:1px solid transparent!important;border-radius:6px!important;background:transparent!important;box-shadow:none!important;color:var(--rl-theme-action)!important;-webkit-text-fill-color:currentColor!important;font-size:clamp(13px,.82rem,20px)!important;font-weight:650!important;text-decoration:underline;text-underline-offset:3px;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
@@ -770,15 +765,9 @@ html[lang=ja] #app .main-content :is(.rv-optional-course,:is(.rv4-manual,.rv4-gp
 #app .main-content .cx-page .cx-picker-option span{flex:none}
 #app .main-content .cx-page .cx-toolbar-actions :is(.cx-picker-trigger,.cx-clear){word-break:normal;overflow-wrap:break-word;text-wrap:balance}
 :root[data-app-theme] #app .main-content :is(.environment-v4,.cx-page) textarea{font-size:1rem!important;line-height:1.6!important;font-weight:500!important;letter-spacing:normal!important;word-break:normal;overflow-wrap:break-word}
-#app .main-content :is(.rv4-manual,.rv4-gps) .rv4-r7-direct{display:grid;gap:8px;margin:12px 0 0}
-#app .main-content :is(.rv4-manual,.rv4-gps) .rv4-r7-direct>strong{font-size:.88rem;line-height:1.45}
-#app .main-content :is(.rv4-manual,.rv4-gps) .rv4-r7-direct .rv4-ticks{grid-template-columns:repeat(6,minmax(44px,1fr))!important;gap:5px!important}
-#app .main-content :is(.rv4-manual,.rv4-gps) .rv4-r7-direct .rv4-ticks button{min-width:44px!important;min-height:44px!important;font-size:1rem!important}
 #app .main-content :is(.rv4-manual,.rv4-gps) .rv4-axis{margin:4px 0 0}
 #app .main-content :is(.rv4-manual,.rv4-gps) .rv4-axis-ends{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}
 #app .main-content :is(.rv4-manual,.rv4-gps) .rv4-axis-ends span{text-wrap:balance;max-width:100%;word-break:normal;overflow-wrap:break-word}
-@container rof-scale (max-width:18rem){#app .main-content :is(.rv4-manual,.rv4-gps) .rv4-r7-direct .rv4-ticks{grid-template-columns:repeat(4,minmax(44px,1fr))!important}}
-@container rof-scale (max-width:12rem){#app .main-content :is(.rv4-manual,.rv4-gps) .rv4-r7-direct .rv4-ticks{grid-template-columns:repeat(3,minmax(44px,1fr))!important}}
 @media(forced-colors:active){#app .main-content .rv-optional-course .rv-section-row-head [data-rv-remove]{color:ButtonText!important;border-color:ButtonText!important}}
 
 /* Keep the note itself unchanged. Phrase-based wrapping is a progressive enhancement. */
@@ -796,3 +785,9 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
 #app .main-content .rl-r7-note-term{display:inline-block;max-width:100%;padding:4px 8px;border-radius:8px;background:var(--rl-theme-subsurface);color:var(--rl-theme-text);font-size:.88rem;line-height:1.4;white-space:nowrap}
 #app .main-content .cx-page .rl-r7-note-selection{margin:0 0 8px}
 #app .main-content .rv4-gps .rv4-tabs{grid-template-columns:minmax(0,1fr)}
+
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .record-v3.rv-manual .rv-primary>.rv-choice-row:has(>[data-record-type]){position:relative;isolation:isolate;border-radius:999px!important;gap:4px;padding:4px!important}
+ :root[data-app-theme] #app .record-v3.rv-manual .rv-primary>.rv-choice-row:has(>[data-record-type])>.rv-choice{position:relative;z-index:1;border-radius:999px!important}
+ :root[data-app-theme] #app .record-v3.rv-manual .rv-primary>.rv-choice-row:has(>[data-record-type])>.rv-choice[aria-pressed=true]{--rl-control-radius:999px;background:linear-gradient(155deg,var(--rl-entry-select-glint),transparent 70%),var(--rl-entry-select)!important;color:var(--rl-entry-select-ink)!important;border:1px solid var(--rl-entry-select-edge)!important;box-shadow:0 3px 7px #142c3a30,inset 0 1px 0 var(--rl-material-rim)!important}
+}
