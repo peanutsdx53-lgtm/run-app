@@ -115,3 +115,15 @@ import {createGpsSession} from '../ui/gpsMeasurementCore.js';
  visible=true;assert(gps.refreshPendingVisibility());now+=1000;watchFix(pos(5));assert.equal(gps.state.phase,'running');assert.equal(gps.state.distanceM,0);assert(gps.pause());
  console.log(JSON.stringify({invalidInitialFixWaits:true,hiddenInitialFixRequiresForegroundFix:true}));
 }
+
+{
+ let fail,events=[];
+ const gps=createGpsSession({geo:{getCurrentPosition(ok,err){fail=err},watchPosition(){throw Error('Unexpected watch')},clearWatch(){}},onAccess:e=>events.push(e)});
+ assert(gps.start());fail({code:1,message:'Geolocation disabled by permissions policy. 37.1 139.2'});
+ assert.equal(gps.state.phase,'ready');assert(!gps.state.permissionPending);
+ assert.deepEqual(events,[{stage:'initial',outcome:'request',code:0,hint:'unknown'},{stage:'initial',outcome:'error',code:1,hint:'policy'}]);
+ assert(!JSON.stringify(events).includes('37.1'));
+ const resilient=createGpsSession({geo:{getCurrentPosition(ok,err){err({code:1})}},onAccess(){throw Error('observer') }});
+ assert(!resilient.start());assert(!resilient.state.permissionPending);
+ console.log(JSON.stringify({localAccessStatus:true,rawErrorExcluded:true,observerCannotBlockPermissionRequest:true}));
+}

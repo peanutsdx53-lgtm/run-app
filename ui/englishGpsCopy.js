@@ -66,6 +66,8 @@ export const ENGLISH_GPS_COPY=Object.freeze({
  "GPSで位置情報を取得できません": "Could not obtain a GPS position.",
  "位置情報の利用が許可されていません。":"Location access is not permitted.",
  "位置情報を利用できない場合":"If location access is unavailable",
+ "位置情報の利用状態":"Location access status",
+ "位置座標・走行記録は含まれません。":"No coordinates or activity records are included.",
  "端末で位置情報サービスが有効か、このアプリを開いている環境で位置情報の利用が許可されているかを確認してください。":"Check whether location services are enabled on your device and whether location access is permitted in the environment where this app is open.",
  "確認ウィンドウが表示されない場合もあります。すでに許可されている場合は、設定の変更は不要です。":"A permission prompt may not appear. If access is already permitted, you do not need to change your settings.",
  "確認後、この画面で再試行できます。":"After checking, you can retry on this screen.",

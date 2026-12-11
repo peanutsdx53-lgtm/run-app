@@ -9,8 +9,8 @@ import {createInquiryIntegration,inquiryHref} from './ui/inquiryIntegration.js';
 import {isCurrentArticle} from './ui/explorationV2Model.js';
 import * as restDayStore from './ui/restDayStore.js';
 import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261202.2.13';
-import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261212.record7';
-import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261212.record7';
+import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261212.record8';
+import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261212.record8';
 (async function appMain(){
   "use strict";
   installButtonDesign();
@@ -57,21 +57,21 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261212.record7';
   ]=await Promise.all([
     import("./ui/homeDashboardLayout.js?v=20261211.home1"),
     import("./ui/homeDashboardDrag.js?v=20261211.home1"),
-    import("./ui/homeExperience.js?v=20261212.record7"),
-    import("./ui/rofExperience.js?v=20261212.record7"),
+    import("./ui/homeExperience.js?v=20261212.record8"),
+    import("./ui/rofExperience.js?v=20261212.record8"),
     import("./ui/recordDraftReview.js"),
-    import("./ui/recordReviewExperience.js?v=20261212.record7"),
+    import("./ui/recordReviewExperience.js?v=20261212.record8"),
     import("./ui/manualRunStore.js?v=20261202.2"),
     import("./ui/manualRunLock.js"),
     import("./ui/manualRunCanonical.js"),
-    import("./ui/recordExperience.js?v=20261212.record7"),
+    import("./ui/recordExperience.js?v=20261212.record8"),
     import("./ui/coursePresetStore.js?v=20261202.2"),
-    import("./ui/gaitExperience.js?v=20261212.record7"),
-    import("./ui/environmentExperience.js?v=20261212.record7"),
-    import("./ui/bodyContextExperience.js?v=20261212.record7"),
+    import("./ui/gaitExperience.js?v=20261212.record8"),
+    import("./ui/environmentExperience.js?v=20261212.record8"),
+    import("./ui/bodyContextExperience.js?v=20261212.record8"),
     import("./ui/gpsPlatform.js?v=20261202.2.03"),
-    import("./ui/measurementExperience.js?v=20261212.record7"),
-    import("./ui/gpsMeasurementCore.js?v=20261212.record7"),
+    import("./ui/measurementExperience.js?v=20261212.record8"),
+    import("./ui/gpsMeasurementCore.js?v=20261212.record8"),
     import("./ui/gpsReplayIndexedDbStore.js?v=20261202.2"),
     import("./ui/gpsDynamicResult.js?v=20261202.2.30"),
     import("./ui/gpsStorageHealth.js?v=20261202.2.02"),
@@ -197,10 +197,52 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261212.record7';
   // GPS access needs a fresh, app-level affirmative choice on every start/resume.
   // Browser OS permission persistence is not equivalent to session consent.
   let gpsConsentAction="";
+  // The access summary exists only in this page's memory, with no coordinates or identifying data.
+  // Permission queries do not request location; never await one before the affirmative click's GPS call.
+  let gpsAccess=null;
+  const gpsAccessBool=value=>typeof value==='boolean'?(value?'yes':'no'):'unknown';
+  const gpsPermissionState=status=>['granted','prompt','denied'].includes(status?.state)?status.state:'unknown';
+  const gpsAccessSummary=()=>{
+    const d=gpsAccess;if(!d)return '';
+    return ['v='+new URL(import.meta.url).searchParams.get('v'),'mode='+d.mode,'secure='+d.secure,'top='+d.top,'policy='+d.policy,'visible='+d.visible,'trusted='+d.trusted,'activation='+d.activation,'before='+d.before,'request='+d.atRequest,'initial='+d.initial,'watch='+d.watch,'hint='+d.hint,'after='+d.after].join(' / ');
+  };
+  function updateGpsAccessInfo(d){
+    if(d!==gpsAccess)return;
+    const field=app.querySelector('[data-gps-access-info]');
+    if(field)field.textContent=gpsAccessSummary();
+  }
+  function readGpsPermission(d,after=false){
+    try{
+      if(typeof navigator.permissions?.query!=='function')return;
+      void navigator.permissions.query({name:'geolocation'}).then(status=>{
+        if(d!==gpsAccess)return;
+        if(after)d.after=gpsPermissionState(status);
+        else {d.status=status;d.before=gpsPermissionState(status);}
+        updateGpsAccessInfo(d);
+      }).catch(()=>{});
+    }catch{}
+  }
+  function prepareGpsAccess(){
+    const d={mode:'unknown',secure:'unknown',top:'unknown',policy:'unknown',visible:'unknown',trusted:'unknown',activation:'unknown',before:'unknown',atRequest:'unknown',initial:'not-requested',watch:'not-requested',hint:'unknown',after:'unknown',status:null};
+    gpsAccess=d;readGpsPermission(d);
+  }
+  function observeGpsAccess({stage,outcome,code,hint}){
+    const d=gpsAccess;if(!d)return;
+    if(stage==='initial'&&outcome==='request'){
+      try{d.mode=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true?'standalone':'browser';}catch{}
+      try{d.secure=gpsAccessBool(window.isSecureContext);d.top=gpsAccessBool(window.top===window);}catch{}
+      try{const policy=document.permissionsPolicy||document.featurePolicy;d.policy=gpsAccessBool(policy?.allowsFeature?.('geolocation'));}catch{}
+      try{d.visible=gpsAccessBool(!document.hidden);d.activation=gpsAccessBool(navigator.userActivation?.isActive);d.atRequest=gpsPermissionState(d.status);}catch{}
+    }
+    d[stage]=outcome==='error'?'error'+code:outcome;
+    if(outcome==='error'){d.hint=hint;readGpsPermission(d,true);}
+    updateGpsAccessInfo(d);
+  }
   const ensureGps=()=>{
     if(!gpsController)gpsController=gpsCore.createGpsSession({
       geo:(()=>{try{return navigator.geolocation}catch{return null}})(),
       canActivate:()=>currentPage()==='measurement'&&!document.hidden,
+      onAccess:observeGpsAccess,
       onChange:current=>{
         if(currentPage()!=='measurement')return;
         const live=app.querySelector('[data-gps-live-page]');
@@ -464,7 +506,7 @@ function recordExtras(){
 
  if(['measurement','gps-review','gps-rof'].includes(page)&&!gpsPlatform.currentGpsSmartphone())
    return '<section class="gps-v2 gps-platform-unavailable" role="status"><h1>GPS測定はスマートフォン専用です</h1><p>PCでは手入力をご利用ください。</p><a href="#/record-start" class="gps-v2-button gps-v2-primary">記録方法に戻る</a></section>';
- if(page==="measurement")return measurementExperience.measurementPage(ensureGps().state,ensureGps().elapsed(),gpsSelfReport,{pendingSave:!!gpsSaveOperation});
+ if(page==="measurement")return measurementExperience.measurementPage(ensureGps().state,ensureGps().elapsed(),gpsSelfReport,{pendingSave:!!gpsSaveOperation,accessInfo:gpsAccessSummary()});
  if(page==="gps-review")return measurementExperience.gpsReviewPage(ensureGps().state,ensureGps().elapsed(),gpsSelfReport,{notice:gpsSaveNotice,saving:recordSaveBusy});
  if(page==="gps-rof"){
    const phase=ensureGps().state.phase;
@@ -1617,6 +1659,7 @@ function recordExtras(){
       gpsConsentAction="";
       if(gpsConsentChoice.hasAttribute('data-gps-consent-confirm')&&currentPage()==='measurement'&&gpsPlatform.currentGpsSmartphone()){
         const gps=ensureGps();
+        if(gpsAccess)gpsAccess.trusted=gpsAccessBool(event.isTrusted);
         if(pending==='start'&&gps.state.phase==='ready'){
           // Capture optional profile body mass only when measurement begins.
           // A later profile edit must not retroactively change this session.
@@ -1638,7 +1681,7 @@ function recordExtras(){
       if(action==='start'){
         if(!gpsPlatform.currentGpsSmartphone()){gps.state.notice='GPS測定はスマートフォン専用です';render();return;}
         if(!window.isSecureContext){gps.state.notice='GPS計測はHTTPSで開いてください';render();return;}
-        if(gps.state.phase==='ready'&&!gps.state.permissionPending){if(!gpsCore.isGpsGoalValid(gps.state)){measurementExperience.updateGpsGoalControls(app.querySelector('[data-gps-live-page]'),gps.state);app.querySelector('[data-gps-goal-value]')?.focus({preventScroll:true});return;}gpsConsentAction='start';render();app.querySelector('[data-gps-consent-confirm]')?.focus();return;}
+        if(gps.state.phase==='ready'&&!gps.state.permissionPending){if(!gpsCore.isGpsGoalValid(gps.state)){measurementExperience.updateGpsGoalControls(app.querySelector('[data-gps-live-page]'),gps.state);app.querySelector('[data-gps-goal-value]')?.focus({preventScroll:true});return;}prepareGpsAccess();gpsConsentAction='start';render();app.querySelector('[data-gps-consent-confirm]')?.focus();return;}
       }else if(action==='flag'){
         // The live view already receives the changed flag and notice; keep the scroll position and focus.
         gps.addFlag();return;
@@ -1651,7 +1694,7 @@ function recordExtras(){
         return;
       }
       else if(action==='resume'){
-        if(gps.state.phase==='paused'&&!gps.state.permissionPending){gpsConsentAction='resume';render();app.querySelector('[data-gps-consent-confirm]')?.focus();return;}
+        if(gps.state.phase==='paused'&&!gps.state.permissionPending){prepareGpsAccess();gpsConsentAction='resume';render();app.querySelector('[data-gps-consent-confirm]')?.focus();return;}
       }
       else if(action==='finish'){
         // Native modal keeps background controls unfocusable and allows Escape.
