@@ -196,7 +196,7 @@ export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{},canActi
   },(err)=>{
    if(token!==epoch||(!s.permissionPending&&s.phase!=='running'))return;
    let code;try{code=err?.code;}catch{code=0;}
-    s.positionError=code===1?'位置情報が拒否されました。端末の設定を確認してください':code===2?'GPSを受信できません。屋外などで確認してください':code===3?'GPSの取得がタイムアウトしました':'GPSで位置情報を取得できません';
+    s.positionError=code===1?'位置情報の利用が許可されていません。':code===2?'GPSを受信できません。屋外などで確認してください':code===3?'GPSの取得がタイムアウトしました':'GPSで位置情報を取得できません';
    if(s.permissionPending){
     if(code===1){cancelPending(s.positionError);return;}
     // A transient unavailable/timeout callback does not mean permission was denied.
@@ -233,7 +233,7 @@ export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{},canActi
   try{fn.call(source,advance,(err)=>{
    if(token!==epoch||!s.permissionPending)return;
    let code;try{code=err?.code;}catch{code=0;}
-   if(code===1){cancelPending('位置情報が拒否されました。端末の設定を確認してください');return;}
+   if(code===1){cancelPending('位置情報の利用が許可されていません。');return;}
    if(code===2||code===3){
     // The browser may have granted access but not yet obtained a fix.
     // Continue the same consented acquisition under the original pending deadline.
