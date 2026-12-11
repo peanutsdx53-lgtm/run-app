@@ -1,6 +1,27 @@
 /* Display-only English copy: ROF-J, environment, body, optional fatigue
  * and Settings. No medical inference or storage fields are modified. */
 export const ENGLISH_CONDITIONS_COPY=Object.freeze({
+ "選択した条件": "Selected conditions",
+ "選択部位も記録します": "Selected regions are included in the record",
+ "数値を選択": "Choose a rating",
+ "数値を選択してください": "Choose a rating",
+ "選択した部位は自覚情報に反映します。": "Selected regions appear in the body note.",
+ "未選択": "None selected",
+
+ "イラストを押すと説明を確認できます": "Tap an illustration to read its description.",
+ "天候・条件を選ぶと環境メモに反映します。同じ項目を押すと解除できます。自由記述は残ります。保存は記録確認画面で行います。": "Selecting weather or conditions updates the environment note. Tap again to clear. Your own text stays intact. Save on the review screen.",
+ "選んだ条件はこのメモに反映されます。": "Selected conditions appear in this note.",
+ "以前の選択内容をメモで確認・編集してください。文章は変更していません。": "Review or edit earlier selections in the note. Your text has not changed.",
+ "メモが500文字を超えるため変更できません。文章は変更していません。": "The note would exceed 500 characters. Your text has not changed.",
+ "図や部位名を押すと身体の自覚情報に反映します。再度押すと解除できます。自由記述は残ります。本人の申告であり、診断ではありません。保存は記録確認画面で行います。": "Tap the diagram or a region name to update your body notes. Tap again to clear. Your own text stays intact. This is a self-report, not a diagnosis. Save on the review screen.",
+ "記録する部位": "Regions to Record",
+ "部位": "regions",
+ "選んだ部位は下の自覚情報に反映されます。": "Selected regions appear in the body note below.",
+ "使用品・メモ": "Equipment and Notes",
+ "今回の記録に使用する条件": "Conditions for This Record",
+ "次回も使うコースを更新・保存": "Update or Save a Course for Next Time",
+ "説明用・数値は下で選択": "Examples Only · Choose Your Rating Below",
+
  "運動開始・終了の時刻（本人申告・任意）": "Exercise Start/End Times (Optional Self-report)",
  "終了日を修正（翌日終了の場合）": "Adjust End Date (If Activity Ended the Next Day)",
  "終了時刻が開始より早い場合は翌日と判定します。未入力の時刻は推定しません。": "An end time earlier than the start may indicate the following day. Missing times are not inferred.",
@@ -56,6 +77,7 @@ export const ENGLISH_CONDITIONS_COPY=Object.freeze({
  "湿度が高い": "High Humidity",
  "気温は−50〜60℃の範囲で入力してください。": "Enter a temperature between −50°C and 60°C.",
  "天候などは未選択です。気温や自由記述だけでも記録できます。": "No weather or conditions selected. You may record only the temperature or your own note.",
+ "【天候・条件】": "[Weather and Conditions]",
  "【本人申告の環境選択】": "[User-Reported Environment]",
  "選択した内容は環境メモに反映済みです。保存前の確認画面でも確認できます。": "Your selected conditions have been added to the draft environment note. Review them before saving the activity.",
  "選択した内容はまだ環境メモに反映されていません。下のボタンで確定できます。": "Your selected conditions are not yet in the environment note. Use the button below to apply them.",

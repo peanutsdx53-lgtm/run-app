@@ -1,3 +1,4 @@
+import {readNoteSelection,replaceNoteSelection,noteEditorModel,editNoteEditorText} from './recordNoteSelections.js';
 /* Body context presentation.
  * Shared BODY_REGION_VIEWS supplies the anatomical geometry.
  * No scientific comparison values, injury interpretations or persistent region flags. */
@@ -22,52 +23,56 @@ export function setView(ui,key){if(!VIEWS.some(v=>v.key===key))return false;ui.v
 export function focusRegion(ui,id){if(!region(id))return false;const view=VIEWS.find(v=>v.key===ui.view);if(!view?.paths.some(p=>p[0]===id))return false;ui.focusId=id;ui.pickerOpen=false;return true;}
 export function toggleRegion(ui,id){if(!region(id))return false;ui.selected=ui.selected.includes(id)?ui.selected.filter(x=>x!==id):[...ui.selected,id];ui.notice='';return true;}
 export function clearSelected(ui){ui.selected=[];ui.focusId=null;ui.selectedExpanded=false;ui.notice='';}
-export function addRegionNamesToNote(d,ui){const names=REGIONS.filter(r=>ui.selected.includes(r.id)).map(r=>r.name);if(!names.length){ui.notice='先に部位を選択してください。';return false;}const line='気になった部位：'+names.join('、');const old=String(d.bodyObservation??'').trim();if(old.includes(line)){ui.notice='選択した部位名はすでに文章に含まれています。';return false;}if(old.split('\n').some(text=>text.startsWith('気になった部位：'))){ui.notice='以前に追加した部位名があります。重複を避けるため、更新する場合は自覚情報の文章を直接編集してください。';return false;}const candidate=[old,line].filter(Boolean).join('\n');if(candidate.length>500){ui.notice='500文字を超えるため追加できません。';return false;}d.bodyObservation=candidate;ui.notice='部位名を身体の自覚情報に追加しました。';return true;}
-export function transferStatus(d,ui){
- const selected=REGIONS.filter(r=>ui.selected.includes(r.id));
- const line='気になった部位：'+selected.map(r=>r.name).join('、');
- const body=String(d.bodyObservation??'');
- const already=selected.length>0&&body.includes(line);
- const existing=body.split('\n').some(text=>text.trimStart().startsWith('気になった部位：'));
- const disabled=!selected.length||already||existing;
- const message=!selected.length?'選択した部位名を文章に追加できます。':already?'選択した部位名は自覚情報の文章に追加されています。':existing?'以前に追加した部位名があります。変更する場合は自覚情報の文章を直接編集してください。':'部位を選んだだけでは記録に残りません。残す場合は下のボタンで自覚情報の文章に追加してください。';
- return {disabled,message};
+const prefix='気になった部位：';
+const encode=ids=>REGIONS.filter(r=>ids.includes(r.id)).map(r=>r.name).join('、');
+const decode=raw=>{const ids=raw.split('、').map(name=>REGIONS.find(r=>r.name===name)?.id);return ids.every(Boolean)?ids:null;};
+export function syncBodySelection(d,ui){const r=readNoteSelection(d.bodyObservation,prefix,decode,encode);ui.selected=r.items;ui.blocked=r.blocked;return r;}
+export function changeBodySelection(d,ui,id){
+ syncBodySelection(d,ui);const next={...ui,selected:[...ui.selected]};
+ if(id===null)clearSelected(next);else if(!toggleRegion(next,id))return false;
+ const r=replaceNoteSelection(d.bodyObservation,prefix,decode,encode,next.selected);
+ if(!r.ok){ui.notice=r.reason;return false;}
+ d.bodyObservation=r.value;syncBodySelection(d,ui);ui.notice='';return true;
 }
 
 function mapSvg(v,ui){const sid=`cx-${v.key}`;return `<svg class="cx-map-svg" viewBox="70 10 160 430" preserveAspectRatio="xMidYMid meet" role="group" aria-label="${v.title}の人体図">
 <defs><linearGradient id="${sid}-body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#32677a"/><stop offset=".5" stop-color="#1b485e"/><stop offset="1" stop-color="#0a2637"/></linearGradient><linearGradient id="${sid}-focus" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#79fff0"/><stop offset="1" stop-color="#12a8d6"/></linearGradient><filter id="${sid}-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>
 <g class="cx-body-halo" fill="none" stroke="#31a8c8" stroke-width="3.6" opacity=".18" filter="url(#${sid}-glow)">${v.silhouette}</g>
 <g class="cx-body-base" fill="url(#${sid}-body)" stroke="#70b6cc" stroke-width="1.05">${v.silhouette}</g>
-${v.paths.map(([id,path])=>{const chosen=ui.selected.includes(id),focused=ui.focusId===id;return `<path d="${path}" class="cx-region cx-region-visual${chosen?' cx-selected':''}${focused?' cx-focused':''}" aria-hidden="true" pointer-events="none"/><path d="${RECORD_HIT_PATHS[id]??path}" class="cx-region-hit" fill="transparent" stroke="none" stroke-width="0" pointer-events="fill" data-region-focus="${id}" tabindex="0" role="button" aria-label="${safe(region(id)?.name)}を確認" aria-pressed="${chosen}"><title>${safe(region(id)?.name)}</title></path>`;}).join('')}
+${v.paths.map(([id,path])=>{const chosen=ui.selected.includes(id),focused=ui.focusId===id;return `<path d="${path}" data-cx-visual="${id}" class="cx-region cx-region-visual${chosen?' cx-selected':''}${focused?' cx-focused':''}" aria-hidden="true" pointer-events="none"/><path d="${RECORD_HIT_PATHS[id]??path}" class="cx-region-hit" fill="transparent" stroke="none" stroke-width="0" pointer-events="fill" data-region-focus="${id}" tabindex="0" role="button" aria-label="${safe(region(id)?.name)}" aria-pressed="${chosen}"><title>${safe(region(id)?.name)}</title></path>`;}).join('')}
 </svg>`;}
 const icon=(type)=>({note:'✎',shoe:'◇',memo:'▤'}[type]||'•');
 const fields=[['bodyObservation','身体の自覚情報','note',500,'例：右ふくらはぎに張りを感じた'],['shoeName','使用したシューズ','shoe',100,'今回のシューズ名を入力'],['memo','走行・休養時のメモ','memo',500,'自由に記録できます']];
-function fieldCard(d,[key,label,symbol,max,placeholder]){const single=key==='shoeName';return `<section class="cx-field-card"><div class="cx-field-title"><span class="cx-field-icon">${icon(symbol)}</span><label for="cx-${key}">${label}</label></div>${single?`<input id="cx-${key}" type="text" maxlength="${max}" data-draft="${key}" placeholder="${placeholder}" value="${safe(d[key])}">`:`<textarea id="cx-${key}" maxlength="${max}" data-draft="${key}" placeholder="${placeholder}" rows="${key==='memo'?3:3}">${safe(d[key])}</textarea>`}<div class="cx-counter" data-counter="${key}">${String(d[key]??'').length}/${max}</div></section>`;}
+export function bodyNoteEditor(d,ui){return noteEditorModel(d.bodyObservation,syncBodySelection(d,ui));}
+export function editBodyNoteText(d,ui,value){const r=editNoteEditorText(d.bodyObservation,syncBodySelection(d,ui),value);if(r.ok)d.bodyObservation=r.value;else ui.notice='メモが500文字を超えるため変更できません。文章は変更していません。';return r.ok;}
+function fieldCard(d,[key,label,symbol,max,placeholder],editor=null){const single=key==='shoeName';return `<section class="cx-field-card"><div class="cx-field-title"><span class="cx-field-icon">${icon(symbol)}</span><label for="cx-${key}">${label}</label></div>${editor?`<div class="rl-r7-note-selection" data-cx-note-selection ${editor.managed?'':'hidden'}><span class="rl-r7-note-label">選択部位も記録します</span></div>`:''}${single?`<input id="cx-${key}" type="text" maxlength="${max}" data-draft="${key}" placeholder="${placeholder}" value="${safe(d[key])}">`:`<textarea data-user-authored id="cx-${key}" maxlength="${editor?.maxLength??max}" data-draft="${key}" placeholder="${placeholder}" rows="${key==='memo'?3:3}">${safe(editor?.value??d[key])}</textarea>`}<div class="cx-counter" data-counter="${key}">${String(editor?.value??d[key]??'').length}/${editor?.maxLength??max}</div></section>`;}
 export function renderScreen(d={},ui=makeUi()){
+ syncBodySelection(d,ui);
  const current=VIEWS.find(v=>v.key===ui.view)||VIEWS[0];
  const focus=region(ui.focusId),picked=focus&&ui.selected.includes(focus.id);
  const selected=REGIONS.filter(r=>ui.selected.includes(r.id));
- const transfer=transferStatus(d,ui);
+
  const tabs=VIEWS.map(v=>`<button type="button" data-map-view="${v.key}" aria-pressed="${v.key===ui.view}" class="cx-tab">${v.title}</button>`).join('');
  const namedPicker=current.paths.map(([id])=>{const r=region(id),on=ui.selected.includes(id);return `<button type="button" data-picker-id="${id}" class="cx-picker-option${on?' is-on':''}" aria-pressed="${on}">${safe(r.name)}<span>${on?'✓':'＋'}</span></button>`;}).join('');
- const shown=ui.selectedExpanded?selected:selected.slice(0,3);
- const hiddenCount=selected.length-shown.length;
+ const shown=selected;
+
  const chips=shown.map(r=>`<button type="button" class="cx-selected-chip" data-unselect="${r.id}" aria-label="${safe(r.name)}の選択を解除">${safe(r.name)} <span aria-hidden="true">×</span></button>`).join('');
  return `<div class="cx-page" data-cx-page>
-<header class="cx-header"><a class="cx-back" href="#/record" aria-label="記録に戻る">‹</a><div><h1>身体・使用品</h1></div><details class="cx-screen-help"><summary aria-label="身体と使用品の入力方法">？</summary><p>気になった部位を選び、必要なら「選択部位名を自覚情報に追加」を押します。部位選択だけでは保存されません。自覚情報とメモは本人の申告で、診断や文献参考値の判定ではありません。使用品・メモは任意です。</p></details></header>
+<header class="cx-header"><a class="cx-back" href="#/record" aria-label="記録に戻る">‹</a><div><h1>身体・使用品</h1></div><details class="cx-screen-help"><summary aria-label="身体と使用品の入力方法">？</summary><p>図や部位名を押すと身体の自覚情報に反映します。再度押すと解除できます。自由記述は残ります。本人の申告であり、診断ではありません。保存は記録確認画面で行います。</p></details></header>
 <div class="cx-main-grid"><section class="cx-main-card" aria-label="気になった部位の選択"><div class="cx-card-header"><div class="cx-heading-mark"></div><h2>気になった部位</h2><span class="cx-main-hint">図をタップして選択</span></div>
 <div class="cx-tabs" role="group" aria-label="表示面の切り替え">${tabs}</div>
 <div class="cx-stage" data-current-view="${ui.view}"><div class="cx-stage-grain"></div><div class="cx-stage-light"></div><div class="cx-floor cx-floor-one"></div><div class="cx-floor cx-floor-two"></div><span class="cx-stage-caption">${current.title} <span class="cx-stage-separator">/</span> 身体の部位</span><div class="cx-person">${mapSvg(current,ui)}</div>
-${focus?`<div class="cx-context" aria-live="polite"><div class="cx-context-kicker">選択した場所</div><strong>${safe(focus.name)}</strong><div class="cx-context-meta">${picked?'選択済み':'未選択'}</div><button type="button" class="cx-context-action${picked?' is-remove':''}" data-confirm-id="${focus.id}">${picked?'選択を解除':'この部位を選択'} <span>${picked?'−':'＋'}</span></button></div>`:`<div class="cx-blank-hint"><span class="cx-touch-icon">◎</span><strong>身体の気になる場所をタップ</strong><small>部位名を確認してから選択できます</small></div>`}
+
 </div>
-<div class="cx-toolbar"><div class="cx-chosen-head"><strong>選択中の部位</strong><span class="cx-chosen-count">${selected.length}<small> / 12</small></span></div><div class="cx-chosen-row" aria-live="polite">${chips||'<span class="cx-no-selection">まだ選択されていません</span>'}${selected.length>3?'<button type="button" class="cx-selected-more" data-selected-expand aria-expanded="'+Boolean(ui.selectedExpanded)+'">'+(ui.selectedExpanded?'折りたたむ':'ほか '+hiddenCount+' 部位を表示')+'</button>':''}</div><div class="cx-toolbar-actions"><button type="button" data-picker-toggle aria-expanded="${ui.pickerOpen}" class="cx-picker-trigger">部位名から探す <span>${ui.pickerOpen?'−':'＋'}</span></button>${selected.length?'<button type="button" data-clear-all class="cx-clear">すべて解除</button>':''}</div></div>
+<div class="cx-toolbar"><div class="cx-chosen-head"><strong>記録する部位</strong><span class="cx-chosen-count">${selected.length}<small> 部位</small></span></div><div class="cx-chosen-row" aria-live="polite">${chips||'<span class="cx-no-selection">未選択</span>'}</div><div class="cx-toolbar-actions"><button type="button" data-picker-toggle aria-expanded="${ui.pickerOpen}" class="cx-picker-trigger">部位名から探す <span>${ui.pickerOpen?'−':'＋'}</span></button>${selected.length?'<button type="button" data-clear-all class="cx-clear">すべて解除</button>':''}</div></div>
 ${ui.pickerOpen?`<div class="cx-picker" role="group" aria-label="${current.title}の部位名から選ぶ"><div class="cx-picker-title">${current.title}で選べる部位 <span>${current.paths.length}件</span></div><div class="cx-picker-grid">${namedPicker}</div></div>`:''}
-<div class="cx-transfer"><p class="cx-transfer-status" role="status">${safe(transfer.message)}</p><button type="button" data-append-name ${transfer.disabled?'disabled':''}>選択部位名を自覚情報に追加 <span aria-hidden="true">↗</span></button></div>
+<p class="cx-r6-notice" data-status role="status">${safe(ui.notice||(ui.blocked?'以前の選択内容をメモで確認・編集してください。文章は変更していません。':''))}</p>
+${fieldCard(d,fields[0],bodyNoteEditor(d,ui))}
 </section>
-<section class="cx-notes-column" aria-label="自覚情報と使用品の入力"><div class="cx-notes-heading"><h2>感じたこと・使用品</h2><p class="cx-notes-current"><span>図で選択中</span> <strong>${selected.length} / 12</strong><span>部位の選択だけでは記録に残りません</span></p></div>${fields.map(f=>fieldCard(d,f)).join('')}
+<section class="cx-notes-column" aria-label="自覚情報と使用品の入力"><div class="cx-notes-heading"><h2>使用品・メモ</h2></div>${fields.slice(1).map(f=>fieldCard(d,f)).join('')}
 </section></div>
 <footer class="cx-footer rl-record-footer"><button class="cx-apply rl-record-return" type="button" data-apply>記録に戻る <span aria-hidden="true">→</span></button></footer>
-<div class="cx-status" data-status role="status" aria-live="polite">${safe(ui.notice)}</div>
+
 </div>`;
 }
 
@@ -83,4 +88,15 @@ export function fitTextareas(root){
   field.style.height=Math.min(max,desired)+'px';
   field.style.overflowY=desired>max?'auto':'hidden';
  }
+}
+
+export function paintBodyNoteSelection(root,d,ui){
+ const page=root?.querySelector('[data-cx-page]');if(!page)return;
+ const editor=bodyNoteEditor(d,ui);
+ const note=page.querySelector('#cx-bodyObservation'),managed=page.querySelector('[data-cx-note-selection]');if(note){if(note.value!==editor.value)note.value=editor.value;note.maxLength=editor.maxLength;}if(managed)managed.hidden=!editor.managed;
+ const counter=page.querySelector('[data-counter="bodyObservation"]');if(counter)counter.textContent=`${editor.value.length}/${editor.maxLength}`;
+ const tmp=document.createElement('template');tmp.innerHTML=renderScreen(d,ui);
+ for(const selector of ['.cx-toolbar','.cx-picker','.cx-r6-notice']){const before=page.querySelector(selector),after=tmp.content.querySelector(selector);if(before&&after)before.replaceWith(after);}
+ for(const el of page.querySelectorAll('[data-region-focus]'))el.setAttribute('aria-pressed',String(ui.selected.includes(el.dataset.regionFocus)));
+ for(const el of page.querySelectorAll('[data-cx-visual]'))el.classList.toggle('cx-selected',ui.selected.includes(el.dataset.cxVisual));
 }

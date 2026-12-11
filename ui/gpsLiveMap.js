@@ -26,7 +26,13 @@ export function visibleTiles(center,width,height,zoom=16){
 }
 function ensureFrame(node){
  if(node.querySelector('[data-gps-map-tiles]'))return;
- node.innerHTML='<div class="gps-map-tiles" data-gps-map-tiles aria-hidden="true"></div><svg class="gps-map-overlay" data-gps-map-overlay aria-hidden="true"></svg><div class="gps-map-location" data-gps-map-location>GPS受信中</div><div class="gps-map-network-status" data-gps-map-network-status role="status" hidden>道路地図を取得できません。GPS計測と軌跡の記録は継続しています。</div>';
+ node.innerHTML='<div class="gps-map-tiles" data-gps-map-tiles aria-hidden="true"></div><svg class="gps-map-overlay" data-gps-map-overlay aria-hidden="true"></svg><div class="gps-map-location" data-gps-map-location>GPS受信中</div><div class="gps-map-network-status" data-gps-map-network-status role="status" hidden>地図を取得できません。</div>';
+}
+export function gpsMapUnavailableCopy(s){
+ if(s?.phase==='running')return s.positionError?'地図を取得できません。測位を確認してください。':'地図を取得できません。GPS計測中。';
+ if(s?.phase==='paused')return '地図を取得できません。計測は一時停止中。';
+ if(s?.phase==='finished')return '地図を取得できません。計測終了。';
+ return '地図を取得できません。';
 }
 function updateTileStatus(map){
  const imgs=[...map.querySelectorAll('[data-gps-map-tiles] img')];
@@ -62,19 +68,23 @@ export function segmentPaths(track,center,w,h,zoom){
 const renderedMaps=new WeakMap();
 export function updateGpsLiveMap(root,s){
  const map=root?.querySelector?.('[data-gps-map]');if(!map)return;
- const p=s?.lastPosition;
+ const noticeCopy=gpsMapUnavailableCopy(s);
+ const notice=map.querySelector('[data-gps-map-network-status]');
+ if(notice&&map.dataset.r10Notice!==noticeCopy){notice.textContent=noticeCopy;map.dataset.r10Notice=noticeCopy;}
+ const phase=s?.phase;const p=s?.lastPosition;
  if(!isCoordinate(p)||!(p.accuracyM>=0&&p.accuracyM<=50)){
-  if(map.dataset.mapStatus==='waiting')return;
-  renderedMaps.delete(map);map.replaceChildren();map.dataset.mapStatus='waiting';map.dataset.tileStatus='waiting';
-  const label=document.createElement('span');label.className='gps-map-waiting';label.textContent='GPS測位後に、この場所の地図を表示します。';map.append(label);
+  if(map.dataset.mapStatus==='waiting'&&map.dataset.waitingPhase===phase)return;
+  renderedMaps.delete(map);map.replaceChildren();map.dataset.mapStatus='waiting';map.dataset.tileStatus='waiting';map.dataset.waitingPhase=phase;
+  const label=document.createElement('span');label.className='gps-map-waiting';label.textContent=phase==='finished'?'有効な測位地点がありません。':phase==='paused'?'有効な測位地点がありません（停止中）。':'GPS測位後に、この場所の地図を表示します。';map.append(label);
   return;
  }
  const zoom=16, width=map.clientWidth||360,height=map.clientHeight||260;
  const previous=renderedMaps.get(map),count=s.flags?.length||0;
- if(previous&&previous.position===p&&previous.track===s.track&&previous.trackLength===s.track?.length&&previous.flags===s.flags&&previous.count===count&&previous.width===width&&previous.height===height)return;
+ if(previous&&previous.position===p&&previous.track===s.track&&previous.trackLength===s.track?.length&&previous.flags===s.flags&&previous.count===count&&previous.width===width&&previous.height===height&&previous.phase===phase)return;
  const center=worldPoint(p.lat,p.lon,zoom);if(!center)return;
- renderedMaps.set(map,{position:p,track:s.track,trackLength:s.track?.length,flags:s.flags,count,width,height});
+ renderedMaps.set(map,{position:p,track:s.track,trackLength:s.track?.length,flags:s.flags,count,width,height,phase});
  ensureFrame(map);map.dataset.mapStatus='active';
+ const status=map.querySelector('[data-gps-map-network-status]');if(status&&status.textContent!==noticeCopy){status.textContent=noticeCopy;}map.dataset.r10Notice=noticeCopy;
  const deck=map.querySelector('[data-gps-map-tiles]');
  const old=new Map([...deck.children].map(el=>[el.dataset.tileKey,el]));
  for(const tile of visibleTiles(center,width,height,zoom)){
@@ -106,5 +116,5 @@ export function updateGpsLiveMap(root,s){
   return `<g class="gps-map-flag" data-gps-map-flag="${i+1}" transform="translate(${fx.toFixed(1)} ${fy.toFixed(1)})"><circle r="15" cy="-17" class="gps-map-flag-bubble"/><text x="0" y="-12" text-anchor="middle" class="gps-map-flag-number">${i+1}</text><path d="M0 -2V8" class="gps-map-flag-stem"/></g>`;
  }).join('');
  overlay.innerHTML=`<g class="gps-map-track-under">${path}</g><g class="gps-map-track-line">${path}</g><g class="gps-map-flags">${flags}</g><circle class="gps-map-marker-halo" cx="${width/2}" cy="${height/2}" r="17"/><circle class="gps-map-marker" cx="${width/2}" cy="${height/2}" r="7"/>`;
- const label=map.querySelector('[data-gps-map-location]');if(label)label.textContent=`現在地付近　誤差 ±${Math.round(p.accuracyM)}m`;
+ const label=map.querySelector('[data-gps-map-location]');if(label)label.textContent=`最終測位地点　誤差 ±${Math.round(p.accuracyM)}m`;
 }

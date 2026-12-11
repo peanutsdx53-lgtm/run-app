@@ -10,13 +10,14 @@ const formatOptions=Object.freeze([
 const parsed=value=>String(value??"").trim()===""?null:Number(value);
 const quantity=(v,min,max)=>{const n=parsed(v);return n!==null&&Number.isFinite(n)&&n>=min&&n<=max?n:null};
 const fmt=(n,d=1)=>Number(n).toFixed(d);
+const totalMinutes=d=>{const raw=['hours','minutes','seconds'].map(k=>String(d[k]??'').trim());if(!raw.some(Boolean))return null;const vals=raw.map(v=>v===''?0:Number(v));if(vals.some(v=>!Number.isFinite(v)||v<0))return null;return quantity(vals[0]*60+vals[1]+vals[2]/60,0.000001,100000);};
 export function gaitValidation(d={}){
  const errors=[],warnings=[];
  if(!allowedActivities.has(String(d.activityGait??'UNKNOWN')))errors.push("活動種別を選び直してください。");
- if(d.runningFormat==='RUN_WALK'&&['RUNNING','JOGGING','WALK'].includes(d.activityGait))warnings.push("走歩混在では単一活動の12部位参考値を算出しません。");
+ if(d.runningFormat==='RUN_WALK'&&['RUNNING','JOGGING','WALK'].includes(d.activityGait))warnings.push("走歩混在時は12部位の参考値を算出しません。");
  const steps=parsed(d.steps),dist=parsed(d.runWalkRunningDistanceKm),time=parsed(d.runWalkRunningDurationMinutes);
  const fullDist=quantity(d.distance,0.000001,10000);
- const fullMinutes=quantity(d.minutes,0.000001,100000);
+ const fullMinutes=totalMinutes(d);
  if(steps!==null&&(!Number.isInteger(steps)||steps<0||steps>10000000))errors.push("歩数は0〜10,000,000の整数で入力してください。");
  if(steps!==null&&(d.stepsProvenance||"UNKNOWN")==="UNKNOWN")warnings.push("歩数の取得方法が未設定です。分かる場合は選択してください。");
  if(steps===null&&!(["UNKNOWN", ""].includes(String(d.stepsProvenance??"UNKNOWN"))))warnings.push("取得方法を選択していますが、歩数は未入力です。");
@@ -33,7 +34,7 @@ export function gaitPage(d={}){
  const selectedSource=d.stepsProvenance||"UNKNOWN",selectedFormat=d.runningFormat||"UNKNOWN";
  const chips=sourceOptions.map(([key,label])=>`<button type="button" class="g4-chip" data-g4-source="${key}" aria-pressed="${selectedSource===key}">${label}</button>`).join("");
  const formats=formatOptions.map(([key,label])=>`<button type="button" class="g4-format" data-g4-format="${key}" aria-pressed="${selectedFormat===key}">${label}</button>`).join("");
- const fullDistance=quantity(d.distance,0.000001,10000),fullTime=quantity(d.minutes,0.000001,100000);
+ const fullDistance=quantity(d.distance,0.000001,10000),fullTime=totalMinutes(d);
  const fullSummary=fullDistance!==null?`${fmt(fullDistance,2)} km`:'距離未入力';
  const timeSummary=fullTime!==null?`${fmt(fullTime,1)} 分`:'時間未入力';
  return `<div class="record-v3 gait-v4" data-g4-page>
@@ -46,22 +47,17 @@ export function gaitPage(d={}){
    </section>
    <section class="rv-panel g4-panel" aria-labelledby="g4-title-style">
     <div class="g4-panel-top"><h2 id="g4-title-style">走り方</h2><small>任意</small></div>
-    <p class="g4-field-title">当日の走行パターン</p><div class="g4-choice" role="group" aria-label="走り方を選択">${formats}</div>
+    <p class="g4-field-title">走行パターン</p><div class="g4-choice" role="group" aria-label="走り方を選択">${formats}</div>
     <div class="g4-runwalk" data-g4-runwalk ${selectedFormat==="RUN_WALK"?"":"hidden"}>
-     <h3>走った区間</h3><p class="g4-note">走った部分の距離と時間を記録します。走歩混在では12部位文献参考値を算出せず、入力情報を保存します。</p>
+     <h3>走った区間</h3><div class="g4-r6-total"><span>記録全体</span><strong><span>${clean(fullSummary)}</span><span>${clean(timeSummary)}</span></strong></div>
      <div class="g4-numbers">
       <label>走った距離<span class="g4-number"><input data-draft="runWalkRunningDistanceKm" type="number" inputmode="decimal" step="0.01" min="0.01" max="10000" placeholder="未入力" value="${clean(d.runWalkRunningDistanceKm)}"><small>km</small></span></label>
       <label>走った時間<span class="g4-number"><input data-draft="runWalkRunningDurationMinutes" type="number" inputmode="decimal" step="0.1" min="0.01" max="100000" placeholder="未入力" value="${clean(d.runWalkRunningDurationMinutes)}"><small>分</small></span></label>
      </div>
      <div data-g4-bar-container class="g4-compare" hidden><div class="g4-bar-title">全体距離に占める走行部分 <strong data-g4-percent>—</strong></div><div class="g4-bar" role="img" aria-label="全体距離に占める走行部分の割合"><span data-g4-run></span><span class="g4-rest"></span></div><div class="g4-bar-legend"><span data-g4-run-text>—</span><span data-g4-other>—</span></div></div>
-     <p class="g4-note">残り（差分）は歩行の実測距離ではありません。走る区間と歩く区間の詳細はまだ保存できません。</p>
+     <p class="g4-note">残りの距離は差分であり、歩行の実測値ではありません。<br>走歩の区間別記録には未対応です。</p>
     </div>
     <p data-g4-issue class="g4-issue" role="alert" hidden></p>
-    <div class="g4-summary" aria-label="入力内容の要約">
-     <p>記録全体 <strong>${clean(fullSummary)} / ${clean(timeSummary)}</strong></p>
-     <p>走り方 <strong data-g4-summary-format>—</strong></p>
-     <p>歩数 <strong data-g4-summary-steps>—</strong></p>
-    </div>
    </section>
   </div>
   <footer class="g4-footer rl-record-footer"><button type="button" data-g4-apply class="g4-apply rl-record-return">記録に戻る <span aria-hidden="true">→</span></button></footer>
@@ -74,10 +70,6 @@ export function paintGait(page,d={}){
  page.querySelectorAll('[data-g4-format]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.g4Format===(d.runningFormat||'UNKNOWN'))));
  const isMixed=d.runningFormat==='RUN_WALK';
  page.querySelector('[data-g4-runwalk]').hidden=!isMixed;
- const labels={UNKNOWN:'不明・未設定',CONTINUOUS_RUN:'連続走行',RUN_WALK:'走行＋歩行'};
- page.querySelector('[data-g4-summary-format]').textContent=labels[d.runningFormat]||labels.UNKNOWN;
- const provenance={UNKNOWN:'取得方法不明',DEVICE_MEASURED:'端末・時計で計測',ESTIMATED:'手入力・概数'};
- page.querySelector('[data-g4-summary-steps]').textContent=String(d.steps??'').trim()===''?'未入力':`${d.steps}歩・${provenance[d.stepsProvenance]||provenance.UNKNOWN}`;
  const issue=page.querySelector('[data-g4-issue]');issue.hidden=check.errors.length===0&&check.warnings.length===0;issue.innerHTML=[...check.errors,...check.warnings].map(message=>`<span data-g4-message>${clean(message)}</span>`).join(' ');
  page.querySelector('[data-g4-apply]').disabled=!check.valid;
  const show=isMixed&&check.fullDist!==null&&check.dist!==null&&Number.isFinite(check.dist)&&check.dist>0&&check.dist<=check.fullDist;

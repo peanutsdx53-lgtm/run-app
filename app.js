@@ -9,8 +9,8 @@ import {createInquiryIntegration,inquiryHref} from './ui/inquiryIntegration.js';
 import {isCurrentArticle} from './ui/explorationV2Model.js';
 import * as restDayStore from './ui/restDayStore.js';
 import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261202.2.13';
-import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261211.home3';
-import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
+import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261211.record1';
+import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261211.record1';
 (async function appMain(){
   "use strict";
   installButtonDesign();
@@ -57,20 +57,20 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
   ]=await Promise.all([
     import("./ui/homeDashboardLayout.js?v=20261211.home1"),
     import("./ui/homeDashboardDrag.js?v=20261211.home1"),
-    import("./ui/homeExperience.js?v=20261211.home3"),
-    import("./ui/rofExperience.js?v=20261202.2.42"),
+    import("./ui/homeExperience.js?v=20261211.record1"),
+    import("./ui/rofExperience.js?v=20261211.record1"),
     import("./ui/recordDraftReview.js"),
-    import("./ui/recordReviewExperience.js?v=20261203.11"),
+    import("./ui/recordReviewExperience.js?v=20261211.record1"),
     import("./ui/manualRunStore.js?v=20261202.2"),
     import("./ui/manualRunLock.js"),
     import("./ui/manualRunCanonical.js"),
-    import("./ui/recordExperience.js?v=20261203.11"),
+    import("./ui/recordExperience.js?v=20261211.record1"),
     import("./ui/coursePresetStore.js?v=20261202.2"),
-    import("./ui/gaitExperience.js?v=20261202.2.30"),
-    import("./ui/environmentExperience.js?v=20261203.11"),
-    import("./ui/bodyContextExperience.js?v=20261205.layout1"),
+    import("./ui/gaitExperience.js?v=20261211.record1"),
+    import("./ui/environmentExperience.js?v=20261211.record1"),
+    import("./ui/bodyContextExperience.js?v=20261211.record1"),
     import("./ui/gpsPlatform.js?v=20261202.2.03"),
-    import("./ui/measurementExperience.js?v=20261203.11"),
+    import("./ui/measurementExperience.js?v=20261211.record1"),
     import("./ui/gpsMeasurementCore.js?v=20261202.2"),
     import("./ui/gpsReplayIndexedDbStore.js?v=20261202.2"),
     import("./ui/gpsDynamicResult.js?v=20261202.2.30"),
@@ -559,7 +559,7 @@ function recordExtras(){
  const detailContent=(state.recordReviewReturn&&detailPages.includes(page))
    ? content.replaceAll('href="#/record"','href="#/record-review"') : content;
  const gpsConsentMarkup=gpsConsentAction&&page==="measurement"
-   ?`<div class="gps-consent-backdrop" data-gps-consent-overlay><section class="gps-consent-dialog" role="dialog" aria-modal="true" aria-labelledby="gps-consent-title" aria-describedby="gps-consent-description gps-consent-interruption"><div class="gps-consent-symbol" aria-hidden="true">⌖</div><h2 id="gps-consent-title">${gpsConsentAction==="resume"?"位置情報の取得を再開しますか？":"位置情報を使用しますか？"}</h2><p id="gps-consent-description">現在地・経路・取得可能な標高を計測に使います。地図の表示範囲はOpenStreetMapへ伝わります。経路の保存は終了後に選択します。</p><div class="gps-consent-interruption" id="gps-consent-interruption" role="note"><strong>画面ロック・アプリ切り替え時の動作</strong><p>ロック・アプリ切り替えで<b>タイマーとGPSは自動で一時停止</b>します。戻っても自動再開せず、再開時に再確認が必要です。停止中の時間・距離は加算しません。</p></div><div class="gps-consent-actions"><button type="button" data-gps-consent-cancel class="gps-v2-button gps-v2-secondary">使用しない</button><button type="button" data-gps-consent-confirm class="gps-v2-button gps-v2-primary">${gpsConsentAction==="resume"?"許可して再開":"許可して開始"}</button></div></section></div>` : "";
+   ?`<div class="gps-consent-backdrop" data-gps-consent-overlay><section class="gps-consent-dialog" role="dialog" aria-modal="true" aria-labelledby="gps-consent-title" aria-describedby="gps-consent-description gps-consent-interruption"><div class="gps-consent-symbol" aria-hidden="true">⌖</div><h2 id="gps-consent-title">${gpsConsentAction==="resume"?"位置情報の取得を再開しますか？":"位置情報を使用しますか？"}</h2><p id="gps-consent-description"><span class="r9-consent-row"><span aria-hidden="true">⌖</span><span>現在地・経路・取得可能な標高を計測に使用</span></span><span class="r9-consent-row"><span aria-hidden="true">↗</span><span>地図の表示範囲をOpenStreetMapに送信</span></span><span class="r9-consent-row"><span aria-hidden="true">✓</span><span>経路の保存は終了後に選択</span></span></p><div class="gps-consent-interruption" id="gps-consent-interruption" role="note"><strong>画面ロック・アプリ切り替え時の動作</strong><p class="r9-interruption-copy"><b>タイマーとGPSは自動で一時停止</b><span>再開には再確認が必要です。</span><span>停止中の時間・距離は加算しません。</span></p></div><div class="gps-consent-actions"><button type="button" data-gps-consent-cancel class="gps-v2-button gps-v2-secondary">使用しない</button><button type="button" data-gps-consent-confirm class="gps-v2-button gps-v2-primary">${gpsConsentAction==="resume"?"許可して再開":"許可して開始"}</button></div></section></div>` : "";
  const languageNotice='';
  const pageMarkup=document.createElement("template");
  pageMarkup.innerHTML=`<div class="app-shell ${page==="consultation"?"cp-app":""}" data-mobile-view="edit" data-mode-preview="single" data-nav-language="${settingsUi.display.language}"><aside class="sidebar"><nav class="side-nav" aria-label="メニュー">${navHtml(desktopNav,navPage,false)}</nav></aside><div class="main-frame"><header class="topbar" hidden aria-hidden="true"></header><main class="main-content">${languageNotice}${state.toast?`<div class="toast-notice" role="status">${esc(state.toast)}</div>`:""}${detailContent}</main></div><nav class="mobile-nav" aria-label="スマートフォンのメニュー">${navHtml(mobileNav,page==="condition"?"home":["record","record-start","record-review","record-course","record-rof","record-more","record-compare","record-reflection","record-environment","measurement","gps-review","gps-rof"].includes(page)?"record-start":page,true)}</nav></div>${onboardingState.open?onboardingView():""}${gpsConsentMarkup}`;
@@ -887,8 +887,8 @@ function recordExtras(){
       ensureGps().setFlagNote(event.target.dataset.gpsFlagNote,event.target.value);return;
     }
     if(event.target.matches('[data-gps-keep-awake]')){ensureGps().setKeepScreenAwake(!!event.target.checked);return;}
-    if(event.target.matches('[data-gps-activity]')){const gps=ensureGps();gps.setActivity(event.target.value);const y=window.scrollY;render();window.scrollTo(0,y);return;}
-    if(event.target.matches('[data-gps-goal-mode]')){ensureGps().setGoalMode(event.target.value);const y=window.scrollY;render();window.scrollTo(0,y);return;}
+    if(event.target.matches('[data-gps-activity]')){if(event.target.type==='radio'&&!event.target.checked)return;const gps=ensureGps(),value=event.target.value;gps.setActivity(value);const y=window.scrollY,innerY=app.querySelector('.main-content')?.scrollTop||0;render();window.scrollTo(0,y);const pane=app.querySelector('.main-content');if(pane)pane.scrollTop=innerY;app.querySelector('[data-gps-activity]:checked')?.focus({preventScroll:true});return;}
+    if(event.target.matches('[data-gps-goal-mode]')){if(event.target.type==='radio'&&!event.target.checked)return;const gps=ensureGps(),value=event.target.value;gps.setGoalMode(value);const y=window.scrollY,innerY=app.querySelector('.main-content')?.scrollTop||0;render();window.scrollTo(0,y);const pane=app.querySelector('.main-content');if(pane)pane.scrollTop=innerY;app.querySelector('[data-gps-goal-mode]:checked')?.focus({preventScroll:true});return;}
     if(event.target.matches('[data-gps-goal-value]')){const gps=ensureGps();gps.setGoalValue(event.target.value);measurementExperience.updateGpsGoalControls(app.querySelector('[data-gps-live-page]'),gps.state);return;}
     if(event.target.matches("[data-onboard-purpose]"))onboardingState.purpose=event.target.value;
     if(event.target.matches("[data-cj-daily-date]")){
@@ -1026,10 +1026,12 @@ function recordExtras(){
       gpsSelfReport.memo=event.target.value.slice(0,500);return;
     }
     if(event.target.matches("[data-draft]")){
-      state.recordDraft[event.target.dataset.draft]=event.target.value;
+      const draftKey=event.target.dataset.draft;
+      if(draftKey==='environmentNote'&&event.target.closest('[data-e4-page]')){environmentUi.notice='';environmentExperience.editEnvironmentText(state.recordDraft,environmentUi,event.target.value);}
+      else if(draftKey==='bodyObservation'&&event.target.closest('[data-cx-page]')){bodyUi.notice='';bodyExperience.editBodyNoteText(state.recordDraft,bodyUi,event.target.value);}
+      else state.recordDraft[draftKey]=event.target.value;
        if(event.target.closest('.rv-manual')&&['distance','minutes'].includes(event.target.dataset.draft)){
-         // Update the summary and validation without disrupting keyboard focus.
-         recordExperience.updateManualMetrics(app.querySelector('.rv-manual'),state.recordDraft);
+         // Update required-field validation without disrupting keyboard focus.
          const message=recordExperience.requiredProgress(state.recordDraft);
          const notice=app.querySelector('.rv-manual .rv-required-progress');
          if(notice){notice.textContent=message;notice.hidden=!message;}
@@ -1042,26 +1044,17 @@ function recordExtras(){
       if(event.target.closest('.rv-course')&&/^sectionShare[0-4]$/.test(event.target.dataset.draft)){
         const result=recordExperience.sectionShareProgress(state.recordDraft,ui);
         const progress=app.querySelector('[data-rv-section-progress]');
-        if(progress){progress.textContent=result.text;progress.classList.toggle('is-complete',result.complete);}
+        if(progress){if(progress.hasAttribute('data-rv-r7-progress'))progress.innerHTML=recordExperience.sectionShareProgressMarkup(result);else progress.textContent=result.text;progress.classList.toggle('is-complete',result.complete);}
         const rowLabel=event.target.closest('.rv-section-row')?.querySelector('.rv-section-row-head small');
         if(rowLabel)rowLabel.textContent=event.target.value.trim()?'割合 '+event.target.value+'%':'割合 未入力';
       }
       if(event.target.closest("[data-g4-page]"))gaitExperience.paintGait(app.querySelector("[data-g4-page]"),state.recordDraft);
-      if(event.target.closest("[data-e4-page]"))environmentExperience.paintEnvironment(app.querySelector("[data-e4-page]"),state.recordDraft,environmentUi);
+      if(event.target.closest("[data-e4-page]")){environmentExperience.paintEnvironment(app.querySelector("[data-e4-page]"),state.recordDraft,environmentUi);}
       if(event.target.closest("[data-cx-page]")){
         const k=event.target.dataset.draft;
         const count=app.querySelector(`[data-counter="${k}"]`);
-        if(count)count.textContent=`${event.target.value.length}/${event.target.maxLength}`;
-        if(k==='bodyObservation'){
-          // A prior "added" notice is stale as soon as the person edits the text.
-          bodyUi.notice='';
-          const prior=app.querySelector('[data-cx-page] [data-status]');
-          if(prior)prior.textContent='';
-          const transfer=bodyExperience.transferStatus(state.recordDraft,bodyUi);
-          const button=app.querySelector('[data-append-name]'),status=app.querySelector('.cx-transfer-status');
-          if(button)button.disabled=transfer.disabled;
-          if(status)status.textContent=transfer.message;
-        }
+        if(k==='bodyObservation')bodyExperience.paintBodyNoteSelection(app,state.recordDraft,bodyUi);
+        else if(count)count.textContent=`${String(state.recordDraft[k]??'').length}/${k==='shoeName'?100:500}`;
         bodyExperience.fitTextareas(app);
       }
     }
@@ -1145,7 +1138,12 @@ function recordExtras(){
      const y=window.scrollY;render();window.scrollTo(0,y);return;
     }
     if(!event.target.matches("[data-draft]"))return;
-    const key=event.target.dataset.draft,value=event.target.value;state.recordDraft[key]=value;
+    const key=event.target.dataset.draft,value=event.target.value;
+    // The visible editor omits the managed selection line. Commit its free text
+    // with the same contract as the input event; never overwrite the raw note.
+    if(key==='environmentNote'&&event.target.closest('[data-e4-page]')){environmentExperience.editEnvironmentText(state.recordDraft,environmentUi,value);return;}
+    if(key==='bodyObservation'&&event.target.closest('[data-cx-page]')){bodyExperience.editBodyNoteText(state.recordDraft,bodyUi,value);return;}
+    state.recordDraft[key]=value;
     if(key==='date'&&state.recordDraft.exerciseTimingDraft){
       const old=state.recordDraft.exerciseTimingDraft;
       const start=String(old.startedLocal||'').slice(11),end=String(old.endedLocal||'').slice(11);
@@ -1626,7 +1624,7 @@ function recordExtras(){
         }
         releaseGpsWakeLock();
       }
-      else if(action==='discard'){gps.discard();releaseGpsWakeLock();gpsController=null;gpsSelfReport=emptyGpsReport();location.hash='#/record-start';return;}
+      else if(action==='discard'){if(gps.state.phase==='finished'&&gps.state.distanceM>=10&&gps.state.accepted>=2&&!window.confirm(settingsUi.display.language==='en'?'Discard this unsaved GPS record? It cannot be recovered.':'未保存のGPS記録を破棄しますか？ 元に戻せません。'))return;gps.discard();releaseGpsWakeLock();gpsController=null;gpsSelfReport=emptyGpsReport();location.hash='#/record-start';return;}
       else if(action==='review'){if(gps.state.phase==='finished'){location.hash='#/gps-review';return;}}
       else if(action==='recover'){
         if(recordSaveBusy)return;
@@ -1758,79 +1756,31 @@ function recordExtras(){
     }
     const bodyRoot=event.target.closest('[data-cx-page]');
     if(bodyRoot){
-      const obj=event.target.closest('[data-map-view],[data-region-focus],[data-confirm-id],[data-picker-id],[data-unselect],[data-picker-toggle],[data-selected-expand],[data-clear-all],[data-append-name],[data-apply]');
+      const obj=event.target.closest('[data-map-view],[data-region-focus],[data-picker-id],[data-unselect],[data-picker-toggle],[data-clear-all],[data-apply]');
       if(obj){
-        if(obj.matches('[data-map-view]')) bodyExperience.setView(bodyUi,obj.dataset.mapView);
-        else if(obj.matches('[data-region-focus]'))bodyExperience.focusRegion(bodyUi,obj.dataset.regionFocus);
-        else if(obj.matches('[data-confirm-id]'))bodyExperience.toggleRegion(bodyUi,obj.dataset.confirmId);
-        else if(obj.matches('[data-picker-id]')){
-          bodyExperience.focusRegion(bodyUi,obj.dataset.pickerId);
-          bodyExperience.toggleRegion(bodyUi,obj.dataset.pickerId);
-          bodyUi.pickerOpen=true;
-        }
-        else if(obj.matches('[data-unselect]'))bodyExperience.toggleRegion(bodyUi,obj.dataset.unselect);
+        if(obj.matches('[data-map-view]'))bodyExperience.setView(bodyUi,obj.dataset.mapView);
+        else if(obj.matches('[data-region-focus]')){bodyExperience.changeBodySelection(d,bodyUi,obj.dataset.regionFocus);bodyUi.focusId=null;}
+        else if(obj.matches('[data-picker-id]'))bodyExperience.changeBodySelection(d,bodyUi,obj.dataset.pickerId);
+        else if(obj.matches('[data-unselect]'))bodyExperience.changeBodySelection(d,bodyUi,obj.dataset.unselect);
         else if(obj.matches('[data-picker-toggle]'))bodyUi.pickerOpen=!bodyUi.pickerOpen;
-        else if(obj.matches('[data-selected-expand]'))bodyUi.selectedExpanded=!bodyUi.selectedExpanded;
-        else if(obj.matches('[data-clear-all]'))bodyExperience.clearSelected(bodyUi);
-        else if(obj.matches('[data-append-name]'))bodyExperience.addRegionNamesToNote(d,bodyUi);
+        else if(obj.matches('[data-clear-all]'))bodyExperience.changeBodySelection(d,bodyUi,null);
         else if(obj.matches('[data-apply]')){location.hash=state.recordReviewReturn?'#/record-review':'#/record';return;}
         const y=window.scrollY;render();window.scrollTo(0,y);
-        if(obj.matches('[data-selected-expand]'))app.querySelector('[data-selected-expand]')?.focus({preventScroll:true});
-        if(obj.matches('[data-region-focus]'))app.querySelector(`[data-region-focus="${obj.dataset.regionFocus}"]`)?.focus({preventScroll:true});
+        const focusAttr=['data-region-focus','data-picker-id','data-map-view','data-picker-toggle'].find(k=>obj.hasAttribute(k));
+        if(focusAttr)app.querySelector(`[${focusAttr}="${obj.getAttribute(focusAttr)}"]`)?.focus({preventScroll:true});
+        else app.querySelector('[data-picker-toggle]')?.focus({preventScroll:true});
         return;
       }
     }
-    const e4Commit=event.target.closest("[data-e4-commit]");
-    if(e4Commit){
-      const result=environmentExperience.applyEnvironmentSelections(d,environmentUi);
-      if(!result.ok)environmentUi.notice=result.reason;
-      const note=app.querySelector('[data-e4-page] [data-draft="environmentNote"]');
-      if(note&&result.ok)note.value=d.environmentNote;
-      environmentExperience.paintEnvironment(app.querySelector("[data-e4-page]"),d,environmentUi);
-      return;
+    const weather=event.target.closest('[data-e4-weather]'),flag=event.target.closest('[data-e4-flag]');
+    if(weather||flag){
+      const ok=environmentExperience.changeEnvironmentSelection(d,environmentUi,weather?'weather':'flag',weather?weather.dataset.e4Weather:flag.dataset.e4Flag);
+      environmentExperience.paintEnvironment(app.querySelector('[data-e4-page]'),d,environmentUi);return;
     }
-    const weather=event.target.closest("[data-e4-weather]");
-    if(weather){environmentExperience.toggleWeather(environmentUi,weather.dataset.e4Weather);environmentExperience.paintEnvironment(app.querySelector("[data-e4-page]"),d,environmentUi);return;}
-    const flag=event.target.closest("[data-e4-flag]");
-    if(flag){environmentExperience.toggleFlag(environmentUi,flag.dataset.e4Flag);environmentExperience.paintEnvironment(app.querySelector("[data-e4-page]"),d,environmentUi);return;}
     const e4Return=event.target.closest('[data-e4-done],[data-e4-back]');
     if(e4Return){
-      if(e4Return.matches('[data-e4-done]')&&environmentExperience.temperatureError(d.temperatureC)){
-        event.preventDefault();return;
-      }
-      if(environmentExperience.environmentSelectionState(d,environmentUi).status==='pending'){
-        event.preventDefault();
-        const warning=app.querySelector('[data-e4-leave-warning]');
-        if(warning){
-          warning.hidden=false;
-          warning.scrollIntoView({block:'nearest'});
-          warning.querySelector('[data-e4-apply-return]')?.focus({preventScroll:true});
-        }
-        return;
-      }
-      event.preventDefault();
-      environmentExperience.clearEnvironmentSelections(environmentUi);
-      location.hash=state.recordReviewReturn?'#/record-review':'#/record';
-      return;
-    }
-    if(event.target.closest('[data-e4-discard-return]')){
-      event.preventDefault();
-      environmentExperience.clearEnvironmentSelections(environmentUi);
-      location.hash=state.recordReviewReturn?'#/record-review':'#/record';
-      return;
-    }
-    if(event.target.closest('[data-e4-apply-return]')){
-      if(environmentExperience.temperatureError(d.temperatureC))return;
-      const result=environmentExperience.applyEnvironmentSelections(d,environmentUi);
-      if(!result.ok){
-        environmentUi.notice=result.reason;
-        environmentExperience.paintEnvironment(app.querySelector('[data-e4-page]'),d,environmentUi);
-        app.querySelector('[data-e4-notice]')?.scrollIntoView({block:'nearest'});
-      }else{
-        environmentExperience.clearEnvironmentSelections(environmentUi);
-        location.hash=state.recordReviewReturn?'#/record-review':'#/record';
-      }
-      return;
+      event.preventDefault();if(e4Return.matches('[data-e4-done]')&&environmentExperience.temperatureError(d.temperatureC))return;
+      environmentUi.notice='';location.hash=state.recordReviewReturn?'#/record-review':'#/record';return;
     }
     const gaitSource=event.target.closest("[data-g4-source]");
     if(gaitSource){d.stepsProvenance=gaitSource.dataset.g4Source;gaitExperience.paintGait(app.querySelector("[data-g4-page]"),d);return;}
@@ -2016,6 +1966,8 @@ function recordExtras(){
       rofExperience.setRofPhase(ui,rofTab.dataset.rofV4Phase,d);
       const y=window.scrollY;render();window.scrollTo(0,y);return;
     }
+    const rofDirect=event.target.closest('[data-rof-v4-direct]');
+    if(rofDirect){const ui=getRofUi(),data=getRofData();rofExperience.setRofScore(ui,data,rofDirect.dataset.rofV4Direct);if(gpsRofActive())syncGpsRofCapture(ui.phase);rofExperience.reflectRofPage(app,data,ui);return;}
     const rofAnchor=event.target.closest("[data-rof-v4-anchor]");
     if(rofAnchor){
       const ui=getRofUi(),d=getRofData();
