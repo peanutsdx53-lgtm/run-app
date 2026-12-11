@@ -552,13 +552,6 @@
  /* Independent activity choices: retain a visible boundary without heavy elevation. */
  :root[data-app-theme] #app .record-v3.rv-manual .rv-primary .rv-gait-options button[aria-pressed="false"]{--rl-button-quiet-fill:var(--rl-entry-input);--rl-button-quiet-edge:var(--rl-entry-input-edge);--rl-control-rest-shadow:inset 0 1px 0 #ffffff20;}
  :root[data-app-theme] #app .record-v3.rv-manual .rv-primary .rv-gait-options button[aria-pressed="true"]{--rl-control-selected-shadow:0 2px 5px #142c3a36,inset 0 1px 0 #ffffffb3,inset 0 0 0 1px var(--rl-entry-select-edge);}
- /* The two-way switch is one control track; only its selected surface is raised.
-    Gait is a separate choice group: retain the individual boundaries. */
- @media not (prefers-contrast:more){
- :root[data-app-theme] #app .record-v3.rv-manual .rv-primary>.rv-choice-row>.rv-choice[aria-pressed="false"]{--rl-control-rest-shadow:none;--rl-button-quiet-fill:transparent;--rl-button-quiet-edge:transparent;background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--rl-theme-text)!important}
- }
- :root[data-app-theme] #app .record-v3.rv-manual .rv-primary>.rv-choice-row>.rv-choice[aria-pressed="true"]{border-radius:13px!important}
- :root[data-app-theme] #app .record-v3.rv-manual .rv-primary>.rv-choice-row>.rv-choice:focus-visible{outline:3px solid var(--rl-theme-focus)!important;outline-offset:-3px}
  :root[data-app-theme] #app .record-v3.rv-manual .rv-primary>.rv-section-title{margin-bottom:12px}
  :root[data-app-theme] #app .record-v3.rv-manual .rv-primary>.rv-date{margin-top:16px}
  :root[data-app-theme] #app .record-v3.rv-manual .rv-primary>.rv-numbers{margin-top:16px}
@@ -784,10 +777,15 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
 
 /* A single sliding selection surface with independent accessible tap targets. */
 :root[data-app-theme] #app .main-content .rv-manual .rv-primary>.rv-record-type-slider{position:relative;isolation:isolate;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:999px!important;gap:0;padding:4px!important;touch-action:pan-y}
-:root[data-app-theme] #app .main-content .rv-manual .rv-record-type-slider>.rv-record-type-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/2);transform:translateX(calc(var(--record-slide,0)*100%));border-radius:999px;background:linear-gradient(155deg,var(--rl-entry-select-glint),transparent 70%),var(--rl-entry-select);border:1px solid var(--rl-entry-select-edge);box-shadow:0 3px 7px #142c3a30,inset 0 1px 0 var(--rl-material-rim);transition:transform .22s ease;pointer-events:none;z-index:0}
-:root[data-app-theme] #app .main-content .record-v3.rv-manual .rv-primary>.rv-record-type-slider>.rv-choice{position:relative;z-index:1;min-height:44px;touch-action:pan-y;border-radius:999px!important;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important}
-:root[data-app-theme] #app .main-content .record-v3.rv-manual .rv-primary>.rv-record-type-slider>.rv-choice[aria-pressed=true]{color:var(--rl-entry-select-ink)!important;-webkit-text-fill-color:currentColor!important;font-weight:850}
+:root[data-app-theme] #app .main-content .rv-manual .rv-record-type-slider>.rv-record-type-thumb{position:absolute;top:4px;bottom:4px;left:4px;box-sizing:border-box;width:calc((100% - 8px)/2);transform:translateX(calc(var(--record-slide,0)*100%));border-radius:999px;background:linear-gradient(155deg,var(--rl-entry-select-glint),transparent 70%),var(--rl-entry-select);border:1px solid var(--rl-entry-select-edge);box-shadow:0 3px 7px #142c3a30,inset 0 1px 0 var(--rl-material-rim);transition:transform .22s ease;pointer-events:none;z-index:0}
+:root[data-app-theme] #app .main-content .record-v3.rv-manual .rv-primary>.rv-record-type-slider>.rv-record-type-option{position:relative;z-index:1;min-height:44px;touch-action:pan-y;border-radius:999px!important;appearance:none!important;-webkit-appearance:none!important;background:none!important;border:0!important;box-shadow:none!important;padding:8px 4px!important;outline:0;color:var(--rl-theme-text)!important;-webkit-text-fill-color:currentColor!important;font:inherit;font-size:.85rem;font-weight:790;cursor:pointer;white-space:nowrap}
+:root[data-app-theme] #app .main-content .record-v3.rv-manual .rv-primary>.rv-record-type-slider>.rv-record-type-option[aria-pressed=true]{color:var(--rl-entry-select-ink)!important;-webkit-text-fill-color:currentColor!important;font-weight:850}
 :root[data-app-theme] #app .main-content .rv-record-type-slider[data-dragging]>.rv-record-type-thumb{transition:none}
 @media(prefers-reduced-motion:reduce){#app .rv-record-type-slider>.rv-record-type-thumb{transition:none!important}}
 :root.rl-reduce-motion #app .rv-record-type-slider>.rv-record-type-thumb{transition:none!important}
-@media(forced-colors:active){#app .rv-record-type-slider>.rv-record-type-thumb{background:Highlight!important;border-color:Highlight!important;forced-color-adjust:none}#app .rv-record-type-slider>.rv-choice[aria-pressed=true]{color:HighlightText!important;-webkit-text-fill-color:HighlightText!important}}
+@media(forced-colors:active){#app .rv-record-type-slider>.rv-record-type-thumb{background:Highlight!important;border-color:Highlight!important;forced-color-adjust:none}#app .rv-record-type-slider>.rv-record-type-option[aria-pressed=true]{color:HighlightText!important;-webkit-text-fill-color:HighlightText!important}}
+
+/* Record-type labels are hit targets, not individual material buttons. Only the sliding thumb paints a selection. */
+:root[data-app-theme] #app .main-content .record-v3.rv-manual .rv-primary>.rv-record-type-slider>.rv-record-type-option:is(:active,:hover,[aria-pressed=true],[aria-pressed=false]){background:none!important;border:0!important;box-shadow:none!important}
+:root[data-app-theme] #app .main-content .record-v3.rv-manual .rv-primary>.rv-record-type-slider>.rv-record-type-option::before,:root[data-app-theme] #app .main-content .record-v3.rv-manual .rv-primary>.rv-record-type-slider>.rv-record-type-option::after{content:none!important}
+:root[data-app-theme] #app .main-content .record-v3.rv-manual .rv-primary>.rv-record-type-slider>.rv-record-type-option:focus-visible{outline:3px solid var(--rl-theme-focus)!important;outline-offset:-3px!important}

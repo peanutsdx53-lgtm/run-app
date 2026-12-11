@@ -760,3 +760,8 @@
 #app .gps-v35 .gps-pending-copy{display:block}
 #app .gps-v35 [data-gps-notice-text]:empty{display:none}
 #app .gps-v35[data-phase=ready][data-pending=true] .gps-live-actions--measuring{grid-template-columns:minmax(0,1fr)}
+
+:root[data-app-theme] #app .gps-v35 .gps-permission-help{margin:8px 0 16px;padding:0 2px;color:var(--rl-theme-text);font-size:.82rem;line-height:1.55}
+:root[data-app-theme] #app .gps-v35 .gps-permission-help>summary{font-weight:780;cursor:pointer;color:var(--rl-theme-text);padding:8px 0}
+:root[data-app-theme] #app .gps-v35 .gps-permission-help p{margin:6px 0;overflow-wrap:break-word}
+:root[data-app-theme] #app .gps-v35 .gps-permission-help p>span{display:block;margin:4px 0}
