@@ -300,7 +300,7 @@
 :root[data-h7=coral] #app .app-shell:has(.home-v3){--action-top:#ffb197;--action-bottom:#ff8569;--action-ink:#301b20;--action-edge:#cf624c;--action-shadow:#ad4b3038}
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7] #app .home-v3 .hx-start-actions a.hx-start-primary{background:linear-gradient(155deg,var(--action-top),var(--action-bottom))!important;color:var(--action-ink)!important;-webkit-text-fill-color:currentColor!important;border:1px solid var(--action-edge)!important;box-shadow:0 5px 12px var(--action-shadow),inset 0 1px 0 #ffffff8c!important;font-weight:850!important;min-height:52px;letter-spacing:.02em}
 :root[data-app-theme][data-h7] #app .home-v3 .hx-start-actions a.hx-start-primary svg{color:inherit!important;stroke:currentColor!important}
-:root[data-app-theme=light][data-h4][data-h5][data-h6][data-h7] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card:not(.hx-latest){background:#ffffff!important;border-color:var(--edge-shadow)!important;box-shadow:var(--surface-shadow)!important}
+:root[data-app-theme=light][data-h4][data-h5][data-h6][data-h7] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card:not(.hx-latest){background:var(--home-card-finish,#ffffff)!important;border-color:var(--edge-shadow)!important;border-top-color:var(--home-card-rim,var(--edge-shadow))!important;box-shadow:var(--surface-shadow)!important}
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7] #app .home-v3 .dashboard-widget .hx-condition .hx-bar:not(.hx-missing){background:linear-gradient(180deg,#c79aff,#8150d1)!important;box-shadow:inset 0 1px 0 #ffffff70!important}
 :root[data-app-theme=dark][data-h4][data-h5][data-h6][data-h7] #app .home-v3 .dashboard-widget .hx-condition .hx-bar:not(.hx-missing){background:linear-gradient(180deg,#ddc0ff,#a279ef)!important}
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7] #app .home-v3 .dashboard-widget .hx-achievement .hx-progress>span{background:linear-gradient(180deg,#ffe2a1,#e5a03b)!important;box-shadow:inset 0 1px 0 #fff8}
@@ -314,13 +314,13 @@
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7] #app .home-v3 .dashboard-widget .hx-run-trend-point strong{font-weight:800!important;font-size:.93rem!important;overflow-wrap:anywhere}
 @media(max-width:350px){:root[data-app-theme][data-h4][data-h5][data-h6][data-h7] #app .home-v3 .dashboard-widget .hx-latest .hx-latest-fig strong{font-size:1.23rem!important}:root[data-app-theme][data-h4][data-h5][data-h6][data-h7] #app .home-v3 .dashboard-widget .hx-condition-stats strong{font-size:.92rem!important}}
 /* Explicit light canvas: do not allow previous shell gradients to tint it blue. */
-:root[data-app-theme=light][data-h4][data-h5][data-h6][data-h7] #app .app-shell:has(.home-v3) .main-frame{background:#f0f4f8!important}
+:root[data-app-theme=light][data-h4][data-h5][data-h6][data-h7] #app .app-shell:has(.home-v3) .main-frame{background:var(--home-canvas-finish,#f0f4f8)!important}
 :root[data-app-theme=light][data-h4][data-h5][data-h6][data-h7] #app .app-shell:has(.home-v3) .main-content{background:transparent!important}
 /* Preserve non-text contrast on light graph surfaces; gold color remains localized. */
 :root[data-app-theme=light][data-h4][data-h5][data-h6][data-h7] #app .home-v3 .dashboard-widget .hx-condition .hx-bar:not(.hx-missing){background:linear-gradient(180deg,#9462df,#7543c6)!important;box-shadow:inset 0 0 0 1px #673ab7,inset 0 1px 0 #ffffff40!important}
 :root[data-app-theme=light][data-h4][data-h5][data-h6][data-h7] #app .home-v3 .dashboard-widget .hx-achievement .hx-progress>span{box-shadow:inset 0 0 0 1px #92520c,inset 0 1px 0 #ffffff70!important}
 /* The live material contract has higher-specificity canvas rules: scope its tokens to Home. */
-:root[data-app-theme=light][data-h7] #app .app-shell:has(.home-v3){--rl-v4-canvas:#f0f4f8;--rl-v4-canvas-wash:none}
+:root[data-app-theme=light][data-h7] #app .app-shell:has(.home-v3){--rl-v4-canvas:var(--home-canvas-base,#f0f4f8);--rl-v4-canvas-wash:var(--home-canvas-finish,none)}
 /* Metric composition, accessible achievement ring and icon geometry. */
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8] #app .home-v3 .dashboard-widget .hx-latest .hx-latest-fig.h8-metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;margin-top:14px!important;max-width:none!important}
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8] #app .home-v3 .dashboard-widget .hx-latest .hx-latest-fig.h8-metrics>div{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;text-align:left!important;gap:3px!important;padding:12px 15px!important;min-width:0!important;border:0!important;border-radius:0!important;background:#091d32a8!important;box-shadow:none!important}
@@ -419,11 +419,11 @@
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card .hx-run-trend-bar>span{border-radius:999px!important;box-shadow:none!important;background:linear-gradient(90deg,#167d82,var(--h5-mint))!important}
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card .hx-run-trend-date{color:var(--hh-muted)!important;font-variant-numeric:tabular-nums}
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card .hx-run-trend-point strong{font-size:.9rem!important;font-weight:800!important;white-space:normal!important;overflow-wrap:anywhere!important}
-:root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full=fusion] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card.hx-practice-calendar{background:linear-gradient(160deg,var(--main-wash) 0%,var(--hh-surface) 42%)!important}
+:root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full=fusion] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card.hx-practice-calendar{background:var(--home-calendar-finish,linear-gradient(160deg,var(--main-wash) 0%,var(--hh-surface) 42%))!important}
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full=fusion] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card.hx-condition,
-:root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full=fusion] #app .home-v3 [data-home-dashboard-id=condition] .dashboard-widget .dashboard-widget-content>.hx-card.hx-card.hx-compact-card{background:radial-gradient(ellipse at 90% 0%,var(--h5-violet-wash),transparent 70%),var(--hh-surface)!important}
+:root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full=fusion] #app .home-v3 [data-home-dashboard-id=condition] .dashboard-widget .dashboard-widget-content>.hx-card.hx-card.hx-compact-card{background:var(--home-card-finish,radial-gradient(ellipse at 90% 0%,var(--h5-violet-wash),transparent 70%),var(--hh-surface))!important}
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full=fusion] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card.hx-achievement,
-:root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full=fusion] #app .home-v3 [data-home-dashboard-id=topics] .dashboard-widget .dashboard-widget-content>.hx-card.hx-card.hx-compact-card{background:radial-gradient(ellipse at 5% 0%,var(--h5-gold-wash),transparent 68%),var(--hh-surface)!important}
+:root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full=fusion] #app .home-v3 [data-home-dashboard-id=topics] .dashboard-widget .dashboard-widget-content>.hx-card.hx-card.hx-compact-card{background:var(--home-card-finish,radial-gradient(ellipse at 5% 0%,var(--h5-gold-wash),transparent 68%),var(--hh-surface))!important}
 :root[data-app-theme=dark][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full=fusion] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card.hx-latest .hx-latest-fig.h8-metrics>div:not(:first-child){background:#d9f2ed!important}
 :root[data-app-theme=dark][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full=fusion] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card.hx-latest .hx-latest-fig.h8-metrics>div:not(:first-child) :is(strong,em){color:#163d43!important}
 :root[data-app-theme=dark][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full=fusion] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card.hx-latest .hx-latest-fig.h8-metrics>div:not(:first-child) small{color:#345b60!important}
@@ -447,7 +447,7 @@
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card.hx-latest .hx-latest-fig.h8-metrics>div:first-child strong{overflow-wrap:anywhere!important}
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full=fusion] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card.hx-reflection-card,
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full=fusion] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card.hx-shortcuts,
-:root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full=fusion] #app .home-v3 [data-home-dashboard-id=trend] .dashboard-widget .dashboard-widget-content>.hx-card.hx-card{background:var(--hh-surface)!important;box-shadow:0 5px 14px #0c1f3618!important}
+:root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full=fusion] #app .home-v3 [data-home-dashboard-id=trend] .dashboard-widget .dashboard-widget-content>.hx-card.hx-card{background:var(--home-card-finish,var(--hh-surface))!important;box-shadow:var(--home-neutral-shadow,0 5px 14px #0c1f3618)!important}
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full=fusion] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card.hx-latest{border-color:#6fc2c9!important}
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card.hx-achievement .hx-awards{gap:8px!important}
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card.hx-achievement .hx-ach-main:not(:has(.h8-ring)) .hx-ach-data strong{font-size:1.06rem!important;line-height:1.45!important;letter-spacing:0!important}
@@ -546,3 +546,32 @@
 :root.rl-text-large[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full] #app .home-v3 .home-head h1{line-height:1.32!important;height:auto!important}
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full] #app .home-v3 .dashboard-widget .hx-practice-calendar .hc-help{height:auto!important;min-height:max(44px,1.6em)!important;line-height:1.1!important}
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full] #app .home-v3 .dashboard-widget .hx-condition-stats :is(small,strong){min-width:0;white-space:normal!important;overflow-wrap:anywhere!important}
+
+/* Light home: cool recessed canvas, directional pearl surfaces, and restrained
+   violet/champagne/mint finishes. The dark and contrast-override themes use the
+   existing fallback declarations. No new state or layout contract. */
+@media screen and (forced-colors:none) and (prefers-contrast:no-preference){
+ :root[data-app-theme=light][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full] #app .app-shell:has(.home-v3){
+  --home-canvas-base:#d2deea;
+  --home-canvas-finish:radial-gradient(ellipse at 10% 0%,#eef3f8 0%,transparent 42%),linear-gradient(155deg,#e1e9f1 0%,#c1cedd 100%);
+  --home-card-finish:radial-gradient(ellipse at 5% 0%,#ffffff 0%,transparent 44%),linear-gradient(145deg,#f7faff 0%,#e7eff7 48%,#cedcea 100%);
+  --home-calendar-finish:radial-gradient(ellipse at 0% 0%,#f9fcff 0%,transparent 42%),linear-gradient(145deg,#c3d8f2 0%,#eef4fb 46%,#d4e1ef 100%);
+  --edge-shadow:#96aac0;--home-card-rim:#f5faff;--hh-muted:#3c5068;--hh-border:#a3b5c8;
+  --surface-shadow:0 10px 22px #263e5c2e,0 2px 5px #213b5924,inset 0 1px 0 #fff,inset 0 -1px 0 #829ab64d;
+  --home-neutral-shadow:var(--surface-shadow);
+ }
+ :root[data-app-theme=light][data-h9full] #app .home-v3 [data-home-dashboard-id=condition]{
+  --home-card-finish:radial-gradient(ellipse at 6% 0%,#f9f3ff 0%,transparent 43%),linear-gradient(148deg,#e0cdf8 0%,#e7e0f4 45%,#c5cce2 100%);
+  --edge-shadow:#a49bc3;--home-card-rim:#f9f2ff;--hh-border:#a59bbf;
+  --rl-button-quiet-fill:#eee8f9;--rl-button-quiet-edge:#7965a4;
+ }
+ :root[data-app-theme=light][data-h9full] #app .home-v3 [data-home-dashboard-id=topics]{
+  --home-card-finish:radial-gradient(ellipse at 6% 0%,#fffaf0 0%,transparent 43%),linear-gradient(148deg,#f7dfad 0%,#f2e8d3 45%,#dcd5c8 100%);
+  --edge-shadow:#b6a17c;--home-card-rim:#fff8e9;--hh-border:#b6a88f;
+  --rl-button-quiet-fill:#f7ecd6;--rl-button-quiet-edge:#927342;
+ }
+ :root[data-app-theme=light][data-h9full] #app .home-v3 [data-home-dashboard-id=trend]{
+  --home-card-finish:radial-gradient(ellipse at 4% 0%,#f6fffc 0%,transparent 40%),linear-gradient(145deg,#cbe8e2 0%,#e6f2f2 48%,#cddde4 100%);
+  --edge-shadow:#91b3b4;--home-card-rim:#f0fffc;
+ }
+}
