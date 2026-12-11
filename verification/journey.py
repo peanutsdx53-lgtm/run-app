@@ -431,7 +431,9 @@ with server as s,sync_playwright() as pw:
     try:
      n.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base) else route.abort())
      n.add_init_script(init)
+     n.add_init_script("""(()=>{const geo=navigator.geolocation;for(const name of ['getCurrentPosition','watchPosition']){const original=geo[name].bind(geo);Object.defineProperty(geo,name,{value:(ok,err,options)=>{console.log('gps-native',name,'request',document.visibilityState);return original(p=>{console.log('gps-native',name,'success',p.coords.accuracy,document.visibilityState);ok(p)},e=>{console.log('gps-native',name,'error',e.code,document.visibilityState);err(e)},options)}})}})()""")
      page=n.new_page()
+     page.on('console',lambda msg: print(msg.text,flush=True) if msg.text.startswith('gps-native') else None)
      q=page.locator
      page.goto(base+'#/measurement')
      session=n.new_cdp_session(page)
@@ -535,7 +537,7 @@ with server as s,sync_playwright() as pw:
       assert not page.evaluate('window.__testGpsActive()')
       page.evaluate('window.__testGpsInitialFix()')
      page.wait_for_function('window.__testGpsActive()')
-     page.evaluate('window.__testGpsFix(37.0)')
+     if a.release!='20261212.record6':page.evaluate('window.__testGpsFix(37.0)')
      expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','running')
      page.wait_for_timeout(3500)
      page.evaluate('window.__testGpsFix(37.00018)')
@@ -580,7 +582,7 @@ with server as s,sync_playwright() as pw:
       expect(q('[data-gps-live-page]')).to_have_attribute('data-pending','true')
       if a.release=='20261212.record6':page.evaluate('window.__testGpsInitialFix()')
       page.wait_for_function('window.__testGpsActive()')
-      page.evaluate('window.__testGpsFix(37.00018)')
+      if a.release!='20261212.record6':page.evaluate('window.__testGpsFix(37.00018)')
      expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','running')
      click('[data-gps-action=finish]')
      click('[data-gps-action=finish-cancel]')

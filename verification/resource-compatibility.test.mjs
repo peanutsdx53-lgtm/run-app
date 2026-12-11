@@ -98,8 +98,20 @@ import {createGpsSession} from '../ui/gpsMeasurementCore.js';
  const gps=createGpsSession({geo,now:()=>now});
  assert(gps.start());assert.equal(watchCount,0);request.err({code:1});assert(!gps.state.permissionPending);assert.equal(watchCount,0);
  assert(gps.start());const cancelled=request;assert(gps.cancelPending());cancelled.ok();assert.equal(watchCount,0);
- assert(gps.start());const pending=request;now+=1000;pending.ok();assert.equal(watchCount,1);assert.equal(gps.elapsed(),0);assert.equal(gps.state.phase,'ready');
- fixWatch({coords:{latitude:37,longitude:139,accuracy:5},timestamp:now});assert.equal(gps.state.phase,'running');assert.equal(gps.elapsed(),0);
- now+=1000;failWatch({code:1});assert.equal(gps.state.phase,'paused');assert.equal(gps.elapsed(),1000);
+ assert(gps.start());const pending=request;now+=1000;pending.ok({coords:{latitude:37,longitude:139,accuracy:5},timestamp:now});assert.equal(watchCount,1);assert.equal(gps.elapsed(),0);assert.equal(gps.state.phase,'running');assert.equal(gps.state.accepted,1);
+ now+=500;fixWatch({coords:{latitude:37,longitude:139,accuracy:5},timestamp:now});assert.equal(gps.state.distanceM,0);assert.equal(gps.state.accepted,1);
+ now+=500;failWatch({code:1});assert.equal(gps.state.phase,'paused');assert.equal(gps.elapsed(),1000);
  console.log(JSON.stringify({initialPermissionRequest:true,denialNoWatch:true,cancelNoWatch:true,foregroundFixStartsClock:true}));
+}
+
+{
+ let initial,watchFix,visible=true,now=1000;
+ const geo={getCurrentPosition(ok){initial=ok},watchPosition(ok){watchFix=ok;return 1},clearWatch(){}};
+ const gps=createGpsSession({geo,now:()=>now,canActivate:()=>visible});
+ const pos=(accuracy)=>({coords:{latitude:37,longitude:139,accuracy},timestamp:now});
+ assert(gps.start());initial(pos(100));assert(gps.state.permissionPending);assert.equal(gps.elapsed(),0);
+ now+=1000;watchFix(pos(5));assert.equal(gps.state.phase,'running');assert.equal(gps.elapsed(),0);assert(gps.pause());
+ assert(gps.resume());visible=false;now+=1000;initial(pos(5));assert(gps.state.permissionPending);assert.equal(gps.state.phase,'paused');
+ visible=true;assert(gps.refreshPendingVisibility());now+=1000;watchFix(pos(5));assert.equal(gps.state.phase,'running');assert.equal(gps.state.distanceM,0);assert(gps.pause());
+ console.log(JSON.stringify({invalidInitialFixWaits:true,hiddenInitialFixRequiresForegroundFix:true}));
 }
