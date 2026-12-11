@@ -11,8 +11,9 @@
  :root[data-app-theme][data-h9full] #app .app-shell>.mobile-nav[data-slide-navigation]:not([data-slide-ready])>.mobile-link.is-active{background:var(--rl-inverse-fill)!important;color:var(--rl-inverse-ink)!important}
  :root[data-app-theme][data-h9full] #app .app-shell:has(>.mobile-nav:not([hidden]))>.main-frame>.main-content{padding-bottom:max(calc(96px + env(safe-area-inset-bottom,0px)),calc(var(--rl-nav-clearance,85px) + 24px))!important}
  :root.rl-text-large[data-app-theme][data-h9full] #app .app-shell:has(>.mobile-nav:not([hidden]))>.main-frame>.main-content{padding-bottom:max(calc(155px + env(safe-area-inset-bottom,0px)),calc(var(--rl-nav-clearance,130px) + 24px))!important}
- :root[data-app-theme][data-h9full] #app .app-shell>.mobile-nav[data-slide-navigation]:not([hidden]){min-height:72px!important;padding:6px!important;--rl-theme-muted:var(--rl-inverse-focus-idle);--rl-control-radius:25px}
- :root[data-app-theme][data-h9full] #app .app-shell>.mobile-nav>.mobile-link{min-height:58px!important;--rl-control-radius:25px;gap:3px!important}
+ /* Floating material sets the shared layout tokens; docked accessibility fallback keeps its own inset. */
+ :root[data-app-theme][data-h9full] #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav[data-slide-navigation]:not([hidden]){min-height:72px!important;--mobile-nav-inner-padding:6px;--mobile-nav-link-min-height:58px;align-content:center;--rl-theme-muted:var(--rl-inverse-focus-idle);--rl-control-radius:25px}
+ :root[data-app-theme][data-h9full] #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav>.mobile-link{--rl-control-radius:25px;gap:3px!important}
  :root[data-app-theme][data-h9full] #app .app-shell>.mobile-nav .nav-svg{width:25px!important;height:25px!important}
 }
 @media screen and (max-width:800px) and (forced-colors:none) and (prefers-contrast:no-preference) and (prefers-reduced-transparency:no-preference){
