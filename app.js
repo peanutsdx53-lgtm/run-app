@@ -1,3 +1,4 @@
+import {decorateHome,captureHomeRows,animateHomeRows} from "./ui/homeDashboardPresentation.js?v=20261211.home1";
 import {installButtonDesign} from './ui/buttonDesignSystem.js';
 import {bindSlideNavigation,disposeSlideNavigation,disposeViewSwitch,markRouteArrival} from "./ui/navigationMotion.js";
 import {mountUnifiedReflection} from './ui/runArticle.js';
@@ -8,7 +9,7 @@ import {createInquiryIntegration,inquiryHref} from './ui/inquiryIntegration.js';
 import {isCurrentArticle} from './ui/explorationV2Model.js';
 import * as restDayStore from './ui/restDayStore.js';
 import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261202.2.13';
-import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261203.11';
+import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261211.home1';
 import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
 (async function appMain(){
   "use strict";
@@ -54,9 +55,9 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
     conditionJourney,
     conditionInsights
   ]=await Promise.all([
-    import("./ui/homeDashboardLayout.js?v=20261203.11"),
-    import("./ui/homeDashboardDrag.js"),
-    import("./ui/homeExperience.js?v=20261203.11"),
+    import("./ui/homeDashboardLayout.js?v=20261211.home1"),
+    import("./ui/homeDashboardDrag.js?v=20261211.home1"),
+    import("./ui/homeExperience.js?v=20261211.home1"),
     import("./ui/rofExperience.js?v=20261202.2.42"),
     import("./ui/recordDraftReview.js"),
     import("./ui/recordReviewExperience.js?v=20261203.11"),
@@ -89,7 +90,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
     import("./ui/inquiryNotes.js"),
     import("./ui/interpretationRules.js?v=20261202.2.30"),
     import("./ui/actionIntentStore.js?v=20261202.2"),
-    import("./ui/conditionJourney.js?v=20261203.11"),
+    import("./ui/conditionJourney.js?v=20261211.home1"),
     import("./ui/conditionInsights.js?v=20261202.2")
   ]);
   // Independent IndexedDB stores can initialize together. Wait for canonical data
@@ -113,7 +114,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
   state.recordCourseUi=recordExperience.initialCourseUi(state.recordDraft);
   const homePreferenceStorage=(()=>{try{return window.localStorage}catch{return null}})();
   const homePreferenceState=dashboardPrefs.loadHomeDashboardLayout(homePreferenceStorage);
-  const homeEditState={editing:false,draft:null,notice:""};
+  const homeEditState={editing:false,draft:null,notice:"",preview:false};
   const homeUi={guideOpen:false,conditionOpen:false,achievementOpen:false,conditionDate:homeExperience.todayLocal(),deletePendingDate:null,calendarDate:null};
  // Each successful display-only edit is saved before it is shown as committed.
  // Failed writes retain the last known good layout; another tab's changes win.
@@ -131,6 +132,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
   const saved=dashboardPrefs.saveHomeDashboardLayout(homePreferenceStorage,next,{expectedLayout:homePreferenceState.layout});
   if(!saved.ok){homeEditState.notice=saved.reason;return false;}
   homePreferenceState.layout=dashboardPrefs.copyHomeDashboardLayout(next);
+  homePreferenceState.migrationNotice="";
   homeEditState.draft=dashboardPrefs.copyHomeDashboardLayout(next);
   homeEditState.notice="";
   return true;
@@ -339,7 +341,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
         <li><span aria-hidden="true">02</span><div><strong>保存した走行を見る</strong><p>最新の走行結果はこの画面から、過去の走行は「履歴」から確認できます。</p></div></li>
         <li><span aria-hidden="true">03</span><div><strong>ホームを編集する</strong><p>右上の「編集」で、カードの順番・表示・サイズを変更できます。</p></div></li>
       </ol>
-      <p class="hx-guide-note">「コンディション」の「開く」から、睡眠・就床時間や起床時の調子を記録・確認できます。</p>
+      <p class="hx-guide-note">「コンディション」の「記録・編集」から、睡眠・就床時間や起床時の調子を記録・確認できます。</p>
     </section>`;
   }
   function home(){
@@ -351,12 +353,11 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
  const savedRunState=manualRunStore.readManualRuns(onboardStorage);
  const cards={
   calendar:homeExperience.practiceCalendarCard(homeExperience.projectPracticeCalendar({storage:onboardStorage,manual:savedRunState,gpsRows:gpsSummariesToHistoryRows(gpsV2Cache),gpsOk:gpsV2Cache.ok,rests:restDayStore.readRestDays(onboardStorage),date:homeUi.calendarDate||homeExperience.todayLocal()}),settingsUi.display.language),
-  latest:homeExperience.latestCard(savedRunState.ok?savedRunState.records.slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||'').localeCompare(a.createdAt||''))[0]||null:null,savedRunState,{showEmptyAction:editing}),
+  latest:homeExperience.latestCard(savedRunState.ok?savedRunState.records.slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||'').localeCompare(a.createdAt||''))[0]||null:null,savedRunState,{showEmptyAction:editing&&!homeEditState.preview}),
   condition:pref.sizes.condition==="half"?homeExperience.compactConditionCard(homePreferenceStorage,settingsUi.display.language):homeExperience.conditionCard(homePreferenceStorage),
   topics:pref.sizes.topics==="half"?homeExperience.compactAchievementCard(savedRunState,settingsUi.display.language):homeExperience.achievementCard(savedRunState),
   shortcuts:homeExperience.shortcutsCard(settingsUi.display.language),
-  trend:homeExperience.trendCard(savedRunState),
-  discovery:homeExperience.discoveryCard(homeNotes.canSave?homeNotes.notes:[]),
+  trend:homeExperience.trendCard(savedRunState,settingsUi.display.language),
   reflection:homeExperience.reflectionCard(savedRunState,homeNotes,settingsUi.display.language,{gpsRows:gpsSummariesToHistoryRows(gpsV2Cache),gpsOk:gpsV2Cache.ok})
  };
  const storedLayout=pref||dashboardPrefs.defaultHomeDashboardLayout();
@@ -364,36 +365,36 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
  const widgets=current.order.map(id=>{
   const w=names.find(e=>e.id===id);
   const visible=current.visible.includes(id);
-  if(!w||(!visible&&!editing))return "";
+  if(!w||(!visible&&(!editing||homeEditState.preview)))return "";
   const idx=current.order.indexOf(id);
   const editorIsEnglish=settingsUi.display.language==="en";
-  const englishWidgetNames={calendar:"Training calendar",latest:"Latest Activity",condition:"Condition",topics:"Milestones",shortcuts:"Quick Access",trend:"Changes in Activity Records",discovery:"Continue Exploring",reflection:"Record Files"};
+  const englishWidgetNames={calendar:"Training calendar",latest:"Latest Activity",condition:"Condition",topics:"Milestones",shortcuts:"Quick Access",trend:"Changes in Activity Records",reflection:"Record Files"};
   const widgetEditName=editorIsEnglish?(englishWidgetNames[id]||translateUiText(w.title)):w.title;
-  const hiddenLabel=visible?"":(editorIsEnglish?" (Hidden)":" （非表示）");
-  const editingControls=editing?`<div class="dashboard-widget-controls" role="group" aria-label="${esc(widgetEditName)}${editorIsEnglish?" editing controls":"の編集"}">
+  const editingControls=editing&&!homeEditState.preview?`<div class="dashboard-widget-controls" role="group" aria-label="${esc(widgetEditName)}${editorIsEnglish?" editing controls":"の編集"}">
    <div class="widget-drag-title"><button type="button" class="widget-drag-handle" data-home-drag-handle aria-label="${esc(widgetEditName)}${editorIsEnglish?" — hold to reorder":"を長押しして並べ替える"}" title="${editorIsEnglish?"Hold to move":"長押しして移動"}">⠿</button>
-   <span class="widget-edit-label">${esc(widgetEditName)}${hiddenLabel}</span></div>
-   <div class="widget-edit-actions">
+   <span class="h10-edit-icon" aria-hidden="true"></span><span class="widget-edit-label">${esc(widgetEditName)}</span></div>
+   <div class="widget-edit-actions" data-h10-size="${dashboardPrefs.supportsCompact(id)?current.sizes[id]:'fixed'}">
+    <button type="button" data-widget-action="toggle" aria-pressed="${visible}" ${visible&&current.visible.length===1?"disabled":""} data-widget-id="${id}" aria-label="${esc(widgetEditName)}${editorIsEnglish?(visible?" — hide":" — show"):(visible?"を隠す":"を表示")}"><span class="h12-switch" aria-hidden="true"><span></span></span><span class="h12-switch-label">${editorIsEnglish?(visible?"Visible":"Hidden"):(visible?"表示中":"非表示")}</span></button>
     <button type="button" data-widget-action="up" data-widget-id="${id}" ${idx===0?"disabled":""} aria-label="${esc(widgetEditName)}${editorIsEnglish?" — move up":"を上へ"}">↑</button>
     <button type="button" data-widget-action="down" data-widget-id="${id}" ${idx===current.order.length-1?"disabled":""} aria-label="${esc(widgetEditName)}${editorIsEnglish?" — move down":"を下へ"}">↓</button>
-    ${dashboardPrefs.supportsCompact(id)?`<button type="button" data-widget-action="size" data-widget-id="${id}" aria-label="${esc(widgetEditName)}${editorIsEnglish?" — change width":"のサイズ変更"}">${editorIsEnglish?(current.sizes[id]==="full"?"Compact":"Full Width"):(current.sizes[id]==="full"?"小さく":"横幅いっぱい")}</button>`:""}
-    <button type="button" data-widget-action="toggle" data-widget-id="${id}" aria-label="${esc(widgetEditName)}${editorIsEnglish?(visible?" — hide":" — show"):(visible?"を隠す":"を表示")}">${editorIsEnglish?(visible?"Hide":"Show"):(visible?"非表示":"追加")}</button>
+    ${dashboardPrefs.supportsCompact(id)?`<button type="button" data-widget-action="size" data-widget-id="${id}" aria-label="${esc(widgetEditName)}${editorIsEnglish?" — change width":"のサイズ変更"}"><span class="h12-size-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/>${current.sizes[id]==="half"?'<path d="M12 5v14"/>':''}</svg></span><span>${editorIsEnglish?(current.sizes[id]==="full"?"Full → Compact":"Compact → Full"):(current.sizes[id]==="full"?"大表示 → 小":"小表示 → 大")}</span></button>`:""}
    </div></div>`:"";
-  return `<div data-home-dashboard-id="${id}" class="dashboard-widget ${current.sizes[id]==="full"?"dashboard-widget--wide":"dashboard-widget--half"} ${!visible?"dashboard-widget--hidden":""}" ${editing?`data-home-editable="true"`:""}>${editingControls}<div class="dashboard-widget-content">${cards[id]||""}</div></div>`;
+  return `<div data-home-dashboard-id="${id}" class="dashboard-widget ${current.sizes[id]==="full"?"dashboard-widget--wide":"dashboard-widget--half"} ${!visible?"dashboard-widget--hidden":""}" ${editing?`data-home-editable="true"`:""}>${editingControls}<div class="dashboard-widget-content" ${editing?"inert":""}>${cards[id]||""}</div></div>`;
  }).join("");
- const controls=editing?`<section class="dashboard-edit-toolbar" role="group" aria-label="ホームの表示を編集"><div><strong>ホームの表示を編集</strong><p>ハンドルを長押しして移動できます。上下ボタン・表示・サイズ変更も使えます。操作するとすぐに保存されます。</p></div><div class="dashboard-edit-buttons"><button type="button" class="btn" data-home-reset>初期配置に戻す</button></div></section>`:"";
+ const controls=editing?`<section class="dashboard-edit-toolbar" role="group" aria-label="ホームの表示を編集"><div><strong>ホームの表示を編集</strong><p>ハンドルを長押しして移動できます。上下ボタン・表示・サイズ変更も使えます。操作するとすぐに保存されます。</p>${homeEditState.preview?`<p role="status">${settingsUi.display.language==="en"?"Preview only. Return to the list to edit cards, or finish editing to use them.":"表示確認中です。カードを編集するには一覧表示へ、操作するには編集を終了してください。"}</p>`:""}</div><div class="dashboard-edit-buttons"><button type="button" class="btn" data-home-reset>初期配置に戻す</button><button type="button" class="btn h10-preview" data-home-preview aria-pressed="${homeEditState.preview}">${settingsUi.display.language==="en"?(homeEditState.preview?"List view":"Preview"):(homeEditState.preview?"一覧表示":"プレビュー")}</button></div></section>`:"";
  return `<div class="home-v3"><section class="home-head"><h1>ホーム</h1><div class="home-heading-actions">
  <button type="button" class="btn dashboard-edit-trigger" data-home-edit aria-pressed="${editing}" aria-label="${editing?'編集を終了':'ホームの表示を編集'}" ${!homePreferenceState.canSave?"disabled":""}>${editing?"編集を終了":"編集"}</button>
  <button type="button" class="hx-help-toggle" data-home-guide-toggle aria-expanded="${homeUi.guideOpen}" aria-controls="home-screen-guide" aria-label="ホーム画面の使い方" title="ホーム画面の使い方">？</button>
  </div></section>
  ${homeEditState.notice?`<div class="dashboard-edit-notice" role="status">${esc(homeEditState.notice)}</div>`:""}
+ ${homePreferenceState.migrationNotice==='retired-only'?`<p class="dashboard-storage-warning" role="status">${settingsUi.display.language==='en'?"The previous home card has been retired. Other cards are shown instead; you can change them in Edit. Your records are unchanged.":"以前表示していたカードは廃止されたため、別のカードを表示しています。編集から変更できます。記録は変更していません。"}</p>`:""}
  ${!homePreferenceState.canSave?`<p class="dashboard-storage-warning" role="alert">${esc(homePreferenceState.reason)}</p>`:""}
  ${controls}
  ${homeScreenGuide()}
 
- ${editing?"":homeExperience.homeStartActions(savedRunState,current.visible.includes("shortcuts"),settingsUi.display.language)}
- <div class="dashboard-custom-grid ${editing?"dashboard-custom-grid--editing":""}" aria-label="ホームの表示">${widgets}</div>
-  ${(()=>{const r=actionIntentStore.loadIntent(onboardStorage);const conditions=homeExperience.readConditions(onboardStorage);const insights=conditionInsights.loadConditionInsights(onboardStorage);return conditionJourney.renderHomeConditionFollowup(r.intent,conditions,insights,r.ok?"":r.reason,conditionUi.notice);})()}
+ ${editing&&!homeEditState.preview?"":homeExperience.homeStartActions(savedRunState,current.visible.includes("shortcuts"),settingsUi.display.language).replace('<section class="hx-start-actions"',editing?'<section inert class="hx-start-actions"':'<section class="hx-start-actions"')}
+ <div class="dashboard-custom-grid ${editing&&!homeEditState.preview?"dashboard-custom-grid--editing":""} ${editing&&!homeEditState.preview?"h10-edit-list":""}" aria-label="ホームの表示">${widgets}</div>
+  ${(()=>{const r=actionIntentStore.loadIntent(onboardStorage);const conditions=homeExperience.readConditions(onboardStorage);const insights=conditionInsights.loadConditionInsights(onboardStorage);return conditionJourney.renderHomeConditionFollowup(r.intent,conditions,insights,r.ok?"":r.reason,conditionUi.notice,{inert:editing});})()}
  ${homeUi.conditionOpen?homeExperience.conditionPanel(homePreferenceStorage,homeUi.conditionDate,homeUi.deletePendingDate):""}
  ${homeUi.achievementOpen?homeExperience.achievementPanel(savedRunState):""}
  </div>`;
@@ -593,6 +594,7 @@ function recordExtras(){
    nextShell.remove();
    app.append(pageMarkup.content);
  }
+ if(page==="home")decorateHome(app);
  if(page!=="practice")practiceIntegration.clearHistory();
  if(page==="practice")practiceIntegration.mount(app.querySelector("#practice-root"),{...settingsUi.display,weightKg:settingsUi.profile.weightKg,ageBand:settingsUi.profile.ageBand,date:new URLSearchParams(location.hash.split("?")[1]||"").get("date")});
  if(page==="learning")inquiryIntegration.mountLearn(app.querySelector('#learning-root'),location.hash);
@@ -791,7 +793,7 @@ function recordExtras(){
  if(page==="record-more"){
   for(const id of state.recordOpenSections){const el=app.querySelector('.record-extra-section[data-record-section="'+id+'"]');if(el)el.open=true}
  }
- if(page==="home"&&homeEditState.editing){
+ if(page==="home"&&homeEditState.editing&&!homeEditState.preview){
   stopHomeDrag=dashboardDrag.bindHomeDashboardDrag(app.querySelector(".dashboard-custom-grid"),{
    onDrop:({sourceId,targetId,after})=>{
     if(!homeEditState.editing||!homeEditState.draft)return;
@@ -799,9 +801,12 @@ function recordExtras(){
     const moved=dashboardPrefs.moveHomeDashboardWidget(homeEditState.draft,sourceId,targetId,after);
     if(moved.order.join("|")!==oldOrder){
       const y=window.scrollY;
-      commitHomeLayout(moved);
+      const previous=captureHomeRows(app);
+      const saved=commitHomeLayout(moved);
       render();
       window.scrollTo(0,y);
+      app.querySelector(`[data-home-dashboard-id="${sourceId}"] [data-home-drag-handle]`)?.focus({preventScroll:true});
+      if(saved)animateHomeRows(app,previous);
     }
    }
   });
@@ -1977,14 +1982,22 @@ function recordExtras(){
       if(/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date+'T12:00:00Z'))&&new Date(date+'T12:00:00Z').toISOString().slice(0,10)===date){const open=cal.classList.contains('hc-day');homeUi.calendarDate=date;const y=window.scrollY;render();window.scrollTo(0,y);const day=app.querySelector('.hc-day[aria-pressed="true"]');day?.focus({preventScroll:true});if(open){const dialog=app.querySelector('[data-home-cal-dialog]');if(dialog?.showModal){dialog.addEventListener('close',()=>{if(day?.isConnected)day.focus({preventScroll:true});},{once:true});dialog.showModal();}}}return;
     }
     const homeEdit=event.target.closest("[data-home-edit]");
-    if(homeEdit){homeEditState.notice="";if(homeEditState.editing){homeEditState.editing=false;homeEditState.draft=null}else{homeEditState.editing=true;homeEditState.draft=dashboardPrefs.copyHomeDashboardLayout(homePreferenceState.layout)}render();return}
-    if(event.target.closest("[data-home-reset]")){commitHomeLayout(dashboardPrefs.defaultHomeDashboardLayout());render();return;}
+    if(homeEdit){homeEditState.notice="";if(homeEditState.editing){homeEditState.editing=false;homeEditState.draft=null}else{homeEditState.editing=true;homeEditState.preview=false;homeEditState.draft=dashboardPrefs.copyHomeDashboardLayout(homePreferenceState.layout)}render();app.querySelector("[data-home-edit]")?.focus({preventScroll:true});return}
+    if(event.target.closest("[data-home-preview]")&&homeEditState.editing){homeEditState.preview=!homeEditState.preview;render();app.querySelector("[data-home-preview]")?.focus({preventScroll:true});return;}
+    if(event.target.closest("[data-home-reset]")){commitHomeLayout(dashboardPrefs.defaultHomeDashboardLayout());render();app.querySelector("[data-home-reset]")?.focus({preventScroll:true});return;}
     const widgetAction=event.target.closest("[data-widget-action]");
     if(widgetAction&&homeEditState.editing){
       const y=window.scrollY;
-      const next=dashboardPrefs.editHomeDashboardLayout(homeEditState.draft,widgetAction.dataset.widgetAction,widgetAction.dataset.widgetId);
-      commitHomeLayout(next);
-      render();window.scrollTo(0,y);return;
+      const id=widgetAction.dataset.widgetId,action=widgetAction.dataset.widgetAction;
+      const previous=captureHomeRows(app);
+      const next=dashboardPrefs.editHomeDashboardLayout(homeEditState.draft,action,id);
+      const saved=commitHomeLayout(next);
+      render();window.scrollTo(0,y);
+      const group=app.querySelector(`[data-home-dashboard-id="${id}"]`);
+      const target=group?.querySelector(`[data-widget-action="${action}"]:not(:disabled)`)||group?.querySelector('[data-home-drag-handle]');
+      target?.focus({preventScroll:true});
+      if(saved&&['up','down'].includes(action))animateHomeRows(app,previous);
+      return;
     }
     const consultationLink=event.target.closest('[data-ex-consultation]');
     if(consultationLink&&currentPage()==='exploration-tree'){

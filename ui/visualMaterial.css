@@ -52,8 +52,8 @@
  }
  @supports ((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))) {
   :root #app :is(.app-shell,.app-shell:has(#activity-result))>.mobile-nav[data-slide-navigation]:not([hidden]) {
-   background:color-mix(in srgb,var(--rl-material-nav,var(--rl-theme-nav)) var(--rl-material-opacity),transparent)!important;
-   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+   background:linear-gradient(180deg,color-mix(in srgb,var(--rl-material-rim) 24%,transparent),transparent 72%),color-mix(in srgb,var(--rl-material-nav,var(--rl-theme-nav)) var(--rl-h11-glass-opacity,86%),transparent)!important;
+   backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%);
   }
  }
  /* Inset the outer rail only at widths with room for all five controls.

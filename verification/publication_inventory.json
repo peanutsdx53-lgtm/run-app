@@ -167,6 +167,8 @@
     "ui/historyInlineStyles.js",
     "ui/homeDashboardDrag.js",
     "ui/homeDashboardLayout.js",
+    "ui/homeDashboardPresentation.css",
+    "ui/homeDashboardPresentation.js",
     "ui/homeExperience.css",
     "ui/homeExperience.js",
     "ui/inquiryIntegration.js",
@@ -230,6 +232,7 @@
     "ui/sessionReceiptCleanup.js",
     "ui/settingsExperience.css",
     "ui/settingsExperience.js",
+    "ui/sharedGlassNavigation.css",
     "ui/unifiedLearningShell.css",
     "ui/visualMaterial.css"
   ],
