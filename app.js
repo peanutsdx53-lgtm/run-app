@@ -1209,11 +1209,12 @@ function recordExtras(){
     }
     if(focused)row?.querySelector(`[data-record-type="${value}"]`)?.focus({preventScroll:true});
   }
-  let recordSlide=null;
+  let recordSlide=null,recordSlideClickBlockedUntil=0;
   app.addEventListener('pointerdown',event=>{
-    const row=event.target.closest('[data-record-type-slider]');
-    if(!row||!event.isPrimary||event.button!==0)return;
-    recordSlide={row,id:event.pointerId,x:event.clientX,y:event.clientY,base:state.recordType==='rest'?1:0,drag:false};
+    const row=event.target.closest('[data-record-type-slider]'),item=event.target.closest('[data-record-type]');
+    if(!row||!item||!event.isPrimary||event.button!==0)return;
+    recordSlideClickBlockedUntil=0;
+    recordSlide={row,target:item.dataset.recordType,id:event.pointerId,x:event.clientX,y:event.clientY,base:state.recordType==='rest'?1:0,drag:false};
   });
   window.addEventListener('pointermove',event=>{
     const g=recordSlide;if(!g||g.id!==event.pointerId)return;
@@ -1226,7 +1227,14 @@ function recordExtras(){
   },{passive:false});
   function endRecordSlide(event,cancel=false){
     const g=recordSlide;if(!g||g.id!==event.pointerId)return;recordSlide=null;
-    if(!g.drag)return;
+    if(!g.drag){
+      if(!cancel&&g.row.isConnected&&Math.abs(event.clientX-g.x)<10&&Math.abs(event.clientY-g.y)<10){
+        recordSlideClickBlockedUntil=performance.now()+350;selectRecordType(g.target);
+      }
+      return;
+    }
+    recordSlideClickBlockedUntil=performance.now()+350;
+    try{if(g.row.hasPointerCapture(event.pointerId))g.row.releasePointerCapture(event.pointerId)}catch{}
     if(event.cancelable)event.preventDefault();delete g.row.dataset.dragging;
     const delta=event.clientX-g.x,selected=cancel?g.base:Math.abs(delta)>=24?(delta>0?1:0):g.base;
     if(selected!==g.base)selectRecordType(selected?'rest':'run',g.position??g.base);
@@ -2033,7 +2041,7 @@ function recordExtras(){
     const feeling=event.target.closest("[data-feeling]");
     if(feeling){const y=window.scrollY;state.feeling=feeling.dataset.feeling;render();window.scrollTo(0,y);return}
     const type=event.target.closest("[data-record-type]");
-    if(type){selectRecordType(type.dataset.recordType);return}
+    if(type){if(event.detail!==0&&performance.now()<recordSlideClickBlockedUntil){event.preventDefault();return;}selectRecordType(type.dataset.recordType);return}
     if(event.target.closest("[data-open-record-review]")){
       state.recordReviewSource="manual";
       state.recordReviewReturn=false;manualSaveNotice="";
