@@ -11,8 +11,8 @@ const shell=(title,lead,body,kicker)=>'<header class="fu-screen-title">'+(kicker
 
 const localized=(state,ja,en)=>state.language==='en'?en:ja;
 const notice=()=>'<section class="fu-panel fu-publication" data-onboard-localized aria-label="本アプリについて / About this application">'
- +'<div lang="ja"><h3>本アプリについて</h3><p>本アプリは、卒業研究の成果物の評価を目的として、期間を限定して公開しています。</p><p data-gps-publication-notice>GPS測定は卒業研究の評価対象外の拡張機能のため、今回の公開版では新規測定を停止しています。走行記録は手入力をご利用ください。</p><p>公開期間の終了後は利用できなくなる場合があります。必要な記録は設定からバックアップできます。</p></div>'
- +'<div lang="en"><h3>About this application</h3><p>This web application is made available for a limited period to support the evaluation of a graduation research project.</p><p data-gps-publication-notice>GPS measurement is an extension outside the scope of the graduation research evaluation. New GPS measurements are disabled in this release. Please use manual entry to record your runs.</p><p>It may no longer be available after the publication period ends. You can back up your records in Settings.</p></div></section>';
+ +'<div lang="ja"><h3>本アプリについて</h3><p>本アプリは、卒業研究の成果物の評価を目的として、期間を限定して公開しています。</p><p data-gps-publication-notice>今回の公開版では、GPSによる新規測定を停止しています。走行記録は手入力をご利用ください。</p><p>公開期間の終了後は利用できなくなる場合があります。必要な記録は設定からバックアップできます。</p></div>'
+ +'<div lang="en"><h3>About this application</h3><p>This web application is made available for a limited period to support the evaluation of a graduation research project.</p><p data-gps-publication-notice>New GPS measurements are disabled in this release. Please use manual entry to record your runs.</p><p>It may no longer be available after the publication period ends. You can back up your records in Settings.</p></div></section>';
 function language(state){
   const en=state.language==='en';
   return shell("表示言語","",
@@ -43,7 +43,7 @@ function intro(){
 function recording(){
   return shell("運動を記録する","今回の公開版では、運動を手入力で記録します。",
     '<div class="fu-two-col">'
-    +panel("GPSで測定",'<div class="fu-icon-graphic">⌖</div><p>GPS測定は卒業研究の評価対象外の拡張機能のため、今回の公開版では新規測定を停止しています。走行記録は手入力をご利用ください。</p>')
+    +panel("GPSで測定",'<div class="fu-icon-graphic">⌖</div><p>今回の公開版では、GPSによる新規測定を停止しています。走行記録は手入力をご利用ください。</p>')
     +panel("手入力で記録",'<div class="fu-icon-graphic">✎</div><p>運動の種類、距離、時間、コース等を入力できます。位置情報の使用は必要ありません。</p>')
     +'</div>'+panel("運動前後の疲労感",'<p>運動前と運動後の疲労感を、それぞれ0〜10の数値で入力できます。入力は任意です。</p>')
     +'<p class="fu-muted">手入力での記録に位置情報の許可は必要ありません。</p>',"初回ガイド 2 / 5");
