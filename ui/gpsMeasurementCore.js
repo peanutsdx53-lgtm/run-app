@@ -217,7 +217,8 @@ export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{},canActi
   s.permissionPending=true;s.notice='';s.positionError='';
   pendingTimer=setTimeout(()=>cancelPending('位置情報を確認できませんでした。設定や受信状況を確認して再試行してください。'),pendingTimeoutMs);
   pendingTimer?.unref?.();
-  changed();return watch();
+  // Initiate the browser request within the affirmative click, before rendering away its target.
+  const ok=watch();if(ok&&s.permissionPending)changed();return ok;
  }
  function start(){if(s.phase!=='ready'||s.permissionPending)return false;if(!isGpsGoalValid(s)){s.notice='時間または距離の目標を正しく入力してください';changed();return false;}return begin();}
  function pause(){if(s.phase!=='running')return false;s.pausedAt=now();s.phase='paused';stopWatch();changed();return true;}

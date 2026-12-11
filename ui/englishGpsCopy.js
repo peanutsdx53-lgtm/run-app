@@ -68,7 +68,7 @@ export const ENGLISH_GPS_COPY=Object.freeze({
  "位置情報の許可を変更する方法":"How to change location permission",
  "端末とブラウザの位置情報許可を確認してください。":"Check location access in your device and browser settings.",
  "設定 → プライバシーとセキュリティ → 位置情報サービス":"Settings → Privacy & Security → Location Services",
- "SafariまたはRunLoadの位置情報を許可し、正確な位置情報をオンにします。":"Allow location access for Safari or RunLoad and enable Precise Location.",
+ "位置情報の使用を許可し、必要に応じて正確な位置情報をオンにします。":"Allow location access and enable Precise Location if needed.",
  "SafariのWebサイト設定でも位置情報を確認してください。":"Also check Location in Safari's website settings.",
  "変更後、この画面で測定を再試行してください。":"After changing permission, retry measurement on this screen.",
  "位置情報の許可を確認し、明示的に再開してください": "Check location permission, then explicitly resume the measurement.",
