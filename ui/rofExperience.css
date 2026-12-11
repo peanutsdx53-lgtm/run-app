@@ -348,3 +348,16 @@
 #app .rv4-page :is(.rv4-rights,.rv4-optional-meta,.rv4-end-day)>summary:before{content:'▸';flex:none;display:block;font-size:1rem;line-height:1}
 #app .rv4-page :is(.rv4-rights,.rv4-optional-meta,.rv4-end-day)[open]>summary:before{transform:rotate(90deg)}
 :root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-tools>[data-rof-v4-clear]{background:transparent!important;box-shadow:none!important;border:0!important;color:var(--rl-theme-action)!important;font-size:.82rem!important;text-decoration:underline;text-underline-offset:3px}
+
+/* Visible ruler and handle: native range is the accessible interaction layer. */
+:root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-track{height:48px;isolation:isolate}
+:root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-track:before{background:linear-gradient(90deg,var(--rl-theme-action) 0 var(--rof-fill),var(--rl-theme-divider) var(--rof-fill) 100%);height:7px;top:calc(50% - 3.5px)}
+:root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-track input{opacity:0!important;position:relative;z-index:3;touch-action:pan-y}
+:root[data-app-theme] #app .main-content .rv4-page[data-rof-v4-root] .rv4-visible-thumb{position:absolute;left:calc(var(--rof-thumb,50%) + var(--rof-thumb-offset,0px));top:50%;transform:translate(-50%,-50%);width:28px;height:28px;box-sizing:border-box;border:3px solid var(--rl-theme-surface);border-radius:50%;background:var(--rl-theme-action);box-shadow:0 0 0 1px var(--rl-theme-action),0 3px 8px #0003;pointer-events:none;z-index:2}
+:root[data-app-theme] #app .main-content .rv4-page:has(.rv4-current.is-empty) .rv4-visible-thumb{background:var(--rl-theme-surface);border:2px solid var(--rl-theme-action);box-shadow:0 2px 5px #0003}
+:root[data-app-theme] #app .main-content .rv4-page .rv4-ticks{display:block!important;visibility:visible!important;opacity:1!important;height:31px;margin:0 14px;position:relative;color:var(--rl-theme-text)!important;font-size:clamp(11px,3.4vw,14px);line-height:18px}
+:root[data-app-theme] #app .main-content .rv4-page .rv4-ticks>span{display:block!important;visibility:visible!important;opacity:1!important;position:absolute;left:var(--tick-position);top:0;transform:translateX(-50%);width:22px;text-align:center;font-variant-numeric:tabular-nums;color:inherit;padding-top:9px}
+:root[data-app-theme] #app .main-content .rv4-page .rv4-ticks>span::before{content:'';position:absolute;left:50%;top:0;width:2px;height:6px;transform:translateX(-50%);background:var(--rl-theme-muted);border-radius:1px}
+:root[data-app-theme] #app .main-content .rv4-page .rv4-ticks>span.is-selected{color:var(--rl-theme-action)!important;font-weight:900}
+:root[data-app-theme] #app .main-content .rv4-page .rv4-ticks>span.is-selected::before{height:8px;width:3px;background:var(--rl-theme-action)}
+@media(forced-colors:active){#app .rv4-visible-thumb{background:Highlight!important;border-color:CanvasText!important;forced-color-adjust:none}#app .rv4-ticks>span::before{background:CanvasText!important}}

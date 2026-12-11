@@ -9,8 +9,8 @@ import {createInquiryIntegration,inquiryHref} from './ui/inquiryIntegration.js';
 import {isCurrentArticle} from './ui/explorationV2Model.js';
 import * as restDayStore from './ui/restDayStore.js';
 import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261202.2.13';
-import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261211.record2';
-import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261211.record2';
+import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261211.record3';
+import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261211.record3';
 (async function appMain(){
   "use strict";
   installButtonDesign();
@@ -57,21 +57,21 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261211.record2';
   ]=await Promise.all([
     import("./ui/homeDashboardLayout.js?v=20261211.home1"),
     import("./ui/homeDashboardDrag.js?v=20261211.home1"),
-    import("./ui/homeExperience.js?v=20261211.record2"),
-    import("./ui/rofExperience.js?v=20261211.record2"),
+    import("./ui/homeExperience.js?v=20261211.record3"),
+    import("./ui/rofExperience.js?v=20261211.record3"),
     import("./ui/recordDraftReview.js"),
-    import("./ui/recordReviewExperience.js?v=20261211.record2"),
+    import("./ui/recordReviewExperience.js?v=20261211.record3"),
     import("./ui/manualRunStore.js?v=20261202.2"),
     import("./ui/manualRunLock.js"),
     import("./ui/manualRunCanonical.js"),
-    import("./ui/recordExperience.js?v=20261211.record2"),
+    import("./ui/recordExperience.js?v=20261211.record3"),
     import("./ui/coursePresetStore.js?v=20261202.2"),
-    import("./ui/gaitExperience.js?v=20261211.record2"),
-    import("./ui/environmentExperience.js?v=20261211.record2"),
-    import("./ui/bodyContextExperience.js?v=20261211.record2"),
+    import("./ui/gaitExperience.js?v=20261211.record3"),
+    import("./ui/environmentExperience.js?v=20261211.record3"),
+    import("./ui/bodyContextExperience.js?v=20261211.record3"),
     import("./ui/gpsPlatform.js?v=20261202.2.03"),
-    import("./ui/measurementExperience.js?v=20261211.record2"),
-    import("./ui/gpsMeasurementCore.js?v=20261211.record2"),
+    import("./ui/measurementExperience.js?v=20261211.record3"),
+    import("./ui/gpsMeasurementCore.js?v=20261211.record3"),
     import("./ui/gpsReplayIndexedDbStore.js?v=20261202.2"),
     import("./ui/gpsDynamicResult.js?v=20261202.2.30"),
     import("./ui/gpsStorageHealth.js?v=20261202.2.02"),
@@ -598,7 +598,7 @@ function recordExtras(){
  }
  // The preserved rail belongs to the new route, not the outgoing GPS session.
  const rail=app.querySelector('.mobile-nav');
- if(rail)rail.hidden=page==='measurement'&&['running','paused'].includes(gpsController?.state.phase);
+ if(rail)rail.hidden=page==='measurement'&&(gpsController?.state.permissionPending===true||['running','paused'].includes(gpsController?.state.phase));
  if(page==="home")decorateHome(app);
  if(page!=="practice")practiceIntegration.clearHistory();
  if(page==="practice")practiceIntegration.mount(app.querySelector("#practice-root"),{...settingsUi.display,weightKg:settingsUi.profile.weightKg,ageBand:settingsUi.profile.ageBand,date:new URLSearchParams(location.hash.split("?")[1]||"").get("date")});
@@ -1197,6 +1197,43 @@ function recordExtras(){
   // A pointer press (including a synthesized mouse press after touch) can
   // focus a button before click dispatch. Scrolling during that sequence can
   // move the target out from under the pointer and cancel the save/retry.
+  // The record-type switch owns its horizontal gesture; global navigation remains tap-only.
+  function selectRecordType(value,from){
+    if(!['run','rest'].includes(value)||state.recordType===value)return;
+    const previous=from??(state.recordType==='rest'?1:0),y=window.scrollY,focused=document.activeElement?.matches?.('[data-record-type]');
+    state.recordType=value;render();window.scrollTo(0,y);
+    const row=app.querySelector('[data-record-type-slider]');
+    if(row&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.documentElement.classList.contains('rl-reduce-motion')){
+      row.style.setProperty('--record-slide',String(previous));row.getBoundingClientRect();
+      row.style.setProperty('--record-slide',value==='rest'?'1':'0');
+    }
+    if(focused)row?.querySelector(`[data-record-type="${value}"]`)?.focus({preventScroll:true});
+  }
+  let recordSlide=null;
+  app.addEventListener('pointerdown',event=>{
+    const row=event.target.closest('[data-record-type-slider]');
+    if(!row||!event.isPrimary||event.button!==0)return;
+    recordSlide={row,id:event.pointerId,x:event.clientX,y:event.clientY,base:state.recordType==='rest'?1:0,drag:false};
+  });
+  window.addEventListener('pointermove',event=>{
+    const g=recordSlide;if(!g||g.id!==event.pointerId)return;
+    if(!g.row.isConnected){recordSlide=null;return;}
+    const dx=event.clientX-g.x,dy=event.clientY-g.y;
+    if(!g.drag){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){recordSlide=null;return;}if(Math.abs(dx)<10||Math.abs(dx)<=Math.abs(dy))return;g.drag=true;g.row.dataset.dragging='true';try{g.row.setPointerCapture(event.pointerId)}catch{}}
+    if(event.cancelable)event.preventDefault();
+    g.position=Math.max(0,Math.min(1,g.base+dx/Math.max(1,g.row.clientWidth/2)));
+    g.row.style.setProperty('--record-slide',String(g.position));
+  },{passive:false});
+  function endRecordSlide(event,cancel=false){
+    const g=recordSlide;if(!g||g.id!==event.pointerId)return;recordSlide=null;
+    if(!g.drag)return;
+    if(event.cancelable)event.preventDefault();delete g.row.dataset.dragging;
+    const delta=event.clientX-g.x,selected=cancel?g.base:Math.abs(delta)>=24?(delta>0?1:0):g.base;
+    if(selected!==g.base)selectRecordType(selected?'rest':'run',g.position??g.base);
+    else g.row.style.setProperty('--record-slide',String(g.base));
+  }
+  window.addEventListener('pointerup',e=>endRecordSlide(e));
+  window.addEventListener('pointercancel',e=>endRecordSlide(e,true));
   const reviewPointers=new Set();
   let reviewMousePressed=false,reviewFocusEpoch=0;
   const reviewPointerBusy=()=>reviewPointers.size>0||reviewMousePressed;
@@ -1996,7 +2033,7 @@ function recordExtras(){
     const feeling=event.target.closest("[data-feeling]");
     if(feeling){const y=window.scrollY;state.feeling=feeling.dataset.feeling;render();window.scrollTo(0,y);return}
     const type=event.target.closest("[data-record-type]");
-    if(type){const y=window.scrollY;state.recordType=type.dataset.recordType;render();window.scrollTo(0,y);return}
+    if(type){selectRecordType(type.dataset.recordType);return}
     if(event.target.closest("[data-open-record-review]")){
       state.recordReviewSource="manual";
       state.recordReviewReturn=false;manualSaveNotice="";
@@ -2082,12 +2119,13 @@ function recordExtras(){
   // canonical records and GPS summaries; changed/unreadable inputs fail closed
   // through the existing render path, and navigation cannot reuse an old view.
   async function refreshForeground(){
+    if(currentPage()==='measurement'&&!document.hidden)gpsController?.refreshPendingVisibility();
     const route=location.hash;
     await canonical.refresh();
     gpsV2Cache=await gpsV2.readGpsV2Summaries();
     if(location.hash!==route)return;
     const live=app.querySelector('[data-gps-live-page]');
-    if(currentPage()==='measurement'&&gpsController&&live?.dataset.phase===gpsController.state.phase&&['running','paused'].includes(gpsController.state.phase)){
+    if(currentPage()==='measurement'&&gpsController&&live?.dataset.phase===gpsController.state.phase&&live.dataset.pending===String(gpsController.state.permissionPending)&&(gpsController.state.permissionPending||['running','paused'].includes(gpsController.state.phase))){
       // A live session is not a stored-record view. Retain the map, disclosure and focus.
       measurementExperience.updateMeasurementDom(live,gpsController.state,gpsController.elapsed());return;
     }

@@ -724,10 +724,6 @@
 #app .rv-optional-course .rv-r6-reuse p,#app .rv-optional-course .rv-commit-label{font-size:12px;line-height:1.5;color:var(--rl-theme-muted)}
 #app .gait-v4 .g4-r6-total{margin:6px 0 10px;font-size:12px;line-height:1.5;color:var(--rl-theme-muted)}
 #app :is(.rv4-manual,.rv4-gps) .rv4-rail-top{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between}
-#app :is(.rv4-manual,.rv4-gps):has(.rv4-current.is-empty) .rv4-track input::-webkit-slider-thumb{opacity:0}
-#app :is(.rv4-manual,.rv4-gps):has(.rv4-current.is-empty) .rv4-track input::-moz-range-thumb{opacity:0}
-#app :is(.rv4-manual,.rv4-gps):has(.rv4-current.is-empty) .rv4-track input:focus-visible::-webkit-slider-thumb{opacity:1}
-#app :is(.rv4-manual,.rv4-gps):has(.rv4-current.is-empty) .rv4-track input:focus-visible::-moz-range-thumb{opacity:1}
 
 /* R6.1: secondary body-picker actions are quiet text controls, not filled cards. */
 :root[data-app-theme] #app .main-content .cx-page .cx-toolbar-actions :is(.cx-picker-trigger,.cx-clear){display:inline-flex!important;align-items:center;justify-content:center;gap:4px;width:auto!important;min-width:44px;min-height:44px!important;padding:4px!important;border:1px solid transparent!important;border-radius:6px!important;background:transparent!important;box-shadow:none!important;color:var(--rl-theme-action)!important;-webkit-text-fill-color:currentColor!important;font-size:clamp(13px,.82rem,20px)!important;font-weight:650!important;text-decoration:underline;text-underline-offset:3px;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
@@ -786,8 +782,12 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
 #app .main-content .cx-page .rl-r7-note-selection{margin:0 0 8px}
 #app .main-content .rv4-gps .rv4-tabs{grid-template-columns:minmax(0,1fr)}
 
-@media screen and (forced-colors:none){
- :root[data-app-theme] #app .record-v3.rv-manual .rv-primary>.rv-choice-row:has(>[data-record-type]){position:relative;isolation:isolate;border-radius:999px!important;gap:4px;padding:4px!important}
- :root[data-app-theme] #app .record-v3.rv-manual .rv-primary>.rv-choice-row:has(>[data-record-type])>.rv-choice{position:relative;z-index:1;border-radius:999px!important}
- :root[data-app-theme] #app .record-v3.rv-manual .rv-primary>.rv-choice-row:has(>[data-record-type])>.rv-choice[aria-pressed=true]{--rl-control-radius:999px;background:linear-gradient(155deg,var(--rl-entry-select-glint),transparent 70%),var(--rl-entry-select)!important;color:var(--rl-entry-select-ink)!important;border:1px solid var(--rl-entry-select-edge)!important;box-shadow:0 3px 7px #142c3a30,inset 0 1px 0 var(--rl-material-rim)!important}
-}
+/* A single sliding selection surface with independent accessible tap targets. */
+:root[data-app-theme] #app .main-content .rv-manual .rv-primary>.rv-record-type-slider{position:relative;isolation:isolate;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:999px!important;gap:0;padding:4px!important;touch-action:pan-y}
+:root[data-app-theme] #app .main-content .rv-manual .rv-record-type-slider>.rv-record-type-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/2);transform:translateX(calc(var(--record-slide,0)*100%));border-radius:999px;background:linear-gradient(155deg,var(--rl-entry-select-glint),transparent 70%),var(--rl-entry-select);border:1px solid var(--rl-entry-select-edge);box-shadow:0 3px 7px #142c3a30,inset 0 1px 0 var(--rl-material-rim);transition:transform .22s ease;pointer-events:none;z-index:0}
+:root[data-app-theme] #app .main-content .record-v3.rv-manual .rv-primary>.rv-record-type-slider>.rv-choice{position:relative;z-index:1;min-height:44px;touch-action:pan-y;border-radius:999px!important;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important}
+:root[data-app-theme] #app .main-content .record-v3.rv-manual .rv-primary>.rv-record-type-slider>.rv-choice[aria-pressed=true]{color:var(--rl-entry-select-ink)!important;-webkit-text-fill-color:currentColor!important;font-weight:850}
+:root[data-app-theme] #app .main-content .rv-record-type-slider[data-dragging]>.rv-record-type-thumb{transition:none}
+@media(prefers-reduced-motion:reduce){#app .rv-record-type-slider>.rv-record-type-thumb{transition:none!important}}
+:root.rl-reduce-motion #app .rv-record-type-slider>.rv-record-type-thumb{transition:none!important}
+@media(forced-colors:active){#app .rv-record-type-slider>.rv-record-type-thumb{background:Highlight!important;border-color:Highlight!important;forced-color-adjust:none}#app .rv-record-type-slider>.rv-choice[aria-pressed=true]{color:HighlightText!important;-webkit-text-fill-color:HighlightText!important}}

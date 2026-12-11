@@ -145,6 +145,46 @@ with server as s,sync_playwright() as pw:
    q('[data-draft=distance]').fill('6')
    q('[data-draft=minutes]').fill('33')
    click('[data-manual-gait=RUNNING]')
+   if a.release=='20261211.record3':
+    switch=q('[data-record-type-slider]')
+    switch.scroll_into_view_if_needed()
+    def swipe(origin,destination):
+     box=q('[data-record-type='+origin+']').bounding_box()
+     target=q('[data-record-type='+destination+']').bounding_box()
+     x,y=box['x']+box['width']/2,box['y']+box['height']/2
+     end=target['x']+target['width']/2
+     page.mouse.move(x,y)
+     page.mouse.down()
+     page.mouse.move((x+end)/2,y,steps=5)
+     expect(switch).to_have_attribute('data-dragging','true')
+     v=switch.evaluate('e=>Number(e.style.getPropertyValue("--record-slide"))')
+     assert 0<v<1,v
+     page.mouse.move(end,y,steps=5)
+     page.mouse.up()
+     expect(q('[data-record-type='+destination+']')).to_have_attribute('aria-pressed','true')
+    swipe('run','rest')
+    expect(q('[data-draft=distance]')).to_have_count(0)
+    step('manual-rest-slide','[data-record-type=rest]')
+    swipe('rest','run')
+    expect(q('[data-draft=distance]')).to_have_value('6')
+    expect(q('[data-draft=minutes]')).to_have_value('33')
+    case['record_type_swipe']=True
+    if a.engine=='chromium':
+     switch.scroll_into_view_if_needed()
+     box=q('[data-record-type=run]').bounding_box()
+     target=q('[data-record-type=rest]').bounding_box()
+     x,y=box['x']+box['width']/2,box['y']+box['height']/2
+     end=target['x']+target['width']/2
+     cdp=c.new_cdp_session(page)
+     cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+     for i in range(1,9):
+      cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+(end-x)*i/8,'y':y}]})
+     cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+     expect(q('[data-record-type=rest]')).to_have_attribute('aria-pressed','true')
+     q('[data-record-type=run]').tap()
+     expect(q('[data-draft=distance]')).to_have_value('6')
+     case['record_type_touch_swipe']=True
+    assert q('.rv-secondary .rv-section-title small').inner_text() in ('任意','Optional')
    step('manual','[data-draft=distance]')
    assert_tap_only('record-start','exploration-tree')
    expect(q('[data-draft=distance]')).to_have_value('6')
@@ -155,11 +195,17 @@ with server as s,sync_playwright() as pw:
     click('[data-rv-surface=track]')
    option('record-course','[data-draft=courseName]',course,'[data-rv-apply]')
    def fatigue():
-    if a.release=='20261211.record2':
+    if a.release in ('20261211.record2','20261211.record3'):
      expect(q('[data-rof-v4-direct]')).to_have_count(0)
      expect(q('[data-rof-v4-tick]')).to_have_count(11)
      expect(q('[data-rof-v4-number]')).to_have_text('—')
      axis=q('[data-rof-v4-range]')
+     if a.release=='20261211.record3':
+      expect(q('.rv4-visible-thumb')).to_be_visible()
+      marks=q('[data-rof-v4-tick]').evaluate_all("""es=>es.map(e=>({visible:e.getBoundingClientRect().width>0&&getComputedStyle(e).visibility==='visible',height:getComputedStyle(e,'::before').height,text:e.textContent}))""")
+      assert [m['text'] for m in marks]==[str(i) for i in range(11)] and all(m['visible'] and m['height']=='6px' for m in marks),marks
+      expect(q('.rv4-title span')).to_have_count(0)
+      case['rof_visible_ruler']=True
      axis.click()
      expect(q('[data-rof-v4-number]')).to_have_text('5')
      click('[data-rof-v4-clear]')
@@ -179,8 +225,14 @@ with server as s,sync_playwright() as pw:
      for _ in range(val):slider.press('ArrowRight')
      expect(q('[data-rof-v4-number]')).to_have_text(str(val))
    option('record-rof','[data-rof-v4-range]',fatigue,'.rv4-next-actions .rl-record-return')
-   option('record-compare','[data-draft=steps]',lambda:q('[data-draft=steps]').fill('5700'),'[data-g4-apply]')
+   def gait():
+    q('[data-draft=steps]').fill('5700')
+    if a.release=='20261211.record3':
+     assert all('任意' not in v and 'Optional' not in v for v in q('.g4-panel-top').all_inner_texts())
+   option('record-compare','[data-draft=steps]',gait,'[data-g4-apply]')
    def environment():
+    if a.release=='20261211.record3':
+     assert all('任意' not in v and 'Optional' not in v for v in q('.e4-top').all_inner_texts())
     q('[data-draft=temperatureC]').fill('14')
     click('[data-e4-weather=SUN]')
     case['direct_note_editor']=q('[data-e4-note-terms]').count()>0
@@ -364,13 +416,13 @@ with server as s,sync_playwright() as pw:
    case['restart_memo_confirmed']=True
    assert not case['errors'],case['errors']
    c.close()
-   if a.release in ('20261211.record1','20261211.record2'):
+   if a.release in ('20261211.record1','20261211.record2','20261211.record3'):
     # Synthetic positions only, in a fresh smartphone context. Never use a person's location.
     g=b.new_context(viewport={'width':width,'height':844},is_mobile=True,has_touch=True,color_scheme=theme,service_workers='block',user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
     try:
      g.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base) else route.abort())
      g.add_init_script(init)
-     g.add_init_script("""(()=>{let callback=null,error=null,stale=null;const geo=navigator.geolocation;Object.defineProperty(geo,'watchPosition',{value:(fn,fail)=>{callback=fn;error=fail;return 1}});Object.defineProperty(geo,'clearWatch',{value:()=>{stale=callback;callback=null;error=null}});const fix=latitude=>({coords:{latitude,longitude:139.0,accuracy:5,altitude:null,altitudeAccuracy:null},timestamp:Date.now()});window.__testGpsFix=(latitude)=>{if(!callback)throw Error('No active GPS watch');callback(fix(latitude));};window.__testGpsDeny=()=>{if(!error)throw Error('No active GPS watch');error({code:1});};window.__testGpsLate=()=>stale?.(fix(37.0));window.__testGpsActive=()=>!!callback;})()""")
+     g.add_init_script("""(()=>{let callback=null,error=null,stale=null;const geo=navigator.geolocation;Object.defineProperty(geo,'watchPosition',{value:(fn,fail)=>{callback=fn;error=fail;return 1}});Object.defineProperty(geo,'clearWatch',{value:()=>{stale=callback;callback=null;error=null}});const fix=latitude=>({coords:{latitude,longitude:139.0,accuracy:5,altitude:null,altitudeAccuracy:null},timestamp:Date.now()});window.__testGpsFix=(latitude)=>{if(!callback)throw Error('No active GPS watch');callback(fix(latitude));};window.__testGpsError=code=>{if(!error)throw Error('No active GPS watch');error({code});};window.__testGpsDeny=()=>window.__testGpsError(1);window.__testGpsLate=()=>stale?.(fix(37.0));window.__testGpsActive=()=>!!callback;})()""")
      page=g.new_page()
      page.set_default_timeout(10000)
      page.on('pageerror',lambda e:case['errors'].append(str(e)))
@@ -384,7 +436,8 @@ with server as s,sync_playwright() as pw:
      q('[data-gps-goal-value]').fill('1')
      expect(q('[data-gps-action=start]')).to_be_enabled()
      step('gps-ready','[data-gps-action=start]')
-     record2=a.release=='20261211.record2'
+     record2=a.release in ('20261211.record2','20261211.record3')
+     record3=a.release=='20261211.record3'
      if record2:
       for action in ('deny','cancel'):
        click('[data-gps-action=start]')
@@ -394,6 +447,14 @@ with server as s,sync_playwright() as pw:
        expect(q('[data-gps-elapsed]')).to_have_text('00:00:00')
        page.wait_for_timeout(1100)
        expect(q('[data-gps-elapsed]')).to_have_text('00:00:00')
+       if record3:
+        expect(q('.gps-live-measure')).to_be_visible()
+        expect(q('.gps-live-prep')).to_have_count(0)
+        expect(q('.gps-live-steps [aria-current=step]')).to_contain_text('測定' if lang=='ja' else 'Measure')
+        expect(q('.mobile-nav')).to_be_hidden()
+        page.evaluate('window.__testGpsError(2);window.__testGpsError(3)')
+        expect(q('[data-gps-live-page]')).to_have_attribute('data-pending','true')
+        expect(q('[data-gps-elapsed]')).to_have_text('00:00:00')
        step('gps-permission-wait','[data-gps-action=cancel-pending]')
        if action=='deny':
         page.evaluate('window.__testGpsDeny()')
@@ -408,6 +469,7 @@ with server as s,sync_playwright() as pw:
        expect(q('[data-gps-elapsed]')).to_have_text('00:00:00')
        expect(q('[data-gps-action=start]')).to_be_enabled()
       case['gps_initial_permission_denial_and_cancel']=True
+      if record3:case['gps_measurement_screen_during_pending']=True
      click('[data-gps-action=start]')
      expect(q('[data-gps-consent-confirm]')).to_be_visible()
      assert not page.evaluate('window.__testGpsActive()')

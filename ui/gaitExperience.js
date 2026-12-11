@@ -41,12 +41,12 @@ export function gaitPage(d={}){
   <header class="rv-head"><a href="#/record" class="rv-back" aria-label="記録画面に戻る">‹</a><h1>歩数・走り方</h1><details class="rv-screen-help"><summary aria-label="歩数と走り方の説明">？</summary><p>歩数と取得方法は別に記録します。端末計測はスマホ・時計などで計測した値、概数入力は本人が数えた値や目安です。GPSから歩数を推定しません。走歩混在の記録は保存できますが、12部位の文献参考値は算出しません。</p></details></header>
   <div class="g4-grid">
    <section class="rv-panel g4-panel" aria-labelledby="g4-title-steps">
-    <div class="g4-panel-top"><h2 id="g4-title-steps">歩数</h2><small>任意</small></div>
+    <div class="g4-panel-top"><h2 id="g4-title-steps">歩数</h2></div>
     <label class="g4-label">記録した歩数<span class="g4-step-input"><input data-draft="steps" type="number" inputmode="numeric" min="0" max="10000000" step="1" placeholder="未入力" value="${clean(d.steps)}"><b>歩</b></span></label>
     <p class="g4-field-title">歩数の取得方法</p><div class="g4-choice" role="group" aria-label="歩数の取得方法">${chips}</div>
    </section>
    <section class="rv-panel g4-panel" aria-labelledby="g4-title-style">
-    <div class="g4-panel-top"><h2 id="g4-title-style">走り方</h2><small>任意</small></div>
+    <div class="g4-panel-top"><h2 id="g4-title-style">走り方</h2></div>
     <p class="g4-field-title">走行パターン</p><div class="g4-choice" role="group" aria-label="走り方を選択">${formats}</div>
     <div class="g4-runwalk" data-g4-runwalk ${selectedFormat==="RUN_WALK"?"":"hidden"}>
      <h3>走った区間</h3><div class="g4-r6-total"><span>記録全体</span><strong><span>${clean(fullSummary)}</span><span>${clean(timeSummary)}</span></strong></div>
