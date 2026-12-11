@@ -145,7 +145,7 @@ with server as s,sync_playwright() as pw:
    q('[data-draft=distance]').fill('6')
    q('[data-draft=minutes]').fill('33')
    click('[data-manual-gait=RUNNING]')
-   if a.release in ('20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9'):
+   if a.release in ('20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9','20261212.publication1'):
     switch=q('[data-record-type-slider]')
     switch.scroll_into_view_if_needed()
     def swipe(origin,destination):
@@ -163,7 +163,7 @@ with server as s,sync_playwright() as pw:
      page.mouse.up()
      expect(q('[data-record-type='+destination+']')).to_have_attribute('aria-pressed','true')
     def verify_single_thumb():
-     if a.release not in ('20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9'):return
+     if a.release not in ('20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9','20261212.publication1'):return
      expect(q('.rv-record-type-thumb')).to_have_count(1)
      expect(q('.rv-record-type-option[aria-pressed=true]')).to_have_count(1)
      styles=q('.rv-record-type-option').evaluate_all("""es=>es.map(e=>{const c=getComputedStyle(e);return {bg:c.backgroundColor,image:c.backgroundImage,shadow:c.boxShadow,border:c.borderTopWidth,before:getComputedStyle(e,'::before').content,after:getComputedStyle(e,'::after').content}})""")
@@ -204,12 +204,12 @@ with server as s,sync_playwright() as pw:
     click('[data-rv-surface=track]')
    option('record-course','[data-draft=courseName]',course,'[data-rv-apply]')
    def fatigue():
-    if a.release in ('20261211.record2','20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9'):
+    if a.release in ('20261211.record2','20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9','20261212.publication1'):
      expect(q('[data-rof-v4-direct]')).to_have_count(0)
      expect(q('[data-rof-v4-tick]')).to_have_count(11)
      expect(q('[data-rof-v4-number]')).to_have_text('—')
      axis=q('[data-rof-v4-range]')
-     if a.release in ('20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9'):
+     if a.release in ('20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9','20261212.publication1'):
       expect(q('.rv4-visible-thumb')).to_be_visible()
       marks=q('[data-rof-v4-tick]').evaluate_all("""es=>es.map(e=>({visible:e.getBoundingClientRect().width>0&&getComputedStyle(e).visibility==='visible',height:getComputedStyle(e,'::before').height,text:e.textContent}))""")
       assert [m['text'] for m in marks]==[str(i) for i in range(11)] and all(m['visible'] and m['height']=='6px' for m in marks),marks
@@ -236,11 +236,11 @@ with server as s,sync_playwright() as pw:
    option('record-rof','[data-rof-v4-range]',fatigue,'.rv4-next-actions .rl-record-return')
    def gait():
     q('[data-draft=steps]').fill('5700')
-    if a.release in ('20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9'):
+    if a.release in ('20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9','20261212.publication1'):
      assert all('任意' not in v and 'Optional' not in v for v in q('.g4-panel-top').all_inner_texts())
    option('record-compare','[data-draft=steps]',gait,'[data-g4-apply]')
    def environment():
-    if a.release in ('20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9'):
+    if a.release in ('20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9','20261212.publication1'):
      assert all('任意' not in v and 'Optional' not in v for v in q('.e4-top').all_inner_texts())
     q('[data-draft=temperatureC]').fill('14')
     click('[data-e4-weather=SUN]')
@@ -631,6 +631,43 @@ with server as s,sync_playwright() as pw:
      assert not case['errors'],case['errors']
     finally:
      g.close()
+   if a.release=='20261212.publication1':
+    # Publication boundary: actual entry and direct hashes must never request geolocation.
+    g=b.new_context(viewport={'width':width,'height':844},is_mobile=True,has_touch=True,color_scheme=theme,service_workers='block',user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
+    try:
+     g.add_init_script(init)
+     g.add_init_script("""(()=>{window.__gpsCalls=0;for(const k of ['getCurrentPosition','watchPosition'])Object.defineProperty(navigator.geolocation,k,{value:()=>{window.__gpsCalls++;throw Error('GPS prohibited in publication')}})})()""")
+     page=g.new_page()
+     page.on('pageerror',lambda e:case['errors'].append(str(e)))
+     q=page.locator
+     page.goto(base+'#/record-start')
+     expect(q('.rv-method-gps')).to_contain_text('今回の公開版では利用対象外' if lang=='ja' else 'Unavailable in this release')
+     click('.rv-method-gps')
+     expect(q('[data-gps-publication]')).to_be_visible()
+     expect(q('[data-gps-publication] h2')).to_have_text('GPS測定は今回の公開版では利用できません' if lang=='ja' else 'GPS measurement is unavailable in this release')
+     expect(q('[data-gps-action=start]')).to_have_count(0)
+     expect(q('[data-gps-access-info]')).to_have_count(0)
+     for route in ('gps-review','gps-rof','measurement'):
+      page.evaluate("route=>location.hash='#/'+route",route)
+      expect(q('[data-gps-publication]')).to_be_visible()
+      expect(q('[data-gps-action=start]')).to_have_count(0)
+     page.evaluate("""()=>{for(const action of ['start','resume']){const button=document.createElement('button');button.dataset.gpsAction=action;document.querySelector('[data-gps-publication]').append(button);button.click();button.remove();}}""")
+     assert page.evaluate('window.__gpsCalls')==0
+     expect(q('[data-gps-consent-overlay]')).to_have_count(0)
+     click('[data-gps-publication] a[href="#/record"]')
+     expect(q('[data-draft=distance]')).to_be_visible()
+     assert not case['errors'],case['errors']
+     case['gps_publication_disabled']=True
+    finally:
+     g.close()
+    fresh=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,service_workers='block')
+    try:
+     p0=fresh.new_page();p0.goto(base)
+     expect(p0.locator('[data-gps-publication-notice][lang="ja"],[lang="ja"] [data-gps-publication-notice]')).to_contain_text('GPS測定は卒業研究の評価対象外の拡張機能のため、今回の公開版では新規測定を停止しています。走行記録は手入力をご利用ください。')
+     expect(p0.locator('[lang="en"] [data-gps-publication-notice]')).to_contain_text('GPS measurement is an extension outside the scope of the graduation research evaluation. New GPS measurements are disabled in this release. Please use manual entry to record your runs.')
+     case['first_use_scope_notice']=True
+    finally:
+     fresh.close()
   d['passed']=True
  finally:
   (a.out/'report.json').write_text(json.dumps(d,ensure_ascii=False,indent=2))

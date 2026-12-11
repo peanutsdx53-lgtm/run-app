@@ -11,8 +11,8 @@ const shell=(title,lead,body,kicker)=>'<header class="fu-screen-title">'+(kicker
 
 const localized=(state,ja,en)=>state.language==='en'?en:ja;
 const notice=()=>'<section class="fu-panel fu-publication" data-onboard-localized aria-label="本アプリについて / About this application">'
- +'<div lang="ja"><h3>本アプリについて</h3><p>本アプリは、卒業研究の成果物の評価を目的として、期間を限定して公開しています。</p><p>公開期間の終了後は利用できなくなる場合があります。必要な記録は設定からバックアップできます。</p></div>'
- +'<div lang="en"><h3>About this application</h3><p>This web application is made available for a limited period to support the evaluation of a graduation research project.</p><p>It may no longer be available after the publication period ends. You can back up your records in Settings.</p></div></section>';
+ +'<div lang="ja"><h3>本アプリについて</h3><p>本アプリは、卒業研究の成果物の評価を目的として、期間を限定して公開しています。</p><p data-gps-publication-notice>GPS測定は卒業研究の評価対象外の拡張機能のため、今回の公開版では新規測定を停止しています。走行記録は手入力をご利用ください。</p><p>公開期間の終了後は利用できなくなる場合があります。必要な記録は設定からバックアップできます。</p></div>'
+ +'<div lang="en"><h3>About this application</h3><p>This web application is made available for a limited period to support the evaluation of a graduation research project.</p><p data-gps-publication-notice>GPS measurement is an extension outside the scope of the graduation research evaluation. New GPS measurements are disabled in this release. Please use manual entry to record your runs.</p><p>It may no longer be available after the publication period ends. You can back up your records in Settings.</p></div></section>';
 function language(state){
   const en=state.language==='en';
   return shell("表示言語","",
@@ -30,23 +30,23 @@ function legal(state){
     +'<div class="fu-legal-checks"><label><input type="checkbox" data-onboard-terms '+(state.termsAccepted?'checked':'')+'> <span>利用規約を読み、内容に同意します。</span></label>'
     +'<label><input type="checkbox" data-onboard-privacy '+(state.privacyConfirmed?'checked':'')+'> <span>プライバシーポリシーを読み、内容を確認しました。</span></label></div>'
     +(state.error?'<p class="fu-error" role="alert">'+h(state.error)+'</p>':'')
-    +'<p class="fu-muted">位置情報の使用は、GPS測定を開始する際に別途確認します。</p>','');
+    +'<p class="fu-muted">今回の公開版ではGPSによる新規測定を行いません。</p>','');
 }
 function intro(){
   return shell("記録と振り返り","運動の記録と日々の体調を保存し、運動の経過を確認できます。",
-    '<div class="fu-intro-cards">'+shortCard("01","手入力で記録する","本人の走行情報と感じたことを記録します。GPS測定は別の任意機能です。")
+    '<div class="fu-intro-cards">'+shortCard("01","手入力で記録する","本人の走行情報と感じたことを記録します。")
     +shortCard("02","結果を確認する","記録・主観・文献参考値の意味と限界を区別して確かめます。")
     +shortCard("03","過去と比較する","保存した過去の走行と、同じ意味・方法で比較できる情報だけを見比べます。")
     +shortCard("04","任意で気づきを書く","気づいたことや次に確かめたい問いを、自分の言葉で必要なときだけ残します。")+'</div>'
     +panel("利用の流れ",'<p>ホーム画面から手入力を始め、結果・過去比較を必要に応じて確認し、任意で気づきや問いを書き残せます。毎回すべての操作を行う必要はありません。</p>'),"初回ガイド 1 / 5");
 }
 function recording(){
-  return shell("運動を記録する","運動の記録方法は、GPS測定と手入力から選択できます。",
+  return shell("運動を記録する","今回の公開版では、運動を手入力で記録します。",
     '<div class="fu-two-col">'
-    +panel("GPSで測定",'<div class="fu-icon-graphic">⌖</div><p>位置情報を使用し、距離、時間及び移動経路を測定します。測定時に位置情報の許可が必要です。</p>')
+    +panel("GPSで測定",'<div class="fu-icon-graphic">⌖</div><p>GPS測定は卒業研究の評価対象外の拡張機能のため、今回の公開版では新規測定を停止しています。走行記録は手入力をご利用ください。</p>')
     +panel("手入力で記録",'<div class="fu-icon-graphic">✎</div><p>運動の種類、距離、時間、コース等を入力できます。位置情報の使用は必要ありません。</p>')
     +'</div>'+panel("運動前後の疲労感",'<p>運動前と運動後の疲労感を、それぞれ0〜10の数値で入力できます。入力は任意です。</p>')
-    +'<p class="fu-muted">測定中に画面をロックしたり別のアプリへ切り替えたりすると、GPS測定は一時停止します。</p>',"初回ガイド 2 / 5");
+    +'<p class="fu-muted">手入力での記録に位置情報の許可は必要ありません。</p>',"初回ガイド 2 / 5");
 }
 function results(){
   const maps=BODY_REGION_VIEWS.map(function(view){
