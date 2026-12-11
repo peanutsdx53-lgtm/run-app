@@ -114,7 +114,7 @@ export function renderSettings({profile,display,notice='',dataUi}){
    item('profile','♙','プロフィール','身長・体重・走る目的など',profileForm,{hint:'任意'})
   ]),
   group('◉','記録と測定',[
-   item('location','◎','位置情報','GPS測定時の権限・位置情報',`<p>位置情報へのアクセスはGPS測定を利用する際に端末が確認します。権限は端末・ブラウザ側で変更できます。この設定画面では位置情報の許可を変更できません。</p>`)
+   item('location','◎','位置情報','今回の公開版の位置情報',`<p>今回の公開版ではGPSによる新規測定を停止しており、位置情報の許可は必要ありません。</p>`)
   ]),
   group('▤','データとプライバシー',[
    item('backup','▣','バックアップ・復元','記録と設定をファイルで管理',renderDataBackup(management)),
@@ -124,8 +124,8 @@ export function renderSettings({profile,display,notice='',dataUi}){
   group('ⓘ','アプリとヘルプ',[
    item('install','⇩','アプリをインストール','ホーム画面やPCに追加',`<button type="button" class="s2-inline-btn" data-install-app>インストール方法を見る →</button>`),
    item('guide','?','初回ガイド','使い始めの案内を再確認',`<button type="button" class="s2-inline-btn" data-onboard-open>初回ガイドを開く →</button>`),
-   item('about','ⓘ','このアプリについて','アプリの現在の状態',`<p>手入力した走行やGPSで測定した記録を端末に保存できます。身体部位別の参考値は医学的な診断や傷害の予測を示すものではありません。</p>`)
+   item('about','ⓘ','このアプリについて','アプリの現在の状態',`<p>手入力した走行記録を端末に保存できます。保存済みのGPS記録も確認できます。身体部位別の参考値は医学的な診断や傷害の予測を示すものではありません。</p>`)
   ])
  ];
- return `<div class="s2-page" data-settings-v2><header class="s2-heading"><div class="s2-heading-main"><h1>設定</h1></div><details class="rl-screen-help"><summary aria-label="設定画面の使い方">？</summary><p>表示・利用者情報・記録・バックアップとプライバシーを管理します。保存と削除の操作はそれぞれの項目で確認できます。 体重は任意登録です。GPSの推定消費カロリーに使う体重は25〜180kg、参照する成人MET資料の対象年齢は19〜59歳です。対象外の年齢・条件では参考としての適用が限られます。GPS測定自体に年齢・体重の制限はありません。</p></details></header>${notice?`<p class="s2-notice" role="status">${escape(notice)}</p>`:''}<div class="s2-grid"><div class="s2-column">${groups.slice(0,3).join('')}</div><div class="s2-column">${groups.slice(3).join('')}</div></div><p class="s2-footer">${d.language==='en'?'English':'日本語版'} · 設定はこの端末に保存されます</p></div>`;
+ return `<div class="s2-page" data-settings-v2><header class="s2-heading"><div class="s2-heading-main"><h1>設定</h1></div><details class="rl-screen-help"><summary aria-label="設定画面の使い方">？</summary><p>表示・利用者情報・記録・バックアップとプライバシーを管理します。保存と削除の操作はそれぞれの項目で確認できます。体重は任意登録です。今回の公開版ではGPSによる新規測定を行いません。</p></details></header>${notice?`<p class="s2-notice" role="status">${escape(notice)}</p>`:''}<div class="s2-grid"><div class="s2-column">${groups.slice(0,3).join('')}</div><div class="s2-column">${groups.slice(3).join('')}</div></div><p class="s2-footer">${d.language==='en'?'English':'日本語版'} · 設定はこの端末に保存されます</p></div>`;
 }
