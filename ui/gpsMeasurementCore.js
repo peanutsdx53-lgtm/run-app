@@ -136,10 +136,18 @@ export function isGpsGoalValid({goalMode,goalValue}={}){
  return Number.isFinite(value)&&value>=0.1&&value<=1000&&Math.abs(value*10-Math.round(value*10))<1e-8;
 }
 const permissionResumeNotice='位置情報の許可を確認し、明示的に再開してください';
-export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{},canActivate=()=>true,pendingTimeoutMs=60000}={}){
+export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{},onAccess=()=>{},canActivate=()=>true,pendingTimeoutMs=60000}={}){
  const source=geo;let watchId=null,epoch=0,pendingTimer=null,needsVisibleFix=false;
  const s={phase:'ready',permissionPending:false,activity:'RUNNING',distanceM:0,track:[],replayTrack:[],replayTrackAvailable:true,flags:[],startedAt:0,pausedAt:0,pausedMs:0,finishedAt:0,accepted:0,rejected:0,positionError:'',lastPosition:null,saveRoute:false,keepScreenAwake:false,bodyMassKg:null,trackSimplified:false,notice:'',goalMode:'free',goalValue:'',goalReached:false,finalized:false};
  const changed=()=>onChange(s);
+ // Local access-status observation only: never pass position samples or raw browser error text.
+ const observeAccess=(stage,outcome,code=0,error=null)=>{
+  try{
+   const message=String(error?.message||'');
+   const hint=/permissions.?policy|feature.?policy/i.test(message)?'policy':/secure (?:origin|context)|insecure/i.test(message)?'secure':/system|operating system|location services/i.test(message)?'system':/denied|not allowed|permission/i.test(message)?'denial':message?'other':'unknown';
+   onAccess({stage,outcome,code:[1,2,3].includes(code)?code:0,hint});
+  }catch{}
+ };
  const checkGoal=()=>{
   if(s.phase!=='running'||s.goalReached||s.goalMode==='free')return false;
   const v=Number(s.goalValue);
@@ -190,12 +198,15 @@ export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{},canActi
   const token=++epoch;
   let fn;try{fn=source?.watchPosition;}catch{fn=null;}
   if(typeof fn!=='function'){cancelPending('位置情報を利用できません');return false;}
+  observeAccess('watch','request');
   try{const id=fn.call(source,(raw)=>{
    if(token!==epoch||(!s.permissionPending&&s.phase!=='running'))return;
+   if(s.permissionPending)observeAccess('watch','success');
    acceptPosition(raw);
   },(err)=>{
    if(token!==epoch||(!s.permissionPending&&s.phase!=='running'))return;
    let code;try{code=err?.code;}catch{code=0;}
+   if(code===1||s.permissionPending)observeAccess('watch','error',code,err);
     s.positionError=code===1?'位置情報の利用が許可されていません。':code===2?'GPSを受信できません。屋外などで確認してください':code===3?'GPSの取得がタイムアウトしました':'GPSで位置情報を取得できません';
    if(s.permissionPending){
     if(code===1){cancelPending(s.positionError);return;}
@@ -227,12 +238,15 @@ export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{},canActi
   if(typeof fn!=='function'){cancelPending('位置情報を利用できません');return false;}
   const advance=(raw)=>{
    if(token!==epoch||!s.permissionPending)return;
+   if(raw!==undefined)observeAccess('initial','success');
    if(!canActivate()){needsVisibleFix=true;return;}
    watch(raw);
   };
+  observeAccess('initial','request');
   try{fn.call(source,advance,(err)=>{
    if(token!==epoch||!s.permissionPending)return;
    let code;try{code=err?.code;}catch{code=0;}
+   observeAccess('initial','error',code,err);
    if(code===1){cancelPending('位置情報の利用が許可されていません。');return;}
    if(code===2||code===3){
     // The browser may have granted access but not yet obtained a fix.
