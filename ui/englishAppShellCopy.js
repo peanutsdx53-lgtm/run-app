@@ -5,7 +5,7 @@ export const ENGLISH_APP_SHELL_COPY=Object.freeze({
  "後日申告は元の科学計算・過去比較に使用しません。原因や変化を自動判定しません。": "Retrospective Reports Do Not Recalculate Original Scientific Results or Past Comparisons. Causes and Changes Are Not Diagnosed.",
  "後日申告を安全に確認できません。補完画面から確認してください。": "Cannot Verify Later Report Safely. Review It in the Annotation Screen.",
  "ホームの使い方": "How to Use Home",
- "「手入力で記録」から距離と時間を入力できます。GPS測定は「記録方法」から選べます。": "Enter distance and time using Manual Entry. Choose GPS under Recording Methods.",
+ "「手入力で記録」から距離と時間を入力できます。スマートフォンのGPS測定は下部ナビゲーションの「記録」から選べます。": "Enter distance and time using Manual Entry. On a smartphone, select Record in the bottom navigation to choose GPS measurement.",
  "走行を始める":"Start a Run",
  "記録方法":"Recording Methods",
  "保存した走行を見る": "Review Saved Runs",

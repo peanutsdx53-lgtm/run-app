@@ -879,20 +879,20 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
  #app .home-v3 .hx-condition-stats > div:last-child{grid-column:auto}
 }
 
-.home-v3 .hx-start-actions{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin:0 0 15px}
+.home-v3 .hx-start-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 15px}
 .home-v3 .hx-start-actions a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;min-width:0;padding:10px 14px;box-sizing:border-box;border-radius:11px;border:1px solid #5a8698;text-decoration:none;font-weight:800;line-height:1.4;overflow-wrap:anywhere;text-align:center}
 .home-v3 .hx-start-actions a span{min-width:0;overflow-wrap:anywhere}
 .home-v3 .hx-start-primary{background:linear-gradient(135deg,#50e4d9,#1eb7cb);color:#07303e;box-shadow:0 4px 12px #0003}
 .home-v3 .hx-start-secondary{background:#284c5d;color:#e5f9ff}
 .home-v3 .hx-start-actions .hx-icon{flex:none;width:21px;height:21px}
-@media (max-width:800px), print{@media(max-width:520px){.home-v3 .hx-start-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.home-v3 .hx-start-primary{grid-column:1/-1}.home-v3 .hx-start-secondary:only-child{grid-column:1/-1}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.home-v3 .hx-start-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.home-v3 .hx-start-primary{grid-column:1/-1}.home-v3 .hx-start-secondary:only-child{grid-column:1/-1}}}
+.home-v3 .hx-start-primary,.home-v3 .hx-start-actions a:only-child,.home-v3 .hx-start-primary + .hx-start-secondary{grid-column:1/-1}
 /* Long labels must fit within their card, including enlarged text. */
 #app .home-v3 .hx-shortcut-grid{min-width:0;grid-template-columns:repeat(3,minmax(0,1fr))}
 #app .home-v3 .hx-shortcut strong,#app .home-v3 .hx-award-copy strong,#app .home-v3 .hx-award-copy small{min-width:0;white-space:normal;overflow-wrap:anywhere}
 #app .home-v3 .hx-awards .hx-award-item{min-width:0}
 #app .home-v3 .hx-head{flex-wrap:wrap;min-width:0}
 #app .home-v3 .hx-head h2,#app .home-v3 .hx-right{min-width:0;white-space:normal;overflow-wrap:anywhere}
-@media (max-width:800px), print{@media(max-width:520px){#app .home-v3 .hx-start-secondary:nth-child(2):last-child{grid-column:1/-1}#app .home-v3 .hx-shortcut{flex-direction:column;justify-content:center;text-align:center;padding:9px 4px}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){#app .home-v3 .hx-start-secondary:nth-child(2):last-child{grid-column:1/-1}#app .home-v3 .hx-shortcut{flex-direction:column;justify-content:center;text-align:center;padding:9px 4px}}}
+@media (max-width:800px), print{@media(max-width:520px){#app .home-v3 .hx-shortcut{flex-direction:column;justify-content:center;text-align:center;padding:9px 4px}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){#app .home-v3 .hx-shortcut{flex-direction:column;justify-content:center;text-align:center;padding:9px 4px}}}
 @media (max-width:800px), print{@media(max-width:350px){#app .home-v3 .hx-shortcut-grid,#app .home-v3 .hx-awards{grid-template-columns:minmax(0,1fr)}#app .home-v3 .hx-shortcut{flex-direction:row;justify-content:flex-start;text-align:left;padding:8px 12px}}}
 
 /* Final visual audit: allow the home title and action group to reflow instead of exceeding a narrow viewport. */

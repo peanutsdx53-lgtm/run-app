@@ -14,7 +14,7 @@ import {ENGLISH_BACKUP_COPY} from './englishBackupCopy.js?v=20261202.2.35';
 import {ENGLISH_GPS_COPY} from './englishGpsCopy.js?v=20261202.2';
 import {ENGLISH_ANNOTATION_COPY} from './englishAnnotationCopy.js?v=20261202.2.46';
 import {ENGLISH_INQUIRY_COPY} from './englishInquiryCopy.js';
-import {ENGLISH_APP_SHELL_COPY} from './englishAppShellCopy.js?v=20261203.11';
+import {ENGLISH_APP_SHELL_COPY} from './englishAppShellCopy.js?v=20261211.home3';
 import {ENGLISH_CONTEXTUAL_COPY,translateContextualText} from './englishContextualCopy.js?v=20261211.home1';
 
 /* English interface: explicit, offline display phrase mappings. Never translate saved

@@ -9,7 +9,7 @@ import {createInquiryIntegration,inquiryHref} from './ui/inquiryIntegration.js';
 import {isCurrentArticle} from './ui/explorationV2Model.js';
 import * as restDayStore from './ui/restDayStore.js';
 import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261202.2.13';
-import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261211.home1';
+import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261211.home3';
 import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
 (async function appMain(){
   "use strict";
@@ -57,7 +57,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
   ]=await Promise.all([
     import("./ui/homeDashboardLayout.js?v=20261211.home1"),
     import("./ui/homeDashboardDrag.js?v=20261211.home1"),
-    import("./ui/homeExperience.js?v=20261211.home1"),
+    import("./ui/homeExperience.js?v=20261211.home3"),
     import("./ui/rofExperience.js?v=20261202.2.42"),
     import("./ui/recordDraftReview.js"),
     import("./ui/recordReviewExperience.js?v=20261203.11"),
@@ -337,7 +337,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261202.2.12';
       <div class="hx-guide-bar"><div><h2 id="home-screen-guide-title" tabindex="-1">ホームの使い方</h2></div>
       <button type="button" class="hx-guide-close" data-home-guide-close aria-label="ホーム画面の使い方ガイドを閉じる">閉じる ×</button></div>
       <ol class="hx-guide-steps">
-        <li><span aria-hidden="true">01</span><div><strong>走行を記録する</strong><p>「手入力で記録」から距離と時間を入力できます。GPS測定は「記録方法」から選べます。</p></div></li>
+        <li><span aria-hidden="true">01</span><div><strong>走行を記録する</strong><p>「手入力で記録」から距離と時間を入力できます。スマートフォンのGPS測定は下部ナビゲーションの「記録」から選べます。</p></div></li>
         <li><span aria-hidden="true">02</span><div><strong>保存した走行を見る</strong><p>最新の走行結果はこの画面から、過去の走行は「履歴」から確認できます。</p></div></li>
         <li><span aria-hidden="true">03</span><div><strong>ホームを編集する</strong><p>右上の「編集」で、カードの順番・表示・サイズを変更できます。</p></div></li>
       </ol>

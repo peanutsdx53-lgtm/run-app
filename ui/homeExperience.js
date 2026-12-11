@@ -256,7 +256,7 @@ export function achievementCard(savedRuns={ok:true,records:[]}){
 }
 export function homeStartActions(savedRuns,hasShortcuts,language="ja"){
  const ready=savedRuns?.ok===true&&Array.isArray(savedRuns.records);
- return '<section class="hx-start-actions" aria-label="走行を始める">'+(ready?'<a class="hx-start-primary" href="#/record">'+icon("run")+'<span>手入力で記録</span><span aria-hidden="true">›</span></a>':'')+'<a class="hx-start-secondary" href="#/record-start">記録方法 <span aria-hidden="true">›</span></a>'+(!hasShortcuts?'<a class="hx-start-secondary" href="#/practice">'+(language==='en'?'Practice':'実践')+' <span aria-hidden="true">›</span></a>':'')+'</section>';
+ return '<section class="hx-start-actions" aria-label="走行を始める">'+(ready?'<a class="hx-start-primary" href="#/record">'+icon("run")+'<span>手入力で記録</span><span aria-hidden="true">›</span></a>':'<a class="hx-start-secondary" href="#/record-start">記録方法 <span aria-hidden="true">›</span></a>')+(!hasShortcuts?'<a class="hx-start-secondary" href="#/practice">'+(language==='en'?'Practice':'実践')+' <span aria-hidden="true">›</span></a>':'')+'</section>';
 }
 export function shortcutsCard(language="ja"){
  const links=[["practice",language==="en"?"Practice":"実践","learn"],["course","コース設計","map"],["consultation","相談・共有","share"]];
