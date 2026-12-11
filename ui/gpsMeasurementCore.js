@@ -212,13 +212,39 @@ export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{},canActi
   // Restart the already consented watch for a fresh foreground fix; preserve the original deadline.
   needsVisibleFix=false;clearWatchOnly();return watch();
  }
+ // One explicit position request opens the platform's permission flow.
+ // The first usable foreground fix from the subsequent watch starts measurement.
+ // A cancelled or expired one-shot request cannot be aborted by the API; its epoch is invalidated.
+ function requestInitialPosition(){
+  const token=++epoch;
+  let fn;try{fn=source?.getCurrentPosition;}catch{fn=null;}
+  if(typeof fn!=='function'){cancelPending('位置情報を利用できません');return false;}
+  const advance=()=>{
+   if(token!==epoch||!s.permissionPending)return;
+   if(!canActivate()){needsVisibleFix=true;return;}
+   watch();
+  };
+  try{fn.call(source,advance,(err)=>{
+   if(token!==epoch||!s.permissionPending)return;
+   let code;try{code=err?.code;}catch{code=0;}
+   if(code===1){cancelPending('位置情報が拒否されました。端末の設定を確認してください');return;}
+   if(code===2||code===3){
+    // The browser may have granted access but not yet obtained a fix.
+    // Continue the same consented acquisition under the original pending deadline.
+    advance();return;
+   }
+   cancelPending('GPSで位置情報を取得できません');
+  },{enableHighAccuracy:true,maximumAge:0,timeout:15000});}
+  catch{cancelPending('GPSを開始できませんでした');return false;}
+  return s.permissionPending||s.phase==='running';
+ }
  function begin(){
   if(s.permissionPending)return false;
   s.permissionPending=true;s.notice='';s.positionError='';
   pendingTimer=setTimeout(()=>cancelPending('位置情報を確認できませんでした。設定や受信状況を確認して再試行してください。'),pendingTimeoutMs);
   pendingTimer?.unref?.();
   // Initiate the browser request within the affirmative click, before rendering away its target.
-  const ok=watch();if(ok&&s.permissionPending)changed();return ok;
+  const ok=requestInitialPosition();if(ok&&s.permissionPending)changed();return ok;
  }
  function start(){if(s.phase!=='ready'||s.permissionPending)return false;if(!isGpsGoalValid(s)){s.notice='時間または距離の目標を正しく入力してください';changed();return false;}return begin();}
  function pause(){if(s.phase!=='running')return false;s.pausedAt=now();s.phase='paused';stopWatch();changed();return true;}

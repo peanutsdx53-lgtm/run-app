@@ -70,7 +70,7 @@ console.log(JSON.stringify({retiredIndependentLearningCopy:2,currentMissingRecor
 import {createGpsSession} from '../ui/gpsMeasurementCore.js';
 {
  let time=1000,callbacks=[],clears=[],foreground=true;
- const geo={watchPosition(ok,err){callbacks.push({ok,err});return callbacks.length},clearWatch(id){clears.push(id)}};
+ const geo={getCurrentPosition(ok){ok()},watchPosition(ok,err){callbacks.push({ok,err});return callbacks.length},clearWatch(id){clears.push(id)}};
  const gps=createGpsSession({geo,now:()=>time,canActivate:()=>foreground,pendingTimeoutMs:30000});
  const fix=(index,lat=37,accuracy=5)=>callbacks[index].ok({coords:{latitude:lat,longitude:139,accuracy},timestamp:time});
  assert(gps.start());assert.equal(gps.state.phase,'ready');assert(gps.state.permissionPending);time+=10000;assert.equal(gps.elapsed(),0);
@@ -84,9 +84,22 @@ import {createGpsSession} from '../ui/gpsMeasurementCore.js';
  assert(gps.resume());time+=10000;assert.equal(gps.elapsed(),3500);callbacks[4].err({code:1});assert.equal(gps.state.phase,'paused');assert(!gps.state.permissionPending);assert.equal(gps.elapsed(),3500);
  assert(gps.resume());time+=10000;fix(5,37.001);assert.equal(gps.elapsed(),3500);assert.equal(gps.state.phase,'running');assert(gps.state.distanceM<30);
  time+=1000;assert(gps.finish());assert.equal(gps.elapsed(),4500);assert.equal(gps.state.phase,'finished');assert.deepEqual(clears,[1,2,3,4,5,6]);
- const immediate=createGpsSession({geo:{watchPosition(ok,err){err({code:1});return 9},clearWatch(id){assert.equal(id,9)}},now:()=>1000});
+ const immediate=createGpsSession({geo:{getCurrentPosition(ok){ok()},watchPosition(ok,err){err({code:1});return 9},clearWatch(id){assert.equal(id,9)}},now:()=>1000});
  assert(!immediate.start());assert.equal(immediate.state.phase,'ready');assert(!immediate.state.permissionPending);
- const timeout=createGpsSession({geo:{watchPosition(){return 1},clearWatch(){}},pendingTimeoutMs:5});
+ const timeout=createGpsSession({geo:{getCurrentPosition(){},watchPosition(){throw Error('Unexpected watch')},clearWatch(){}},pendingTimeoutMs:5});
  assert(timeout.start());await new Promise(r=>setTimeout(r,20));assert(!timeout.state.permissionPending);assert.equal(timeout.state.phase,'ready');assert.equal(timeout.elapsed(),0);
  console.log(JSON.stringify({gpsPermissionLifecycle:true,initialDenial:true,resumeDenial:true,lateCallbackIgnored:true,timeout:true,backgroundGuard:true}));
+}
+
+/* Explicit one-shot acquisition: no watch on denial/cancel, no clock before foreground fix. */
+{
+ let request,watchCount=0,now=1000,fixWatch,failWatch;
+ const geo={getCurrentPosition(ok,err){request={ok,err}},watchPosition(ok,err){watchCount++;fixWatch=ok;failWatch=err;return watchCount},clearWatch(){}};
+ const gps=createGpsSession({geo,now:()=>now});
+ assert(gps.start());assert.equal(watchCount,0);request.err({code:1});assert(!gps.state.permissionPending);assert.equal(watchCount,0);
+ assert(gps.start());const cancelled=request;assert(gps.cancelPending());cancelled.ok();assert.equal(watchCount,0);
+ assert(gps.start());const pending=request;now+=1000;pending.ok();assert.equal(watchCount,1);assert.equal(gps.elapsed(),0);assert.equal(gps.state.phase,'ready');
+ fixWatch({coords:{latitude:37,longitude:139,accuracy:5},timestamp:now});assert.equal(gps.state.phase,'running');assert.equal(gps.elapsed(),0);
+ now+=1000;failWatch({code:1});assert.equal(gps.state.phase,'paused');assert.equal(gps.elapsed(),1000);
+ console.log(JSON.stringify({initialPermissionRequest:true,denialNoWatch:true,cancelNoWatch:true,foregroundFixStartsClock:true}));
 }
