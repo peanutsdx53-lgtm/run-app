@@ -196,7 +196,7 @@ with server as s,sync_playwright() as pw:
    rid=page.url.split('record=')[-1].split('&')[0]
    assert rid.startswith('run-v1-')
    if case['direct_note_editor']:
-    saved=page.evaluate('rid=>JSON.parse(localStorage.getItem("running-app-v2-manual-runs-v2")).records.find(x=>x.id===rid).draft',rid)
+    saved=page.evaluate('async rid=>{const c=await import(new URL("./ui/manualRunCanonical.js",document.baseURI).href);const result=await c.readCanonical();if(!result.ok)throw Error(result.reason);return result.read.records.find(x=>x.id===rid).draft}',rid)
     assert saved['environmentNote']=='Synthetic environment note\n【天候・条件】天候：晴れ',saved['environmentNote']
     assert saved['bodyObservation'].startswith('Synthetic body note\n気になった部位：') and len(saved['bodyObservation'].split('気になった部位：')[1])>0,saved['bodyObservation']
     case['record_note_persistence']=True
