@@ -1,5 +1,10 @@
 /* Home and daily condition English UI; self-authored notes remain unchanged. */
 export const ENGLISH_HOME_DATA_COPY=Object.freeze({
+ "記録・編集": "Log / edit",
+ "コンディションの記録・編集を開く": "Open condition log / edit",
+ "履歴を見る": "View history",
+ "詳細 ›": "Details ›",
+ "詳細": "Details",
  "就寝": "Bedtime",
  "☀ 起床": "☀ Wake-up",
  "就寝時刻": "Bedtime",
@@ -27,7 +32,6 @@ export const ENGLISH_HOME_DATA_COPY=Object.freeze({
  "保存済みの手入力走行はまだありません。新たな走行を記録すると確認できます。": "No manual runs have been saved. Record a run to view milestones.",
  "気になるテーマを自由に調べられます。メモは任意です。": "Explore topics freely. Notes are optional.",
  "探究を開く ›": "Open Explore ›",
- "探究の続き": "Continue Exploring",
  "保存済み手入力走行の距離（活動1件ごと）": "Saved Manual Running Distances (Per Activity)",
  "選択してください（未回答）": "Select an Option (Unanswered)",
  "睡眠の記録はまだありません": "No Sleep Records Yet",

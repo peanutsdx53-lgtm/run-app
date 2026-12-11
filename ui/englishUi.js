@@ -9,13 +9,13 @@ import {ENGLISH_ERRORS_COPY} from './englishErrorsCopy.js?v=20261202.2.46';
 import {ENGLISH_ONBOARDING_COPY} from './englishOnboardingCopy.js?v=20261203.11';
 import {ENGLISH_RECORDING_COPY} from './englishRecordingCopy.js?v=20261203.11';
 import {ENGLISH_CONDITIONS_COPY} from './englishConditionsCopy.js?v=20261203.11';
-import {ENGLISH_HOME_DATA_COPY} from './englishHomeDataCopy.js?v=20261203.11';
+import {ENGLISH_HOME_DATA_COPY} from './englishHomeDataCopy.js?v=20261211.home1';
 import {ENGLISH_BACKUP_COPY} from './englishBackupCopy.js?v=20261202.2.35';
 import {ENGLISH_GPS_COPY} from './englishGpsCopy.js?v=20261202.2';
 import {ENGLISH_ANNOTATION_COPY} from './englishAnnotationCopy.js?v=20261202.2.46';
 import {ENGLISH_INQUIRY_COPY} from './englishInquiryCopy.js';
 import {ENGLISH_APP_SHELL_COPY} from './englishAppShellCopy.js?v=20261203.11';
-import {ENGLISH_CONTEXTUAL_COPY,translateContextualText} from './englishContextualCopy.js?v=20261203.4';
+import {ENGLISH_CONTEXTUAL_COPY,translateContextualText} from './englishContextualCopy.js?v=20261211.home1';
 
 /* English interface: explicit, offline display phrase mappings. Never translate saved
  * user text, record IDs, scientific numbers, consent or legal document bodies.
@@ -412,7 +412,7 @@ export function translateUiText(text,context={}){
  const translated=exact??translateContextualText(trimmed,context);
  return translated===null?raw:raw.replace(trimmed,translated);
 }
-const SKIP='script,style,textarea,input,code,pre,[contenteditable], [data-legal-backdrop], .fu-doc-scroll, [data-user-authored], .hx-discovery-note, .rv4-note p, .focus-fact strong, .entry-caption:not([data-history-system-caption]), [data-ax-editor] [data-ax-notice], [data-report-purpose], [data-report-observation], [data-report-question], .cp-condition strong, #cp-target, .cp-report-mode-usertext';
+const SKIP='script,style,textarea,input,code,pre,[contenteditable], [data-legal-backdrop], .fu-doc-scroll, [data-user-authored], .rv4-note p, .focus-fact strong, .entry-caption:not([data-history-system-caption]), [data-ax-editor] [data-ax-notice], [data-report-purpose], [data-report-observation], [data-report-question], .cp-condition strong, #cp-target, .cp-report-mode-usertext';
 export function startEnglishUi(doc,{language='ja'}={}){
  let selected=language==='en'?'en':'ja',queued=false;
  const seen=new WeakSet();

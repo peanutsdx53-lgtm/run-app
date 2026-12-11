@@ -9,14 +9,13 @@ export const HOME_DASHBOARD_WIDGETS=Object.freeze([
   {id:"topics",title:"実績",defaultSize:"half"},
   {id:"shortcuts",title:"クイックアクセス",defaultSize:"full"},
   {id:"trend",title:"記録の移り変わり",defaultSize:"full"},
-  {id:"discovery",title:"探究の続き",defaultSize:"full"},
   {id:"reflection",title:"記録ファイル",defaultSize:"full"}
 ]);
 const IDS=HOME_DASHBOARD_WIDGETS.map(w=>w.id);
 const IS_ID=new Set(IDS);
 export const supportsCompact=id=>id==="condition"||id==="topics";
 export function defaultHomeDashboardLayout(){
- return {version:1,order:["calendar","latest","reflection","shortcuts","condition","topics","trend","discovery"],visible:["calendar","latest","condition","topics","shortcuts","reflection"],sizes:Object.fromEntries(HOME_DASHBOARD_WIDGETS.map(w=>[w.id,w.defaultSize]))};
+ return {version:1,order:["latest","calendar","reflection","shortcuts","condition","topics","trend"],visible:["calendar","latest","condition","topics","shortcuts","reflection"],sizes:Object.fromEntries(HOME_DASHBOARD_WIDGETS.map(w=>[w.id,w.defaultSize]))};
 }
 export function isValidHomeDashboardLayout(v){
  if(!v||typeof v!=="object"||Array.isArray(v)||v.version!==1)return false;
@@ -29,12 +28,15 @@ export function isValidHomeDashboardLayout(v){
 // Old six-widget preferences remain readable, including saved hidden cards and order.
 export function normalizeHomeDashboardLayout(v){
  if(isValidHomeDashboardLayout(v))return copyHomeDashboardLayout(v);
- // Read former six/seven-widget layouts, without writing them during load.
+ // Historical eight/seven/six-widget layouts: retain relative order and visibility.
  if(!v||typeof v!=='object'||v.version!==1||!Array.isArray(v.order)||!Array.isArray(v.visible)||!v.sizes||typeof v.sizes!=='object'||Array.isArray(v.sizes))return null;
- const legacy=IDS.filter(id=>id!=='calendar'&&(v.order.includes('reflection')||id!=='reflection'));
- if(v.order.length!==legacy.length||new Set(v.order).size!==legacy.length||v.order.some(id=>!legacy.includes(id))||v.visible.length<1||new Set(v.visible).size!==v.visible.length||v.visible.some(id=>!legacy.includes(id))||Object.keys(v.sizes).length!==legacy.length||legacy.some(id=>!['half','full'].includes(v.sizes[id])))return null;
- const next={version:1,order:['calendar',...v.order],visible:['calendar',...v.visible],sizes:Object.fromEntries(IDS.map(id=>[id,supportsCompact(id)?v.sizes[id]:'full']))};
- if(!legacy.includes('reflection')){const anchor=v.order.filter(id=>v.visible.includes(id))[Math.min(1,v.visible.length-1)];next.order.splice(next.order.indexOf(anchor)+1,0,'reflection');next.visible.push('reflection');}
+ const legacy=[...IDS,'discovery'].filter(id=>(id!=='calendar'||v.order.includes(id))&&(id!=='reflection'||v.order.includes(id)));
+ if(!v.order.includes('discovery')||(v.order.includes('calendar')&&!v.order.includes('reflection'))||v.order.length!==legacy.length||new Set(v.order).size!==legacy.length||v.order.some(id=>!legacy.includes(id))||v.visible.length<1||new Set(v.visible).size!==v.visible.length||v.visible.some(id=>!legacy.includes(id))||Object.keys(v.sizes).length!==legacy.length||legacy.some(id=>!['half','full'].includes(v.sizes[id])||(legacy.includes('calendar')&&!supportsCompact(id)&&v.sizes[id]!=='full')))return null;
+ const next={version:1,order:v.order.filter(id=>id!=='discovery'),visible:v.visible.filter(id=>id!=='discovery'),sizes:Object.fromEntries(IDS.map(id=>[id,supportsCompact(id)?v.sizes[id]:'full']))};
+ if(!legacy.includes('calendar')){next.order.unshift('calendar');next.visible.unshift('calendar');}
+ if(!legacy.includes('reflection')){const anchor=next.order.filter(id=>next.visible.includes(id))[Math.min(1,next.visible.length-1)];next.order.splice(next.order.indexOf(anchor)+1,0,'reflection');next.visible.push('reflection');}
+ if(!next.visible.length)next.visible.push('latest');
+
  return isValidHomeDashboardLayout(next)?next:null;
 }
 export const copyHomeDashboardLayout=v=>({version:1,order:[...v.order],visible:[...v.visible],sizes:{...v.sizes}});
@@ -44,9 +46,10 @@ export function loadHomeDashboardLayout(storage){
   if(!storage||typeof storage.getItem!=="function"||typeof storage.setItem!=="function")return {layout:fallback,canSave:false,reason:"保存領域にアクセスできません"};
   const raw=storage.getItem(HOME_DASHBOARD_KEY);
   if(raw===null)return {layout:fallback,canSave:true,reason:""};
-  const parsed=normalizeHomeDashboardLayout(JSON.parse(raw));
+  const original=JSON.parse(raw);
+  const parsed=normalizeHomeDashboardLayout(original);
   if(!isValidHomeDashboardLayout(parsed))return {layout:fallback,canSave:false,reason:"以前の表示設定を読み取れません。設定データを保護するため上書きしません"};
-  return {layout:copyHomeDashboardLayout(parsed),canSave:true,reason:""};
+  return {layout:copyHomeDashboardLayout(parsed),canSave:true,reason:"",migrationNotice:original.visible.length===1&&original.visible[0]==="discovery"?"retired-only":""};
  }catch{
   return {layout:fallback,canSave:false,reason:"表示設定を読み取れません。元のデータを保護しています"};
  }

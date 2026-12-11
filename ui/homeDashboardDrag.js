@@ -1,5 +1,5 @@
 // application v2 visual dashboard drag adapter.
-// Pointer gestures edit only the in-memory v2 layout; Save remains an explicit action.
+// Pointer gestures propose a layout change; the caller owns immediate commit/validation.
 // Touch: hold the dedicated handle, then move. Ordinary card scroll/taps are unaffected.
 // Mouse/pen: start dragging the handle after moving 6px.
 // No writes to old application localStorage keys or running data.
@@ -38,6 +38,7 @@ export function bindHomeDashboardDrag(root,{onDrop}={}){
   root.classList.remove("dashboard-custom-grid--dragging");
   root.ownerDocument.documentElement.classList.remove("dashboard-touch-drag-active");
   clearHover();
+  root.querySelectorAll(".is-long-pressed").forEach(el=>el.classList.remove("is-long-pressed"));
  };
  function begin(){
   if(!active||active.dragging)return;
