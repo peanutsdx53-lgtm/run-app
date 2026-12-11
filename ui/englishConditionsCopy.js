@@ -1,6 +1,13 @@
 /* Display-only English copy: ROF-J, environment, body, optional fatigue
  * and Settings. No medical inference or storage fields are modified. */
 export const ENGLISH_CONDITIONS_COPY=Object.freeze({
+ "運動開始・終了の時刻（本人申告）": "Exercise Start/End Times (Self-report)",
+ "回答時点（本人申告）": "Response Timing (Self-report)",
+ "運動時刻・回答時点": "Exercise and Response Times",
+ "運動開始時刻": "Activity Start Time",
+ "運動終了時刻": "Activity End Time",
+ "運動時刻と疲労感の回答時点は別の項目です。": "Exercise times and fatigue assessment times are separate.",
+ "未回答。操作すると回答します": "Unanswered. Move the slider to answer.",
  "選択した条件": "Selected conditions",
  "選択部位も記録します": "Selected regions are included in the record",
  "数値を選択": "Choose a rating",

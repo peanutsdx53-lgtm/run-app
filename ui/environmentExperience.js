@@ -37,11 +37,11 @@ export function environmentPage(d={},ui=newEnvironmentUi()){
  const options=weatherOptions.map(([key,label,icon])=>`<button type="button" class="e4-chip" data-e4-weather="${key}" aria-pressed="${ui.weather===key}"><span aria-hidden="true">${icon}</span>${label}</button>`).join('');
  const checks=conditionOptions.map(([key,label])=>`<button type="button" class="e4-flag" data-e4-flag="${key}" aria-pressed="${ui.flags.includes(key)}">${label}</button>`).join('');
  return `<div class="record-v3 environment-v4" data-e4-page><header class="rv-head"><a href="#/record" class="rv-back" data-e4-back aria-label="手入力に戻る">‹</a><h1>環境</h1><details class="rv-screen-help"><summary aria-label="環境の記録方法">？</summary><p>天候・条件を選ぶと環境メモに反映します。同じ項目を押すと解除できます。自由記述は残ります。保存は記録確認画面で行います。</p></details></header>
- <div class="e4-grid"><section class="rv-panel e4-panel"><div class="e4-top"><h2>気温と天候</h2><small>任意</small></div>
+ <div class="e4-grid"><section class="rv-panel e4-panel"><div class="e4-top"><h2>気温と天候</h2></div>
  <label class="e4-label">気温<span class="e4-temperature"><input data-draft="temperatureC" type="number" min="-50" max="60" inputmode="decimal" step="0.1" placeholder="未入力" value="${safe(d.temperatureC)}" aria-label="気温（摂氏）"><b>℃</b></span></label><p class="e4-error" data-e4-error role="alert" ${temperatureError(d.temperatureC)?'':'hidden'}>${safe(temperatureError(d.temperatureC))}</p><div class="e4-divider"></div>
  <p class="e4-label-text">天候を選択</p><div class="e4-chips" role="group" aria-label="天候の選択">${options}</div>
  <p class="e4-label-text e4-gap">気になった条件（複数可）</p><div class="e4-flags" role="group" aria-label="環境に関する補足">${checks}</div>
- <div class="e4-note-group"><div class="e4-top"><h2>環境メモ</h2><small>任意</small></div>
+ <div class="e4-note-group"><div class="e4-top"><h2>環境メモ</h2></div>
  <p data-e4-notice role="status">${safe(ui.notice||(ui.blocked?'以前の選択内容をメモで確認・編集してください。文章は変更していません。':''))}</p>
  <div class="rl-r7-note-selection" data-e4-note-selection ${editor.managed?'':'hidden'}><span class="rl-r7-note-label">選択した条件</span><div data-e4-note-terms class="rl-r7-note-terms">${selectionMarkup(editor)}</div></div>
  <label class="e4-label">気づいたこと<textarea data-draft="environmentNote" data-user-authored rows="4" maxlength="${editor.maxLength}" placeholder="例：向かい風が強かった。日陰は涼しかった。">${safe(editor.value)}</textarea></label></div>

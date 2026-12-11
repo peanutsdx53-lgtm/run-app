@@ -136,8 +136,8 @@ export function isGpsGoalValid({goalMode,goalValue}={}){
  return Number.isFinite(value)&&value>=0.1&&value<=1000&&Math.abs(value*10-Math.round(value*10))<1e-8;
 }
 const permissionResumeNotice='位置情報の許可を確認し、明示的に再開してください';
-export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{},canActivate=()=>true,pendingTimeoutMs=30000}={}){
- const source=geo;let watchId=null,epoch=0,pendingTimer=null;
+export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{},canActivate=()=>true,pendingTimeoutMs=60000}={}){
+ const source=geo;let watchId=null,epoch=0,pendingTimer=null,needsVisibleFix=false;
  const s={phase:'ready',permissionPending:false,activity:'RUNNING',distanceM:0,track:[],replayTrack:[],replayTrackAvailable:true,flags:[],startedAt:0,pausedAt:0,pausedMs:0,finishedAt:0,accepted:0,rejected:0,positionError:'',lastPosition:null,saveRoute:false,keepScreenAwake:false,bodyMassKg:null,trackSimplified:false,notice:'',goalMode:'free',goalValue:'',goalReached:false,finalized:false};
  const changed=()=>onChange(s);
  const checkGoal=()=>{
@@ -150,12 +150,14 @@ export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{},canActi
   return false;
  };
  const stopPendingTimer=()=>{if(pendingTimer!==null){clearTimeout(pendingTimer);pendingTimer=null;}};
- const stopWatch=()=>{epoch++;stopPendingTimer();s.permissionPending=false;const id=watchId;watchId=null;if(id!==null){try{source?.clearWatch?.(id);}catch{}}};
+ const clearWatchOnly=()=>{epoch++;const id=watchId;watchId=null;if(id!==null){try{source?.clearWatch?.(id);}catch{}}};
+ const stopWatch=()=>{clearWatchOnly();stopPendingTimer();s.permissionPending=false;needsVisibleFix=false;};
  function cancelPending(message=''){if(!s.permissionPending)return false;stopWatch();s.positionError=message;s.notice='';changed();return true;}
  const activate=()=>{
   if(!s.permissionPending)return true;
-  if(!canActivate()){cancelPending('画面を表示してから、もう一度測定を開始してください。');return false;}
-  stopPendingTimer();s.permissionPending=false;
+  // An OS permission sheet can temporarily hide the page. Wait for a visible fix; never start the clock behind the sheet.
+  if(!canActivate()){needsVisibleFix=true;return false;}
+  stopPendingTimer();s.permissionPending=false;needsVisibleFix=false;
   if(s.phase==='ready'){s.startedAt=now();}
   else {s.pausedMs+=Math.max(0,now()-s.pausedAt);s.pausedAt=0;}
   s.phase='running';s.lastPosition=null;s.nextGap=true;s.notice='';s.positionError='';return true;
@@ -192,7 +194,12 @@ export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{},canActi
    if(token!==epoch||(!s.permissionPending&&s.phase!=='running'))return;
    let code;try{code=err?.code;}catch{code=0;}
     s.positionError=code===1?'位置情報が拒否されました。端末の設定を確認してください':code===2?'GPSを受信できません。屋外などで確認してください':code===3?'GPSの取得がタイムアウトしました':'GPSで位置情報を取得できません';
-   if(s.permissionPending){cancelPending(s.positionError);return;}
+   if(s.permissionPending){
+    if(code===1){cancelPending(s.positionError);return;}
+    // A transient unavailable/timeout callback does not mean permission was denied.
+    // Keep watching until a usable fix, explicit cancellation, denial, or the bounded pending deadline.
+    changed();return;
+   }
    if(code===1){s.phase='paused';s.pausedAt=now();stopWatch();s.notice=permissionResumeNotice;}
    changed();
   },{enableHighAccuracy:true,maximumAge:0,timeout:15000});
@@ -200,12 +207,17 @@ export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{},canActi
   }catch{cancelPending('GPSを開始できませんでした');return false;}
   return token===epoch;
  };
+ function refreshPendingVisibility(){
+  if(!s.permissionPending||!needsVisibleFix||!canActivate())return false;
+  // Restart the already consented watch for a fresh foreground fix; preserve the original deadline.
+  needsVisibleFix=false;clearWatchOnly();return watch();
+ }
  function begin(){
   if(s.permissionPending)return false;
   s.permissionPending=true;s.notice='';s.positionError='';
   pendingTimer=setTimeout(()=>cancelPending('位置情報を確認できませんでした。設定や受信状況を確認して再試行してください。'),pendingTimeoutMs);
   pendingTimer?.unref?.();
-  const ok=watch();if(ok)changed();return ok;
+  changed();return watch();
  }
  function start(){if(s.phase!=='ready'||s.permissionPending)return false;if(!isGpsGoalValid(s)){s.notice='時間または距離の目標を正しく入力してください';changed();return false;}return begin();}
  function pause(){if(s.phase!=='running')return false;s.pausedAt=now();s.phase='paused';stopWatch();changed();return true;}
@@ -234,5 +246,5 @@ export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{},canActi
  function setBodyMassKg(value){if(s.phase!=='ready'||s.permissionPending)return false;s.bodyMassKg=Number.isFinite(value)&&value>=25&&value<=180?value:null;return true;}
  function setKeepScreenAwake(value){if(s.phase!=='ready'||s.permissionPending)return false;s.keepScreenAwake=value===true;changed();return true;}
  function setActivity(value){if(s.phase!=='ready'||s.permissionPending||!GPS_ACTIVITY[value])return false;s.activity=value;changed();return true;}
- return {state:s,start,pause,resume,cancelPending,finish,discard,setActivity,setKeepScreenAwake,setGoalMode,setGoalValue,addFlag,setFlagNote,setBodyMassKg,stopWatch,checkGoal,elapsed:()=>gpsElapsedMs(s,now()),getSnapshot:()=>({...s,track:s.track.map(p=>({...p})),replayTrack:s.replayTrack.map(p=>({...p})),flags:s.flags.map(p=>({...p})),elapsedMs:gpsElapsedMs(s,now())})};
+ return {state:s,start,pause,resume,cancelPending,refreshPendingVisibility,finish,discard,setActivity,setKeepScreenAwake,setGoalMode,setGoalValue,addFlag,setFlagNote,setBodyMassKg,stopWatch,checkGoal,elapsed:()=>gpsElapsedMs(s,now()),getSnapshot:()=>({...s,track:s.track.map(p=>({...p})),replayTrack:s.replayTrack.map(p=>({...p})),flags:s.flags.map(p=>({...p})),elapsedMs:gpsElapsedMs(s,now())})};
 }
