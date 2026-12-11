@@ -347,6 +347,72 @@ with server as s,sync_playwright() as pw:
    case['restart_memo_confirmed']=True
    assert not case['errors'],case['errors']
    c.close()
+   if a.release=='20261211.record1':
+    # Synthetic positions only, in a fresh smartphone context. Never use a person's location.
+    g=b.new_context(viewport={'width':width,'height':844},is_mobile=True,has_touch=True,color_scheme=theme,service_workers='block',user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
+    try:
+     g.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base) else route.abort())
+     g.add_init_script(init)
+     g.add_init_script("""(()=>{let callback=null;const geo=navigator.geolocation;Object.defineProperty(geo,'watchPosition',{value:fn=>{callback=fn;return 1}});Object.defineProperty(geo,'clearWatch',{value:()=>{callback=null}});window.__testGpsFix=(latitude)=>{if(!callback)throw Error('No active GPS watch');callback({coords:{latitude,longitude:139.0,accuracy:5,altitude:null,altitudeAccuracy:null},timestamp:Date.now()});};window.__testGpsActive=()=>!!callback;})()""")
+     page=g.new_page()
+     page.set_default_timeout(10000)
+     page.on('pageerror',lambda e:case['errors'].append(str(e)))
+     q=page.locator
+     page.goto(base+'#/measurement')
+     expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','ready')
+     click('label.r9-choice:has([data-gps-activity][value="JOGGING"])')
+     expect(q('[data-gps-activity][value="JOGGING"]')).to_be_checked()
+     click('label.r9-choice:has([data-gps-goal-mode][value="distance"])')
+     expect(q('[data-gps-action=start]')).to_be_disabled()
+     q('[data-gps-goal-value]').fill('1')
+     expect(q('[data-gps-action=start]')).to_be_enabled()
+     step('gps-ready','[data-gps-action=start]')
+     click('[data-gps-action=start]')
+     expect(q('[data-gps-consent-confirm]')).to_be_visible()
+     assert not page.evaluate('window.__testGpsActive()')
+     click('[data-gps-consent-confirm]')
+     expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','running')
+     page.wait_for_function('window.__testGpsActive()')
+     page.evaluate('window.__testGpsFix(37.0)')
+     page.wait_for_timeout(3500)
+     page.evaluate('window.__testGpsFix(37.00018)')
+     expect(q('[data-gps-distance]')).to_have_text('0.02')
+     click('[data-gps-action=flag]')
+     expect(q('[data-gps-flag-count]')).to_have_text('(1)')
+     step('gps-running','[data-gps-action=pause]')
+     click('[data-gps-action=pause]')
+     expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','paused')
+     assert not page.evaluate('window.__testGpsActive()')
+     click('[data-gps-action=resume]')
+     expect(q('[data-gps-consent-confirm]')).to_be_visible()
+     click('[data-gps-consent-confirm]')
+     expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','running')
+     click('[data-gps-action=finish]')
+     click('[data-gps-action=finish-cancel]')
+     expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','running')
+     click('[data-gps-action=finish]')
+     click('[data-gps-action=finish-confirm]')
+     expect(q('[data-gps-review]')).to_be_visible()
+     assert not page.evaluate('window.__testGpsActive()')
+     expect(q('[data-gps-save-route]')).not_to_be_checked()
+     opt_in=lang=='en'
+     if opt_in:
+      q('[data-gps-save-route]').check()
+     q('[data-gps-note]').fill('Synthetic GPS note')
+     step('gps-review','[data-gps-action=save]')
+     click('[data-gps-action=save]')
+     page.wait_for_url('**/#/result?gps=*',timeout=15000)
+     gid=page.url.split('gps=')[-1]
+     saved=page.evaluate("""async id=>{const m=await import(new URL('./ui/gpsReplayIndexedDbStore.js',document.baseURI).href);return await m.readGpsV2RunById(id)}""",gid)
+     assert saved['ok'] and saved['found'],saved
+     summary=saved['summary']
+     assert summary['activity']=='JOGGING' and summary['accepted']>=2 and summary['distanceKm']>=0.01,summary
+     assert summary['detailSaved']==opt_in and (saved['detail'] is not None)==opt_in
+     assert summary['experience']['memo']=='Synthetic GPS note',summary
+     case['gps_simulated_journey']={'passed':True,'route_opt_in':opt_in,'distance_km':summary['distanceKm'],'accepted':summary['accepted'],'detail_saved':summary['detailSaved'],'memo_persisted':True}
+     assert not case['errors'],case['errors']
+    finally:
+     g.close()
   d['passed']=True
  finally:
   (a.out/'report.json').write_text(json.dumps(d,ensure_ascii=False,indent=2))
