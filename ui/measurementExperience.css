@@ -740,7 +740,23 @@
  }
  :root.rl-text-large[data-app-theme][data-h9full] #app .app-shell:has([data-gps-live-page][data-phase=ready])>.main-frame>.main-content{--gps-ready-bottom:max(var(--gps-nav-space,130px),var(--rl-nav-clearance,130px))}
  :root[data-app-theme][data-h9full] #app .gps-v2.gps-v35[data-phase=ready] .gps-live-prep>[data-gps-action=start]{position:fixed;z-index:91;left:12px;right:12px;bottom:calc(var(--gps-ready-bottom,85px) + 10px);width:calc(100% - 24px);max-width:540px;margin:0 auto;min-height:54px;text-wrap:balance}
- :root[data-app-theme] #app .app-shell:has([data-gps-live-page]:is([data-phase=running],[data-phase=paused]))>.main-frame>.main-content{height:calc(100dvh - var(--gps-controls-height,80px) - 24px - env(safe-area-inset-bottom,0px));min-height:0!important;overflow-y:auto;padding-bottom:8px!important;overscroll-behavior-y:contain}
- :root[data-app-theme] #app .gps-v35:is([data-phase=running],[data-phase=paused]){padding-bottom:0}
+ :root[data-app-theme] #app .app-shell:has([data-gps-live-page]:is([data-phase=running],[data-phase=paused]))>.main-frame>.main-content{height:auto;min-height:100dvh!important;overflow:visible;padding-bottom:0!important;overscroll-behavior-y:auto}
+ :root[data-app-theme] #app .gps-v35:is([data-phase=running],[data-phase=paused]){padding-bottom:calc(var(--gps-controls-height,100px) + 32px + env(safe-area-inset-bottom,0px))}
+
 }
 /* Short viewport (e.g. keyboard/landscape): preserve the original scrollable preparation form. */
+
+/* Informational stage rail: no button frames; a connected sequence with a raised current marker. */
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-steps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0 4px;background:transparent;border:0;box-shadow:none;margin:0 0 4px}
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-steps::before{content:'';position:absolute;left:17%;right:17%;top:15px;height:2px;background:var(--r8-edge);z-index:0}
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-steps span{position:relative;display:grid;justify-items:center;align-items:center;gap:6px;background:transparent!important;border:0!important;box-shadow:none!important;text-decoration:none!important;color:var(--r8-muted);padding:0 2px;font-size:.76rem;min-height:0}
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-steps span b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--rl-v4-detail);color:var(--r8-muted);border:1px solid var(--r8-control);font-size:.72rem;font-variant-numeric:tabular-nums}
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-steps span em{font-style:normal;line-height:1.35}
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-steps span.is-current{color:var(--r8-ink);font-weight:850}
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-steps span.is-current b{background:var(--rl-v4-hero);color:var(--rl-theme-action);border:2px solid var(--rl-theme-action);box-shadow:0 2px 6px #0002,inset 0 1px 0 var(--rl-material-rim)}
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-steps span.is-completed b{background:var(--rl-theme-selected);color:var(--rl-theme-selected-text);border-color:var(--rl-theme-selected-border)}
+#app .gps-v35 .gps-permission-wait{display:grid;gap:16px;min-width:0}
+#app .gps-v35 .gps-permission-wait [role=status]{display:grid;justify-items:center;text-align:center;gap:9px}
+#app .gps-v35 .gps-permission-wait [role=status] p{margin:0;text-wrap:balance;line-height:1.55}
+#app .gps-v35 .gps-permission-wait [data-gps-pending-error]:empty{display:none}
+#app .gps-v35 .gps-permission-wait button{min-height:44px}

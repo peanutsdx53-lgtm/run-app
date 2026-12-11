@@ -1,5 +1,10 @@
 /* English copy for GPS measurement, saved routes and dynamic results. */
 export const ENGLISH_GPS_COPY=Object.freeze({
+ "位置情報を確認中": "Waiting for location",
+ "測位できるまでタイマーは開始しません。": "The timer starts after a valid GPS fix.",
+ "確認を中止": "Cancel request",
+ "位置情報を確認できませんでした。設定や受信状況を確認して再試行してください。": "Location unavailable. Check settings and reception, then retry.",
+ "画面を表示してから、もう一度測定を開始してください。": "Return to the screen and start again.",
  "地図を取得できません。": "Map unavailable.",
  "地図を取得できません。測位を確認してください。": "Map unavailable. Check GPS reception.",
  "地図を取得できません。GPS計測中。": "Map unavailable. GPS measurement active.",

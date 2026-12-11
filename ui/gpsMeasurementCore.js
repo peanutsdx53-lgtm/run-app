@@ -136,9 +136,9 @@ export function isGpsGoalValid({goalMode,goalValue}={}){
  return Number.isFinite(value)&&value>=0.1&&value<=1000&&Math.abs(value*10-Math.round(value*10))<1e-8;
 }
 const permissionResumeNotice='位置情報の許可を確認し、明示的に再開してください';
-export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{}}={}){
- const source=geo;let watchId=null,epoch=0;
- const s={phase:'ready',activity:'RUNNING',distanceM:0,track:[],replayTrack:[],replayTrackAvailable:true,flags:[],startedAt:0,pausedAt:0,pausedMs:0,finishedAt:0,accepted:0,rejected:0,positionError:'',lastPosition:null,saveRoute:false,keepScreenAwake:false,bodyMassKg:null,trackSimplified:false,notice:'',goalMode:'free',goalValue:'',goalReached:false,finalized:false};
+export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{},canActivate=()=>true,pendingTimeoutMs=30000}={}){
+ const source=geo;let watchId=null,epoch=0,pendingTimer=null;
+ const s={phase:'ready',permissionPending:false,activity:'RUNNING',distanceM:0,track:[],replayTrack:[],replayTrackAvailable:true,flags:[],startedAt:0,pausedAt:0,pausedMs:0,finishedAt:0,accepted:0,rejected:0,positionError:'',lastPosition:null,saveRoute:false,keepScreenAwake:false,bodyMassKg:null,trackSimplified:false,notice:'',goalMode:'free',goalValue:'',goalReached:false,finalized:false};
  const changed=()=>onChange(s);
  const checkGoal=()=>{
   if(s.phase!=='running'||s.goalReached||s.goalMode==='free')return false;
@@ -149,21 +149,32 @@ export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{}}={}){
   }
   return false;
  };
- const stopWatch=()=>{epoch++;const id=watchId;watchId=null;if(id!==null){try{source?.clearWatch?.(id);}catch{}}};
+ const stopPendingTimer=()=>{if(pendingTimer!==null){clearTimeout(pendingTimer);pendingTimer=null;}};
+ const stopWatch=()=>{epoch++;stopPendingTimer();s.permissionPending=false;const id=watchId;watchId=null;if(id!==null){try{source?.clearWatch?.(id);}catch{}}};
+ function cancelPending(message=''){if(!s.permissionPending)return false;stopWatch();s.positionError=message;s.notice='';changed();return true;}
+ const activate=()=>{
+  if(!s.permissionPending)return true;
+  if(!canActivate()){cancelPending('画面を表示してから、もう一度測定を開始してください。');return false;}
+  stopPendingTimer();s.permissionPending=false;
+  if(s.phase==='ready'){s.startedAt=now();}
+  else {s.pausedMs+=Math.max(0,now()-s.pausedAt);s.pausedAt=0;}
+  s.phase='running';s.lastPosition=null;s.nextGap=true;s.notice='';s.positionError='';return true;
+ };
  const watch=()=>{
   const token=++epoch;
   let fn;try{fn=source?.watchPosition;}catch{fn=null;}
-  if(typeof fn!=='function'){s.positionError='位置情報を利用できません';changed();return false;}
-  try{watchId=fn.call(source,(raw)=>{
-   if(token!==epoch||s.phase!=='running')return;
+  if(typeof fn!=='function'){cancelPending('位置情報を利用できません');return false;}
+  try{const id=fn.call(source,(raw)=>{
+   if(token!==epoch||(!s.permissionPending&&s.phase!=='running'))return;
    const p=snapshotPosition(raw);
    // A resumed GPS watch can return an older cached fix; never append a route
    // with time running backward, even across a pause or a segment change.
    if(p&&s.track.length&&p.t<=s.track.at(-1).t){
     s.rejected++;s.positionError='位置情報の時刻が古いため採用しません';changed();return;
    }
-   const check=checkGpsPoint(s.lastPosition,p,{gap:!s.lastPosition||s.nextGap});
-   if(!check.ok){s.rejected++;s.positionError=check.reason;changed();return;}
+   const check=checkGpsPoint(s.permissionPending?null:s.lastPosition,p,{gap:s.permissionPending||!s.lastPosition||s.nextGap});
+   if(!check.ok){if(!s.permissionPending)s.rejected++;s.positionError=check.reason;changed();return;}
+   if(!activate())return;
    const prev=s.lastPosition,accepted=qualifyGpsAltitude(prev,p,check);
    s.distanceM+=check.meters;s.accepted++;
    s.lastPosition=accepted;s.nextGap=false;
@@ -178,25 +189,27 @@ export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{}}={}){
    if(s.track.length>GPS_LIMITS.maxTrack){s.track=compactGpsTrack(s.track);s.trackSimplified=true;}
    s.positionError=check.reason||'';checkGoal();changed();
   },(err)=>{
-   if(token!==epoch||s.phase!=='running')return;
+   if(token!==epoch||(!s.permissionPending&&s.phase!=='running'))return;
    let code;try{code=err?.code;}catch{code=0;}
     s.positionError=code===1?'位置情報が拒否されました。端末の設定を確認してください':code===2?'GPSを受信できません。屋外などで確認してください':code===3?'GPSの取得がタイムアウトしました':'GPSで位置情報を取得できません';
+   if(s.permissionPending){cancelPending(s.positionError);return;}
    if(code===1){s.phase='paused';s.pausedAt=now();stopWatch();s.notice=permissionResumeNotice;}
    changed();
   },{enableHighAccuracy:true,maximumAge:0,timeout:15000});
-  }catch{s.positionError='GPSを開始できませんでした';changed();return false;}
-  return true;
+   if(token===epoch)watchId=id;else {try{source?.clearWatch?.(id);}catch{}}
+  }catch{cancelPending('GPSを開始できませんでした');return false;}
+  return token===epoch;
  };
- function start(){if(s.phase!=='ready')return false;if(!isGpsGoalValid(s)){s.notice='時間または距離の目標を正しく入力してください';changed();return false;}s.startedAt=now();s.phase='running';s.notice='';if(!watch()){s.phase='ready';s.startedAt=0;return false;}changed();return true;}
- function pause(){if(s.phase!=='running')return false;s.pausedAt=now();s.phase='paused';stopWatch();changed();return true;}
- function resume(){
-  if(s.phase!=='paused')return false;
-  s.pausedMs+=Math.max(0,now()-s.pausedAt);s.pausedAt=0;s.phase='running';
-  s.lastPosition=null;s.nextGap=true;s.positionError='';
-  if(s.notice===permissionResumeNotice)s.notice='';
-  if(!watch()){s.phase='paused';s.pausedAt=now();return false;}
-  changed();return true;
+ function begin(){
+  if(s.permissionPending)return false;
+  s.permissionPending=true;s.notice='';s.positionError='';
+  pendingTimer=setTimeout(()=>cancelPending('位置情報を確認できませんでした。設定や受信状況を確認して再試行してください。'),pendingTimeoutMs);
+  pendingTimer?.unref?.();
+  const ok=watch();if(ok)changed();return ok;
  }
+ function start(){if(s.phase!=='ready'||s.permissionPending)return false;if(!isGpsGoalValid(s)){s.notice='時間または距離の目標を正しく入力してください';changed();return false;}return begin();}
+ function pause(){if(s.phase!=='running')return false;s.pausedAt=now();s.phase='paused';stopWatch();changed();return true;}
+ function resume(){if(s.phase!=='paused'||s.permissionPending)return false;return begin();}
  function finish(){if(!['running','paused'].includes(s.phase))return false;const t=now();if(s.phase==='paused')s.pausedMs+=Math.max(0,t-s.pausedAt);s.finishedAt=t;s.phase='finished';stopWatch();
   if(s.distanceM<GPS_LIMITS.minFinishM||s.accepted<2){
    s.notice='GPSの有効な移動距離が10m未満のため、この測定は保存できません。下の「保存せず戻る」から終了できます。';
@@ -216,10 +229,10 @@ export function createGpsSession({geo,now=()=>Date.now(),onChange=()=>{}}={}){
   if(s.phase!=='finished'||typeof note!=='string'||note.length>240)return false;
   const f=s.flags.find(x=>x.id===id);if(!f)return false;f.note=note;changed();return true;
  }
- function setGoalMode(value){if(s.phase!=='ready'||!['free','time','distance'].includes(value))return false;s.goalMode=value;s.goalValue='';changed();return true;}
- function setGoalValue(value){if(s.phase!=='ready')return false;s.goalValue=String(value).slice(0,16);return true;}
- function setBodyMassKg(value){if(s.phase!=='ready')return false;s.bodyMassKg=Number.isFinite(value)&&value>=25&&value<=180?value:null;return true;}
- function setKeepScreenAwake(value){if(s.phase!=='ready')return false;s.keepScreenAwake=value===true;changed();return true;}
- function setActivity(value){if(s.phase!=='ready'||!GPS_ACTIVITY[value])return false;s.activity=value;changed();return true;}
- return {state:s,start,pause,resume,finish,discard,setActivity,setKeepScreenAwake,setGoalMode,setGoalValue,addFlag,setFlagNote,setBodyMassKg,stopWatch,checkGoal,elapsed:()=>gpsElapsedMs(s,now()),getSnapshot:()=>({...s,track:s.track.map(p=>({...p})),replayTrack:s.replayTrack.map(p=>({...p})),flags:s.flags.map(p=>({...p})),elapsedMs:gpsElapsedMs(s,now())})};
+ function setGoalMode(value){if(s.phase!=='ready'||s.permissionPending||!['free','time','distance'].includes(value))return false;s.goalMode=value;s.goalValue='';changed();return true;}
+ function setGoalValue(value){if(s.phase!=='ready'||s.permissionPending)return false;s.goalValue=String(value).slice(0,16);return true;}
+ function setBodyMassKg(value){if(s.phase!=='ready'||s.permissionPending)return false;s.bodyMassKg=Number.isFinite(value)&&value>=25&&value<=180?value:null;return true;}
+ function setKeepScreenAwake(value){if(s.phase!=='ready'||s.permissionPending)return false;s.keepScreenAwake=value===true;changed();return true;}
+ function setActivity(value){if(s.phase!=='ready'||s.permissionPending||!GPS_ACTIVITY[value])return false;s.activity=value;changed();return true;}
+ return {state:s,start,pause,resume,cancelPending,finish,discard,setActivity,setKeepScreenAwake,setGoalMode,setGoalValue,addFlag,setFlagNote,setBodyMassKg,stopWatch,checkGoal,elapsed:()=>gpsElapsedMs(s,now()),getSnapshot:()=>({...s,track:s.track.map(p=>({...p})),replayTrack:s.replayTrack.map(p=>({...p})),flags:s.flags.map(p=>({...p})),elapsedMs:gpsElapsedMs(s,now())})};
 }

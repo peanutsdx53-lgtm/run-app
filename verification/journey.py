@@ -155,6 +155,23 @@ with server as s,sync_playwright() as pw:
     click('[data-rv-surface=track]')
    option('record-course','[data-draft=courseName]',course,'[data-rv-apply]')
    def fatigue():
+    if a.release=='20261211.record2':
+     expect(q('[data-rof-v4-direct]')).to_have_count(0)
+     expect(q('[data-rof-v4-tick]')).to_have_count(11)
+     expect(q('[data-rof-v4-number]')).to_have_text('—')
+     axis=q('[data-rof-v4-range]')
+     axis.click()
+     expect(q('[data-rof-v4-number]')).to_have_text('5')
+     click('[data-rof-v4-clear]')
+     expect(q('[data-rof-v4-number]')).to_have_text('—')
+     axis.press('Home')
+     expect(q('[data-rof-v4-number]')).to_have_text('0')
+     click('[data-rof-v4-clear]')
+     expect(q('[data-rof-v4-number]')).to_have_text('—')
+     for sel in ('.rv4-rights>summary','.rv4-optional-meta>summary'):
+      assert q(sel).evaluate('e=>getComputedStyle(e).borderTopWidth')=='0px',sel
+     step('rof-scale','[data-rof-v4-range]')
+     case['rof_continuous_scale']=True
     for phase,val in [('before',1),('after',4)]:
      click(f'[data-rof-v4-phase={phase}]')
      slider=q('[data-rof-v4-range]')
@@ -347,13 +364,13 @@ with server as s,sync_playwright() as pw:
    case['restart_memo_confirmed']=True
    assert not case['errors'],case['errors']
    c.close()
-   if a.release=='20261211.record1':
+   if a.release in ('20261211.record1','20261211.record2'):
     # Synthetic positions only, in a fresh smartphone context. Never use a person's location.
     g=b.new_context(viewport={'width':width,'height':844},is_mobile=True,has_touch=True,color_scheme=theme,service_workers='block',user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
     try:
      g.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base) else route.abort())
      g.add_init_script(init)
-     g.add_init_script("""(()=>{let callback=null;const geo=navigator.geolocation;Object.defineProperty(geo,'watchPosition',{value:fn=>{callback=fn;return 1}});Object.defineProperty(geo,'clearWatch',{value:()=>{callback=null}});window.__testGpsFix=(latitude)=>{if(!callback)throw Error('No active GPS watch');callback({coords:{latitude,longitude:139.0,accuracy:5,altitude:null,altitudeAccuracy:null},timestamp:Date.now()});};window.__testGpsActive=()=>!!callback;})()""")
+     g.add_init_script("""(()=>{let callback=null,error=null,stale=null;const geo=navigator.geolocation;Object.defineProperty(geo,'watchPosition',{value:(fn,fail)=>{callback=fn;error=fail;return 1}});Object.defineProperty(geo,'clearWatch',{value:()=>{stale=callback;callback=null;error=null}});const fix=latitude=>({coords:{latitude,longitude:139.0,accuracy:5,altitude:null,altitudeAccuracy:null},timestamp:Date.now()});window.__testGpsFix=(latitude)=>{if(!callback)throw Error('No active GPS watch');callback(fix(latitude));};window.__testGpsDeny=()=>{if(!error)throw Error('No active GPS watch');error({code:1});};window.__testGpsLate=()=>stale?.(fix(37.0));window.__testGpsActive=()=>!!callback;})()""")
      page=g.new_page()
      page.set_default_timeout(10000)
      page.on('pageerror',lambda e:case['errors'].append(str(e)))
@@ -367,13 +384,42 @@ with server as s,sync_playwright() as pw:
      q('[data-gps-goal-value]').fill('1')
      expect(q('[data-gps-action=start]')).to_be_enabled()
      step('gps-ready','[data-gps-action=start]')
+     record2=a.release=='20261211.record2'
+     if record2:
+      for action in ('deny','cancel'):
+       click('[data-gps-action=start]')
+       click('[data-gps-consent-confirm]')
+       expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','ready')
+       expect(q('[data-gps-live-page]')).to_have_attribute('data-pending','true')
+       expect(q('[data-gps-elapsed]')).to_have_text('00:00:00')
+       page.wait_for_timeout(1100)
+       expect(q('[data-gps-elapsed]')).to_have_text('00:00:00')
+       step('gps-permission-wait','[data-gps-action=cancel-pending]')
+       if action=='deny':
+        page.evaluate('window.__testGpsDeny()')
+        step('gps-denied','.gps-prep-notice')
+       else:
+        click('[data-gps-action=cancel-pending]')
+       expect(q('[data-gps-live-page]')).to_have_attribute('data-pending','false')
+       expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','ready')
+       assert not page.evaluate('window.__testGpsActive()')
+       page.evaluate('window.__testGpsLate()')
+       expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','ready')
+       expect(q('[data-gps-elapsed]')).to_have_text('00:00:00')
+       expect(q('[data-gps-action=start]')).to_be_enabled()
+      case['gps_initial_permission_denial_and_cancel']=True
      click('[data-gps-action=start]')
      expect(q('[data-gps-consent-confirm]')).to_be_visible()
      assert not page.evaluate('window.__testGpsActive()')
      click('[data-gps-consent-confirm]')
-     expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','running')
+     if record2:
+      expect(q('[data-gps-live-page]')).to_have_attribute('data-pending','true')
+      expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','ready')
+     else:
+      expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','running')
      page.wait_for_function('window.__testGpsActive()')
      page.evaluate('window.__testGpsFix(37.0)')
+     expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','running')
      page.wait_for_timeout(3500)
      page.evaluate('window.__testGpsFix(37.00018)')
      expect(q('[data-gps-distance]')).to_have_text('0.02')
@@ -383,9 +429,39 @@ with server as s,sync_playwright() as pw:
      click('[data-gps-action=pause]')
      expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','paused')
      assert not page.evaluate('window.__testGpsActive()')
+     if record2:
+      # End of the actual document, not a simulated isolated content area.
+      click('.gps-live-info>summary')
+      page.evaluate('window.scrollTo(0,document.scrollingElement.scrollHeight)')
+      page.wait_for_function("""()=>{const content=document.querySelector('.gps-live-info p').getBoundingClientRect();const bar=document.querySelector('.gps-live-actions--measuring').getBoundingClientRect();return content.bottom+4<=bar.top&&content.top>=0}""")
+      step('gps-info-visible','.gps-live-info p')
+      case['gps_info_clearance']=page.evaluate("""()=>document.querySelector('.gps-live-actions--measuring').getBoundingClientRect().top-document.querySelector('.gps-live-info p').getBoundingClientRect().bottom""")
+      paused_time=q('[data-gps-elapsed]').inner_text()
+      click('[data-gps-action=resume]')
+      click('[data-gps-consent-confirm]')
+      expect(q('[data-gps-live-page]')).to_have_attribute('data-pending','true')
+      page.wait_for_timeout(1100)
+      expect(q('[data-gps-elapsed]')).to_have_text(paused_time)
+      page.evaluate('window.__testGpsDeny()')
+      expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','paused')
+      expect(q('[data-gps-live-page]')).to_have_attribute('data-pending','false')
+      expect(q('[data-gps-elapsed]')).to_have_text(paused_time)
+      expect(q('[data-gps-distance]')).to_have_text('0.02')
+      click('.gps-v2-back')
+      expect(q('.mobile-nav:not([hidden])')).to_be_visible()
+      assert q('.mobile-nav').evaluate('e=>getComputedStyle(e).display')=='grid'
+      assert q('.mobile-nav').evaluate('e=>e.getBoundingClientRect().height')<200
+      step('gps-return-navigation','.mobile-nav')
+      page.evaluate("location.hash='#/measurement'")
+      expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','paused')
+      case['gps_resume_denial_and_navigation']=True
      click('[data-gps-action=resume]')
      expect(q('[data-gps-consent-confirm]')).to_be_visible()
      click('[data-gps-consent-confirm]')
+     if record2:
+      expect(q('[data-gps-live-page]')).to_have_attribute('data-pending','true')
+      page.wait_for_function('window.__testGpsActive()')
+      page.evaluate('window.__testGpsFix(37.00018)')
      expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','running')
      click('[data-gps-action=finish]')
      click('[data-gps-action=finish-cancel]')
