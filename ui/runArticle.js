@@ -49,8 +49,8 @@ export function fatigueReflectionMarkup(before,after,language='ja'){
 function environmentProjection(value,l){
  const t=(a,b)=>tx(l,a,b),weather={'晴れ':'Sunny','くもり':'Cloudy','雨':'Rain','雪':'Snow'},flags={'風が強い':'Strong wind','湿度が高い':'High humidity'},rows=[],raw=[];
  for(const line of String(value??'').split('\n')){
-  const prefix='【本人申告の環境選択】';
-  if(!line.startsWith(prefix)){raw.push(line);continue;}
+  const prefix=['【天候・条件】','【本人申告の環境選択】'].find(k=>line.startsWith(k));
+  if(!prefix){raw.push(line);continue;}
   const tokens=line.slice(prefix.length).split('、'),valid=tokens.length>0&&new Set(tokens).size===tokens.length&&tokens.filter(x=>x.startsWith('天候：')).length<=1&&tokens.every(x=>Object.hasOwn(flags,x)||x.startsWith('天候：')&&Object.hasOwn(weather,x.slice(3)));
   if(!valid){raw.push(line);continue;}
   rows.push(tokens.map(x=>x.startsWith('天候：')?t('天候：'+x.slice(3),'Weather: '+weather[x.slice(3)]):t(x,flags[x])).join(t('、',', ')));

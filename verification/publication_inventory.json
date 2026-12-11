@@ -201,6 +201,7 @@
     "ui/recordExperience.css",
     "ui/recordExperience.js",
     "ui/recordIcons.js",
+    "ui/recordNoteSelections.js",
     "ui/recordRef.js",
     "ui/recordReturnActions.css",
     "ui/recordReviewExperience.css",

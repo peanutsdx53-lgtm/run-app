@@ -166,9 +166,15 @@ with server as s,sync_playwright() as pw:
    def environment():
     q('[data-draft=temperatureC]').fill('14')
     click('[data-e4-weather=SUN]')
-    click('[data-e4-commit]')
+    expect(q('[data-e4-weather=SUN]')).to_have_attribute('aria-pressed','true')
+    expect(q('[data-e4-note-terms]')).not_to_be_empty()
+    q('[data-draft=environmentNote]').fill('Synthetic environment note')
    option('record-environment','[data-draft=temperatureC]',environment,'main a[href="#/record"].rl-record-return')
    def body():
+    click('[data-picker-toggle]')
+    click('[data-picker-id]')
+    expect(q('[data-unselect]')).to_have_count(1)
+    q('[data-draft=bodyObservation]').fill('Synthetic body note')
     q('[data-draft=shoeName]').fill('Test shoes')
     q('[data-draft=memo]').fill('Synthetic entry memo')
    option('record-reflection','[data-draft=shoeName]',body,'[data-apply]')

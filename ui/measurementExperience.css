@@ -568,3 +568,179 @@
  :root[data-app-theme] #app .gps-v2 :is(.gps-action-finish,[data-gps-action="discard"]){--rl-control-rest-shadow:none;}
 }
 @media(prefers-contrast:more){#app .gps-v2{--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}}
+
+/* R8: recording-family GPS presentation. Scope to measurement/review/consent;
+   live sensor callbacks, storage and map contracts are unchanged. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app :is(.gps-v35[data-gps-live-page],.gps-review){--r8-surface:var(--rl-v4-elevation);--r8-ink:var(--rl-v4-ink);--r8-muted:var(--rl-v4-muted);--r8-edge:var(--rl-v4-edge);--r8-inset:var(--rl-v4-detail);--r8-control:var(--rl-v4-control);color:var(--r8-ink)}
+ :root[data-app-theme] #app :is(.gps-v35[data-gps-live-page],.gps-review) .gps-v35-panel{background:var(--r8-surface)!important;border:1px solid var(--r8-edge)!important;box-shadow:var(--rl-v4-shadow)!important;border-radius:20px;padding:16px}
+ :root[data-app-theme] #app .gps-v35 .gps-live-section-head{display:block;margin:0 0 14px;padding:0 0 10px;border-bottom:1px solid var(--r8-edge)}
+ :root[data-app-theme] #app .gps-v35 .gps-live-section-head h2{margin:0;font-size:1.08rem;line-height:1.45}
+ :root[data-app-theme] #app .gps-v35 .gps-live-steps{gap:4px;padding:3px;border-radius:15px;background:var(--r8-inset)}
+ :root[data-app-theme] #app .gps-v35 .gps-live-steps span:not(.is-current){background:transparent;border-color:transparent;box-shadow:none}
+ :root[data-app-theme] #app .gps-v35 .gps-live-steps span{min-height:38px;padding:5px 4px;gap:4px;white-space:normal;word-break:normal;text-wrap:balance;overflow-wrap:normal}
+ :root[data-app-theme] #app .gps-v35 :is(.gps-activity-surface,.gps-live-prep-grid select,.gps-goal-input,.gps-rof-link,.gps-screen-awake-pref){background:var(--r8-inset)!important;color:var(--r8-ink)!important;border:1px solid var(--r8-control)!important;border-radius:13px;box-shadow:inset 0 1px 3px color-mix(in srgb,var(--r8-ink) 9%,transparent)!important}
+ :root[data-app-theme] #app .gps-v35 .gps-activity-surface label{padding:9px 12px;gap:10px}
+ :root[data-app-theme] #app .gps-v35 .gps-activity-icon{width:38px;height:38px;border:0;background:transparent;box-shadow:none;color:var(--rl-v4-accent)}
+ :root[data-app-theme] #app .gps-v35 :is(.gps-activity-surface select,.gps-goal-input input){background:transparent!important;color:var(--r8-ink)!important;border:0!important;box-shadow:none!important;min-height:44px;font-size:1rem!important;-webkit-text-fill-color:currentColor!important}
+ :root[data-app-theme] #app .gps-v35 .gps-goal-input input{flex:1 1 0;width:0!important;min-width:0!important;padding:6px 0!important}
+ :root[data-app-theme] #app .gps-v35 .gps-goal-input small{flex:none;white-space:nowrap;color:var(--r8-muted)}
+ :root[data-app-theme] #app .gps-v35 .gps-goal-input:has([aria-invalid=true]){border-color:var(--rl-theme-error-border)!important}
+ :root[data-app-theme] #app .gps-v35 .gps-live-prep-grid label{color:var(--r8-ink)}
+ :root[data-app-theme] #app .gps-v35 .gps-prestart-scope{border:0;border-top:1px solid var(--r8-edge);border-radius:0;background:transparent;padding:12px 0 4px;margin:12px 0;color:var(--r8-ink)}
+ :root[data-app-theme] #app .gps-v35 .gps-prestart-scope p{color:var(--r8-muted)}
+ :root[data-app-theme] #app .gps-v35 .gps-live-time{background:var(--rl-v4-hero);border:0;border-radius:16px;margin:14px 0 12px;padding:13px 6px;box-shadow:inset 0 1px 0 var(--rl-material-rim)}
+ :root[data-app-theme] #app .gps-v35 .gps-v35-metrics{gap:0;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 12px}
+ :root[data-app-theme] #app .gps-v35 .gps-v35-metrics>div{background:transparent;border:0;border-radius:0;box-shadow:none;padding:11px 8px;text-align:center}
+ :root[data-app-theme] #app .gps-v35 .gps-v35-metrics>div:first-child{grid-column:1/-1;border-bottom:1px solid var(--r8-edge);padding:4px 8px 12px}
+ :root[data-app-theme] #app .gps-v35 .gps-v35-metrics>div:first-child strong{font-size:clamp(1.7rem,7vw,2.4rem);letter-spacing:-.035em}
+ :root[data-app-theme] #app .gps-v35 .gps-v35-metrics>div:last-child{border-left:1px solid var(--r8-edge)}
+ :root[data-app-theme] #app .gps-v35 .gps-v35-energy em{color:var(--r8-muted)}
+ :root[data-app-theme] #app .gps-v35 .gps-live-map-box{background:transparent;border:0;box-shadow:none;padding:0;margin-top:8px}
+ :root[data-app-theme] #app .gps-v35 .gps-live-map-heading strong{color:var(--r8-ink)}
+ :root[data-app-theme] #app .gps-v35 .gps-live-map-foot{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--r8-muted)}
+ :root[data-app-theme] #app .gps-v35 .gps-live-notice,:root[data-app-theme] #app .gps-v35 .gps-prep-notice{padding:9px 12px;margin:10px 0;border-radius:11px;background:var(--rl-theme-warning);border:1px solid var(--rl-theme-warning-border);color:var(--rl-theme-warning-text)}
+ :root[data-app-theme] #app .gps-v35 .gps-live-status strong{color:var(--r8-ink)}
+ :root[data-app-theme] #app .gps-v35 .gps-live-status>span{color:var(--r8-muted)}
+ :root[data-app-theme] #app .gps-v35 .gps-live-actions--measuring{background:var(--rl-v4-elevation);border-color:var(--r8-control);border-radius:19px;box-shadow:var(--rl-v4-shadow)}
+ :root[data-app-theme] #app .gps-v35 .gps-live-actions--measuring .gps-v2-button{min-height:54px;white-space:normal;text-wrap:balance;word-break:normal}
+ :root[data-app-theme] #app :is(.gps-v35,.gps-review) :is([data-gps-action=start],[data-gps-action=review],[data-gps-action=save]):not(:disabled){background:linear-gradient(155deg,#ffbb9f,#ff8569)!important;color:#301b20!important;border:1px solid #a74937!important;box-shadow:0 5px 12px #b44d2930,inset 0 1px 0 #fff8!important;-webkit-text-fill-color:currentColor!important;border-radius:17px;min-height:56px}
+ :root[data-app-theme] #app :is(.gps-v35,.gps-review) [data-gps-action=discard]{background:transparent!important;color:var(--rl-theme-error-text)!important;border:1px solid var(--rl-theme-error-border)!important;box-shadow:none!important}
+ :root[data-app-theme] #app .gps-review .gps-review-facts dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+ :root[data-app-theme] #app .gps-review .gps-review-activity,:root[data-app-theme] #app .gps-review .gps-review-metric:nth-child(2){grid-column:1/-1}
+ :root[data-app-theme] #app .gps-review .gps-review-metric:nth-child(2) dd strong{font-size:2rem;letter-spacing:-.03em}
+ :root[data-app-theme] #app .gps-review .gps-review-metric{min-width:0!important}
+ :root[data-app-theme] #app .gps-review .gps-review-metric dd strong{font-size:clamp(.95rem,4.4vw,1.35rem)}
+ :root[data-app-theme] #app .gps-review :is(.gps-review-surface select,.gps-review-note textarea,.gps-flag-note-card textarea){background:var(--r8-inset)!important;color:var(--r8-ink)!important;border:1px solid var(--r8-control)!important;border-radius:13px;box-shadow:inset 0 1px 3px color-mix(in srgb,var(--r8-ink) 9%,transparent)!important}
+ :root[data-app-theme] #app .gps-review .gps-review-save .gps-live-checkbox{border-radius:13px}
+ :root[data-app-theme] #app .gps-review .gps-flag-note-card{background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--r8-edge);padding:8px 0 12px}
+ :root[data-app-theme] #app .gps-review .gps-flag-review summary{flex-wrap:wrap;min-height:44px}
+ :root[data-app-theme] #app .gps-review .gps-flag-review summary strong{white-space:normal}
+ :root[data-app-theme] #app .gps-review .gps-flag-note-heading strong{color:var(--r8-ink)}
+ :root[data-app-theme] #app .gps-review .gps-review-save .gps-live-actions{grid-template-columns:minmax(0,1fr)}
+ :root[data-app-theme] #app :is(.gps-v35,.gps-review) :is(p,h1,h2,summary,button,.gps-rof-link span,.gps-live-checkbox span,.gps-review-surface-heading,.gps-v35-metrics span){text-wrap:pretty;word-break:normal;overflow-wrap:break-word;line-break:strict}
+ :root[data-app-theme] #app :is(.gps-v35,.gps-review) :is(button,h1,h2,.gps-live-steps span){text-wrap:balance}
+ :root[data-app-theme] #app :is(.gps-v35,.gps-review) :is(.gps-v35-metrics>div>small,.gps-review-metric dd,.gps-rof-link output){white-space:nowrap}
+ :root[data-app-theme] #app :is(.gps-v35,.gps-review) :is(button,a,summary,input,select,textarea):focus-visible{outline:3px solid var(--rl-theme-focus)!important;outline-offset:2px}
+ :root[data-app-theme] #app .gps-consent-dialog{background:var(--rl-v4-elevation);color:var(--rl-v4-ink);border-color:var(--rl-v4-control)}
+ :root[data-app-theme] #app .gps-consent-dialog :is(h2,p,strong,b){color:var(--rl-v4-ink);text-wrap:pretty;overflow-wrap:break-word;word-break:normal}
+ :root[data-app-theme] #app .gps-consent-dialog .gps-consent-interruption{background:var(--rl-theme-warning);border-color:var(--rl-theme-warning-border)}
+ :root[data-app-theme] #app .gps-consent-dialog .gps-consent-interruption :is(p,strong,b){color:var(--rl-theme-warning-text)}
+ :root[data-app-theme] #app .gps-v35 .gps-finish-dialog{background:var(--rl-v4-elevation);color:var(--rl-v4-ink);border-color:var(--rl-v4-control)}
+ :root[data-app-theme] #app .gps-v35 .gps-finish-dialog :is(h2,p){color:var(--rl-v4-ink)}
+}
+@container gps-narrow (max-width:250px){#app .gps-v35 .gps-v35-metrics{grid-template-columns:minmax(0,1fr)}#app .gps-v35 .gps-v35-metrics>div:last-child{border-left:0}#app .gps-v35 .gps-v35-metrics>div{padding:9px 2px}}
+/* Keep the flag name and counter whole; preserve the three operations. */
+:root[data-app-theme] #app .gps-v35 .gps-live-actions--measuring .gps-action-flag{font-size:max(12px,.78rem);white-space:nowrap;padding-inline:3px}
+:root[data-app-theme] #app .gps-v35 .gps-live-actions--measuring .gps-action-flag span{white-space:nowrap;font-size:inherit}
+@media(max-width:350px){:root[data-app-theme] #app .gps-v35 .gps-live-actions--measuring .gps-action-flag{flex-basis:100%;min-height:44px}}
+/* Apply the shared control tokens rather than fighting its generated styles. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .gps-v2 :is([data-gps-action=start],[data-gps-action=review],[data-gps-action=save]):not(:disabled){--rl-button-variant-fill:#ff987e;--rl-button-variant-glint:linear-gradient(155deg,#ffbb9f,#ff8569);--rl-button-variant-edge:#a74937;--rl-button-primary-ink:#301b20;--rl-button-primary-shadow:0 5px 12px #b44d2930,inset 0 1px 0 #fff8;--rl-control-radius:17px;--rl-control-primary-height:56px}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .gps-activity-surface label select{background:transparent!important;border:0!important;box-shadow:none!important;padding-inline:0!important}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-actions--measuring button.gps-action-flag{display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:1px;font-size:max(12px,.78rem)!important;white-space:nowrap!important}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-actions--measuring button.gps-action-flag span{color:inherit;white-space:nowrap;overflow-wrap:normal;word-break:keep-all;font-size:inherit}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-actions--measuring button.gps-action-flag [data-gps-flag-count]:empty{display:none}
+ :root[data-app-theme] #app .gps-v2.gps-review .gps-review-facts dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+ :root[data-app-theme] #app .gps-v2.gps-review .gps-review-facts .gps-review-metric:nth-child(2) dd strong{font-size:2rem}
+ :root[data-app-theme] #app .gps-v2.gps-review .gps-review-facts .gps-review-metric dt{text-wrap:balance;word-break:normal;overflow-wrap:break-word}
+ :root[data-app-theme] #app .gps-v2.gps-review .gps-review-save .gps-live-actions{grid-template-columns:minmax(0,1fr)}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-prep .activity-knowledge-link{background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;width:fit-content!important;min-height:44px!important;color:var(--rl-theme-action)!important;padding-inline:0!important;font-size:.85rem!important;text-decoration:underline;text-underline-offset:3px}
+}
+/* R9: native radio controls, compact consent and live measurement hierarchy. */
+#app .gps-v35 .r9-choice-group{min-width:0;border:0;padding:0;margin:0 0 12px}
+#app .gps-v35 .r9-choice-group legend{font-weight:750;font-size:.95rem;margin:0 0 8px;padding:0}
+#app .gps-v35 .r9-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-width:0}
+#app .gps-v35 .r9-choice{position:relative;min-width:0;display:block;margin:0;padding:0}
+#app .gps-v35 .r9-choice>input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+#app .gps-v35 .r9-choice>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:48px;padding:7px 2px;border:1px solid var(--rl-theme-control-border);border-radius:12px;text-align:center;font-size:.78rem;line-height:1.35;overflow-wrap:normal;word-break:normal;color:var(--rl-theme-text);background:var(--rl-theme-surface)}
+#app .gps-v35 .r9-choice>span>span{white-space:nowrap;font-size:inherit;max-width:100%}
+#app .gps-v35 .r9-choice:has(.r9-icon)>span{min-height:72px}
+#app .gps-v35 .r9-choice>input:checked+span{background:var(--rl-v4-hero);border:2px solid var(--rl-theme-selected-border);box-shadow:var(--rl-material-selection-shadow);font-weight:800}
+#app .gps-v35 .r9-choice>input:focus-visible+span{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
+#app .gps-v35 .r9-choice .r9-icon{color:inherit;flex:none}
+#app .gps-v35 .r9-choice-group .activity-knowledge-link{margin:0;min-height:44px}
+#app .gps-v35 .gps-live-prep-grid{display:block}
+#app .gps-v35 .r9-prestart p{display:flex;align-items:center;gap:9px;margin:7px 0;text-wrap:pretty}
+#app .gps-v35 .r9-prestart svg{flex:none;width:19px;height:19px;color:var(--rl-v4-accent)}
+#app .gps-v35 .gps-live-time strong{font-size:clamp(2.1rem,10vw,4.3rem);white-space:nowrap;overflow-wrap:normal}
+#app .gps-v35 .gps-v35-metrics>div:first-child strong{font-size:clamp(2rem,9vw,3.3rem);line-height:1.1}
+#app .gps-v35 .r9-goal{padding:9px 0 12px}
+#app .gps-v35 .r9-goal .gps-live-goal{background:transparent;border:0;padding:0;margin:0 0 7px;font-size:.8rem;box-shadow:none}
+#app .gps-v35 .r9-progress{height:8px;background:var(--rl-v4-detail);border:1px solid var(--rl-theme-control-border);border-radius:999px;overflow:hidden}
+#app .gps-v35 .r9-progress>i{display:block;height:100%;background:var(--rl-theme-action);border-radius:999px}
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-actions--measuring .gps-v2-button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;flex:1 1 0!important;padding:6px 2px!important;font-size:.8rem!important}
+#app .gps-v35 .gps-live-actions--measuring .r9-icon{width:24px;height:24px;flex:none}
+#app .gps-v35 .gps-live-actions--measuring button span{white-space:nowrap;word-break:normal}
+#app .gps-v35 .gps-finish-success{display:flex;align-items:center;gap:8px}
+#app .gps-v35 .gps-finish-success svg{flex:none}
+#app .gps-v2.gps-review .r9-save-scope .r9-save-summary{display:flex;align-items:center;gap:10px;padding:10px 0}
+#app .gps-v2.gps-review .r9-save-summary>span{font-size:1.5rem;color:var(--rl-v4-accent)}
+#app .gps-v2.gps-review .r9-save-summary small{display:block;color:var(--rl-v4-muted);margin-top:3px}
+#app .gps-review .r9-route-state{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#app .gps-review .gps-review-provenance summary{font-size:.8rem;min-height:44px;display:flex;align-items:center;color:var(--rl-theme-action)}
+#app .gps-review .gps-review-provenance p{font-size:.8rem;text-wrap:pretty}
+#app .gps-consent-dialog .r9-consent-row{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;margin:9px 0;line-height:1.55;text-wrap:pretty}
+#app .gps-consent-dialog .r9-consent-row>span:first-child{font-size:1.1rem;font-weight:800;color:var(--rl-theme-action)}
+@media(max-width:350px){#app .gps-v35 .r9-choices:has(.r9-icon){grid-template-columns:minmax(0,1fr)}#app .gps-v35 .r9-choice:has(.r9-icon)>span{flex-direction:row;min-height:48px;justify-content:flex-start;padding-inline:12px;gap:10px}}
+:root.rl-text-large #app .gps-v35 .r9-choices{grid-template-columns:minmax(0,1fr)}
+:root.rl-text-large #app .gps-v35 .r9-choice>span>span{white-space:normal}
+@media(forced-colors:active){#app .gps-v35 .r9-choice>input:checked+span{border:3px solid Highlight}#app .gps-v35 .r9-choice>input:focus-visible+span{outline:3px solid Highlight}}
+/* Secondary help stays visually secondary even under generated button roles. */
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-prep .r9-choice-group button.activity-knowledge-link{--rl-button-variant-fill:transparent;--rl-button-variant-glint:none;--rl-button-variant-edge:transparent;--rl-control-rest-shadow:none;--rl-control-radius:0;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--rl-theme-action)!important;padding:0 2px!important;min-height:44px!important;width:auto!important;font-size:.82rem!important;font-weight:600!important;text-decoration:underline;text-underline-offset:3px}
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-prep .r9-choice-group button.activity-knowledge-link span{font-size:inherit;color:inherit;font-weight:inherit}
+#app .gps-v35 .r9-prestart p span{text-wrap:balance;line-break:strict;word-break:normal}
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-actions--measuring button[data-gps-action=finish]{color:var(--rl-theme-error-text)!important;border-color:var(--rl-theme-error-border)!important;background:var(--rl-theme-surface)!important;box-shadow:none!important}
+#app .gps-review .gps-review-provenance summary:before{content:'›';margin-right:6px}
+#app .gps-review .gps-review-provenance[open] summary:before{transform:rotate(90deg)}
+
+#app .gps-consent-dialog .r9-interruption-copy{display:grid;gap:4px;text-wrap:balance;line-break:strict;}
+#app .gps-v35 .r9-choice-group .activity-knowledge-link{--rl-control-small-font:.82rem;}
+/* R10 — instrument panel, secondary setup rows and separated destructive action. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .gps-v2.gps-v35 .r10-prep-options{margin:4px 0 12px;border-block:1px solid var(--r8-edge)}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .r10-prep-options :is(.gps-rof-link,.gps-screen-awake-pref){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0;padding:10px 2px;min-height:48px;color:var(--r8-ink)!important;flex-wrap:nowrap;gap:8px}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .r10-prep-options .gps-screen-awake-pref{border-top:1px solid var(--r8-edge)!important;align-items:center}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .r10-prep-options .gps-rof-link>span:first-child{flex:1 1 auto;min-width:0}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .r10-prep-options .gps-rof-link output{background:transparent;border:0;box-shadow:none;padding:0;min-width:0;flex:none;font-size:.8rem}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .r10-prep-options :is(strong,b,small){overflow-wrap:normal;word-break:normal;text-wrap:balance}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .r10-instrument{background:var(--rl-v4-hero);border:1px solid var(--r8-edge);border-radius:18px;padding:12px 10px 4px;margin:12px 0;box-shadow:inset 0 1px 0 var(--rl-material-rim)}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .r10-instrument .gps-live-time{background:transparent;border:0;box-shadow:none;padding:6px 0 8px;margin:0}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .r10-instrument .gps-live-time strong{font-size:clamp(2rem,10vw,3.9rem);line-height:1.15;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .r10-instrument .gps-v35-metrics{margin:0}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .r10-instrument .gps-v35-metrics>div:first-child{padding:5px 2px 13px}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .r10-instrument .gps-v35-metrics>div:first-child strong{font-size:clamp(2.1rem,10vw,3.9rem);font-variant-numeric:tabular-nums;line-height:1.15;letter-spacing:-.035em}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .r9-goal{padding:7px 10px 10px;margin-bottom:12px;border-radius:12px;background:var(--r8-inset)}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-actions--measuring{gap:6px;padding:8px;border-radius:19px}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-actions--measuring .gps-v2-button{min-height:64px!important;flex:1 1 0!important}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-actions--measuring .r10-flag-icon{display:inline-flex;position:relative;align-items:center;justify-content:center;min-width:36px;height:24px}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-actions--measuring .r10-flag-icon [data-gps-flag-count]:not(:empty){position:absolute;top:-5px;left:calc(50% + 9px);min-width:19px;padding:1px 3px;border-radius:10px;background:var(--rl-v4-detail);border:1px solid var(--r8-control);font-size:.65rem;line-height:1.3;white-space:nowrap}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-actions--finished.r10-finish-actions{grid-template-columns:minmax(0,1fr);gap:3px}
+ :root[data-app-theme] #app .gps-v2.gps-v35 .r10-finish-actions .r10-discard{--rl-button-variant-fill:transparent;--rl-button-variant-glint:none;--rl-button-variant-edge:transparent;--rl-control-rest-shadow:none;background:transparent!important;box-shadow:none!important;border:0!important;color:var(--rl-theme-error-text)!important;font-weight:600!important;font-size:.82rem!important;min-height:44px!important;text-decoration:underline;text-underline-offset:3px}
+ :root[data-app-theme] #app .gps-v2.gps-review .r9-save-scope .sv4-review-help>summary{display:flex;align-items:center;min-height:44px;padding:2px 0;border:0;background:transparent;box-shadow:none;font-size:.82rem;color:var(--rl-theme-action);text-decoration:underline;text-underline-offset:3px}
+ :root[data-app-theme] #app .gps-v2 .gps-map-network-status{text-wrap:balance;line-break:strict;word-break:normal}
+}
+:root.rl-text-large #app .gps-v35 .r10-instrument :is(.gps-live-time strong,.gps-v35-metrics>div:first-child strong){font-size:clamp(1.6rem,9vw,3rem);white-space:normal;overflow-wrap:anywhere}
+:root[data-app-theme] #app .gps-v2.gps-v35 .r10-prep-options .gps-rof-link{text-decoration:none!important;color:var(--r8-ink)!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+:root[data-app-theme] #app .gps-v2.gps-v35 .r10-prep-options .gps-rof-link strong{color:var(--r8-ink)!important}
+:root[data-app-theme] #app .gps-v2.gps-v35 .r10-prep-options .gps-rof-link output{color:var(--rl-theme-action)!important}
+
+/* R11: separate mobile GPS content viewport and action area. Common navigation stays unchanged. */
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-info{background:transparent!important;border:0!important;box-shadow:none!important;padding:0 4px;margin:8px 0}
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-info>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 4px;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--rl-theme-action);font-weight:600;text-wrap:balance}
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-info>summary::-webkit-details-marker{display:none}
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-info>summary::before{content:'ⓘ';font-size:1.1em;flex:none}
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-info>summary::after{content:'⌄';margin-inline-start:auto;flex:none}
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-info[open]>summary::after{transform:rotate(180deg)}
+:root[data-app-theme] #app .gps-v2.gps-v35 .gps-live-info p{margin:0 4px 8px;text-wrap:pretty;line-break:strict;word-break:normal}
+@media screen and (max-width:800px) and (min-height:481px){
+ :root[data-app-theme][data-h9full] #app .app-shell:has([data-gps-live-page][data-phase=ready])>.main-frame>.main-content{
+  --gps-ready-bottom:max(var(--gps-nav-space,85px),var(--rl-nav-clearance,85px));
+  height:calc(100dvh - var(--gps-ready-bottom) - var(--gps-controls-height,54px) - 20px);min-height:0!important;overflow-y:auto;padding-bottom:12px!important;overscroll-behavior-y:contain;
+ }
+ :root.rl-text-large[data-app-theme][data-h9full] #app .app-shell:has([data-gps-live-page][data-phase=ready])>.main-frame>.main-content{--gps-ready-bottom:max(var(--gps-nav-space,130px),var(--rl-nav-clearance,130px))}
+ :root[data-app-theme][data-h9full] #app .gps-v2.gps-v35[data-phase=ready] .gps-live-prep>[data-gps-action=start]{position:fixed;z-index:91;left:12px;right:12px;bottom:calc(var(--gps-ready-bottom,85px) + 10px);width:calc(100% - 24px);max-width:540px;margin:0 auto;min-height:54px;text-wrap:balance}
+ :root[data-app-theme] #app .app-shell:has([data-gps-live-page]:is([data-phase=running],[data-phase=paused]))>.main-frame>.main-content{height:calc(100dvh - var(--gps-controls-height,80px) - 24px - env(safe-area-inset-bottom,0px));min-height:0!important;overflow-y:auto;padding-bottom:8px!important;overscroll-behavior-y:contain}
+ :root[data-app-theme] #app .gps-v35:is([data-phase=running],[data-phase=paused]){padding-bottom:0}
+}
+/* Short viewport (e.g. keyboard/landscape): preserve the original scrollable preparation form. */

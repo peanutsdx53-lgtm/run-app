@@ -194,6 +194,10 @@ const ANCHOR=Object.freeze({
  'とても疲れている':'Very tired',
  '完全な疲労困憊（何も残っていない状態）':'Completely exhausted (nothing left)'
 });
+const BODY_CONTEXT_NAMES={'股関節部':'Hip Region','殿部':'Gluteal Region','大腿前面':'Front Thigh',
+   '大腿後面':'Back Thigh','膝蓋大腿関節部':'Patellofemoral Region','脛骨部':'Tibial Region',
+   '下腿後面':'Back of Lower Leg','足関節部':'Ankle Region','アキレス腱部':'Achilles Tendon Region',
+   '後足部':'Hindfoot','足底中部・内側縦足弓':'Midfoot / Medial Longitudinal Arch','前足部':'Forefoot'};
 const REGIONS=Object.freeze({'股関節部':'Hip region','大腿前面':'Front thigh','膝蓋大腿関節部':'Patellofemoral region','脛骨部':'Tibial region','足関節部':'Ankle region'});
 export function translateContextualText(text,{element=null,attribute=null}={}){
  const s=String(text??'').trim();
@@ -334,7 +338,10 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
   if(is('.rv-section-fields label')&&s==='路面')return 'Surface';
   if(is('.rv-section-row-head button')&&s==='削除')return 'Remove';
  }
+ if(inView('[data-e4-page]')&&is('.rl-r7-note-term')){const weather={'晴れ':'Sunny','くもり':'Cloudy','雨':'Rain','雪':'Snow'};if(Object.hasOwn(weather,s))return weather[s];}
  if(inView('[data-g4-page]')){
+  if(is('.g4-r6-total strong span')){if(s==='距離未入力')return 'Distance not entered';if(s==='時間未入力')return 'Time not entered';if((m=s.match(/^([\d.]+) 分$/)))return m[1]+' min';}
+
   // The overall-activity summary combines two system-generated values in one
   // text node. Translate each part without modifying the recorded numbers.
   if(is('.g4-summary p:first-child strong')){
@@ -389,17 +396,14 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
    return 'End Date: '+m[1]+' ('+(m[2]==='当日'?'Same Day':'Next Day')+')';
  }
  if(inView('[data-cx-page]')){
-  const names={'股関節部':'Hip Region','殿部':'Gluteal Region','大腿前面':'Front Thigh',
-   '大腿後面':'Back Thigh','膝蓋大腿関節部':'Patellofemoral Region','脛骨部':'Tibial Region',
-   '下腿後面':'Back of Lower Leg','足関節部':'Ankle Region','アキレス腱部':'Achilles Tendon Region',
-   '後足部':'Hindfoot','足底中部・内側縦足弓':'Midfoot / Medial Longitudinal Arch','前足部':'Forefoot'};
+
   if(is('.cx-picker-title span')&&(m=s.match(/^(\d+)件$/)))return m[1]+' Regions';
-  if(attribute==='aria-label'&&is('path[data-region-focus]')&&(m=s.match(/^(.+)を確認$/))&&Object.hasOwn(names,m[1]))
-   return 'Review '+names[m[1]];
-  if(is('.cx-selected-chip,.cx-picker-option,.cx-context strong,.cx-stage svg title')&&Object.hasOwn(names,s))
-   return names[s];
-  if(attribute==='aria-label'&&is('.cx-selected-chip')&&(m=s.match(/^(.+)の選択を解除$/))&&Object.hasOwn(names,m[1]))
-   return 'Deselect '+names[m[1]];
+  if(attribute==='aria-label'&&is('path[data-region-focus]')&&(m=s.match(/^(.+)を確認$/))&&Object.hasOwn(BODY_CONTEXT_NAMES,m[1]))
+   return 'Review '+BODY_CONTEXT_NAMES[m[1]];
+  if(is('.cx-selected-chip,.cx-picker-option,.cx-context strong,.cx-stage svg title')&&Object.hasOwn(BODY_CONTEXT_NAMES,s))
+   return BODY_CONTEXT_NAMES[s];
+  if(attribute==='aria-label'&&is('.cx-selected-chip')&&(m=s.match(/^(.+)の選択を解除$/))&&Object.hasOwn(BODY_CONTEXT_NAMES,m[1]))
+   return 'Deselect '+BODY_CONTEXT_NAMES[m[1]];
   if(is('[data-selected-expand]')&&s==='折りたたむ')return 'Collapse';
   if(is('[data-selected-expand]')&&(m=s.match(/^ほか (\d+) 部位を表示$/)))return 'Show '+m[1]+' More Regions';
   if(is('.cx-context-action')&&s==='選択を解除')return 'Deselect Region';
@@ -407,6 +411,10 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
    return 'Regions on '+({'前面':'Front','後面':'Back','足裏':'Sole'}[m[1]]);
  }
  if(inView('[data-record-review]')&&inView('.rr-row-desc')){
+  const reviewTerms={'連続走行':'Continuous Running','晴れ':'Clear','くもり':'Cloudy','雨':'Rain','雪':'Snow'};
+  if(Object.hasOwn(reviewTerms,s))return reviewTerms[s];
+  if(Object.hasOwn(BODY_CONTEXT_NAMES,s))return BODY_CONTEXT_NAMES[s];
+  if((m=s.match(/^([\d.]+) 歩$/)))return m[1]+' steps';
   const parts={'本人申告：':'Self-reported: ','シューズ：':'Shoes: ',
    'メモあり':'Note Entered','環境メモあり':'Environment Note Entered'};
   if(Object.hasOwn(parts,s))return parts[s];
@@ -454,7 +462,7 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
   const titles={'30分以上の走行':'Run of At Least 30 min','初回の走行':'First Run','累計50 km':'Cumulative 50 km','累計100 km':'Cumulative 100 km'};
   return titles[m[1]]+': '+(m[2]==='達成'?'Reached':'Not Yet Reached');
  }
- if((m=s.match(/^(\d+) \/ 5 項目に入力あり$/)))return m[1]+' of 5 Fields Entered';
+ if((m=s.match(/^(\d+) \/ (\d+) 項目に入力あり$/)))return m[1]+' of '+m[2]+' Fields Entered';
  if((m=s.match(/^(\d+)\s+件$/))&&element?.closest?.('.hx-ach-summary'))return m[1]+' Runs';
  if((m=s.match(/^保存済み (\d+)件$/)))return m[1]+' Saved Records';
  if((m=s.match(/^(\d+)件$/)))return m[1]+' Records';
@@ -467,6 +475,10 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
  if((m=s.match(/^(本人申告の睡眠時間|就床から起床までの経過時間)：(\d+)日分(?: ／ 棒の基準：最大(\d+)時間(\d{2})分)?$/)))
   return (m[1]==='本人申告の睡眠時間'?'Self-Reported Sleep Duration':'Elapsed Time in Bed') +': '+m[2]+(m[2]==='1'?' Day':' Days')+(m[3]?' / Chart Maximum: '+m[3]+' h '+m[4]+' min':'');
  if((m=s.match(/^(\d{4}-\d{2}-\d{2}) (記録なし|選択した方法の記録なし)$/)))return m[1]+' '+(m[2]==='記録なし'?'No Record':'No Record for the Selected Method');
+  if(element?.matches?.('[data-gps-map-location]')&&(m=s.match(/^最終測位地点\s+誤差 ±(\d+)m$/)))return 'Last GPS fix · ±'+m[1]+' m';
+  if(element?.matches?.('[data-gps-map-location]')&&(m=s.match(/^現在地付近\s+誤差 ±(\d+)m$/)))return 'Near current location · ±'+m[1]+' m';
+  if(element?.closest?.('.gps-flag-review')&&(m=s.match(/^(\d+)地点・任意$/)))return m[1]+' location(s) · optional';
+  if(element?.closest?.('.gps-flag-review')&&(m=s.match(/^([\d.]+) km の地点$/)))return 'At '+m[1]+' km';
   if(element?.matches?.('[data-gps-accuracy]')&&(m=s.match(/^受信精度 ±(\d+)m$/)))
    return 'GPS accuracy ±'+m[1]+' m';
   if(element?.matches?.('[data-gps-notice]')&&(m=s.match(/^フラッグ（(\d+)）を地図に記録しました。メモは測定終了後に追加できます。$/)))

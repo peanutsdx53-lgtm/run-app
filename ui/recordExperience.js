@@ -1,4 +1,3 @@
-import {activityDuration,averagePaceSeconds,paceClock} from './activityDisplay.js';
 // Presentation and interaction helpers for the current record screens.
 // Record and scientific validation remain separate from presentation.
 import {checkManualRequiredFields} from './recordDraftReview.js';
@@ -36,28 +35,13 @@ export function requiredProgress(d){
  if(r.ok||(!filled(d.distance)&&!filled(d.minutes)&&!r.fields.activity))return '';
  return '要入力：'+[['distance','距離'],['time','時間'],['activity','活動種目']].filter(([key])=>!r.fields[key]).map(([,label])=>label).join('・');
 }
-export function manualMetrics(d={}){
- const parts=[d.hours,d.minutes,d.seconds];
- const total=parts.some(filled)&&parts.every(x=>!filled(x)||Number.isFinite(Number(x))&&Number(x)>=0)?Math.round((Number(d.hours)||0)*3600+(Number(d.minutes)||0)*60+(Number(d.seconds)||0)):null;
- const per=filled(d.distance)?averagePaceSeconds(total,Number(d.distance)):null;
- return {time:total>0?activityDuration(total):null,pace:per===null?null:paceClock(per)+' /km'};
-}
-export function updateManualMetrics(root,d){
- const m=manualMetrics(d);
- const summary=root?.querySelector('[data-manual-metrics]');if(summary)summary.hidden=m.time===null&&m.pace===null;
- for(const [key,value] of Object.entries(m)){
-  const item=root?.querySelector('[data-manual-display="'+key+'"]');
-  if(item){item.hidden=value===null;item.querySelector('strong').textContent=value??'';}
- }
-}
 export function manualPage(state){
  const d=state.recordDraft,run=state.recordType==='run',s=courseSummary(d,state.recordCourseUi),required=checkManualRequiredFields(d);
  const date=escape(d.date);
- const metrics=manualMetrics(d);
  const access=[
-  ['#/record-course','course','コース・走行条件',s.courseName==='コース未設定'&&s.slope==='坂道は未設定'?'未入力':`${s.courseName} ・ ${s.slope}`],
+  ['#/record-course','course','コース・走行条件',s.courseName==='コース未設定'&&s.slope==='坂道は未設定'?((d.surfaceMode==='SINGLE'&&filled(d.primarySurface))||(d.surfaceMode==='MIXED'&&(state.recordCourseUi?.surfaceSelected||[]).length)?'入力あり':'未入力'):`${escape(s.courseName)} ・ ${escape(s.slope)}`],
   ['#/record-rof','rof','運動前後の疲労感',`前：${Number.isInteger(d.rofBefore)?d.rofBefore:'未入力'}・後：${Number.isInteger(d.rofAfter)?d.rofAfter:'未入力'}`],
-  ['#/record-compare','gait','歩数・走り方',filled(d.steps)?`歩数 ${escape(d.steps)} ・ 詳細を確認`:'未入力'],
+  ['#/record-compare','gait','歩数・走り方',filled(d.steps)?`歩数 ${escape(d.steps)} ・ 詳細を確認`:((d.runningFormat&&d.runningFormat!=='UNKNOWN')||(d.stepsProvenance&&d.stepsProvenance!=='UNKNOWN')?'入力あり':'未入力')],
   ['#/record-environment','environment','環境',filled(d.temperatureC)?`気温 ${escape(d.temperatureC)}℃`:filled(d.environmentNote)?'環境メモあり':'未入力'],
   ['#/record-reflection','body','身体・使用品・メモ',filled(d.bodyObservation)||filled(d.shoeName)||filled(d.memo)?'入力あり':'未入力']
  ];
@@ -66,7 +50,7 @@ export function manualPage(state){
  ${optionGroup('data-record-type',[['run','走行'],['rest','休養']],state.recordType)}
  <label class="rv-field rv-date"><span>${run?'活動日':'休養日'}</span><span class="rl-date-control"><span class="rl-date-value" data-date-display aria-hidden="true">${date.replaceAll("-", "/")}</span><svg class="rl-date-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><input aria-label="${run?'活動日':'休養日'}" data-draft="date" type="date" value="${date}"></span></label>
  ${run?`<div class="rv-numbers"><label class="rv-field" data-required-field="distance" data-required-ok="${required.fields.distance}"><span>距離</span><div class="rv-unit-input"><input data-draft="distance" aria-label="距離（km）" aria-required="true" aria-invalid="${!required.fields.distance}" type="number" inputmode="decimal" min="0.01" max="10000" step="0.01" placeholder="例：5.00" value="${escape(d.distance)}"><em>km</em></div></label>
- <label class="rv-field" data-required-field="time" data-required-ok="${required.fields.time}"><span>時間</span><div class="rv-unit-input"><input data-draft="minutes" aria-label="時間（分）" aria-required="true" aria-invalid="${!required.fields.time}" type="number" inputmode="decimal" min="0.01" max="100000" step="0.01" placeholder="例：30" value="${escape(d.minutes)}"><em>分</em></div></label></div><div class="rv-derived" data-manual-metrics ${metrics.time===null&&metrics.pace===null?'hidden':''}><span data-manual-display="time" ${metrics.time===null?'hidden':''}><span>時間</span> <strong>${metrics.time??''}</strong></span><span data-manual-display="pace" ${metrics.pace===null?'hidden':''}><span>平均ペース</span> <strong>${metrics.pace??''}</strong></span></div>
+ <label class="rv-field" data-required-field="time" data-required-ok="${required.fields.time}"><span>時間</span><div class="rv-unit-input"><input data-draft="minutes" aria-label="時間（分）" aria-required="true" aria-invalid="${!required.fields.time}" type="number" inputmode="decimal" min="0.01" max="100000" step="0.01" placeholder="例：30" value="${escape(d.minutes)}"><em>分</em></div></label></div>
  <div class="rv-gait-entry" role="group" aria-label="必須：記録の活動種目" data-required-field="activity" data-required-ok="${required.fields.activity}">
   <div class="rv-gait-entry-title"><strong>活動種目</strong></div>
   <div class="rv-gait-options">${[['RUNNING','ランニング'],['JOGGING','ジョギング'],['WALK','ウォーキング']].map(([key,label])=>`<button type="button" data-manual-gait="${key}" aria-pressed="${d.activityGait===key}">${label}</button>`).join('')}</div>
@@ -79,11 +63,11 @@ export function manualPage(state){
 }
 export function recordMethodPage(isGpsPhone=true){return `<div class="record-v3 rv-method"><header class="rv-head"><h1>記録</h1><details class="rv-screen-help"><summary aria-label="記録方法の説明">？</summary><p>手入力かGPS測定を選びます。GPS測定はスマートフォンで利用できます。</p></details></header>
  <div class="rv-method-cards">
- ${isGpsPhone?`<a class="rv-method-card rv-method-gps" href="#/measurement"><span class="rv-method-mark">⌖</span><span><strong>GPS測定を開始</strong><small>スマホの位置情報を使用</small></span><span class="rv-chevron">›</span></a>`:`<div class="rv-method-card rv-method-gps is-unavailable" aria-disabled="true"><span class="rv-method-mark">⌖</span><span><strong>GPS測定</strong><small>スマートフォンで利用できます</small></span><span class="rv-method-unavailable">対象外</span></div>`}
- <a class="rv-method-card rv-method-manual" href="#/record"><span class="rv-method-mark">✎</span><span><strong>手入力で記録</strong><small>走行距離・時間などを入力</small></span><span class="rv-chevron">›</span></a>
+ ${isGpsPhone?`<a class="rv-method-card rv-method-gps" href="#/measurement"><span class="rv-method-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="3.5" width="28" height="41" rx="5"/><path d="M21 8h6M21 40h6"/><path d="M24 34c-3-4-9-9-9-14a9 9 0 0 1 18 0c0 5-6 10-9 14Z"/><circle cx="24" cy="20" r="3"/></svg></span><span><strong>GPS測定を開始</strong><small>スマホの位置情報を使用</small></span><span class="rv-chevron">›</span></a>`:`<div class="rv-method-card rv-method-gps is-unavailable" aria-disabled="true"><span class="rv-method-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="3.5" width="28" height="41" rx="5"/><path d="M21 8h6M21 40h6"/><path d="M24 34c-3-4-9-9-9-14a9 9 0 0 1 18 0c0 5-6 10-9 14Z"/><circle cx="24" cy="20" r="3"/></svg></span><span><strong>GPS測定</strong><small>スマートフォンで利用できます</small></span><span class="rv-method-unavailable">対象外</span></div>`}
+ <a class="rv-method-card rv-method-manual" href="#/record"><span class="rv-method-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="10" width="26" height="32" rx="4"/><path d="M15 10V6h12v4M14 19h14M14 26h8M14 33h7M25 35l3-8L40 15l5 5-12 12-8 3Z M37 18l5 5"/></svg></span><span><strong>手入力で記録</strong><small>走行距離・時間などを入力</small></span><span class="rv-chevron">›</span></a>
  </div></div>`;}
 function courseValue(d,key){return escape(d[key]);}
-function slopeSection(d,ui){
+function slopeSection(d,ui,manual=false){
  const mode=d.gradeMode||'UNKNOWN',flat=derivedFlat(d),has=mode==='SUMMARY',up=filled(d.upPercent)?d.upPercent:null,down=filled(d.downPercent)?d.downPercent:null;
  const tile=(key,name,v)=>`<button type="button" data-rv-slope-tile="${key}" class="rv-slope-tile ${ui.slope===key&&key!=='flat'?'is-selected':''}" aria-pressed="${ui.slope===key&&key!=='flat'}" ${key==='flat'?'disabled':''}><span>${name} <b>${v===null?'—':escape(v)+'%'}</b></span><i class="rv-slope-${key}"></i></button>`;
  const active=ui.slope==='down'?'down':'up',chosen=active==='up'?up:down,other=active==='up'?down:up,maximum=other===null?100:100-Number(other);
@@ -93,7 +77,7 @@ function slopeSection(d,ui){
  <div class="rv-mix"><span class="rv-mix-up" style="width:${up===null?0:Number(up)}%"></span><span class="rv-mix-down" style="width:${down===null?0:Number(down)}%"></span><span class="rv-mix-flat" style="flex:1"></span></div>
  <div class="rv-fine"><div class="rv-fine-top"><strong>${active==='up'?'上り':'下り'}を調整</strong><label>割合 <input type="number" aria-label="${active==='up'?'上り':'下り'}の割合を直接入力" data-rv-slope-number min="0" max="${maximum}" step="1" value="${chosen===null?'':escape(chosen)}" placeholder="未入力"> %</label></div>
  <div class="rv-fine-control"><button type="button" data-rv-step="-1" aria-label="1%減らす">−</button><input data-rv-slope-range type="range" min="0" max="${maximum}" step="1" value="${chosen===null?0:escape(chosen)}" aria-label="割合をスライダーで調整"><button type="button" data-rv-step="1" aria-label="1%増やす">＋</button></div></div><p class="rv-hint">上り・下りの両方を入力すると、平坦は自動で計算されます。</p>`:
- mode==='SECTIONS'?segmentSection(d,ui):'' }
+ mode==='SECTIONS'?segmentSection(d,ui,manual):'' }
  </section>`;
 }
 export function sectionShareProgress(d,ui){
@@ -105,13 +89,17 @@ export function sectionShareProgress(d,ui){
  const total=invalid?null:Math.round(values.reduce((sum,n)=>sum+n,0)*10)/10;
  const complete=count>0&&entered.length===count&&!invalid&&Math.abs(total-100)<=.01;
  const text=count===0?'区間を追加してください。':invalid?'区間割合に範囲外の値があります。':`区間割合 ${entered.length} / ${count} 件入力・入力分の合計 ${total}%${complete?'（100%）':''}`;
- return {text,complete};
+ return {text,complete,count,entered:entered.length,total,invalid};
 }
-function segmentSection(d,ui){
+export function sectionShareProgressMarkup(progress){
+ if(!progress.count||progress.invalid)return escape(progress.text);
+ return `<span class="rv-r7-stat"><span>入力済み区間</span><strong>${progress.entered} / ${progress.count}</strong></span><span class="rv-r7-stat"><span>${progress.entered===progress.count?'割合の合計':'入力分の合計'}</span><strong>${progress.total}%</strong></span>`;
+}
+function segmentSection(d,ui,manual=false){
  const count=ui.sections;
  const progress=sectionShareProgress(d,ui);
- return `<div class="rv-section-rows"><p class="rv-hint">最大5区間。割合の合計は100%です。</p><p class="rv-section-progress ${progress.complete?'is-complete':''}" data-rv-section-progress role="status">${progress.text}</p>
- ${Array.from({length:count},(_,i)=>`<div class="rv-section-row"><div class="rv-section-row-head"><strong>区間 ${i+1} <small>${filled(d['sectionShare'+i])?'割合 '+escape(d['sectionShare'+i])+'%':'割合 未入力'}</small></strong><button type="button" data-rv-remove="${i}" aria-label="区間 ${i+1} を削除">削除</button></div>
+ return `<div class="rv-section-rows"><p class="rv-hint">最大5区間。割合の合計は100%です。</p>${manual?`<div class="rv-section-progress ${progress.complete?'is-complete':''}" data-rv-section-progress data-rv-r7-progress role="status">${sectionShareProgressMarkup(progress)}</div>`:`<p class="rv-section-progress ${progress.complete?'is-complete':''}" data-rv-section-progress role="status">${progress.text}</p>`}
+ ${Array.from({length:count},(_,i)=>`<div class="rv-section-row"><div class="rv-section-row-head"><strong>区間 ${i+1}${manual?'':` <small>${filled(d['sectionShare'+i])?'割合 '+escape(d['sectionShare'+i])+'%':'割合 未入力'}</small>`}</strong><button type="button" data-rv-remove="${i}" aria-label="区間 ${i+1} を削除">削除</button></div>
  <div class="rv-section-fields"><label>割合 (%)<input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-draft="sectionShare${i}" value="${courseValue(d,'sectionShare'+i)}"></label>
  <label>坂道<select data-draft="sectionDirection${i}">${choose(DIRECTIONS,d['sectionDirection'+i])}</select></label>
  <label>傾斜 (%)<input data-draft="sectionGrade${i}" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="${courseValue(d,'sectionGrade'+i)}"></label>
@@ -155,22 +143,24 @@ export function coursePage(state,ui,library={ok:true,records:[]},fromHome=false,
  const listing=mode=>records.slice().reverse().map(p=>`<article class="rv-preset-item rv-library-row" data-course-row="${escape(p.id)}">${mode==='pick'?`<button type="button" class="rv-library-choice" data-course-use="${escape(p.id)}">${info(p)}<span aria-hidden="true" class="rv-library-arrow">›</span></button>`:`<div class="rv-library-manage-row">${info(p)}<button type="button" class="rv-library-delete" data-course-delete="${escape(p.id)}">${t('削除','Delete')}</button></div>${pending===p.id?`<div class="rv-course-confirm" role="group" aria-label="${t('コース削除の確認','Confirm course deletion')}"><p><span>${t('削除するコース：','Course to delete:')}</span> <strong data-user-authored>${escape(p.data.courseName)}</strong><br><span>${t('保存済みの走行記録は変わりません。','Saved activity records will not change.')}</span></p><button type="button" data-course-confirm-delete="${escape(p.id)}">${t('削除を確定','Confirm deletion')}</button><button type="button" data-course-cancel-delete>${t('キャンセル','Cancel')}</button></div>`:''}`}</article>`).join('');
  const dialog=mode=>`<dialog class="rv-course-library" data-course-dialog="${mode}" data-course-revision="${escape(library.revision??0)}" aria-labelledby="rv-course-${mode}-title"><header class="rv-library-head"><h2 id="rv-course-${mode}-title" tabindex="-1">${mode==='pick'?t('コースを選ぶ','Choose a course'):t('保存コースを管理','Manage saved courses')}</h2><button type="button" data-course-close autofocus aria-label="${t('閉じる','Close')}">×</button></header><p class="rv-library-help">${mode==='pick'?t('選択すると今回の入力に反映します。','Choosing a course applies it to this entry.'):t('削除は保存コースだけが対象です。過去の走行記録は変わりません。','Deletion affects saved courses only, not past activity records.')}</p><label class="rv-library-search"><span>${t('コース名で検索','Search by course name')}</span><input type="search" data-course-search autocomplete="off" maxlength="80" placeholder="${t('コース名','Course name')}"></label><div class="rv-library-count" role="status"><span data-course-visible-count>${records.length}</span> / ${records.length}</div><div class="rv-library-list" data-course-scroll>${listing(mode)}<p data-course-no-match hidden>${t('該当するコースはありません。','No matching courses.')}</p></div>${summary?'<p class="rv-library-notice" role="status">'+escape(summary)+'</p>':''}</dialog>`;
  const quickSave=selectedPreset?`<div class="rv-inline-preset-tools" role="group" aria-label="選択中の保存コース"><div class="rv-course-save-actions"><button type="button" data-course-save>保存コースを更新</button><button type="button" data-course-save-new>別名で保存</button></div></div>`:'';
-  return `<div class="record-v3 rv-course rv-proposed-desk">
+  return `<div class="record-v3 rv-course rv-proposed-desk${fromHome?'':' rv-optional-course'}">
  <header class="rv-head"><a href="${fromHome?'#/home':'#/record'}" class="rv-back" aria-label="${fromHome?'ホーム':'手入力'}へ戻る">‹</a><div><h1>コース・走行条件</h1></div><details class="rv-screen-help"><summary aria-label="コースと走行条件の使い方">？</summary><p>コース名・坂道・路面を確認します。不明な条件は「不明」を選べます。「条件を反映して記録に戻る」は今回の入力に反映し、保存コースは次回も再利用できます。保存コースの編集・削除は過去の記録を変更しません。</p></details></header>
- <div class="rv-flow-rail" aria-label="操作の順番"><span><b>01</b> コースを選ぶ<small>保存済み・新規作成</small></span><span><b>02</b> 条件を整える<small>坂道・路面</small></span><span><b>03</b> ${selectedPreset?'内容を確認':'使い方を選ぶ'}<small>今回の記録${selectedPreset?'':'・保存コース'}</small></span></div>
+ ${fromHome?`<div class="rv-flow-rail" aria-label="操作の順番"><span><b>01</b> コースを選ぶ<small>保存済み・新規作成</small></span><span><b>02</b> 条件を整える<small>坂道・路面</small></span><span><b>03</b> ${selectedPreset?'内容を確認':'使い方を選ぶ'}<small>今回の記録${selectedPreset?'':'・保存コース'}</small></span></div>`:''}
  <div class="rv-course-grid rv-course-flow">
  <section class="rv-panel rv-course-setup rv-course-step" aria-label="コースの選択と名前"><div class="rv-section-title rv-block-heading"><span class="rv-step-index">01</span><h2 data-rv-course-heading>コースの選択</h2><small data-rv-course-count>${library.ok?'保存済み '+records.length+'件':'読取失敗'}</small></div>
  <div class="rv-course-select-strip"><div class="rv-block-label"><strong>${t('保存コース','Saved courses')}</strong></div>${library.ok?(records.length?`<button type="button" class="rv-course-picker" data-course-open="pick" aria-haspopup="dialog"><span class="rv-course-row-copy">${selectedPreset?info(selectedPreset):'<strong>'+t('保存コースを選ぶ','Choose a saved course')+'</strong>'}</span><span aria-hidden="true">⌄</span></button><div class="rv-library-manage-link"><button type="button" data-course-open="manage" aria-haspopup="dialog">${t('保存コースを管理','Manage saved courses')}</button></div>`:'<p class="rv-empty-mini">'+t('保存したコースはありません。','No saved courses yet.')+'</p>'):'<p class="rv-error" role="alert">'+escape(library.reason)+'</p>'}</div>
- <div class="rv-course-name-inline"><label class="rv-field"><span>コース名 <small>保存コースの保存・更新時のみ必須／走行記録では任意</small></span><input type="text" maxlength="80" data-draft="courseName" value="${courseValue(d,'courseName')}" placeholder="例：川沿い往復"></label></div>
- ${quickSave}
+ <div class="rv-course-name-inline"><label class="rv-field"><span>コース名 <small>${fromHome?'保存コースの保存・更新時のみ必須／走行記録では任意':'コース保存時のみ必須'}</small></span><input type="text" maxlength="80" data-draft="courseName" value="${courseValue(d,'courseName')}" placeholder="例：川沿い往復"></label></div>
+ ${fromHome?quickSave:''}
  </section>
- <section class="rv-panel rv-course-conditions rv-course-step" aria-label="坂道と路面の条件"><div class="rv-section-title rv-block-heading"><span class="rv-step-index">02</span><h2>今回の走行条件</h2></div><div class="rv-condition-pair">${slopeSection(d,ui).replace('class="rv-panel"','class="rv-panel rv-step-slope"')}${surfaceSection(d,ui).replace('class="rv-panel"','class="rv-panel rv-step-surface"')}</div></section>
+ <section class="rv-panel rv-course-conditions rv-course-step" aria-label="坂道と路面の条件"><div class="rv-section-title rv-block-heading"><span class="rv-step-index">02</span><h2>今回の走行条件</h2></div><div class="rv-condition-pair">${slopeSection(d,ui,!fromHome).replace('class="rv-panel"','class="rv-panel rv-step-slope"')}${surfaceSection(d,ui).replace('class="rv-panel"','class="rv-panel rv-step-surface"')}</div></section>
  <section class="rv-panel rv-course-summary rv-course-step"><div class="rv-section-title rv-block-heading"><span class="rv-step-index">03</span><h2>設定内容の確認</h2></div>
  <div class="rv-summary-facts"><div class="rv-summary-line"><span>コース名</span><strong${filled(d.courseName)?' data-user-authored':''}>${escape(d.courseName||'未入力')}</strong></div><div class="rv-summary-line"><span>坂道</span><strong data-rv-summary-slope>${escape(s.slope)}</strong></div><div class="rv-summary-line"><span>路面</span><strong data-rv-summary-surface>${escape(s.surface)}</strong></div></div>
+ ${!fromHome?`<div class="rv-r6-current-hint">今回の記録に使用する条件</div>`:''}
  ${!selectedPreset?`<div class="rv-summary-actions"><div class="rv-commit-group rv-commit-group--save">
-  <div class="rv-commit-label">次回も再利用する場合だけ保存コースとして残す</div>
+  <div class="rv-commit-label">${fromHome?'次回も再利用する場合だけ保存コースとして残す':'次回も使う場合'}</div>
   <div class="rv-course-save-actions"><button type="button" data-course-save ${!library.ok?'disabled':''}>コースを保存</button></div>
   </div></div>`:''}
+ ${!fromHome&&selectedPreset?`<div class="rv-r6-reuse"><p>次回も使うコースを更新・保存</p>${quickSave}</div>`:''}
  ${summary?`<div class="rv-error" role="alert">${escape(summary)}</div>`:''}
  </section>
  <footer class="rl-record-footer rv-course-return">
