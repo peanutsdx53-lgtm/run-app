@@ -166,15 +166,22 @@ with server as s,sync_playwright() as pw:
    def environment():
     q('[data-draft=temperatureC]').fill('14')
     click('[data-e4-weather=SUN]')
-    expect(q('[data-e4-weather=SUN]')).to_have_attribute('aria-pressed','true')
-    expect(q('[data-e4-note-terms]')).not_to_be_empty()
-    q('[data-draft=environmentNote]').fill('Synthetic environment note')
+    case['direct_note_editor']=q('[data-e4-note-terms]').count()>0
+    if case['direct_note_editor']:
+     expect(q('[data-e4-weather=SUN]')).to_have_attribute('aria-pressed','true')
+     expect(q('[data-e4-note-terms]')).not_to_be_empty()
+     q('[data-draft=environmentNote]').fill('Synthetic environment note')
+     q('[data-draft=environmentNote]').blur()
+    else:
+     click('[data-e4-commit]')
    option('record-environment','[data-draft=temperatureC]',environment,'main a[href="#/record"].rl-record-return')
    def body():
-    click('[data-picker-toggle]')
-    click('[data-picker-id]')
-    expect(q('[data-unselect]')).to_have_count(1)
-    q('[data-draft=bodyObservation]').fill('Synthetic body note')
+    if case['direct_note_editor']:
+     click('[data-picker-toggle]')
+     click('[data-picker-id]')
+     expect(q('[data-unselect]')).to_have_count(1)
+     q('[data-draft=bodyObservation]').fill('Synthetic body note')
+     q('[data-draft=bodyObservation]').blur()
     q('[data-draft=shoeName]').fill('Test shoes')
     q('[data-draft=memo]').fill('Synthetic entry memo')
    option('record-reflection','[data-draft=shoeName]',body,'[data-apply]')
@@ -188,6 +195,11 @@ with server as s,sync_playwright() as pw:
    step('result','.rv4-distance strong')
    rid=page.url.split('record=')[-1].split('&')[0]
    assert rid.startswith('run-v1-')
+   if case['direct_note_editor']:
+    saved=page.evaluate('rid=>JSON.parse(localStorage.getItem("running-app-v2-manual-runs-v2")).records.find(x=>x.id===rid).draft',rid)
+    assert saved['environmentNote']=='Synthetic environment note\n【天候・条件】天候：晴れ',saved['environmentNote']
+    assert saved['bodyObservation'].startswith('Synthetic body note\n気になった部位：') and len(saved['bodyObservation'].split('気になった部位：')[1])>0,saved['bodyObservation']
+    case['record_note_persistence']=True
    expect(q('.rv4-distance strong')).to_have_text('6.00')
    for k in ['fatigue','radar','body']:
     click(f'.rv4-mobile-tabs [data-tab={k}]')

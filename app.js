@@ -1138,7 +1138,12 @@ function recordExtras(){
      const y=window.scrollY;render();window.scrollTo(0,y);return;
     }
     if(!event.target.matches("[data-draft]"))return;
-    const key=event.target.dataset.draft,value=event.target.value;state.recordDraft[key]=value;
+    const key=event.target.dataset.draft,value=event.target.value;
+    // The visible editor omits the managed selection line. Commit its free text
+    // with the same contract as the input event; never overwrite the raw note.
+    if(key==='environmentNote'&&event.target.closest('[data-e4-page]')){environmentExperience.editEnvironmentText(state.recordDraft,environmentUi,value);return;}
+    if(key==='bodyObservation'&&event.target.closest('[data-cx-page]')){bodyExperience.editBodyNoteText(state.recordDraft,bodyUi,value);return;}
+    state.recordDraft[key]=value;
     if(key==='date'&&state.recordDraft.exerciseTimingDraft){
       const old=state.recordDraft.exerciseTimingDraft;
       const start=String(old.startedLocal||'').slice(11),end=String(old.endedLocal||'').slice(11);
