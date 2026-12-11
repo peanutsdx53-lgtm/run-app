@@ -663,8 +663,8 @@ with server as s,sync_playwright() as pw:
     fresh=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,service_workers='block')
     try:
      p0=fresh.new_page();p0.goto(base)
-     expect(p0.locator('[data-gps-publication-notice][lang="ja"],[lang="ja"] [data-gps-publication-notice]')).to_contain_text('GPS測定は卒業研究の評価対象外の拡張機能のため、今回の公開版では新規測定を停止しています。走行記録は手入力をご利用ください。')
-     expect(p0.locator('[lang="en"] [data-gps-publication-notice]')).to_contain_text('GPS measurement is an extension outside the scope of the graduation research evaluation. New GPS measurements are disabled in this release. Please use manual entry to record your runs.')
+     expect(p0.locator('.fu-publication > div[lang="ja"] > [data-gps-publication-notice]')).to_contain_text('GPS測定は卒業研究の評価対象外の拡張機能のため、今回の公開版では新規測定を停止しています。走行記録は手入力をご利用ください。')
+     expect(p0.locator('.fu-publication > div[lang="en"] > [data-gps-publication-notice]')).to_contain_text('GPS measurement is an extension outside the scope of the graduation research evaluation. New GPS measurements are disabled in this release. Please use manual entry to record your runs.')
      case['first_use_scope_notice']=True
     finally:
      fresh.close()
