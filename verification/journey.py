@@ -145,7 +145,7 @@ with server as s,sync_playwright() as pw:
    q('[data-draft=distance]').fill('6')
    q('[data-draft=minutes]').fill('33')
    click('[data-manual-gait=RUNNING]')
-   if a.release in ('20261211.record3','20261211.record4'):
+   if a.release in ('20261211.record3','20261211.record4','20261212.record5'):
     switch=q('[data-record-type-slider]')
     switch.scroll_into_view_if_needed()
     def swipe(origin,destination):
@@ -163,7 +163,7 @@ with server as s,sync_playwright() as pw:
      page.mouse.up()
      expect(q('[data-record-type='+destination+']')).to_have_attribute('aria-pressed','true')
     def verify_single_thumb():
-     if a.release!='20261211.record4':return
+     if a.release not in ('20261211.record4','20261212.record5'):return
      expect(q('.rv-record-type-thumb')).to_have_count(1)
      expect(q('.rv-record-type-option[aria-pressed=true]')).to_have_count(1)
      styles=q('.rv-record-type-option').evaluate_all("""es=>es.map(e=>{const c=getComputedStyle(e);return {bg:c.backgroundColor,image:c.backgroundImage,shadow:c.boxShadow,border:c.borderTopWidth,before:getComputedStyle(e,'::before').content,after:getComputedStyle(e,'::after').content}})""")
@@ -204,12 +204,12 @@ with server as s,sync_playwright() as pw:
     click('[data-rv-surface=track]')
    option('record-course','[data-draft=courseName]',course,'[data-rv-apply]')
    def fatigue():
-    if a.release in ('20261211.record2','20261211.record3','20261211.record4'):
+    if a.release in ('20261211.record2','20261211.record3','20261211.record4','20261212.record5'):
      expect(q('[data-rof-v4-direct]')).to_have_count(0)
      expect(q('[data-rof-v4-tick]')).to_have_count(11)
      expect(q('[data-rof-v4-number]')).to_have_text('—')
      axis=q('[data-rof-v4-range]')
-     if a.release in ('20261211.record3','20261211.record4'):
+     if a.release in ('20261211.record3','20261211.record4','20261212.record5'):
       expect(q('.rv4-visible-thumb')).to_be_visible()
       marks=q('[data-rof-v4-tick]').evaluate_all("""es=>es.map(e=>({visible:e.getBoundingClientRect().width>0&&getComputedStyle(e).visibility==='visible',height:getComputedStyle(e,'::before').height,text:e.textContent}))""")
       assert [m['text'] for m in marks]==[str(i) for i in range(11)] and all(m['visible'] and m['height']=='6px' for m in marks),marks
@@ -236,11 +236,11 @@ with server as s,sync_playwright() as pw:
    option('record-rof','[data-rof-v4-range]',fatigue,'.rv4-next-actions .rl-record-return')
    def gait():
     q('[data-draft=steps]').fill('5700')
-    if a.release in ('20261211.record3','20261211.record4'):
+    if a.release in ('20261211.record3','20261211.record4','20261212.record5'):
      assert all('任意' not in v and 'Optional' not in v for v in q('.g4-panel-top').all_inner_texts())
    option('record-compare','[data-draft=steps]',gait,'[data-g4-apply]')
    def environment():
-    if a.release in ('20261211.record3','20261211.record4'):
+    if a.release in ('20261211.record3','20261211.record4','20261212.record5'):
      assert all('任意' not in v and 'Optional' not in v for v in q('.e4-top').all_inner_texts())
     q('[data-draft=temperatureC]').fill('14')
     click('[data-e4-weather=SUN]')
@@ -425,7 +425,7 @@ with server as s,sync_playwright() as pw:
    case['restart_memo_confirmed']=True
    assert not case['errors'],case['errors']
    c.close()
-   if a.release=='20261211.record4' and a.engine=='chromium' and lang=='ja':
+   if a.release in ('20261211.record4','20261212.record5') and a.engine=='chromium' and lang=='ja':
     # Real browser permission pipeline; only the coordinate is synthetic.
     n=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,geolocation={'latitude':37.0,'longitude':139.0,'accuracy':5},service_workers='block',user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
     try:
@@ -450,13 +450,13 @@ with server as s,sync_playwright() as pw:
      case['browser_permission_denied_then_granted']=True
     finally:
      n.close()
-   if a.release in ('20261211.record1','20261211.record2','20261211.record3','20261211.record4'):
+   if a.release in ('20261211.record1','20261211.record2','20261211.record3','20261211.record4','20261212.record5'):
     # Synthetic positions only, in a fresh smartphone context. Never use a person's location.
     g=b.new_context(viewport={'width':width,'height':844},is_mobile=True,has_touch=True,color_scheme=theme,service_workers='block',user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
     try:
      g.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base) else route.abort())
      g.add_init_script(init)
-     g.add_init_script("""(()=>{let callback=null,error=null,stale=null;const geo=navigator.geolocation;Object.defineProperty(geo,'watchPosition',{value:(fn,fail)=>{callback=fn;error=fail;return 1}});Object.defineProperty(geo,'clearWatch',{value:()=>{stale=callback;callback=null;error=null}});const fix=latitude=>({coords:{latitude,longitude:139.0,accuracy:5,altitude:null,altitudeAccuracy:null},timestamp:Date.now()});window.__testGpsFix=(latitude)=>{if(!callback)throw Error('No active GPS watch');callback(fix(latitude));};window.__testGpsError=code=>{if(!error)throw Error('No active GPS watch');error({code});};window.__testGpsDeny=()=>window.__testGpsError(1);window.__testGpsLate=()=>stale?.(fix(37.0));window.__testGpsActive=()=>!!callback;})()""")
+     g.add_init_script("""(()=>{let callback=null,error=null,stale=null,requestedWithConsent=false;const geo=navigator.geolocation;Object.defineProperty(geo,'watchPosition',{value:(fn,fail)=>{requestedWithConsent=!!document.querySelector('[data-gps-consent-confirm]');callback=fn;error=fail;return 1}});Object.defineProperty(geo,'clearWatch',{value:()=>{stale=callback;callback=null;error=null}});const fix=latitude=>({coords:{latitude,longitude:139.0,accuracy:5,altitude:null,altitudeAccuracy:null},timestamp:Date.now()});window.__testGpsFix=(latitude)=>{if(!callback)throw Error('No active GPS watch');callback(fix(latitude));};window.__testGpsError=code=>{if(!error)throw Error('No active GPS watch');error({code});};window.__testGpsDeny=()=>window.__testGpsError(1);window.__testGpsLate=()=>stale?.(fix(37.0));window.__testGpsActive=()=>!!callback;window.__testGpsRequestedWithConsent=()=>requestedWithConsent;})()""")
      page=g.new_page()
      page.set_default_timeout(10000)
      page.on('pageerror',lambda e:case['errors'].append(str(e)))
@@ -470,12 +470,13 @@ with server as s,sync_playwright() as pw:
      q('[data-gps-goal-value]').fill('1')
      expect(q('[data-gps-action=start]')).to_be_enabled()
      step('gps-ready','[data-gps-action=start]')
-     record2=a.release in ('20261211.record2','20261211.record3','20261211.record4')
-     record3=a.release in ('20261211.record3','20261211.record4')
+     record2=a.release in ('20261211.record2','20261211.record3','20261211.record4','20261212.record5')
+     record3=a.release in ('20261211.record3','20261211.record4','20261212.record5')
      if record2:
       for action in ('deny','cancel'):
        click('[data-gps-action=start]')
        click('[data-gps-consent-confirm]')
+       if a.release=='20261212.record5':assert page.evaluate('window.__testGpsRequestedWithConsent()')
        expect(q('[data-gps-live-page]')).to_have_attribute('data-phase','ready')
        expect(q('[data-gps-live-page]')).to_have_attribute('data-pending','true')
        expect(q('[data-gps-elapsed]')).to_have_text('00:00:00')
@@ -493,10 +494,11 @@ with server as s,sync_playwright() as pw:
        if action=='deny':
         page.evaluate('window.__testGpsDeny()')
         step('gps-denied','.gps-prep-notice')
-        if a.release=='20261211.record4':
+        if a.release in ('20261211.record4','20261212.record5'):
          expect(q('[data-gps-permission-help]')).to_be_visible()
          expect(q('[data-gps-permission-help]')).to_have_attribute('open','')
          expect(q('[data-gps-permission-help]')).to_contain_text('正確な位置情報' if lang=='ja' else 'Precise Location')
+         if a.release=='20261212.record5':assert 'runload' not in q('[data-gps-permission-help]').inner_text().lower()
          case['gps_denial_recovery_help']=True
        else:
         click('[data-gps-action=cancel-pending]')
