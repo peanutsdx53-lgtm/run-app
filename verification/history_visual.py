@@ -48,7 +48,7 @@ with server as s,sync_playwright() as pw:
     expect(view.locator(f'script[src$="app.js?v={a.release}"]')).to_have_count(1)
     expect(view.locator('html')).to_have_attribute('data-app-theme',theme)
     return context,view
-    c,page=start_viewport(width,844,True)
+   c,page=start_viewport(width,844,True)
    q=page.locator
    def shown(sel):expect(q(sel).first).to_be_visible()
    def click(sel):
@@ -110,70 +110,70 @@ with server as s,sync_playwright() as pw:
     shown('[data-draft=distance]')
     expect(q('[data-draft=distance]')).to_have_value('6')
 
-    assert page.evaluate('innerWidth')==width
+   assert page.evaluate('innerWidth')==width
+   page.goto(base+'#/home')
+   shown('.hx-start-primary')
+   page.wait_for_function("document.documentElement.lang==='ja' && !document.documentElement.classList.contains('rl-text-large')")
+   # Use the same actual manual-entry and save routes as the regression. No mock components or injected CSS.
+   ids=[]
+   for date,course_name,minutes in [('2026-12-08','川沿いコース','33'),('2026-12-09','公園コース','36')]:
     page.goto(base+'#/home')
     shown('.hx-start-primary')
-    page.wait_for_function("document.documentElement.lang==='ja' && !document.documentElement.classList.contains('rl-text-large')")
-    # Use the same actual manual-entry and save routes as the regression. No mock components or injected CSS.
-    ids=[]
-    for date,course_name,minutes in [('2026-12-08','川沿いコース','33'),('2026-12-09','公園コース','36')]:
-     page.goto(base+'#/home')
-     shown('.hx-start-primary')
-     start=q('.hx-start-primary').bounding_box()
-     page.touchscreen.tap(start['x']+start['width']/2,start['y']+start['height']/2)
-     q('[data-draft=date]').fill(date)
-     q('[data-draft=distance]').fill('6')
-     q('[data-draft=minutes]').fill(minutes)
-     click('[data-manual-gait=RUNNING]')
-     def course():
-      q('[data-draft=courseName]').fill(course_name)
-      click('[data-rv-grade=FLAT]')
-      click('[data-rv-surface-mode=SINGLE]')
-      click('[data-rv-surface=track]')
-     option('record-course','[data-draft=courseName]',course,'[data-rv-apply]')
-     def notes():
-      q('[data-draft=shoeName]').fill('Test shoes')
-      q('[data-draft=memo]').fill('向かい風が強かった。')
-     option('record-reflection','[data-draft=shoeName]',notes,'[data-apply]')
-     click('[data-open-record-review]')
-     shown('.rr-hero')
-     click('[data-review-jump-scope]')
-     shown('#rr-save-scope')
-     click('[data-manual-run-save]')
-     shown('.rv4-distance strong')
-     expect(q('.rv4-distance strong')).to_have_text('6.00')
-     rid=page.url.split('record=')[-1].split('&')[0]
-     assert rid.startswith('run-v1-')
-     ids.append(rid)
-    click('.mobile-nav [href="#/history"]')
-    click('[data-history-scope=all]')
-    expect(q('[data-select-id]')).to_have_count(2)
-    expect(q('.mobile-nav [href="#/history"]')).to_be_visible()
-    assert q('style[data-runload-button-design]').evaluate('style=>style.sheet.cssRules.length')>0
-    assert page.evaluate("Array.from(document.querySelectorAll('link[rel=stylesheet]')).every(l=>l.sheet && l.sheet.cssRules.length>0)")
-    page.evaluate('document.fonts.ready')
-    page.evaluate('window.scrollTo(0,0)')
-    page.wait_for_timeout(200)
-    def capture(label):
-     page.screenshot(path=a.out/f'ja-{theme}-{label}.png',animations='disabled',timeout=12000)
-     page.screenshot(path=a.out/f'ja-{theme}-{label}-full.png',animations='disabled',full_page=True,timeout=12000)
-     case['screens'][label]=page.evaluate("""()=>{const r=document.querySelector('#activity-history').shadowRoot;const style=e=>{const s=getComputedStyle(e);return {fontFamily:s.fontFamily,fontSize:s.fontSize,fontWeight:s.fontWeight,lineHeight:s.lineHeight,letterSpacing:s.letterSpacing}};return {route:location.hash,lang:document.documentElement.lang,theme:document.documentElement.dataset.appTheme,rootClass:document.documentElement.className,root:style(document.documentElement),body:style(document.body),title:style(r.querySelector('h1')),row:style(r.querySelector('[data-select-id]')),number:style(r.querySelector('.hx-run-value strong')),nav:style(document.querySelector('.mobile-nav [href="#/history"]')),outer:document.documentElement.scrollWidth-innerWidth,scroll:scrollY,height:document.scrollingElement.scrollHeight,rows:[...r.querySelectorAll('[data-select-id]')].map(e=>e.innerText),selected:r.querySelectorAll('[data-select-id][aria-pressed=true]').length,stylesheets:[...document.querySelectorAll('link[rel=stylesheet]')].map(e=>e.getAttribute('href'))}}""")
-     assert case['screens'][label]['outer']==0
-    capture('normal')
-    target=f'[data-select-id="{ids[-1]}"]'
-    click(target)
-    expect(q(target)).to_have_attribute('aria-pressed','true')
-    shown('.selected-footer')
-    page.wait_for_timeout(250)
-    capture('selected')
-    click('.selected-footer [data-open-record]')
+    start=q('.hx-start-primary').bounding_box()
+    page.touchscreen.tap(start['x']+start['width']/2,start['y']+start['height']/2)
+    q('[data-draft=date]').fill(date)
+    q('[data-draft=distance]').fill('6')
+    q('[data-draft=minutes]').fill(minutes)
+    click('[data-manual-gait=RUNNING]')
+    def course():
+     q('[data-draft=courseName]').fill(course_name)
+     click('[data-rv-grade=FLAT]')
+     click('[data-rv-surface-mode=SINGLE]')
+     click('[data-rv-surface=track]')
+    option('record-course','[data-draft=courseName]',course,'[data-rv-apply]')
+    def notes():
+     q('[data-draft=shoeName]').fill('Test shoes')
+     q('[data-draft=memo]').fill('向かい風が強かった。')
+    option('record-reflection','[data-draft=shoeName]',notes,'[data-apply]')
+    click('[data-open-record-review]')
+    shown('.rr-hero')
+    click('[data-review-jump-scope]')
+    shown('#rr-save-scope')
+    click('[data-manual-run-save]')
     shown('.rv4-distance strong')
-    page.go_back(wait_until='commit')
-    expect(q(target)).to_have_attribute('aria-pressed','true')
-    case['return_focus']=q('#activity-history').evaluate('e=>e.shadowRoot.activeElement?.hasAttribute("data-open-record")')
-    assert not case['errors'],case['errors']
+    expect(q('.rv4-distance strong')).to_have_text('6.00')
+    rid=page.url.split('record=')[-1].split('&')[0]
+    assert rid.startswith('run-v1-')
+    ids.append(rid)
+   click('.mobile-nav [href="#/history"]')
+   click('[data-history-scope=all]')
+   expect(q('[data-select-id]')).to_have_count(2)
+   expect(q('.mobile-nav [href="#/history"]')).to_be_visible()
+   assert q('style[data-runload-button-design]').evaluate('style=>style.sheet.cssRules.length')>0
+   assert page.evaluate("Array.from(document.querySelectorAll('link[rel=stylesheet]')).every(l=>l.sheet && l.sheet.cssRules.length>0)")
+   page.evaluate('document.fonts.ready')
+   page.evaluate('window.scrollTo(0,0)')
+   page.wait_for_timeout(200)
+   def capture(label):
+    page.screenshot(path=a.out/f'ja-{theme}-{label}.png',animations='disabled',timeout=12000)
+    page.screenshot(path=a.out/f'ja-{theme}-{label}-full.png',animations='disabled',full_page=True,timeout=12000)
+    case['screens'][label]=page.evaluate("""()=>{const r=document.querySelector('#activity-history').shadowRoot;const style=e=>{const s=getComputedStyle(e);return {fontFamily:s.fontFamily,fontSize:s.fontSize,fontWeight:s.fontWeight,lineHeight:s.lineHeight,letterSpacing:s.letterSpacing}};return {route:location.hash,lang:document.documentElement.lang,theme:document.documentElement.dataset.appTheme,rootClass:document.documentElement.className,root:style(document.documentElement),body:style(document.body),title:style(r.querySelector('h1')),row:style(r.querySelector('[data-select-id]')),number:style(r.querySelector('.hx-run-value strong')),nav:style(document.querySelector('.mobile-nav [href="#/history"]')),outer:document.documentElement.scrollWidth-innerWidth,scroll:scrollY,height:document.scrollingElement.scrollHeight,rows:[...r.querySelectorAll('[data-select-id]')].map(e=>e.innerText),selected:r.querySelectorAll('[data-select-id][aria-pressed=true]').length,stylesheets:[...document.querySelectorAll('link[rel=stylesheet]')].map(e=>e.getAttribute('href'))}}""")
+    assert case['screens'][label]['outer']==0
+   capture('normal')
+   target=f'[data-select-id="{ids[-1]}"]'
+   click(target)
+   expect(q(target)).to_have_attribute('aria-pressed','true')
+   shown('.selected-footer')
+   page.wait_for_timeout(250)
+   capture('selected')
+   click('.selected-footer [data-open-record]')
+   shown('.rv4-distance strong')
+   page.go_back(wait_until='commit')
+   expect(q(target)).to_have_attribute('aria-pressed','true')
+   case['return_focus']=q('#activity-history').evaluate('e=>e.shadowRoot.activeElement?.hasAttribute("data-open-record")')
+   assert not case['errors'],case['errors']
 
-    c.close()
+   c.close()
   d['passed']=True
  finally:
   (a.out/'report.json').write_text(json.dumps(d,ensure_ascii=False,indent=2))
