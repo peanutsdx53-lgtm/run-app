@@ -1,4 +1,4 @@
-// RunLoad role-based control design, 2026-12-07.
+// Role-based control design.
 // Explicit selector contracts: do not style arbitrary buttons, scientific diagrams,
 // scale anchors, maps, navigation, native select popups or rich record cards.
 // Shared tokens inherit through open shadow roots; no remote CSS or data access.
