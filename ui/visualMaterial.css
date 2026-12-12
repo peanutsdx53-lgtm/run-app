@@ -1,4 +1,4 @@
-/* RunLoad visual material system — visual only; no semantic palette changes.
+/* Visual material system — visual only; no semantic palette changes.
    Controls may look translucent. Reading, science, warnings and editable
    surfaces retain their original opaque backgrounds and semantic colors. */
 :root {
@@ -648,8 +648,8 @@
  }
 }
 
-/* Optional manual recording (R5): the R4.1 satin surface, quiet inputs,
-   and a consistent return action. R8 extends shared ROF controls to GPS; not home course design.
+/* Optional manual recording: satin surfaces, quiet inputs,
+   and a consistent return action. Shared ROF controls also serve GPS records; not home course design.
    Diagrams, scale, data, disabled/invalid/pending colors remain their owners' responsibility. */
 @media screen and (forced-colors:none) and (prefers-contrast:no-preference){
  :root[data-app-theme] #app :is(.rv-optional-course,:is(.rv4-manual,.rv4-gps),.gait-v4,.environment-v4,.cx-page,.rv-aux){
@@ -697,7 +697,7 @@
  :root[data-app-theme] #app .main-content .rv-aux .record-extra-section{box-shadow:none!important;border-radius:14px}
 }
 
-/* R6: optional-entry workflows, scoped to manual routes. */
+/* optional-entry workflows, scoped to manual routes. */
 #app .environment-v4 .e4-grid{grid-template-columns:minmax(0,1fr)!important}
 #app .environment-v4 .e4-note-group{margin-top:18px;padding-top:16px;border-top:1px solid var(--rl-theme-divider);display:grid;gap:8px}
 #app .cx-page .cx-r6-hint{margin:0;font-size:12px;line-height:1.55;color:var(--rl-theme-muted)}
@@ -718,13 +718,13 @@
 #app .gait-v4 .g4-r6-total{margin:6px 0 10px;font-size:12px;line-height:1.5;color:var(--rl-theme-muted)}
 #app :is(.rv4-manual,.rv4-gps) .rv4-rail-top{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between}
 
-/* R6.1: secondary body-picker actions are quiet text controls, not filled cards. */
+/* secondary body-picker actions are quiet text controls, not filled cards. */
 :root[data-app-theme] #app .main-content .cx-page .cx-toolbar-actions :is(.cx-picker-trigger,.cx-clear){display:inline-flex!important;align-items:center;justify-content:center;gap:4px;width:auto!important;min-width:44px;min-height:44px!important;padding:4px!important;border:1px solid transparent!important;border-radius:6px!important;background:transparent!important;box-shadow:none!important;color:var(--rl-theme-action)!important;-webkit-text-fill-color:currentColor!important;font-size:clamp(13px,.82rem,20px)!important;font-weight:650!important;text-decoration:underline;text-underline-offset:3px;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
 :root[data-app-theme] #app .main-content .cx-page .cx-toolbar-actions .cx-clear{color:var(--rl-theme-muted)!important}
 :root[data-app-theme] #app .main-content .cx-page .cx-toolbar-actions button:focus-visible{outline:3px solid var(--rl-theme-focus)!important;outline-offset:2px!important}
 @media(forced-colors:active){:root[data-app-theme] #app .main-content .cx-page .cx-toolbar-actions button{color:ButtonText!important;-webkit-text-fill-color:ButtonText!important;border-color:ButtonText!important}}
 
-/* R7: manual optional-entry text and layout. The established theme stays intact.
+/* manual optional-entry text and layout. The established theme stays intact.
    Balance short labels and headings; wrap prose naturally; never transform authored text. */
 #app .main-content :is(.rv-optional-course,:is(.rv4-manual,.rv4-gps),.gait-v4,.environment-v4,.cx-page) :is(h1,h2,h3,.rv-hint,.g4-note,[data-g4-message],.cx-r6-hint,.rv4-rail-top small,.rv4-meta-intro){word-break:normal;overflow-wrap:break-word;text-wrap:pretty}
 #app .main-content :is(.rv-optional-course,:is(.rv4-manual,.rv4-gps),.gait-v4,.environment-v4,.cx-page) :is(h1,h2,h3,.rv-choice,.rv-surface-tile,.g4-chip,.g4-format,.e4-chip,.e4-flag,.cx-picker-option,.cx-selected-chip,.rv4-tabs button){text-wrap:balance;word-break:normal;overflow-wrap:break-word}

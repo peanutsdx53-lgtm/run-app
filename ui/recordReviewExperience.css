@@ -255,7 +255,7 @@ button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:f
 
 @media(prefers-contrast:more){#app .rr-page{--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}}
 
-/* R12: review-specific presentation; preserve validation/route and global controls. */
+/* Review-specific presentation; preserve validation, routing and global controls. */
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .rr-page{--r12-surface:radial-gradient(ellipse at 95% 0%,#577b942b,transparent 58%),linear-gradient(145deg,#233f53,#172c3d);--r12-edge:#526d80;--r12-rule:#526d80}
  :root[data-app-theme="light"] #app .rr-page{--r12-surface:radial-gradient(ellipse at 90% 0%,#ffffffd9,transparent 57%),linear-gradient(142deg,#f8fafc,#dce7ef);--r12-edge:#b1c4ce;--r12-rule:#b1c4ce}

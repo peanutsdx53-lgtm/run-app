@@ -1,4 +1,4 @@
-/* Home presentation: shared theme tokens and card foundations. The fixed H9-C cascade is retained; see H13 audit. */
+/* Home presentation: shared theme tokens and card foundations. Retain the established cascade. */
 :root[data-app-theme="dark"] #app .app-shell:has(.home-v3){--hh-canvas:#132231;--hh-surface:#26394a;--hh-ink:#f2f7fc;--hh-muted:#c4d5e2;--hh-border:#536b7f;--hh-inset:#1c2d3c;--hh-primary:#84dce2;--hh-primary-ink:#102e38;--hh-secondary:#324b5d;--hh-secondary-ink:#f2f8fd;--hh-condition:#30394e;--hh-condition-accent:#d2c7f6;--hh-gold:#e8c892;--hh-shadow:0 6px 15px #07111d50,inset 0 1px 0 #ffffff10}
 :root[data-app-theme="light"] #app .app-shell:has(.home-v3){--hh-canvas:#e8eef4;--hh-surface:#fcfdff;--hh-ink:#203b4b;--hh-muted:#496272;--hh-border:#b1c4d1;--hh-inset:#edf3f8;--hh-primary:#225d74;--hh-primary-ink:#fff;--hh-secondary:#e8f1f5;--hh-secondary-ink:#234958;--hh-condition:#f7f4fd;--hh-condition-accent:#634c90;--hh-gold:#795124;--hh-shadow:0 5px 14px #29465d14,inset 0 1px 0 #fff}
 :root[data-app-theme] #app .app-shell:has(.home-v3)>.main-frame{background:radial-gradient(ellipse at 96% 0%,color-mix(in srgb,var(--hh-primary) 13%,transparent),transparent 48%),var(--hh-canvas)!important}
@@ -54,7 +54,7 @@
 :root[data-app-theme] #app .home-v3 .dashboard-widget--hidden .dashboard-widget-content{opacity:1!important;filter:none!important;border:1px dashed var(--hh-border)!important;border-radius:14px}
 :root[data-app-theme] #app .home-v3 .dashboard-custom-grid--editing .dashboard-widget-content>.hx-card{box-shadow:none!important;border:0!important}
 @media(max-width:350px){:root[data-app-theme] #app .home-v3 .dashboard-widget .hx-latest-fig strong{font-size:1.15rem}:root[data-app-theme] #app .home-v3 .dashboard-widget-controls .widget-edit-actions button:not(:disabled){font-size:.73rem}}
-/* H1 revision: don't truncate long metrics in a fixed three-way split. */
+/* Do not truncate long metrics in a fixed three-way split. */
 :root[data-app-theme] #app .home-v3 .dashboard-widget .hx-latest .hx-latest-fig{display:flex;flex-wrap:wrap;gap:4px;border:0;background:transparent;box-shadow:none}
 :root[data-app-theme] #app .home-v3 .dashboard-widget .hx-latest .hx-latest-fig>div{flex:1 1 6rem;min-inline-size:min-content;max-inline-size:100%;border:1px solid var(--hh-border)!important;box-shadow:none;}
 :root[data-app-theme] #app .home-v3 .dashboard-widget .hx-latest .hx-latest-fig .hx-latest-value{max-inline-size:100%;min-inline-size:0}
@@ -152,7 +152,7 @@
 @media(prefers-reduced-motion:no-preference){:root[data-app-theme] #app .home-v3 :is(.hx-start-actions a,.hx-shortcut,.hx-condition-explore,.hc-mini-link,.widget-edit-actions button:not(:disabled),.hc-day):active{transform:scale(.985)}}
 @media(prefers-reduced-motion:reduce){:root[data-app-theme] #app .home-v3 :is(.hx-start-actions a,.hx-shortcut,.hx-condition-explore,.hc-mini-link,.widget-edit-actions button,.hc-day){transition:none!important;animation:none!important}}
 @media(max-width:360px){:root[data-app-theme] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card .hx-head h2{font-size:.96rem}:root[data-app-theme] #app .home-v3 .dashboard-widget .hx-compact-card .hx-symbol{width:29px;height:29px}:root[data-app-theme] #app .home-v3 .dashboard-widget .hx-latest .hx-latest-fig strong{font-size:1.15rem!important}:root[data-app-theme] #app .home-v3 .dashboard-widget .hx-run-trend-point{gap:5px;grid-template-columns:minmax(0,72px) minmax(20px,1fr) minmax(0,64px)}}
-/* H3.1: compact cards have intentionally stacked headers; no forced text truncation. */
+/* compact cards have intentionally stacked headers; no forced text truncation. */
 :root[data-app-theme] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-compact-card .hx-head{display:grid!important;grid-template-columns:minmax(0,1fr);align-items:start;justify-items:start;gap:8px;margin-bottom:8px}
 :root[data-app-theme] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-compact-card .hx-head h2{font-size:.98rem;overflow-wrap:anywhere;line-height:1.4}
 :root[data-app-theme] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-compact-card .h3-art{width:65%;height:108px;opacity:.18}
@@ -193,7 +193,7 @@
 :root[data-app-theme][data-h4] #app .home-v3 .dashboard-widget .hx-compact-card .h4-condition-record{margin-top:auto}
 :root[data-app-theme][data-h4] #app .home-v3 .dashboard-widget .hx-compact-card .h4-condition-record svg{width:17px;height:17px}
 :root[data-app-theme][data-h4] #app .home-v3 .dashboard-widget .hx-compact-card .hc-mini-link{font-size:.83rem;min-height:44px;line-height:1.4}
-/* H4.1 local CTA: stronger than history without matching global primary intensity. */
+/* Local action: stronger than history without matching global primary intensity. */
 :root[data-app-theme=dark][data-h4] #app .home-v3 .dashboard-widget .hx-card .h4-condition-record{background:linear-gradient(150deg,#426b83,#34566e)!important;color:#f4f9fd!important;border-color:#789bb0!important}
 :root[data-app-theme=light][data-h4] #app .home-v3 .dashboard-widget .hx-card .h4-condition-record{background:linear-gradient(150deg,#e5f1f7,#d3e5ef)!important;color:#1c415a!important;border-color:#8aabba!important}
 :root[data-app-theme=dark][data-h4=B] #app .home-v3 .dashboard-widget .hx-card .h4-condition-record{background:linear-gradient(150deg,#3b6978,#315666)!important;border-color:#75a2af!important}
@@ -357,7 +357,7 @@
 @media(prefers-reduced-motion:no-preference){:root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8] #app .home-v3 :is(.hx-start-primary,.hx-shortcut,.hc-day,.h4-condition-record){transition:transform 120ms ease-out,box-shadow 120ms ease-out,background-color 120ms ease-out}:root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8] #app .home-v3 :is(.hx-start-primary,.hx-shortcut,.hc-day,.h4-condition-record):active{transform:scale(.98)}}
 /* Existing blue spine already marks the journal; avoid a second competing line. */
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8] #app .home-v3 .dashboard-widget .hx-reflection-preview.h8-journal-text{border-left:0!important;padding:9px 2px!important;border-radius:0!important}
-/* H9-C final card composition: fixed fusion style. */
+/* Final card composition. */
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full] #app .home-v3 .home-head h1{font-size:1.8rem!important;line-height:1.18!important;font-weight:850!important;letter-spacing:-.045em!important}
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full] #app .home-v3 .hx-start-actions a.hx-start-primary{min-height:58px!important;border-radius:18px!important;font-size:1.03rem!important;box-shadow:0 5px 13px #b44d2925,inset 0 1px 0 #ffffff65!important}
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card{border-radius:22px!important;padding:16px!important;isolation:isolate;overflow:hidden}
@@ -483,7 +483,7 @@
 :root[data-app-theme] #app .home-v3 .widget-edit-actions [data-widget-action=toggle][aria-pressed=true]:not(:disabled){--rl-button-quiet-fill:#146c63;--rl-theme-text:#fff;--rl-button-quiet-edge:#4da89c}
 :root[data-app-theme] #app .home-v3 .widget-edit-actions [data-widget-action=toggle][aria-pressed=false]:not(:disabled){--rl-button-quiet-fill:var(--hh-inset);--rl-theme-text:var(--hh-muted)}
 :root[data-app-theme] #app .home-v3 .dashboard-edit-trigger[aria-pressed=true]{--rl-button-quiet-fill:#146c63;--rl-theme-text:#fff}
-/* H11: shared editing geometry; only the size control has an extra row. */
+/* shared editing geometry; only the size control has an extra row. */
 :root[data-app-theme][data-h9full] #app .home-v3 .h10-edit-list .dashboard-widget-controls{grid-template-columns:minmax(0,1fr) 44px 44px!important;gap:6px!important;padding:10px!important;align-items:center}
 :root[data-app-theme][data-h9full] #app .home-v3 .h10-edit-list .widget-drag-title{grid-column:1/-1;grid-row:1;gap:7px;align-items:center}
 :root[data-app-theme][data-h9full] #app .home-v3 .h10-edit-list .widget-edit-actions{display:contents!important}
@@ -510,7 +510,7 @@
 :root[data-app-theme][data-h9full] #app .home-v3 .h10-edit-list [data-widget-action=size]{--rl-button-quiet-fill:var(--main-wash);--rl-button-quiet-edge:var(--hh-border)}
 /* Keep the control row level with two-line localized titles, without clipping. */
 :root.rl-text-large[data-app-theme][data-h9full] #app .home-v3 .h10-edit-list .widget-drag-title{min-height:calc(2 * .9rem * 1.4 + 4px)}
-/* H12 — aligned editing controls, material finish and feedback. The hit areas
+/* aligned editing controls, material finish and feedback. The hit areas
    and H11 grid stay intact. Labels remain visible in addition to state color. */
 :root[data-app-theme][data-h9full] #app .home-v3 .h10-edit-list [data-widget-action=toggle]{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px!important;padding:3px 2px!important;font-size:.68rem!important;line-height:1.2!important;white-space:nowrap!important}
 :root[data-app-theme][data-h9full] #app .home-v3 .h12-switch{width:29px;height:15px;flex:none;border-radius:99px;border:1px solid currentColor;position:relative;display:block;background:transparent}
@@ -540,7 +540,7 @@
  :root[data-app-theme][data-h9full] #app .home-v3 .h12-switch{border:1px solid currentColor}
 }
 
-/* H16: permit text expansion instead of clipping a glyph or a long label.
+/* permit text expansion instead of clipping a glyph or a long label.
    Fixed calendar help target remains at least 44 CSS px; ordinary sizing stays intact. */
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full] #app .home-v3 .home-head h1{overflow:visible!important}
 :root.rl-text-large[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full] #app .home-v3 .home-head h1{line-height:1.32!important;height:auto!important}

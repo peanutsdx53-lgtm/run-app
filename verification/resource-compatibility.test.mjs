@@ -91,21 +91,29 @@ import {createGpsSession} from '../ui/gpsMeasurementCore.js';
  console.log(JSON.stringify({gpsPermissionLifecycle:true,initialDenial:true,resumeDenial:true,lateCallbackIgnored:true,timeout:true,backgroundGuard:true}));
 }
 
-/* home3 acquisition route with pending-first-fix and cancellation retained. */
+/* Direct acquisition route with pending-first-fix and cancellation retained. */
 {
- let req,watchCount=0,clears=[],now=1000,visible=true,events=[];
+ let req,watchCount=0,clears=[],now=1000,visible=true;
  const geo={getCurrentPosition(){throw Error('Unexpected one-shot')},watchPosition(ok,err,options){assert.deepEqual(options,{enableHighAccuracy:true,maximumAge:0,timeout:15000});req={ok,err};return ++watchCount},clearWatch(id){clears.push(id)}};
- const gps=createGpsSession({geo,now:()=>now,canActivate:()=>visible,onAccess:e=>events.push(e)});
+ const gps=createGpsSession({geo,now:()=>now,canActivate:()=>visible});
  assert(gps.start());assert.equal(watchCount,1);assert.equal(gps.elapsed(),0);
  req.err({code:1,message:'Geolocation disabled by permissions policy. 37.1 139.2'});
  assert(!gps.state.permissionPending);assert.equal(gps.state.phase,'ready');assert.deepEqual(clears,[1]);
- assert.deepEqual(events,[{stage:'watch',outcome:'request',code:0,hint:'unknown'},{stage:'watch',outcome:'error',code:1,hint:'policy'}]);assert(!JSON.stringify(events).includes('37.1'));
+ assert.equal(gps.state.positionError,'位置情報の利用が許可されていません。');assert(!JSON.stringify(gps.state).includes('37.1'));
  assert(gps.start());const cancelled=req;assert(gps.cancelPending());cancelled.ok({coords:{latitude:37,longitude:139,accuracy:5},timestamp:now});assert.equal(gps.state.accepted,0);
  assert(gps.start());now+=1000;req.ok({coords:{latitude:37,longitude:139,accuracy:100},timestamp:now});assert(gps.state.permissionPending);assert.equal(gps.elapsed(),0);
  now+=1000;req.ok({coords:{latitude:37,longitude:139,accuracy:5},timestamp:now});assert.equal(gps.state.phase,'running');assert.equal(gps.elapsed(),0);assert(gps.pause());
  assert(gps.resume());visible=false;now+=1000;req.ok({coords:{latitude:37,longitude:139,accuracy:5},timestamp:now});assert(gps.state.permissionPending);
  visible=true;assert(gps.refreshPendingVisibility());now+=1000;req.ok({coords:{latitude:37,longitude:139,accuracy:5},timestamp:now});assert.equal(gps.state.phase,'running');assert.equal(gps.state.distanceM,0);assert(gps.pause());
- const resilient=createGpsSession({geo:{watchPosition(ok,err){err({code:1});return 1},clearWatch(){}},onAccess(){throw Error('observer')}});
- assert(!resilient.start());assert(!resilient.state.permissionPending);
- console.log(JSON.stringify({home3WatchOptions:true,noOneShot:true,permissionDenialStopsWatch:true,cancelLateFixIgnored:true,foregroundFixStartsClock:true,rawErrorExcluded:true}));
+ console.log(JSON.stringify({directWatchOptions:true,noOneShot:true,permissionDenialStopsWatch:true,cancelLateFixIgnored:true,foregroundFixStartsClock:true,rawErrorExcluded:true}));
+}
+
+// Source cleanup: removed developer diagnostics and abandoned native-select presentation.
+{
+ const core=readFileSync('ui/gpsMeasurementCore.js','utf8');
+ assert(!/\bonAccess\b|\bobserveAccess\b/.test(core));
+ const css=readFileSync('ui/measurementExperience.css','utf8');
+ assert(!/\.gps-activity-(surface|icon|arrow)\b/.test(css));
+ for(const path of ['ui/visualMaterial.css','ui/buttonDesignSystem.js'])assert(!/^(?:\/\*|\/\/) RunLoad\b/.test(readFileSync(path,'utf8')));
+ console.log(JSON.stringify({unusedGpsDiagnosticsRemoved:true,obsoleteActivitySelectorsRemoved:true,developerLabelCommentsRemoved:true}));
 }
