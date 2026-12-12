@@ -5,10 +5,16 @@ from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 from threading import Thread
 from playwright.sync_api import sync_playwright,expect
-p=argparse.ArgumentParser();p.add_argument('--product',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--engine',choices=['chromium','webkit'],required=True);p.add_argument('--lang',choices=['ja','en'],required=True);p.add_argument('--theme',choices=['light','dark'],required=True);a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
+p=argparse.ArgumentParser();p.add_argument('--product',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--engine',choices=['chromium','webkit'],required=True);p.add_argument('--lang',choices=['ja','en'],required=True);p.add_argument('--theme',choices=['light','dark'],required=True);p.add_argument('--public-url');a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*_):pass
-s=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=a.product.resolve()));Thread(target=s.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{s.server_port}/';report={'engine':a.engine,'lang':a.lang,'theme':a.theme,'errors':[],'screens':{},'passed':False}
+s=None
+if a.public_url:
+ if a.public_url!='https://peanutsdx53-lgtm.github.io/run-app/':raise ValueError('Unexpected public origin')
+ base=a.public_url
+else:
+ s=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=a.product.resolve()));Thread(target=s.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{s.server_port}/'
+report={'engine':a.engine,'lang':a.lang,'theme':a.theme,'errors':[],'screens':{},'passed':False}
 try:
  with sync_playwright() as pw:
   b=getattr(pw,a.engine).launch();c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True,color_scheme=a.theme,reduced_motion='reduce')
@@ -43,5 +49,7 @@ try:
    page.reload();shown('[data-xv2-select-run]');click('[data-xv2-select-run]');click('[data-xv2-run-index]');click('[data-xv2-record-file]');click('[data-ra-tab=notes]');expect(q('[data-run-file-memos]')).to_contain_text(memo);assert not report['errors'],report;report['passed']=True
   except Exception:report['traceback']=traceback.format_exc();print(report['traceback'],flush=True);page.screenshot(path=a.out/'failure.png',animations='disabled')
   finally:c.close();b.close()
-finally:s.shutdown();(a.out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+finally:
+ if s:s.shutdown()
+ (a.out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
 raise SystemExit(0 if report['passed'] else 1)

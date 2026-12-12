@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   static-unit:
-    if: github.ref_name == 'verification' && !contains(github.event.head_commit.message, '[history-h7]') && !contains(github.event.head_commit.message, '[publication5]') && !contains(github.event.head_commit.message, '[publication6]') && !contains(github.event.head_commit.message, '[publication7]')
+    if: github.ref_name == 'verification' && !contains(github.event.head_commit.message, '[history-h7]') && !contains(github.event.head_commit.message, '[publication5]') && !contains(github.event.head_commit.message, '[publication6]') && !contains(github.event.head_commit.message, '[publication7]') && !contains(github.event.head_commit.message, '[publication7-live]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -38,7 +38,7 @@ jobs:
           name: static-unit
           path: evidence/
   journey:
-    if: github.ref_name == 'verification' && !contains(github.event.head_commit.message, '[history-h7]') && !contains(github.event.head_commit.message, '[publication5]') && !contains(github.event.head_commit.message, '[publication6]') && !contains(github.event.head_commit.message, '[publication7]')
+    if: github.ref_name == 'verification' && !contains(github.event.head_commit.message, '[history-h7]') && !contains(github.event.head_commit.message, '[publication5]') && !contains(github.event.head_commit.message, '[publication6]') && !contains(github.event.head_commit.message, '[publication7]') && !contains(github.event.head_commit.message, '[publication7-live]')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
@@ -405,4 +405,46 @@ jobs:
         if: always()
         with:
           name: publication7-${{ matrix.suite }}
+          path: evidence/
+
+  publication7-live:
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[publication7-live]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        theme: [light, dark]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+      - name: Confirm deployed bytes and exercise actual public URL
+        run: |
+          mkdir -p evidence
+          python - <<'PY'
+          import hashlib, json, urllib.request
+          from pathlib import Path
+          base='https://peanutsdx53-lgtm.github.io/run-app/'
+          paths=['app.js','index.html','sw.js','ui/annotationEditor.js','ui/englishUi.js','ui/runFileV2View.css']
+          out={}
+          for path in paths:
+              with urllib.request.urlopen(urllib.request.Request(base+path,headers={'Cache-Control':'no-cache'}),timeout=30) as r: b=r.read()
+              want=Path(path).read_bytes()
+              out[path]={'match':b==want,'sha256':hashlib.sha256(b).hexdigest()}
+          Path('evidence/deployed-bytes.json').write_text(json.dumps(out,indent=2))
+          assert all(x['match'] for x in out.values()),out
+          PY
+          python verification/exploration_reproduction.py --product . --public-url https://peanutsdx53-lgtm.github.io/run-app/ --engine "${{ matrix.engine }}" --lang ja --theme "${{ matrix.theme }}" --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publication7-live-${{ matrix.theme }}-${{ matrix.engine }}
           path: evidence/
