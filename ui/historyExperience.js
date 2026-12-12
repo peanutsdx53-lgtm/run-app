@@ -65,9 +65,9 @@ const row=(r,selected,allMonths=false,showYear=false,english=false)=>{
  const metric=(label,value,unit='')=>'<span class="hx-run-metric"><small>'+label+'</small><span class="hx-run-value"><strong>'+escapeHtml(value)+'</strong>'+(unit?'<em>'+unit+'</em>':'')+'</span></span>';
  return `<button class="entry hx-run-row ${selected===r.id?'selected':''}" type="button" data-inquiry-localized lang="${english?'en':'ja'}" data-select-id="${escapeHtml(r.id)}" aria-pressed="${selected===r.id}"><span class="hx-run-head"><time class="datebox" datetime="${r.date}" aria-label="${r.date}"><strong>${date}</strong><span>${day}</span></time><span class="entry-main"><span class="entry-type"><i class="type-dot ${run?'':'rest'}"></i><span>${activity}</span><span class="hx-record-source" data-source-label="${r.sourceType}">${source}</span>${r.time?'<span>'+escapeHtml(r.time)+' '+t('開始','start')+'</span>':''}</span><strong class="entry-title" ${run&&r.courseName?'data-user-authored':''}>${run?escapeHtml(r.courseName||t('走行記録','Run record')):t('休養日の記録','Rest day record')}</strong></span></span><span class="entry-side">${ico('arrow')}</span>${run?'<span class="hx-run-metrics">'+metric(t('距離','Distance'),distanceText(r.distanceKm),'km')+metric(r.sourceType==='GPS_V2'?t('測定中の時間','Active time'):t('経過時間','Elapsed'),formattedSeconds(r.durationSeconds))+metric(t('平均ペース','Avg pace'),pace(r),'/km')+'</span>':'<span class="entry-caption">'+t('その日の状態を記録','Daily condition recorded')+'</span>'}</button>`;
 };
-function focusCard(ui,records,connected,options={}){const selected=lookupRecord(filterRecords(records,ui),ui.selectedId);const linked=selected?.type==='run'&&selected.sourceType==='MANUAL'&&connected?linkedReflectionNotes(options.reflectionData,selected.id):null;
- const reflection=linked?(linked.status==='unavailable'?'<div class="hx-focus-reflection" role="status">探究メモ：確認不可</div>':linked.status==='ready'?'<div class="hx-focus-reflection" data-history-reflection-count><strong><span>探究メモ</span>（'+linked.notes.length+'）</strong>'+(linked.notes.length&&typeof options.onOpenReflection==='function'?'<button type="button" data-open-reflections>この走行のメモを確認・修正</button>':'')+'</div>':''):'';
- return `<aside class="surface focus-panel" data-history-selected="${Boolean(selected)}" aria-label="選択した記録の補足情報"><span class="focus-kicker">選択した記録</span><h3>${selected?humanDate(selected.date)+'の'+(selected.type==='run'?activityName(selected):'休養'):'その日のメモ・使用品'}</h3>${selected?'<p class="hx-focus-source">出所：'+(selected.sourceType==='GPS_V2'?'GPSで計測':'本人が手入力')+'</p>':''}<div class="focus-fact"><span>シューズ</span><strong>${selected?escapeHtml(selected.shoeName||'—'):'—'}</strong></div><div class="focus-fact"><span>本人のメモ</span><strong>${selected?escapeHtml(selected.memo||'—'): '—'}</strong></div><div class="focus-id">${selected?'':connected?'記録を選ぶと詳細を確認できます':'この画面では保存履歴を確認できません'}</div>${reflection}</aside>`;}
+function focusCard(ui,records,connected,options={}){const selected=lookupRecord(filterRecords(records,ui),ui.selectedId);const english=options.reportLanguage==='en';const t=(ja,en)=>english?en:ja;const linked=selected?.type==='run'&&selected.sourceType==='MANUAL'&&connected?linkedReflectionNotes(options.reflectionData,selected.id):null;
+ const reflection=linked?(linked.status==='unavailable'?'<div class="hx-focus-reflection" role="status">'+t('探究メモ：確認不可','Reflection notes: unavailable')+'</div>':linked.status==='ready'?'<div class="hx-focus-reflection" data-history-reflection-count><strong><span>'+t('探究メモ','Reflection notes')+'</span>（'+linked.notes.length+'）</strong>'+(linked.notes.length&&typeof options.onOpenReflection==='function'?'<button type="button" data-open-reflections>'+t('この走行のメモを確認・修正','View or edit notes for this run')+'</button>':'')+'</div>':''):'';
+ return `<aside class="surface focus-panel" data-history-selected="${Boolean(selected)}" aria-label="選択した記録の補足情報"><div class="focus-fact"><span>シューズ</span><strong data-user-authored>${selected?escapeHtml(selected.shoeName||'—'):'—'}</strong></div><div class="focus-fact"><span>本人のメモ</span><strong data-user-authored>${selected?escapeHtml(selected.memo||'—'): '—'}</strong></div><div class="focus-id">${selected?'':connected?'記録を選ぶと詳細を確認できます':'この画面では保存履歴を確認できません'}</div>${reflection}</aside>`;}
 function list(ui,records,connected,canOpen,canAnnotate=false,canDeleteGps=false,options={}){
  const rows=filterRecords(records,ui),selected=lookupRecord(rows,ui.selectedId);
  const monthRows=records.filter(r=>r.date.startsWith(ui.month));
@@ -97,7 +97,7 @@ function list(ui,records,connected,canOpen,canAnnotate=false,canDeleteGps=false,
   ui.source==='MANUAL'?'<span>手入力のみ</span>':ui.source==='GPS_V2'?'<span>GPSのみ</span>':'',
   ui.type==='run'?'<span>走行のみ</span>':ui.type==='rest'?'<span>休養のみ</span>':''
  ].filter(Boolean).join('');
- return `<section class="surface list-panel"><div class="list-head"><div><h2>記録を探す</h2></div>${connected&&total>0&&!allMonths?'<button type="button" class="hx-recent-shortcut" data-history-recent>最近の記録を見る</button>':''}</div>
+ return `<section class="list-panel"><div class="surface hx-filter-panel"><div class="list-head"><div><h2>記録を探す</h2></div>${connected&&total>0&&!allMonths?'<button type="button" class="hx-recent-shortcut" data-history-recent>最近の記録を見る</button>':''}</div>
  <details class="hx-find-help"><summary aria-label="検索条件の説明">？</summary><div class="hx-find-help-body"><p class="hx-scope-hint">${hint}</p><p>全期間を選んでも、月間集計は表示中の月のみです。</p></div></details>
  <label class="search">${ico('search')}<input id="hx-search" aria-label="記録を検索" placeholder="コース・メモで検索" autocomplete="off" value="${escapeHtml(ui.query)}"/></label>
   <div class="hx-filter-group"><span class="hx-filter-label">検索期間</span><div class="hx-scope" role="group" aria-label="履歴の検索範囲"><button type="button" data-history-scope="month" aria-pressed="${!allMonths}" class="${!allMonths?'active':''}"><span class="hx-rail-label">この月</span></button><button type="button" data-history-scope="all" aria-pressed="${allMonths}" class="${allMonths?'active':''}"><span class="hx-rail-label">全期間</span></button></div></div>
@@ -106,12 +106,12 @@ function list(ui,records,connected,canOpen,canAnnotate=false,canDeleteGps=false,
   <div class="hx-filter-group"><span class="hx-filter-label">記録方法</span><div class="hx-source-controls" role="group" aria-label="記録方法">${[['all','すべて'],['MANUAL','手入力'],['GPS_V2','GPS']].map(([id,label])=>`<button type="button" data-record-source="${id}" aria-pressed="${(ui.source||'all')===id}" class="${(ui.source||'all')===id?'active':''}"><span class="hx-rail-label">${label}</span></button>`).join('')}</div></div>
   <div class="hx-filter-group"><span class="hx-filter-label">記録の種類</span><div class="controls"><div class="segmented" role="group" aria-label="記録の種類">${[['all','すべて'],['run','走行'],['rest','休養']].map(([id,label])=>`<button data-record-kind="${id}" type="button" class="${ui.type===id?'active':''}" aria-pressed="${ui.type===id}"><span class="hx-rail-label">${label}</span></button>`).join('')}</div></div></div>
  </div></div>
- <div class="hx-active-conditions" data-history-active-conditions aria-live="polite"><strong>表示中の条件</strong>${activeTerms}</div>
+ <div class="hx-active-conditions" data-history-active-conditions aria-live="polite"><strong>表示中の条件</strong>${activeTerms}${ui.day!==null||ui.query||advancedCount?'<button class="hx-reset-inline" type="button" data-reset-filters>条件を解除する</button>':''}</div></div>
  <div class="results-counter"><span><strong>${allMonths?'全期間の記録':ui.day?`${ui.day}日の記録`:'この月の記録'}</strong></span><span>${connected?rows.length+'件':'確認不可'}</span></div>
- <div class="timeline">${rows.length?rows.map(r=>row(r,ui.selectedId,allMonths,rows.some(x=>x.date.slice(0,4)!==ui.month.slice(0,4)),options.reportLanguage==='en')).join(''):`<div class="empty" data-history-unconnected="${!connected}"><div class="empty-symbol">${ico(connected?'search':'history')}</div>${emptyText}</div>`}</div>
- ${selected?`<div class="selected-footer${selected.type==='run'&&canAnnotate?' with-annotation':''}"><div><span class="kicker">選択した記録</span><strong>${humanDate(selected.date)}　${selected.type==='run'?escapeHtml(activityName(selected)):'休養'}</strong></div>${selected.type==='rest'?'<span class="pill">休養日：走行結果・参考値なし</span>':canOpen?'<button class="primary" type="button" data-open-record><span>結果を開く</span><span aria-hidden="true">›</span></button>':'<span class="pill">結果を開けません</span>'}${selected.type==='run'&&canAnnotate?'<button type="button" data-annotate-record class="primary">この記録を補う</button>':''}${selected.sourceType==='GPS_V2'&&canDeleteGps?'<button type="button" class="hx-gps-delete" data-delete-gps-record>GPS記録を削除</button>':''}</div>`:''}</section>`;
+ <div class="timeline">${rows.length?rows.map(r=>row(r,ui.selectedId,allMonths,rows.some(x=>x.date.slice(0,4)!==ui.month.slice(0,4)),options.reportLanguage==='en')+(selected?.id===r.id?`<div class="hx-selection-details"><div class="selected-footer${selected.type==='run'&&canAnnotate?' with-annotation':''}"><div class="hx-selected-label"><span class="kicker">選択した記録</span><strong data-inquiry-localized>${options.reportLanguage==='en'?selected.date+' · '+(selected.type==='rest'?'Rest':({RUNNING:'Running',JOGGING:'Jogging',WALK:'Walking',RUN_WALK:'Run/walk'})[selected.activityGait]||'Unknown activity'):humanDate(selected.date)+'　'+(selected.type==='run'?escapeHtml(activityName(selected)):'休養')}${selected.time?' · '+escapeHtml(selected.time):''}</strong></div>${selected.type==='rest'?'<span class="pill">休養日：走行結果・参考値なし</span>':canOpen?'<button class="primary" type="button" data-open-record><span>結果を開く</span><span aria-hidden="true">›</span></button>':'<span class="pill">結果を開けません</span>'}${selected.type==='run'&&canAnnotate?'<button type="button" data-annotate-record class="primary">この記録を補う</button>':''}${selected.sourceType==='GPS_V2'&&canDeleteGps?'<button type="button" class="hx-gps-delete" data-delete-gps-record>GPS記録を削除</button>':''}</div>${focusCard(ui,records,connected,options)}</div>`:'')).join(''):`<div class="empty" data-history-unconnected="${!connected}"><div class="empty-symbol">${ico(connected?'search':'history')}</div>${emptyText}</div>`}</div>
+</section>`;
 }
-export function renderHistory(ui,rawRecords=[],options={}){const records=normalizeRecords(rawRecords),connected=options.connected===true;const visible=connected?records:[];return `<div class="stage"><div class="workspace"><div class="topline"><div class="hx-title-line"><h1>履歴</h1><details class="hx-screen-help rl-screen-help"><summary aria-label="履歴の使い方">？</summary><p>日付や種類で記録を探し、選択して結果を開きます。全期間検索でも月間集計は表示月のみです。</p></details></div></div>${!connected?'<div class="review-notice" role="status"><i class="notice-dot"></i>保存記録を確認できません。記録がないと決めつけず、未保存の入力も表示しません。</div>':options.gpsReadFailed?'<div class="review-notice" role="alert" data-gps-history-partial><i class="notice-dot"></i>GPS記録を読み取れません。月間集計は読み取れた手入力・休養日だけで計算しています。</div>':''}${hero(ui,visible,connected)}<div class="layout"><div class="calendar-column"><details class="hx-calendar-fold" data-history-calendar ${ui.calendarOpen===false?'':'open'}><summary>日付を指定して探す</summary>${calendar(ui,visible)}</details>${focusCard(ui,visible,connected,options)}</div>${list(ui,visible,connected,typeof options.onOpen==='function',typeof options.onAnnotate==='function',typeof options.onDeleteGps==='function',options)}</div></div></div>`;}
+export function renderHistory(ui,rawRecords=[],options={}){const records=normalizeRecords(rawRecords),connected=options.connected===true;const visible=connected?records:[];return `<div class="stage"><div class="workspace"><div class="topline"><div class="hx-title-line"><h1>履歴</h1><details class="hx-screen-help rl-screen-help"><summary aria-label="履歴の使い方">？</summary><p>日付や種類で記録を探し、選択して結果を開きます。全期間検索でも月間集計は表示月のみです。</p></details></div></div>${!connected?'<div class="review-notice" role="status"><i class="notice-dot"></i>保存記録を確認できません。記録がないと決めつけず、未保存の入力も表示しません。</div>':options.gpsReadFailed?'<div class="review-notice" role="alert" data-gps-history-partial><i class="notice-dot"></i>GPS記録を読み取れません。月間集計は読み取れた手入力・休養日だけで計算しています。</div>':''}${hero(ui,visible,connected)}<div class="layout"><div class="calendar-column"><details class="hx-calendar-fold" data-history-calendar ${ui.calendarOpen===false?'':'open'}><summary>日付を指定して探す</summary>${calendar(ui,visible)}</details></div>${list(ui,visible,connected,typeof options.onOpen==='function',typeof options.onAnnotate==='function',typeof options.onDeleteGps==='function',options)}</div></div></div>`;}
 export function disposeHistory(host){
  if(!host)return;
  host._historyThemeObserver?.disconnect();
@@ -216,22 +216,22 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
   }
   :host([data-history-theme]) .stage .surface::after,:host([data-history-theme]) .stage .hero::before{display:none}
   :host([data-history-theme]) .stage .hero{background:var(--rl-v4-hero,none),var(--rl-v4-surface)}
-  :host([data-history-theme]) .stage .ridge{opacity:.24}
+  :host([data-history-theme]) .stage .ridge{opacity:.10}
   :host([data-history-theme]) .stage .hero-title strong{color:var(--rl-v4-ink)}
   :host([data-history-theme]) .stage :is(.stat-label,.stat-sub,.stat strong em){color:var(--rl-v4-muted)}
-  :host([data-history-theme]) .stage .timeline{gap:6px}
+  :host([data-history-theme]) .stage .timeline{gap:10px}
   :host([data-history-theme]) .stage .entry:not(.selected):not(:hover){
-   background:var(--rl-v4-surface);border-color:var(--rl-v4-control);border-radius:var(--rl-v4-inner-radius);box-shadow:none;color:var(--rl-v4-ink);
+   background:var(--rl-v4-elevation),var(--rl-v4-surface);border-color:var(--rl-v4-control);border-radius:15px;box-shadow:none;color:var(--rl-v4-ink);
   }
   :host([data-history-theme]) .stage .entry:not(.selected) .datebox{
-   background:var(--rl-v4-detail);border-color:var(--rl-v4-edge);color:var(--rl-v4-ink);
+   background:transparent;border-color:transparent;color:var(--rl-v4-ink);
   }
   :host([data-history-theme]) .stage .entry:not(.selected) :is(.entry-caption,.entry-type,.datebox span,.entry-number small,.hx-entry-month){color:var(--rl-v4-muted)}
  }
  
  @media(prefers-contrast:more){:host([data-history-theme]){--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}}
  /* Run cards: date once; metadata and numeric groups can wrap independently. */
- :host .stage .hx-run-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:12px;align-items:center}
+ :host .stage .hx-run-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:13px;align-items:center;border-radius:15px}
  :host .stage .hx-run-row .hx-run-head{display:flex;align-items:center;gap:10px;min-width:0}
  :host .stage .hx-run-row .datebox{width:auto;min-width:44px;flex:none;padding:5px 7px;white-space:nowrap;min-height:44px}
  :host .stage .hx-run-row .datebox strong{font-size:1rem;letter-spacing:0}
@@ -264,10 +264,10 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
   }
  }
  :host .stage .hx-run-row{container:history-run / inline-size}
- :host .stage .hx-run-row .hx-run-metrics{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rl-metric-rule,var(--rl-v4-edge));min-width:0}
+ :host .stage .hx-run-row .hx-run-metrics{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rl-metric-rule,var(--rl-v4-edge));min-width:0;gap:5px}
  :host .stage .hx-run-row .hx-run-metric{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;min-width:0;padding:7px 6px 0}
  :host .stage .hx-run-row .hx-run-metric:first-child{padding-inline-start:0}
- :host .stage .hx-run-row .hx-run-metric+.hx-run-metric{border-inline-start:1px solid var(--rl-metric-rule,var(--rl-v4-edge))}
+ :host .stage .hx-run-row .hx-run-metric+.hx-run-metric{border-inline-start:0}
  @container history-run (max-width:17rem){
   :host .stage .hx-run-row .hx-run-metrics{grid-template-columns:1fr}
   :host .stage .hx-run-row .hx-run-metric{display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:8px;padding:5px 0}
@@ -293,6 +293,44 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  }
  @container content-pane (max-width:24rem){:host .stage .hx-run-row .hx-run-head{flex-wrap:wrap}}
  @media(max-width:350px){:host .stage .hx-run-row .hx-run-head{flex-wrap:wrap}}
+
+ /* HISTORY-01: selected actions and original supplemental facts are one adjacent group. */
+ :host .stage .hx-selection-details{min-width:0;display:grid;gap:6px;margin:-5px 0 5px;padding:5px 10px 9px;border-inline-start:3px solid var(--rl-theme-selected-border);border-radius:0 0 12px 12px}
+ :host .stage .hx-selection-details .selected-footer{margin:0;padding:8px 0;border:0;background:none;box-shadow:none;display:grid;gap:8px;min-width:0}
+ :host .stage .hx-selection-details .focus-panel{display:block;padding:0;background:none;border:0;box-shadow:none;border-radius:0;margin:0;min-width:0}
+ :host .stage .hx-selection-details .focus-panel .focus-fact{grid-template-columns:minmax(75px,.32fr) minmax(0,1fr);padding:9px 0;gap:8px;font-size:.8rem}
+ :host .stage .hx-selection-details .focus-panel .focus-fact strong{font-size:.875rem;white-space:pre-wrap;font-weight:550;overflow-wrap:anywhere}
+ :host .stage .hx-selection-details .hx-focus-reflection{padding:8px 0 0;margin:0}
+ :host .stage .hx-selected-label strong{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;line-height:1.5}
+ :host .stage .hx-reset-inline{min-height:44px;padding:6px 10px;border:1px solid var(--rl-theme-control-border);border-radius:10px;background:var(--rl-theme-surface);color:var(--rl-theme-action);font-size:.8rem;font-weight:700}
+ :host .stage .list-panel{padding:0;min-height:0}
+ :host .stage .hx-filter-panel{position:relative;padding:14px;margin-bottom:14px;min-width:0}
+ :host .stage .results-counter{padding-inline:3px}
+ :host .stage .hx-run-row .hx-run-metrics{padding-top:2px}
+ :host .stage .hero .stat-label{font-size:.8rem}
+ :host .stage .hero .stat strong{font-size:clamp(1rem,calc(4.8 * var(--content-unit, 1vw)),1.5rem)}
+ :host .stage .hero .stat:nth-child(2) strong{font-size:clamp(1rem,calc(6 * var(--content-unit, 1vw)),1.65rem);line-height:1.12}
+ :host .stage .hero .stat-sub{font-size:.75rem}
+ :host .stage .list-panel .list-head{min-height:44px;margin-bottom:8px}
+ :host .stage .list-panel .hx-find-help>summary{top:14px;right:14px;border-radius:12px}
+ :host .stage .hx-title-line .rl-screen-help>summary{border-radius:12px}
+ :host .stage .list-panel .search{margin-bottom:10px}
+ :host .stage .list-panel .hx-filter-group{gap:5px;margin-bottom:10px}
+ :host .stage .list-panel .hx-advanced-filters{margin-bottom:10px}
+ :host .stage .list-panel .hx-advanced-toggle{min-height:46px;padding:8px 10px}
+ :host .stage .hx-recent-shortcut{border-radius:11px;min-height:44px;padding:6px 8px}
+ :host .stage .hx-run-row .hx-run-metric:first-child .hx-run-value strong{font-size:1.2rem}
+ :host .stage .hx-run-row .hx-run-metric small{white-space:normal}
+ :host .stage .hx-run-row .hx-run-value{flex-wrap:wrap}
+ :host .stage .hx-run-row .hx-run-value strong{white-space:normal;overflow-wrap:anywhere}
+ :host .stage .hx-run-row .datebox{border-radius:10px}
+ @media screen and (forced-colors:none){
+ :host([data-history-theme]) .stage .hx-selection-details .focus-panel,:host([data-history-theme]) .stage .hx-selection-details .selected-footer{background:none;box-shadow:none;border:0}
+ :host([data-history-theme]) .stage .hx-run-row{border-radius:15px}
+ :host([data-history-theme]) .stage .hx-run-row.selected{box-shadow:inset 0 0 0 2px var(--rl-theme-selected-border)}
+ :host([data-history-theme]) .stage .hx-run-row.selected .datebox{background:transparent;border-color:transparent}
+ }
+ @media(forced-colors:active){:host .stage .hx-selection-details{border-color:Highlight}:host .stage .hx-run-row.selected{outline:2px solid Highlight}}
  `+buttonRoleStyles('history');
 
  const themeRoot=host.ownerDocument.documentElement;
@@ -321,7 +359,8 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
    else if('recordKind'in d){ui.type=d.recordKind;}
   else if('recordSource'in d){if(!['all','MANUAL','GPS_V2'].includes(d.recordSource))return;ui.source=d.recordSource;}
   else if('resetFilters'in d){ui.day=null;ui.type='all';ui.source='all';ui.query='';}
-  else if('historyRecent'in d||'historyScope'in d){ui.allMonths='historyRecent'in d||d.historyScope==='all';ui.day=null;}
+  else if('historyRecent'in d){ui.allMonths=true;ui.day=null;ui.type='all';ui.source='all';ui.query='';}
+  else if('historyScope'in d){ui.allMonths=d.historyScope==='all';ui.day=null;}
   else if('jumpMonth'in d){if(!safeRecords.some(r=>r.date.startsWith(d.jumpMonth)))return;ui.month=d.jumpMonth;ui.day=null;ui.type='all';ui.query='';ui.allMonths=false;}
   else if('selectId'in d){const choice=lookupRecord(filterRecords(safeRecords,ui),d.selectId);ui.selectedId=choice?.id??null;}
   else if('openRecord'in d){const choice=lookupRecord(filterRecords(safeRecords,ui),ui.selectedId);if(choice?.type==='run'&&typeof onOpen==='function')onOpen(choice.id,choice.sourceType);return;}
@@ -331,13 +370,13 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
   else if('deleteGpsRecord'in d){const choice=lookupRecord(filterRecords(safeRecords,ui),ui.selectedId);if(choice?.type==='run'&&choice.sourceType==='GPS_V2'&&typeof onDeleteGps==='function')onDeleteGps(choice.id);return;}
   else return;
   if(!lookupRecord(filterRecords(safeRecords,ui),ui.selectedId))ui.selectedId=null;
-  const focusKey=['historyScope','recordSource','recordKind'].find(k=>k in d);
+  const focusKey=['historyScope','recordSource','recordKind','selectId','historyAdvanced','resetFilters','historyRecent','month','day','clearDay','jumpMonth'].find(k=>k in d);
   const focusValue=focusKey?d[focusKey]:null;
   const y=window.scrollY;draw();window.scrollTo(0,y);
-  if(focusKey){const attr=focusKey.replace(/[A-Z]/g,c=>'-'+c.toLowerCase());[...root.querySelectorAll('button[data-'+attr+']')].find(b=>b.dataset[focusKey]===focusValue)?.focus({preventScroll:true});}
+  if(focusKey){const attr=focusKey.replace(/[A-Z]/g,c=>'-'+c.toLowerCase());const next=[...root.querySelectorAll('button[data-'+attr+']')].find(b=>b.dataset[focusKey]===focusValue);(next||(focusKey==='historyRecent'?root.querySelector('[data-history-scope=all]'):focusKey==='resetFilters'?root.querySelector('#hx-search'):null))?.focus({preventScroll:true});}
   if('selectId' in d&&ui.selectedId&&((document.querySelector('.main-frame')?.clientWidth||window.innerWidth)<=800)){
    const footer=root.querySelector('.selected-footer');
-   footer?.scrollIntoView({block:'end',behavior:'instant'});
+   if(footer&&footer.getBoundingClientRect().bottom>window.innerHeight-100)footer.scrollIntoView({block:'end',behavior:'instant'});
    // A fixed bottom navigation lives outside this shadow root. Scroll-margin
    // alone is not honored consistently when scrolling a shadow descendant.
    // Measure the actual navigation rather than assuming a device height.
@@ -362,11 +401,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
    const previous=panel.querySelector(selector),replacement=updated?.querySelector(selector);
    if(previous&&replacement)previous.replaceWith(replacement);
   }
-  const oldFooter=panel.querySelector('.selected-footer'),newFooter=updated?.querySelector('.selected-footer');
-  if(oldFooter&&newFooter)oldFooter.replaceWith(newFooter);else if(oldFooter)oldFooter.remove();else if(newFooter)panel.append(newFooter);
-  // Preserve selection only while the same canonical row remains visible.
-  const focus=root.querySelector('.focus-panel');
-  if(focus){const t=document.createElement('template');t.innerHTML=focusCard(ui,safeRecords,context.connected,context);const next=t.content.querySelector('.focus-panel');if(next)focus.replaceWith(next);}
+
  });
  draw();
 }

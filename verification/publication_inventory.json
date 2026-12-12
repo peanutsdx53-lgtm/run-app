@@ -243,6 +243,7 @@
     "verification/README.md",
     "verification/consultation_pdf.py",
     "verification/context-only.test.mjs",
+    "verification/history_visual.py",
     "verification/integration.test.mjs",
     "verification/journey.py",
     "verification/legacy-cleanup.test.mjs",

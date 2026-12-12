@@ -69,3 +69,52 @@ jobs:
         with:
           name: journey-${{ matrix.engine }}
           path: evidence/
+
+  history-visual:
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[history-visual]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+      - name: Capture full application via normal boot and routes (paired)
+        shell: bash
+        run: |
+          set -e
+          mkdir -p evidence "$RUNNER_TEMP/history-visual"/{base,candidate}
+          test "$(git rev-parse HEAD^)" = 7270832535c9462d782ac5bdfb073918626030b0
+          test "$(git rev-parse HEAD:ui/historyExperience.js)" = a33eed3ca0f90086b06c6040dc8cf03bc42d684c
+          for label in base candidate; do
+            rev=HEAD
+            if [[ "$label" == base ]]; then rev=HEAD^; fi
+            git rev-parse "$rev" > "evidence/$label.txt"
+            git ls-tree -r "$rev" | grep -vE $'\t(verification/|.github/)' > "evidence/$label-tree.txt"
+            git archive "$rev" | tar --exclude=.github --exclude=verification -xf - -C "$RUNNER_TEMP/history-visual/$label"
+          done
+          fc-list > evidence/fonts.txt
+          python -m pip show playwright > evidence/playwright.txt
+          cp /etc/os-release evidence/os-release.txt
+          status=0
+          for label in base candidate; do
+            product="$RUNNER_TEMP/history-visual/$label"
+            release=$(sed -n 's/^const RELEASE="\(.*\)";.*/\1/p' "$product/sw.js")
+            python verification/history_visual.py --product "$product" --release "$release" --engine "${{ matrix.engine }}" --out "evidence/$label" > "evidence/$label.log" 2>&1 || status=1
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: history-visual-${{ matrix.engine }}
+          path: evidence/
