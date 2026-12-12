@@ -3,6 +3,7 @@
 export const ENGLISH_RECORD_HISTORY_COPY=Object.freeze({
  "日付を指定して探す": "Find by Date",
  "この記録を補う": "Supplement Record",
+ "修正・追記": "Edit / Add Details",
  "最近の記録を見る": "View Recent Records",
  "表示中の条件": "Active Filters",
  "全期間を表示": "All Dates",

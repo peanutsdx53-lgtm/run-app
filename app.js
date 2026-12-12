@@ -9,8 +9,8 @@ import {createInquiryIntegration,inquiryHref} from './ui/inquiryIntegration.js';
 import {isCurrentArticle} from './ui/explorationV2Model.js';
 import * as restDayStore from './ui/restDayStore.js';
 import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261202.2.13';
-import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261212.publication4';
-import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261212.publication4';
+import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261212.publication5';
+import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261212.publication5';
 (async function appMain(){
   "use strict";
   installButtonDesign();
@@ -57,34 +57,34 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261212.publication
   ]=await Promise.all([
     import("./ui/homeDashboardLayout.js?v=20261211.home1"),
     import("./ui/homeDashboardDrag.js?v=20261211.home1"),
-    import("./ui/homeExperience.js?v=20261212.publication4"),
-    import("./ui/rofExperience.js?v=20261212.publication4"),
+    import("./ui/homeExperience.js?v=20261212.publication5"),
+    import("./ui/rofExperience.js?v=20261212.publication5"),
     import("./ui/recordDraftReview.js"),
-    import("./ui/recordReviewExperience.js?v=20261212.publication4"),
+    import("./ui/recordReviewExperience.js?v=20261212.publication5"),
     import("./ui/manualRunStore.js?v=20261202.2"),
     import("./ui/manualRunLock.js"),
     import("./ui/manualRunCanonical.js"),
-    import("./ui/recordExperience.js?v=20261212.publication4"),
+    import("./ui/recordExperience.js?v=20261212.publication5"),
     import("./ui/coursePresetStore.js?v=20261202.2"),
-    import("./ui/gaitExperience.js?v=20261212.publication4"),
-    import("./ui/environmentExperience.js?v=20261212.publication4"),
-    import("./ui/bodyContextExperience.js?v=20261212.publication4"),
+    import("./ui/gaitExperience.js?v=20261212.publication5"),
+    import("./ui/environmentExperience.js?v=20261212.publication5"),
+    import("./ui/bodyContextExperience.js?v=20261212.publication5"),
     import("./ui/gpsPlatform.js?v=20261202.2.03"),
-    import("./ui/measurementExperience.js?v=20261212.publication4"),
-    import("./ui/gpsMeasurementCore.js?v=20261212.publication4"),
+    import("./ui/measurementExperience.js?v=20261212.publication5"),
+    import("./ui/gpsMeasurementCore.js?v=20261212.publication5"),
     import("./ui/gpsReplayIndexedDbStore.js?v=20261202.2"),
     import("./ui/gpsDynamicResult.js?v=20261202.2.30"),
     import("./ui/gpsStorageHealth.js?v=20261202.2.02"),
-    import("./ui/resultExperience.js?v=20261205.review1"),
+    import("./ui/resultExperience.js?v=20261212.publication5"),
     import("./ui/runQuestionContinuation.js"),
-    import("./ui/historyExperience.js?v=20261205.review1"),
-    import("./ui/settingsExperience.js?v=20261212.publication4"),
+    import("./ui/historyExperience.js?v=20261212.publication5"),
+    import("./ui/settingsExperience.js?v=20261212.publication5"),
     import("./ui/portableDataV2.js?v=20261202.2.30"),
     import("./ui/recordRef.js"),
     import("./ui/explorationLinkPolicy.js?v=20261202.2.05"),
-    import("./ui/annotationEditor.js?v=20261202.2.36"),
+    import("./ui/annotationEditor.js?v=20261212.publication5"),
     import("./ui/dataManagementUi.js?v=20261202.2"),
-    import("./ui/firstUseExperience.js?v=20261212.publication4"),
+    import("./ui/firstUseExperience.js?v=20261212.publication5"),
     import("./ui/legalDocuments.js?v=20261203.2"),
     import("./ui/consultationExperience.js?v=20261205.layout1"),
     import("./ui/inquiryNotes.js"),
@@ -312,7 +312,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261212.publication
   const hasPriorLegalRecord=(()=>{try{return !!onboardStorage?.getItem(legalDocuments.LEGAL_CONSENT_KEY)}catch{return false}})();
   const needsLegalReconfirmation=!!introStored?.completed&&hasPriorLegalRecord&&!legalDocuments.readLegalConsent(onboardStorage);
   const onboardingState={open:!introStored?.completed||needsLegalReconfirmation,step:needsLegalReconfirmation?1:0,reconsentOnly:needsLegalReconfirmation,replay:false,language:settingsUi.display.language,termsAccepted:false,privacyConfirmed:false,error:"",nickname:settingsUi.profile.nickname,purpose:settingsUi.profile.purpose,heightCm:String(settingsUi.profile.heightCm??""),weightKg:String(settingsUi.profile.weightKg??""),ageBand:settingsUi.profile.ageBand};
-  const pageLabels={practice:"実践",condition:"コンディションの歩み",home:"ホーム",record:"記録","record-start":"記録を始める","record-review":"記録内容の確認","record-course":"コース・走行条件","record-rof":"運動前後の疲労感","record-more":"追加情報","record-compare":"歩数・走り方","record-reflection":"身体・使用品・メモ","record-environment":"環境",result:"結果","dynamic-result":"動的結果",history:"履歴",annotation:"記録の後日補完","exploration-tree":"探究",learning:"補足説明",settings:"設定",measurement:"測定","gps-review":"GPS記録内容の確認","gps-rof":"GPSの疲労感",course:"コース設計",consultation:"相談・共有","body-part-detail":"部位詳細"};
+  const pageLabels={practice:"実践",condition:"コンディションの歩み",home:"ホーム",record:"記録","record-start":"記録を始める","record-review":"記録内容の確認","record-course":"コース・走行条件","record-rof":"運動前後の疲労感","record-more":"追加情報","record-compare":"歩数・走り方","record-reflection":"身体・使用品・メモ","record-environment":"環境",result:"結果","dynamic-result":"動的結果",history:"履歴",annotation:"記録の修正・追記","exploration-tree":"探究",learning:"補足説明",settings:"設定",measurement:"測定","gps-review":"GPS記録内容の確認","gps-rof":"GPSの疲労感",course:"コース設計",consultation:"相談・共有","body-part-detail":"部位詳細"};
   const desktopNav=[["home","ホーム"],["record","記録"],["result","結果"],["history","履歴"],["exploration-tree","探究"],["practice","実践"],["settings","設定"]];
   const mobileNav=[["home","ホーム"],["record-start","記録"],["history","履歴"],["exploration-tree","探究"],["settings","設定"]];
   const currentPage=()=>{const raw=location.hash.replace(/^#\/?/,"");const path=raw.split("?")[0];return path==="history"&&raw.includes("life=1")?"condition":pageLabels[path]?path:"home"};
@@ -518,7 +518,7 @@ function recordExtras(){
     let returnedKnowledge=null;
     function openKnowledge(destination,{result=null,region=null,focus='activity',origin=location.hash}={}){
       if(!knowledgeReturn.start({origin,destination,result,region,scroll:window.scrollY,focus}))return false;
-      if(origin!==location.hash)history.replaceState(null,'',origin);
+      if(origin!==location.hash)window.history.replaceState(window.history.state,'',origin);
       location.hash=destination;return true;
     }
     function resultKnowledgeOptions(ref,origin){
@@ -537,6 +537,14 @@ function recordExtras(){
       location.hash=destination;
     }
     let lastRenderedHash="";
+    // Index entries belonging to this running document so cancellation of a
+    // Back/Forward traversal can return to the same entry without erasing the
+    // forward stack. Never persist the contents of a draft in window.history.state.
+    const ROUTE_POSITION='rlRoutePosition';
+    const readRoutePosition=()=>Number.isSafeInteger(window.history.state?.[ROUTE_POSITION])?window.history.state[ROUTE_POSITION]:null;
+    const tagRoutePosition=(position,url=location.href)=>window.history.replaceState({...window.history.state,[ROUTE_POSITION]:position},'',url);
+    let routePosition=readRoutePosition()??0,restoringRoute=false;
+    tagRoutePosition(routePosition);
     function render(){
       lastRenderedHash=location.hash;
       const oldShell=app.querySelector(":scope > .app-shell");
@@ -558,7 +566,7 @@ function recordExtras(){
   // Never retain an opened GPS private text panel after leaving that exact run.
   if(page!=='result'||!location.hash.includes('?gps=')||new URLSearchParams(location.hash.split('?')[1]||'').get('gps')!==gpsNotesUi.recordId)
    Object.assign(gpsNotesUi,{recordId:null,loaded:null,selectedId:null,draft:null,busy:false,notice:''});
- const content={practice:()=>`<section id="practice-root" aria-label="${settingsUi.display.language==='en'?'Practice':'実践'}"></section>`,home,condition,record,"record-review":recordReview,result:()=>'<section id="activity-result" aria-label="'+(new URLSearchParams(location.hash.split('?')[1]||'').get('report')==='1'?(settingsUi.display.language==='en'?'Record File':'記録ファイル'):(settingsUi.display.language==='en'?'Activity results':'走行結果'))+'"></section>',"dynamic-result":()=>`<section data-gps-dynamic aria-label="GPS動的結果"><p class="gd-empty" role="status">${settingsUi.display.language==='en'?'Loading dynamic results…':'動的結果を読み込んでいます…'}</p></section>`,annotation:()=>'<section id="annotation-editor-root" aria-label="保存済み走行の後日補完"></section>',history,"exploration-tree":()=>'<section id="inquiry-root" class="inquiry-page" aria-label="探究"></section>',learning:()=>`<section id="learning-root" aria-label="${settingsUi.display.language==='en'?'Reference help':'補足説明'}"></section>`,settings,"record-start":recordStart,"record-course":recordCourse,course:()=>recordCourse(true),"record-rof":recordRof,"record-more":recordMore,"record-compare":recordCompare,"record-reflection":recordReflection,"record-environment":recordEnvironment}[page]?.()||secondary(page);
+ const content={practice:()=>`<section id="practice-root" aria-label="${settingsUi.display.language==='en'?'Practice':'実践'}"></section>`,home,condition,record,"record-review":recordReview,result:()=>'<section id="activity-result" aria-label="'+(new URLSearchParams(location.hash.split('?')[1]||'').get('report')==='1'?(settingsUi.display.language==='en'?'Record File':'記録ファイル'):(settingsUi.display.language==='en'?'Activity results':'走行結果'))+'"></section>',"dynamic-result":()=>`<section data-gps-dynamic aria-label="GPS動的結果"><p class="gd-empty" role="status">${settingsUi.display.language==='en'?'Loading dynamic results…':'動的結果を読み込んでいます…'}</p></section>`,annotation:()=>'<section id="annotation-editor-root" aria-label="記録の修正・追記"></section>',history,"exploration-tree":()=>'<section id="inquiry-root" class="inquiry-page" aria-label="探究"></section>',learning:()=>`<section id="learning-root" aria-label="${settingsUi.display.language==='en'?'Reference help':'補足説明'}"></section>`,settings,"record-start":recordStart,"record-course":recordCourse,course:()=>recordCourse(true),"record-rof":recordRof,"record-more":recordMore,"record-compare":recordCompare,"record-reflection":recordReflection,"record-environment":recordEnvironment}[page]?.()||secondary(page);
  const navPage=page==="condition"?"home":page==="result"||page==="dynamic-result"?"result":["measurement","gps-review"].includes(page)?"record":["record-review","record-course","record-rof","record-more","record-compare","record-reflection","record-environment","gps-rof"].includes(page)?"record":page;
  // Return links to the common confirmation when a detail was opened from that screen.
  const detailPages=["record-course","record-rof","record-more","record-compare","record-environment","record-reflection"];
@@ -619,7 +627,7 @@ function recordExtras(){
    manual:manualRunStore.readManualRuns(onboardStorage),gpsV2:gpsV2Cache,conditions:homeExperience.readConditions(onboardStorage)
   }),consultationEntry());
  }
- if(page==="annotation")void annotationEditor.mountAnnotationEditor(app.querySelector("#annotation-editor-root"),location.hash);
+ if(page==="annotation")void annotationEditor.mountAnnotationEditor(app.querySelector("#annotation-editor-root"),location.hash,{appRouteGuard:true,historyOrigin:historyReturn?.destination===location.hash?historyReturn.origin:null});
  if(page==="result"){
    const params=new URLSearchParams(location.hash.split("?")[1]||"");
    if(params.get('report')==='1'){
@@ -759,12 +767,14 @@ function recordExtras(){
    app.querySelector('#activity-history')?.after(gpsPanel);
    const historyNoteState=inquiryNotes.makeUi(onboardStorage);
    historyExperience.mountHistory(app.querySelector("#activity-history"),{
+    readLaterReports:ref=>annotationEditor.inspectPostHocFields(ref),
     reflectionData:{readable:historyNoteState.canSave,notes:historyNoteState.notes,manualRuns:saved},reportLanguage:settingsUi.display.language,
     onOpenReflection:(id,sourceType)=>{if(sourceType==='MANUAL'&&manualRunStore.findManualRun(onboardStorage,id).record?.id===id){
-      location.hash=inquiryHref({sourceType:'MANUAL',recordId:id})+'&memories=1';
+      openFromHistory(inquiryHref({sourceType:'MANUAL',recordId:id})+'&memories=1',id,'reflection');
     }},
     records:[...manualRunStore.toHistoryRows(saved),...(restDays.ok?restDays.records:[]),...gpsSummariesToHistoryRows(gpsV2Cache)],
     connected:saved.ok&&restDays.ok,gpsReadFailed:!gpsV2Cache.ok,ui:historyUi,
+    onDetailChange:visible=>{gpsPanel.hidden=visible;gpsPanel.style.display=visible?'none':'';},
     onOpen:(id,sourceType)=>{
       if(sourceType==='GPS_V2'&&gpsV2Cache.ok&&gpsV2Cache.records.some(r=>r.id===id)){
         openFromHistory('#/result?gps='+encodeURIComponent(id),id,'open');
@@ -2138,6 +2148,10 @@ function recordExtras(){
     await canonical.refresh();
     gpsV2Cache=await gpsV2.readGpsV2Summaries();
     if(location.hash!==route)return;
+    // Hash traversal/confirmation can temporarily change the URL before the
+    // router has accepted it. A mounted editor owns its draft until the
+    // router, not a foreground refresh, disposes it.
+    if(app.querySelector('#annotation-editor-root [data-ax-editor]'))return;
     const live=app.querySelector('[data-gps-live-page]');
     if(currentPage()==='measurement'&&gpsController&&live?.dataset.phase===gpsController.state.phase&&live.dataset.pending===String(gpsController.state.permissionPending)&&(gpsController.state.permissionPending||['running','paused'].includes(gpsController.state.phase))){
       // A live session is not a stored-record view. Retain the map, disclosure and focus.
@@ -2158,8 +2172,42 @@ function recordExtras(){
       if(restId){const r=restDayStore.readRestDays(onboardStorage);const match=r.ok&&r.records.find(x=>x.id===restId);if(match)Object.assign(historyUi,{month:match.date.slice(0,7),day:Number(match.date.slice(-2)),type:'rest',source:'MANUAL',allMonths:false,query:'',selectedId:match.id});}
     }
   }
+  // Explicit route links must not discard an unfinished later report.
+  app.addEventListener('click',event=>{
+    const editor=app.querySelector('#annotation-editor-root');
+    if(!editor||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const anchor=event.target.closest('a[href^="#/"]');
+    if(!anchor)return;
+    const destination=anchor.getAttribute('href');
+    if(restoringRoute){event.preventDefault();event.stopImmediatePropagation();return;}
+    if(destination===location.hash||!annotationEditor.annotationHasUnsaved(editor))return;
+    event.preventDefault();event.stopImmediatePropagation();
+    if(annotationEditor.annotationCanLeave(editor,destination,{preflight:true}))location.hash=destination;
+  },true);
+  window.addEventListener('beforeunload',event=>{
+    if(annotationEditor.annotationHasUnsaved(app.querySelector('#annotation-editor-root'))){event.preventDefault();event.returnValue='';}
+  });
   window.addEventListener("hashchange",async()=>{
     const destination=location.hash;
+    const destinationPosition=readRoutePosition();
+    if(restoringRoute){
+      restoringRoute=false;
+      if(destination===lastRenderedHash&&destinationPosition===routePosition)return;
+    }
+    const outgoingEditor=app.querySelector('#annotation-editor-root');
+    if(outgoingEditor&&destination!==lastRenderedHash&&!annotationEditor.annotationCanLeave(outgoingEditor,destination)){
+      // A known traversal is reversible without creating an entry or losing
+      // Forward. For an untagged entry (e.g. before boot or a direct fragment
+      // assignment), conservatively restore the mounted editor's URL in place;
+      // its contents must survive even when the original index is unknown.
+      if(destinationPosition!==null&&destinationPosition!==routePosition){
+        restoringRoute=true;
+        window.history.go(routePosition-destinationPosition);
+      }else tagRoutePosition(routePosition,lastRenderedHash);
+      return;
+    }
+    routePosition=destinationPosition??(routePosition+1);
+    tagRoutePosition(routePosition);
     if(currentPage()!=='measurement')gpsController?.cancelPending();
     app.querySelector('[data-course-dialog][open]')?.close();state.recordCourseUi.pendingDelete='';
     applyHomeRestLink(destination);
@@ -2190,7 +2238,7 @@ function recordExtras(){
         if(location.hash!==destination)return;
         const root=app.querySelector('#activity-history')?.shadowRoot;
         const row=root&&[...root.querySelectorAll('[data-select-id]')].find(node=>node.dataset.selectId===saved.id);
-        const action=historyUi.selectedId===saved.id?root?.querySelector(saved.action==='open'?'[data-open-record]':'[data-annotate-record]'):null;
+        const action=historyUi.selectedId===saved.id?root?.querySelector(saved.action==='open'?'[data-open-record]':saved.action==='reflection'?'[data-open-reflections]':'[data-annotate-record]'):null;
         (action||row)?.focus({preventScroll:true});
         window.scrollTo(0,saved.scroll);
       }));
