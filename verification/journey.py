@@ -52,16 +52,45 @@ with server as s,sync_playwright() as pw:
    q=page.locator
    def shown(sel):expect(q(sel).first).to_be_visible()
    def click(sel):
+    target=q(sel).first
     try:
-     q(sel).first.click()
+     target.click()
     except TimeoutError as error:
-     if a.engine=='webkit':
-      case['click_timeout']={'selector':sel,'message':str(error)}
-      try:
-       case['click_timeout']['snapshot']=page.evaluate(SNAPSHOT,sel)
-      except Exception as diagnostic_error:
-       case['click_timeout']['diagnostic_error']=str(diagnostic_error)
-     raise
+     if a.engine!='webkit':raise
+     diagnostic={'selector':sel,'message':str(error)}
+     case.setdefault('click_timeouts',[]).append(diagnostic)
+     try:
+      diagnostic['snapshot']=page.evaluate(SNAPSHOT,sel)
+     except Exception as diagnostic_error:
+      diagnostic['diagnostic_error']=str(diagnostic_error)
+     print('webkit actionability timeout',json.dumps(diagnostic,ensure_ascii=False),flush=True)
+     # Only recover an actionability stall before any pointer action. A real
+     # trusted pointer must hit the same visible enabled control at stable
+     # coordinates; never force a click, invoke DOM.click, or set open.
+     message=str(error)
+     if 'waiting for element to be visible, enabled and stable' not in message or 'performing click action' in message or 'click action done' in message:raise
+     expect(target).to_be_visible()
+     expect(target).to_be_enabled()
+     target.evaluate("e=>e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})")
+     def measure():
+      return target.evaluate("""e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+        const root=e.getRootNode(),hit=root.elementFromPoint?.(x,y)||document.elementFromPoint(x,y);
+        const blocked=e.closest('[inert],[aria-disabled=true]')||e.matches(':disabled');
+        return {x,y,w:r.width,h:r.height,hit:!!hit&&e.contains(hit),enabled:!blocked,visible:getComputedStyle(e).visibility==='visible'&&getComputedStyle(e).display!=='none',viewport:[innerWidth,innerHeight]}}""")
+     first=measure()
+     page.wait_for_timeout(150)
+     second=measure()
+     assert first['hit'] and second['hit'] and first['enabled'] and second['enabled'] and second['visible'] and second['w']>0 and second['h']>0 and 0<=second['x']<second['viewport'][0] and 0<=second['y']<second['viewport'][1],(sel,first,second)
+     assert all(abs(first[k]-second[k])<=.5 for k in ('x','y','w','h')),(sel,first,second)
+     target.evaluate("""e=>{window.__trustedRecovery=null;e.addEventListener('click',event=>{window.__trustedRecovery={trusted:event.isTrusted,hit:e.contains(event.target)}},{capture:true,once:true})}""")
+     if page.evaluate("navigator.maxTouchPoints>0"):
+      page.touchscreen.tap(second['x'],second['y'])
+     else:
+      page.mouse.click(second['x'],second['y'])
+     observed=page.evaluate('window.__trustedRecovery')
+     assert observed=={'trusted':True,'hit':True},(sel,observed)
+     diagnostic['trusted_pointer_recovery']={'before':first,'after':second,'event':observed}
+     print('webkit trusted pointer recovery',json.dumps(diagnostic['trusted_pointer_recovery']),flush=True)
    def open_experiment():
     experiment=q('[data-experiment]')
     expect(experiment).not_to_have_attribute('open','')
@@ -289,7 +318,7 @@ with server as s,sync_playwright() as pw:
    page.evaluate("scrollTo(0,document.documentElement.scrollHeight)")
    step('next-phase','[data-result-knowledge=explore]')
    if a.release=='20261212.publication4':
-    layout=q('.rv4-next-phase').evaluate("""e=>{
+    layout=q('.rv4-next-phase').evaluate(r"""e=>{
       const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
       function rgba(s){ctx.clearRect(0,0,1,1);ctx.fillStyle='rgba(0,0,0,0)';ctx.fillStyle=s;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data].map(x=>x/255)}
       const blend=(f,b)=>f.slice(0,3).map((x,i)=>x*f[3]+b[i]*(1-f[3]));
