@@ -1,21 +1,21 @@
 import {translateOptInActionText} from './actionCopyKeys.js?v=20261202.2.19';
-import {ENGLISH_RECORD_HISTORY_COPY} from './englishRecordHistoryCopy.js?v=20261202.2.47';
+import {ENGLISH_RECORD_HISTORY_COPY} from './englishRecordHistoryCopy.js?v=20261212.publication6';
 import {ENGLISH_RESULT_COPY} from './englishResultCopy.js?v=20261203.4';
 import {ENGLISH_GPS_EXPLORATION_COPY} from './englishGpsExplorationCopy.js?v=20261202.2.43';
 import {ENGLISH_SETTINGS_COPY} from './englishSettingsCopy.js?v=20261202.2.44';
 import {ENGLISH_GUIDE_COPY} from './englishGuideCopy.js?v=20261202.2.44';
 import {ENGLISH_SHARING_COPY} from './englishSharingCopy.js?v=20261202.2.28';
 import {ENGLISH_ERRORS_COPY} from './englishErrorsCopy.js?v=20261202.2.46';
-import {ENGLISH_ONBOARDING_COPY} from './englishOnboardingCopy.js?v=20261212.publication4';
-import {ENGLISH_RECORDING_COPY} from './englishRecordingCopy.js?v=20261212.publication4';
-import {ENGLISH_CONDITIONS_COPY} from './englishConditionsCopy.js?v=20261212.publication4';
+import {ENGLISH_ONBOARDING_COPY} from './englishOnboardingCopy.js?v=20261212.publication6';
+import {ENGLISH_RECORDING_COPY} from './englishRecordingCopy.js?v=20261212.publication6';
+import {ENGLISH_CONDITIONS_COPY} from './englishConditionsCopy.js?v=20261212.publication6';
 import {ENGLISH_HOME_DATA_COPY} from './englishHomeDataCopy.js?v=20261211.home1';
 import {ENGLISH_BACKUP_COPY} from './englishBackupCopy.js?v=20261202.2.35';
-import {ENGLISH_GPS_COPY} from './englishGpsCopy.js?v=20261212.publication4';
-import {ENGLISH_ANNOTATION_COPY} from './englishAnnotationCopy.js?v=20261202.2.46';
+import {ENGLISH_GPS_COPY} from './englishGpsCopy.js?v=20261212.publication6';
+import {ENGLISH_ANNOTATION_COPY} from './englishAnnotationCopy.js?v=20261212.publication6';
 import {ENGLISH_INQUIRY_COPY} from './englishInquiryCopy.js';
-import {ENGLISH_APP_SHELL_COPY} from './englishAppShellCopy.js?v=20261212.publication4';
-import {ENGLISH_CONTEXTUAL_COPY,translateContextualText} from './englishContextualCopy.js?v=20261212.publication4';
+import {ENGLISH_APP_SHELL_COPY} from './englishAppShellCopy.js?v=20261212.publication6';
+import {ENGLISH_CONTEXTUAL_COPY,translateContextualText} from './englishContextualCopy.js?v=20261212.publication6';
 
 /* English interface: explicit, offline display phrase mappings. Never translate saved
  * user text, record IDs, scientific numbers, consent or legal document bodies.
@@ -70,6 +70,14 @@ export const ENGLISH_UI_TEXT=Object.freeze({
  "ホーム": "Home",
  "記録": "Record",
  "結果": "Results",
+ "記録詳細へ": "Record details",
+ "‹ 記録詳細へ": "‹ Record details",
+ "項目一覧へ": "Back to fields",
+ "申告内容": "Report content",
+ "いつの経験について？": "When was the experience?",
+ "どの時点の感覚？": "When was the feeling?",
+ "以前の申告の管理": "Manage previous report",
+ "記録時の値は保持し、後日の申告を別に保存します。距離・時間・文献参考値は変わりません。": "Original values are kept. Later reports are saved separately. Distance, time and literature reference values do not change.",
  "履歴": "History",
  "学習": "Learning",
  "補助教材": "Supplementary Lesson",

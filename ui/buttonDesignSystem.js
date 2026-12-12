@@ -139,8 +139,8 @@ export const BUTTON_ROLES = Object.freeze({
    '.inquiry-note-actions :is([data-gps-delete],[data-note-delete])']
  },
  history: {
-  primary:['.selected-footer [data-open-record]','.selected-footer [data-annotate-record]'],
-  secondary:['.hx-recent-shortcut','.hx-empty-action','.hx-empty-secondary','[data-open-reflections]'],
+  primary:['.selected-footer [data-open-record]'],
+  secondary:['.selected-footer [data-annotate-record]','.hx-recent-shortcut','.hx-empty-action','.hx-empty-secondary','[data-open-reflections]'],
   choice:['.stage .hx-scope button','.stage .hx-source-controls button','.stage .segmented button','[data-record-kind]','[data-record-source]'],
   compact:['.link-button'], danger:['.hx-gps-delete']
  },
@@ -312,7 +312,7 @@ export function buttonRoleStyles(scope){
   `;
  }
  // Review and follow-up share a purpose across the form and saved history.
- const review=scope==='document'?'[data-open-record-review]':scope==='history'?'[data-annotate-record]':null;
+ const review=scope==='document'?'[data-open-record-review]':null;
  if(review)css+=prefix+review+`{
   --rl-button-variant-glint:var(--rl-button-review-glint);
   --rl-button-variant-fill:var(--rl-button-review-fill);

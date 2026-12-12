@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   static-unit:
-    if: github.ref_name == 'verification' && !contains(github.event.head_commit.message, '[history-h7]') && !contains(github.event.head_commit.message, '[publication5]')
+    if: github.ref_name == 'verification' && !contains(github.event.head_commit.message, '[history-h7]') && !contains(github.event.head_commit.message, '[publication5]') && !contains(github.event.head_commit.message, '[publication6]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -38,7 +38,7 @@ jobs:
           name: static-unit
           path: evidence/
   journey:
-    if: github.ref_name == 'verification' && !contains(github.event.head_commit.message, '[history-h7]') && !contains(github.event.head_commit.message, '[publication5]')
+    if: github.ref_name == 'verification' && !contains(github.event.head_commit.message, '[history-h7]') && !contains(github.event.head_commit.message, '[publication5]') && !contains(github.event.head_commit.message, '[publication6]')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
@@ -270,4 +270,71 @@ jobs:
         if: always()
         with:
           name: publication5-${{ matrix.suite }}
+          path: evidence/
+
+  publication6:
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[publication6]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [static, history-ja-light-chromium, history-ja-dark-chromium, history-en-light-chromium, history-en-dark-chromium, history-ja-light-webkit, history-ja-dark-webkit, history-en-light-webkit, history-en-dark-webkit, update-chromium, update-webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact product bytes
+        shell: bash
+        run: |
+          set -e
+          mkdir -p evidence "$RUNNER_TEMP/h11"/{old,candidate}
+          git ls-tree -r HEAD | awk -F '\t' '$2 !~ /^(verification\/|\.github\/)/ {split($1,a," ");print a[1]"\t"a[3]"\t"$2}' | sort > evidence/actual.tsv
+          sort verification/publication6_manifest.tsv > evidence/expected.tsv
+          diff -u evidence/expected.tsv evidence/actual.tsv
+          test "$(wc -l < evidence/actual.tsv)" -eq 233
+          git archive HEAD | tar --exclude=.github --exclude=verification -xf - -C "$RUNNER_TEMP/h11/candidate"
+          git archive 3a43716f2b058078e1034ac357ed5556ace86291 | tar -xf - -C "$RUNNER_TEMP/h11/old"
+      - name: Static and isolated regression
+        if: matrix.suite == 'static'
+        shell: bash
+        run: |
+          set -e
+          python verification/publication_inventory.py > evidence/inventory.json
+          python verification/static_audit.py --root "$RUNNER_TEMP/h11/candidate" --out evidence
+          node verification/static_cache.cjs "$RUNNER_TEMP/h11/candidate" > evidence/cache.json
+          for f in smoke persistence phase6 integration legacy-cleanup context-only resource-compatibility; do
+            node --experimental-default-type=module "verification/$f.test.mjs" > "evidence/$f.json"
+          done
+      - name: Install real browser
+        if: matrix.suite != 'static'
+        shell: bash
+        run: |
+          suite="${{ matrix.suite }}"
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "${suite##*-}"
+      - name: Actual app and theme reproduction gate
+        if: matrix.suite != 'static'
+        shell: bash
+        run: |
+          set -e
+          suite="${{ matrix.suite }}"
+          engine="${suite##*-}"
+          if [[ "$suite" == history-* ]]; then
+            IFS=- read -r _ lang theme _ <<< "$suite"
+            python verification/history_h11_reproduction.py --product "$RUNNER_TEMP/h11/candidate" --lang "$lang" --theme "$theme" --engine "$engine" --out evidence
+          else
+            python verification/update_h11.py --old "$RUNNER_TEMP/h11/old" --candidate "$RUNNER_TEMP/h11/candidate" --engine "$engine" --out evidence
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publication6-${{ matrix.suite }}
           path: evidence/

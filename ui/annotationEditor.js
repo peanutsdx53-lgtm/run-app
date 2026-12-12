@@ -1,4 +1,5 @@
 /** Optional post-hoc field editor, always separate from original measurements. */
+import {activityDuration} from './activityDisplay.js';
 import {normalizeRecordRef,resolveRecord,encodeTypedRecordQuery} from './recordRef.js';
 import {openAnnotationStore,appendAnnotation,findAnnotationByRequestId} from './annotationStore.js';
 import {readEffectiveAnnotation} from './annotationReadModel.js';
@@ -17,11 +18,13 @@ export function parseEditorLink(hash){
 const opts=(items,sel)=>Object.entries(items).map(([k,v])=>`<option value="${esc(k)}" ${k===sel?'selected':''}>${esc(v)}</option>`).join('');
 const field=(name,label,type='text',value='',extra='')=>`<label class="ax-field"><span>${esc(label)}</span><input name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
 const selector=(name,label,items,current)=>`<label class="ax-field"><span>${esc(label)}</span><select name="${name}" data-ax-mode="${name}">${opts(items,current)}</select></label>`;
+// Native radio groups keep the full option text readable at enlarged text sizes.
+const contextChoices=(name,label,items,current)=>`<fieldset class="ax-h8-choices" data-inquiry-localized><legend>${esc(label)}</legend><div class="ax-h8-options">${Object.entries(items).map(([key,text])=>`<label class="ax-h8-choice"><input type="radio" name="${name}" value="${esc(key)}" data-ax-mode="${name}" ${key===current?'checked':''}><span>${esc(text)}</span></label>`).join('')}</div></fieldset>`;
 const textField=(name,label,max,value='')=>`<label class="ax-field"><span>${esc(label)}</span><textarea name="${name}" maxlength="${max}" rows="3">${esc(value)}</textarea></label>`;
 const NUM=(name,label,val='',max='100',min='0')=>field(name,label,'number',val,`inputmode="decimal" min="${min}" max="${max}" step="any"`);
 function editForm(fieldKey,d={}){
  const x=k=>d[k]??'';
- if(['bodyObservation','shoeName','memo','environmentNote','courseName'].includes(fieldKey))return textField('text','本人の言葉による追記',fieldKey==='shoeName'||fieldKey==='courseName'?100:500,x('text'));
+ if(['bodyObservation','shoeName','memo','environmentNote','courseName'].includes(fieldKey))return textField('text','後日の申告内容',fieldKey==='shoeName'||fieldKey==='courseName'?100:500,x('text'));
  if(fieldKey==='temperatureC')return NUM('celsius','気温（℃）',x('celsius'),'60','-50');
  if(fieldKey==='rofBefore'||fieldKey==='rofAfter')return field('score','疲労感（本人の申告、0も有効）','number',x('score'),'min="0" max="10" step="1" inputmode="numeric"');
  if(fieldKey==='stepsBundle')return NUM('steps','歩数（0歩も明示回答）',x('steps'),'10000000')+selector('stepsProvenance','歩数の取得方法',{UNKNOWN:'不明',DEVICE_MEASURED:'端末・時計で計測',ESTIMATED:'本人が手入力した概数'},x('stepsProvenance')||'UNKNOWN');
@@ -46,6 +49,16 @@ function editForm(fieldKey,d={}){
  }
  return '<p role="alert">この項目の入力画面を準備できません。</p>';
 }
+/** Translate an existing later-report payload into editable controls; preserve 0 and source metadata. */
+export function draftFromLaterReport(event){
+ const p=event?.payload;if(!p)return {};
+ const d={...p};
+ if(Array.isArray(p.sections)){d.sectionCount=String(p.sections.length);p.sections.forEach((r,i)=>{d['share'+i]=r.sharePercent;d['direction'+i]=r.direction;d['grade'+i]=r.gradePercent??'';d['surface'+i]=r.surface??'UNKNOWN'});}
+ if(p.shares)for(const [key,value] of Object.entries(p.shares))d['surf_'+key]=value;
+ return d;
+}
+const EDIT_GROUPS=[['身体・メモ','Body & notes',['bodyObservation','shoeName','memo','rofBefore','rofAfter']],['コース・環境','Course & environment',['courseName','gradeBundle','surfaceBundle','temperatureC','environmentNote']],['走り方・歩数','Activity & steps',['runWalkBundle','stepsBundle']]];
+const groupOptions=(fields,english)=>EDIT_GROUPS.map(([ja,en,keys])=>{const rows=keys.map(key=>fields.find(([k])=>k===key)).filter(Boolean);return rows.length?`<optgroup label="${esc(english?en:ja)}">${rows.map(([k,label])=>`<option value="${k}">${esc(label)}</option>`).join('')}</optgroup>`:''}).join('');
 function dataOf(form){return Object.fromEntries(new FormData(form));}
 const labels=Object.fromEntries(EDIT_FIELDS);
 const sourceLabel={MANUAL:'手入力',GPS_V2:'GPS計測'};
@@ -81,23 +94,53 @@ export async function inspectPostHoc(ref,fieldKey,{openStore=openAnnotationStore
  try{return await read(store.value.db,ref,fieldKey,resolveParent)}catch{return err('READ_FAILED','追記の読み取りに失敗しました')}
  finally{try{store.value.db.close()}catch{}}
 }
+/** Read-only status of the exact record; never substitute unavailable for no answer. */
+export async function inspectPostHocFields(ref,services={}){
+ const nr=normalizeRecordRef(ref);if(!nr.ok)return {complete:false,active:0,fields:{}};
+ const keys=EDIT_FIELDS.filter(([k])=>!(nr.value.sourceType==='MANUAL'&&['rofBefore','rofAfter'].includes(k))).map(([k])=>k);
+ const out={complete:false,active:0,fields:{}};
+ let db;try{const store=await (services.openStore||openAnnotationStore)();if(!store?.ok)return out;db=store.value.db;
+  const read=services.read||readEffectiveAnnotation,resolve=services.resolveParent||resolveRecord;
+  for(const key of keys){try{const result=await read(db,nr.value,key,resolve);out.fields[key]=result?.ok&&['ACTIVE','RETRACTED','NO_ANSWER'].includes(result.value.status)?result.value.status:'UNAVAILABLE';}catch{out.fields[key]='UNAVAILABLE';}}
+  out.active=Object.values(out.fields).filter(x=>x==='ACTIVE').length;out.complete=keys.every(k=>out.fields[k]!=='UNAVAILABLE');return out;
+ }catch{return out}finally{try{db?.close()}catch{}}
+}
 /** No automatic fallback to a different date or the most recent record. */
+const editorGuards=new WeakMap();
+/** The app owns route changes; the editor owns transient input and confirmation. */
+export function annotationHasUnsaved(root){return Boolean(root&&editorGuards.get(root)?.unsaved());}
+export function annotationCanLeave(root,destination,{preflight=false}={}){
+ const guard=root&&editorGuards.get(root);return guard?guard.leave(destination,preflight):true;
+}
 export async function mountAnnotationEditor(root,hash,services={}){
  if(!root)return;
+ editorGuards.delete(root);
  const parsed=parseEditorLink(hash);
- const style='<link rel="stylesheet" href="./ui/annotationEditor.css?v=20261205.layout1">';
+ const style='<link rel="stylesheet" href="./ui/annotationEditor.css?v=20261212.publication6">';
  if(!parsed.ok){root.innerHTML=style+'<section class="ax-page"><p role="alert">'+esc(parsed.reason)+'</p><a href="#/history">履歴へ戻る</a></section>';return;}
  const ref=parsed.value,record=await (services.resolveParent||resolveRecord)(ref);
  if(!root.isConnected)return;
  if(!record.ok){root.innerHTML=style+'<section class="ax-page"><p role="alert">'+esc(record.reason)+'</p><a href="#/history">履歴へ戻る</a></section>';return;}
  const parent=record.value.record,fields=EDIT_FIELDS.filter(([k])=>!(ref.sourceType==='MANUAL'&&['rofBefore','rofAfter'].includes(k)));
  const originalRoute=ref.sourceType==='MANUAL'?'#/result?record='+encodeURIComponent(ref.recordId):ref.sourceType==='GPS_V2'?'#/result?gps='+encodeURIComponent(ref.recordId):'#/history';
- const state={fieldKey:'',outcome:null,notice:'',error:'',busy:false,pending:null,token:0,rawDraft:{},declaredPhase:'UNSPECIFIED',timeBasis:'RECALLED'};
- const base=()=>`<div class="ax-page" data-ax-editor><header class="ax-header"><a href="#/history" class="ax-back">‹ 履歴に戻る</a><div class="ax-heading"><h1>記録に情報を追加（任意）</h1><p class="ax-intro">保存した記録に後から情報を追加できます。</p></div></header>
- <section class="ax-card ax-record"><h2>対象の記録</h2><dl><div><dt>記録種別</dt><dd>${esc(sourceLabel[ref.sourceType])}</dd></div><div><dt>日付</dt><dd>${esc(parent.date)}</dd></div><div><dt>距離と時間</dt><dd>${Number(parent.distanceKm).toFixed(2)} km${document.documentElement.lang==='en'?' · ':'／'}${Number((parent.durationSeconds??parent.activeSeconds)/60).toFixed(1)} ${document.documentElement.lang==='en'?'min':'分'}</dd></div></dl><details class="ax-record-help"><summary>記録時の情報について</summary><p>${esc(sourceLabel[ref.sourceType])}として保存済みの原本を照合済みです。GPSから疲労感、路面、坂道を推定しません。</p></details></section>
- <section class="ax-card ax-form-card"><h2>追加する項目</h2><label class="ax-field ax-field-picker"><span>項目を選ぶ</span><select data-ax-field><option value="" selected>項目を選んでください</option>${fields.map(([k,label])=>`<option value="${k}" ${state.fieldKey===k?'selected':''}>${esc(label)}</option>`).join('')}</select></label><p>本人の任意申告です。未入力のまま戻れます。</p><div data-ax-content></div></section>
- ${ref.sourceType==='MANUAL'?`<section class="ax-card ax-help"><h2>疲労感の訂正</h2><p>手入力の疲労感は別の追記にコピーせず、正式な訂正履歴を利用します。</p><a href="#/result?record=${encodeURIComponent(ref.recordId)}&view=fatigue">結果の疲労感タブから訂正する</a></section>`:''}
- <footer class="ax-footer"><a href="${originalRoute}">元の記録を確認する</a><a href="#/history">保存せず履歴へ</a></footer></div>`;
+ const state={dirty:false,fieldKey:'',outcome:null,notice:'',error:'',busy:false,pending:null,token:0,rawDraft:{},declaredPhase:'UNSPECIFIED',timeBasis:'UNKNOWN'};
+ const english=document.documentElement.lang==='en';
+ const distance=Number.isFinite(parent.distanceKm)?parent.distanceKm.toFixed(2):'—';
+ const course=ref.sourceType==='MANUAL'&&typeof parent.draft?.courseName==='string'?parent.draft.courseName.trim():typeof parent.courseName==='string'?parent.courseName.trim():'';
+ const dateLabel=/^\d{4}-\d{2}-\d{2}$/.test(parent.date||'')?new Date(parent.date+'T00:00:00Z').toLocaleDateString(english?'en-US':'ja-JP',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}):String(parent.date??'—');
+ const phaseLabels=english?{UNSPECIFIED:'Not specified',BEFORE:'Before activity',DURING:'During activity',AFTER:'After activity'}:{UNSPECIFIED:'特定しない',BEFORE:'走る前',DURING:'走っている間',AFTER:'走った後'};
+ const basisLabels=english?{RECALLED:'Recalling an earlier experience',AT_ENTRY:'Reporting how I feel now',UNKNOWN:'Not sure'}:{RECALLED:'以前の経験を思い出した',AT_ENTRY:'いまの感覚を申告した',UNKNOWN:'分からない'};
+ const contextSummary=()=>`<span class="ax-h11-context-title">${english?'Timing of your report':'申告の時点'}</span><span class="ax-h11-context-line"><span>${english?'Experience':'経験した時点'}</span><strong data-ax-phase-summary>${esc(phaseLabels[state.declaredPhase]||phaseLabels.UNSPECIFIED)}</strong></span><span class="ax-h11-context-line"><span>${english?'Basis':'申告の根拠'}</span><strong data-ax-basis-summary>${esc(basisLabels[state.timeBasis]||basisLabels.UNKNOWN)}</strong></span><span class="ax-h11-context-hint">${english?'Review or change':'確認・変更する'}</span>`;
+ let contextOpen=false;
+ const seconds=ref.sourceType==='GPS_V2'?parent.activeSeconds:parent.durationSeconds;
+ const duration=activityDuration(Number.isFinite(seconds)?seconds:null);
+ const backHref=typeof services.historyOrigin==='string'&&/^#\/history(?:\?|$)/.test(services.historyOrigin)?services.historyOrigin:originalRoute;
+ const backIcon='<svg class="ax-back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>';
+ const base=()=>`<div class="ax-page" data-ax-editor><header class="ax-header"><a href="${esc(backHref)}" class="ax-back" data-ax-detail-back>${backIcon}<span class="ax-back-label" data-inquiry-localized>${backHref.startsWith('#/history')?(english?'Back to record details':'記録詳細へ'):(english?'Back to results':'結果へ戻る')}</span></a><button type="button" class="ax-back ax-h4-back" data-ax-back-items hidden>${backIcon}<span class="ax-back-label" data-inquiry-localized>${english?'Back to fields':'項目一覧へ'}</span></button><div class="ax-heading"><h1 data-ax-item-heading tabindex="-1">記録の修正・追記</h1></div></header>
+ <section class="ax-card ax-record" aria-label="対象の記録"><div class="ax-record-top"><time datetime="${esc(parent.date)}">${esc(dateLabel)}</time><span class="ax-source">${esc(sourceLabel[ref.sourceType])}</span></div>${course?`<p class="ax-h11-course" data-user-authored>${esc(course)}</p>`:''}<dl><div><dt>距離</dt><dd><strong>${distance}</strong><small> km</small></dd></div><div><dt>${ref.sourceType==='GPS_V2'?'GPS計測時間':'経過時間'}</dt><dd><strong>${duration}</strong></dd></div></dl><details class="ax-h10-boundary"><summary data-inquiry-localized>${english?'How later reports are stored':'後日の申告と元の記録について'}</summary><p class="ax-boundary" data-inquiry-localized>${english?'Original records, including distance and time, are kept. Later reports are saved separately and do not affect reference values or past comparisons.':'元の記録（距離・時間など）は保持し、後日の申告は別に保存します。参考値・過去比較には反映しません。'}</p></details></section>
+ <section class="ax-h4-picker" data-ax-picker><h2>修正・追記する項目</h2>${EDIT_GROUPS.map(([ja,en,keys],i)=>{const rows=keys.map(key=>fields.find(([k])=>k===key)).filter(Boolean);return `<div class="ax-h4-group"><h3 data-inquiry-localized>${english?en:ja}</h3><div class="ax-h4-rows">${rows.map(([key,label])=>`<button class="ax-h4-row" type="button" data-ax-field="${key}"><span>${esc(label)}<small class="ax-h10-saved" data-ax-field-status="${key}" data-inquiry-localized></small></span><span aria-hidden="true">›</span></button>`).join('')}</div></div>`}).join('')}${ref.sourceType==='MANUAL'?`<div class="ax-h11-fatigue"><h3 data-inquiry-localized>${english?'Correction in results':'結果画面で訂正'}</h3><a class="ax-h4-row" href="#/result?record=${encodeURIComponent(ref.recordId)}&view=fatigue"><span><span>疲労感の訂正</span><small class="ax-h8-sub" data-inquiry-localized>${english?'Open the fatigue tab in results':'結果の疲労感タブを開く'}</small></span><span aria-hidden="true">›</span></a></div>`:''}</section>
+ <section class="ax-h4-edit" data-ax-edit hidden><div data-ax-content></div></section>
+ ${backHref!==originalRoute?`<footer class="ax-footer"><a href="${originalRoute}">元の記録を確認する</a></footer>`:''}</div>`;
  root.innerHTML=style+base();
  // Keyboard-only disclosure close must not strand focus inside a collapsed block.
  root.addEventListener('keydown',event=>{
@@ -107,6 +150,12 @@ export async function mountAnnotationEditor(root,hash,services={}){
  });
 
  const content=root.querySelector('[data-ax-content]');
+ const picker=root.querySelector('[data-ax-picker]'),edit=root.querySelector('[data-ax-edit]'),heading=root.querySelector('[data-ax-item-heading]');
+ let pickerStatusToken=0;
+ async function refreshPickerStatus(){const token=++pickerStatusToken;const summary=await inspectPostHocFields(ref,services);if(token!==pickerStatusToken||!root.isConnected)return;
+  for(const node of picker.querySelectorAll('[data-ax-field-status]')){const status=summary.fields[node.dataset.axFieldStatus];node.textContent=status==='ACTIVE'?(english?'Saved later report':'後日申告あり'):status==='RETRACTED'?(english?'Withdrawn report':'撤回済み'):status==='NO_ANSWER'?'':(english?'Unable to check':'確認不可');}
+ }
+ void refreshPickerStatus();
  function statusBlock(){
   const a=state.outcome;
   if(!a)return '<p role="status">この項目の追記情報を読み込んでいます…</p>';
@@ -119,18 +168,19 @@ export async function mountAnnotationEditor(root,hash,services={}){
    const event=a.value.latest;
    const phase={BEFORE:'走る前',DURING:'走行中',AFTER:'走った後',UNSPECIFIED:'特定しない'}[event.declaredPhase]||'不明';
    const basis={RECALLED:'後から思い出して申告',AT_ENTRY:'入力時点の感覚',UNKNOWN:'不明'}[event.timeBasis]||'不明';
-   return '<p>現在の後日申告：<strong>'+esc(postHocValue(state.fieldKey,event.payload))+'</strong>（元の記録には反映されません）</p><details class="ax-posthoc-meta"><summary>本人申告の時点と出所</summary><p>対象時点：'+esc(phase)+'／申告時点の扱い：'+esc(basis)+'</p><p>入力操作時刻：'+esc(event.enteredAt)+'</p><small>端末の時刻は体験の発生時刻の実測ではありません。</small></details>';
+   return '<p><strong'+('text' in event.payload?' data-user-authored':'')+'>'+esc(postHocValue(state.fieldKey,event.payload))+'</strong></p><details class="ax-posthoc-meta"><summary>申告時点・出所</summary><p>対象時点：'+esc(phase)+'／申告時点の扱い：'+esc(basis)+'</p><p>入力操作時刻：'+esc(event.enteredAt)+'</p><small>端末の時刻は体験の発生時刻の実測ではありません。</small></details>';
   }
   return '<p role="alert">追記の状態を確認できません。</p>';
  }
  function renderContent(){
-  if(!state.fieldKey){content.innerHTML='<p class="ax-no-field" role="status">追加したい項目を選ぶと入力欄が表示されます。保存せずに戻っても元の記録は変わりません。</p>';return;}
+  if(!state.fieldKey){content.innerHTML='<p class="ax-no-field" role="status">項目を選ぶと、記録時の情報と入力欄が表示されます。</p>';return;}
   const a=state.outcome,editable=a?.ok&&['ACTIVE','RETRACTED','NO_ANSWER'].includes(a.value.status);
-  const orig=originalFieldValue(ref,parent,state.fieldKey);
+  const orig=originalFieldValue(ref,parent,state.fieldKey).replace(/^記録時：/,'');
+  const originalText=['bodyObservation','shoeName','memo','environmentNote','courseName'].includes(state.fieldKey)&&orig!=='記録時は未入力'&&orig!=='記録時の申告なし'&&orig!=='GPSで取得・保存した値にはこの申告欄がありません';
   const originalDetails=['rofBefore','rofAfter'].includes(state.fieldKey)&&ref.sourceType==='GPS_V2'?'本人の主観は元GPSの計測値ではありません。':'';
-  content.innerHTML=`<div class="ax-compare"><div><small>記録時（原本の情報）</small><p>${esc(orig)}</p></div><div><small>後日申告（科学計算に未使用）</small>${statusBlock()}</div></div>
+  content.innerHTML=`<div class="ax-compare"><div><small>記録時の情報</small>${orig.length>120?`<details class="ax-h10-original"><summary data-inquiry-localized>${english?'Read original details':'元の内容を確認'}</summary><p ${originalText?'data-user-authored':''}>${esc(orig)}</p></details>`:`<p ${originalText?'data-user-authored':''}>${esc(orig)}</p>`}</div><div><small data-inquiry-localized>${english?'Later report (separate from original)':'後日の申告（原本とは別）'}</small>${a?.ok&&a.value.status==='ACTIVE'?`<details class="ax-h5-previous"><summary data-inquiry-localized>${english?'View saved content and timing':'保存済みの内容・申告時点'}</summary>${statusBlock()}</details>`:statusBlock()}</div></div>
   <div class="ax-history">${a?.ok&&a.value.previous?.length?`<details><summary>過去の追記・訂正・撤回履歴 ${a.value.previous.length}件</summary><ul>${a.value.previous.map(e=>`<li>${esc(e.enteredAt)} — ${esc(({ADD:'追加',CORRECT:'訂正',RETRACT:'撤回'})[e.operation]||e.operation)}：${esc(postHocValue(state.fieldKey,e.payload))}</li>`).join('')}</ul></details>`:''}</div>
-  ${editable?`<form data-ax-form novalidate><fieldset ${state.busy?'disabled':''}><legend>${esc(labels[state.fieldKey])}</legend><div class="ax-editor-fields">${editForm(state.fieldKey,state.rawDraft)}</div>${selector('declaredPhase','申告の対象時点',{UNSPECIFIED:'特定しない',BEFORE:'走る前',DURING:'走っている間',AFTER:'走った後'},state.declaredPhase)}${selector('timeBasis','申告した内容の時点',{RECALLED:'以前の経験を思い出した',AT_ENTRY:'いまの感覚を申告した',UNKNOWN:'分からない'},state.timeBasis)}<p class="ax-caution">後日申告は本人が書いた内容です。記録時の計測値・疲労感の回答・12部位の文献参考値・過去比較は変更しません。申告時刻は端末の操作時刻で、体験が生じた時刻を保証しません。</p><div class="ax-buttons"><button type="submit" data-ax-save ${state.busy||state.pending?'disabled':''}>${a.value.status==='ACTIVE'?'後日申告を訂正して保存':'後日申告を保存'}</button>${a.value.status==='ACTIVE'?`<button type="button" data-ax-retract ${state.busy||state.pending?'disabled':''}>以前の申告を取り消す</button>`:''}</div></fieldset></form>`:''}
+  ${editable?`<form data-ax-form novalidate><fieldset ${state.busy?'disabled':''}><legend class="ax-h5-legend" data-inquiry-localized>${english?'Edit or add details':'修正・追記する内容'}</legend><div class="ax-editor-fields">${editForm(state.fieldKey,state.rawDraft)}</div><details class="ax-h11-context" data-ax-context ${contextOpen?'open':''}><summary data-inquiry-localized>${contextSummary()}</summary><div class="ax-h6-context">${contextChoices('declaredPhase',english?'When did the experience happen?':'いつの経験ですか？',phaseLabels,state.declaredPhase)}${contextChoices('timeBasis',english?'What is this report based on?':'何に基づく申告ですか？',basisLabels,state.timeBasis)}</div></details><p class="ax-caution" data-inquiry-localized>${english?'Original records are unchanged. Later reports do not affect reference values or comparisons. Entry time is not the time of the experience.':'元の記録は変更せず、参考値・過去比較にも反映しません。入力時刻と体験の発生時刻は異なります。'}</p><p class="ax-h6-dirty" data-ax-dirty role="status" data-inquiry-localized ${state.dirty?'':'hidden'}>${english?'Unsaved changes':'未保存の変更があります'}</p><div class="ax-buttons"><button type="submit" data-ax-save ${state.busy||state.pending?'disabled':''}>${a.value.status==='ACTIVE'?'修正して保存':'追記して保存'}</button></div>${a.value.status==='ACTIVE'?`<details class="ax-h4-retract"><summary data-inquiry-localized>${english?'Withdraw saved report':'保存済みの申告を撤回する'}</summary><button type="button" data-ax-retract ${state.busy||state.pending?'disabled':''}>以前の申告を取り消す</button></details>`:''}</fieldset></form>`:''}
   ${state.pending?'<div class="ax-retry"><p>保存が完了したか確認できません。元の記録は変更されていません。重複を避けるため、この操作の状態を再確認します。</p><button type="button" data-ax-retry>同じ操作を再確認・再試行</button></div>':''}
   <div data-ax-notice role="status" aria-live="polite">${esc(state.notice)}</div>${state.error?`<p role="alert" class="ax-error">${esc(state.error)}</p>`:''}<p class="ax-footnote">${esc(originalDetails)}</p>`;
  }
@@ -139,23 +189,42 @@ export async function mountAnnotationEditor(root,hash,services={}){
   if(!state.fieldKey)return;
   const read=await inspectPostHoc(ref,state.fieldKey,services);
   if(token!==state.token||!root.isConnected)return;
-  state.outcome=read;renderContent();
+  state.outcome=read;
+  if(read?.ok&&read.value.status==='ACTIVE'){const event=read.value.latest;state.rawDraft=draftFromLaterReport(event);state.declaredPhase=event.declaredPhase||'UNSPECIFIED';state.timeBasis=event.timeBasis||'UNKNOWN';}
+  renderContent();
  }
- root.querySelector('[data-ax-field]').addEventListener('change',event=>{
-  if(state.pending){event.target.value=state.fieldKey;state.error='保存不明の操作を再確認してください';renderContent();return;}
-  if(event.target.value&&!fields.some(([key])=>key===event.target.value))return;
-  state.fieldKey=event.target.value;state.rawDraft={};state.declaredPhase='UNSPECIFIED';state.timeBasis='RECALLED';void refresh();
+ const canLeave=()=>{if(state.pending||state.busy){state.error='保存不明の操作を再確認してください';renderContent();return false;}return !state.dirty||confirm(english?'Discard unsaved changes?':'保存していない変更を破棄しますか？');};
+ let approvedDestination=null;
+ editorGuards.set(root,{
+  unsaved:()=>Boolean(state.dirty||state.pending||state.busy),
+  leave:(destination,preflight)=>{
+   if(!preflight&&approvedDestination===destination){approvedDestination=null;return true;}
+   approvedDestination=null;
+   if(!canLeave())return false;
+   if(preflight)approvedDestination=destination;
+   return true;
+  }
  });
+ const markDirty=()=>{state.dirty=true;approvedDestination=null;const indicator=content.querySelector('[data-ax-dirty]');if(indicator)indicator.hidden=false;};
+ picker.addEventListener('click',event=>{const button=event.target.closest('[data-ax-field]');if(!button||!fields.some(([key])=>key===button.dataset.axField)||!canLeave())return;
+  contextOpen=false;state.fieldKey=button.dataset.axField;state.rawDraft={};state.dirty=false;state.declaredPhase='UNSPECIFIED';state.timeBasis='UNKNOWN';picker.hidden=true;edit.hidden=false;root.querySelector('[data-ax-editor]').classList.add('ax-h5-editing');root.querySelector('[data-ax-detail-back]').hidden=true;root.querySelector('[data-ax-back-items]').hidden=false;heading.textContent=labels[state.fieldKey];heading.removeAttribute('data-inquiry-localized');void refresh();heading.focus({preventScroll:true});window.scrollTo(0,0);
+ });
+ root.querySelector('[data-ax-back-items]').addEventListener('click',()=>{if(!canLeave())return;const key=state.fieldKey;approvedDestination=null;state.token++;state.fieldKey='';state.dirty=false;state.outcome=null;heading.textContent=english?'Edit or Add Record Details':'記録の修正・追記';heading.dataset.inquiryLocalized='';edit.hidden=true;picker.hidden=false;root.querySelector('[data-ax-editor]').classList.remove('ax-h5-editing');root.querySelector('[data-ax-detail-back]').hidden=false;root.querySelector('[data-ax-back-items]').hidden=true;[...picker.querySelectorAll('[data-ax-field]')].find(x=>x.dataset.axField===key)?.focus({preventScroll:true});[...picker.querySelectorAll('[data-ax-field]')].find(x=>x.dataset.axField===key)?.scrollIntoView({block:'nearest',behavior:'instant'});});
+ if(!services.appRouteGuard)root.addEventListener('click',event=>{if(event.target.closest('a[href]')&&!canLeave())event.preventDefault();},true);
  content.addEventListener('change',event=>{
-  if(!event.target.matches('[data-ax-mode]'))return;
+  if(!event.target.matches('[data-ax-mode]'))return;markDirty();
   const form=content.querySelector('[data-ax-form]');if(!form)return;
   state.rawDraft=dataOf(form);
   state.declaredPhase=state.rawDraft.declaredPhase||state.declaredPhase;
   state.timeBasis=state.rawDraft.timeBasis||state.timeBasis;
+  const phaseSummary=content.querySelector('[data-ax-phase-summary]'),basisSummary=content.querySelector('[data-ax-basis-summary]');
+  if(phaseSummary)phaseSummary.textContent=phaseLabels[state.declaredPhase]||phaseLabels.UNSPECIFIED;
+  if(basisSummary)basisSummary.textContent=basisLabels[state.timeBasis]||basisLabels.UNKNOWN;
+  contextOpen=!!content.querySelector('[data-ax-context]')?.open;
   if(['gradeMode','surfaceMode','runningFormat','sectionCount'].includes(event.target.name))renderContent();
  });
  content.addEventListener('input',event=>{
-  if(event.target.closest('[data-ax-form]')){
+  if(event.target.closest('[data-ax-form]')){markDirty();
    const msg=content.querySelector('.ax-error');if(msg)msg.remove();state.error='';
   }
  });
@@ -163,6 +232,7 @@ export async function mountAnnotationEditor(root,hash,services={}){
   if(state.busy||state.pending||!state.outcome?.ok)return;
   const form=content.querySelector('[data-ax-form]');if(!form)return;
   const status=state.outcome.value.status,latest=state.outcome.value.latest??null;
+  contextOpen=!!content.querySelector('[data-ax-context]')?.open;
   const data=dataOf(form);state.rawDraft=data;
   let payload=null;
   if(action!=='RETRACT'){
@@ -172,7 +242,7 @@ export async function mountAnnotationEditor(root,hash,services={}){
    if(!checked.ok){state.error=checked.reason;renderContent();return;}
    payload=parsedPayload.payload;
   }
-  state.rawDraft=data;state.declaredPhase=data.declaredPhase||'UNSPECIFIED';state.timeBasis=data.timeBasis||'RECALLED';
+  state.rawDraft=data;state.declaredPhase=data.declaredPhase||'UNSPECIFIED';state.timeBasis=data.timeBasis||'UNKNOWN';
   const made=makePostHocRequest(ref,state.fieldKey,action,status,payload,{latest,declaredPhase:state.declaredPhase,timeBasis:state.timeBasis});
   if(!made.ok){state.error=made.reason;renderContent();return;}
   state.pending=made.request;await tryPending();
@@ -182,8 +252,10 @@ export async function mountAnnotationEditor(root,hash,services={}){
   state.busy=true;state.notice='後日申告の保存と原本照合を確認しています…';state.error='';renderContent();
   let saved;try{saved=await commitPostHocRequest(req,services)}catch{saved=err('WRITE_FAILED','結果を確認できません')}
   state.busy=false;
-  if(saved.ok){state.pending=null;state.rawDraft={};state.notice='この記録の'+labels[req.fieldKey]+'に、本人の後日申告を保存しました。元の記録は変更していません。';
+  if(saved.ok){contextOpen=false;void refreshPickerStatus();state.dirty=false;state.pending=null;state.rawDraft={};state.notice='この記録の'+labels[req.fieldKey]+'に、本人の後日申告を保存しました。元の記録は変更していません。';
    const result=await inspectPostHoc(ref,req.fieldKey,services);state.outcome=result;
+   if(result?.ok&&result.value.status==='ACTIVE'){state.rawDraft=draftFromLaterReport(result.value.latest);state.declaredPhase=result.value.latest.declaredPhase||'UNSPECIFIED';state.timeBasis=result.value.latest.timeBasis||'UNKNOWN';}
+   if(result?.ok&&result.value.status!=='ACTIVE'){state.declaredPhase='UNSPECIFIED';state.timeBasis='UNKNOWN';}
    if(!result.ok)state.error='保存は確認しましたが、再表示の読み取りに失敗しました。';
   }else{
    state.error=saved.code==='HEAD_CONFLICT'?'他の画面でこの項目が更新された可能性があります。保存の状況を確認し、必要に応じて再読み込みしてください。':saved.code==='REQUEST_CONFLICT'?'同じ保存操作で異なる内容が見つかりました。重複を避けるため、内容を確認してください。':'保存状態を確認できません。元の記録は変更されていません。';
@@ -192,7 +264,7 @@ export async function mountAnnotationEditor(root,hash,services={}){
  };
  content.addEventListener('submit',event=>{if(!event.target.matches('[data-ax-form]'))return;event.preventDefault();void save('SAVE')});
  content.addEventListener('click',event=>{
-  if(event.target.closest('[data-ax-retract]')){void save('RETRACT');return}
+  if(event.target.closest('[data-ax-retract]')){if(confirm(english?'Withdraw the previous later report?':'以前の後日申告を取り消しますか？'))void save('RETRACT');return}
   if(event.target.closest('[data-ax-retry]')){void tryPending();return}
  });
  await refresh();

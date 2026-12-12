@@ -789,3 +789,22 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
 :root[data-app-theme] #app .main-content .record-v3.rv-manual .rv-primary>.rv-record-type-slider>.rv-record-type-option:is(:active,:hover,[aria-pressed=true],[aria-pressed=false]){background:none!important;border:0!important;box-shadow:none!important}
 :root[data-app-theme] #app .main-content .record-v3.rv-manual .rv-primary>.rv-record-type-slider>.rv-record-type-option::before,:root[data-app-theme] #app .main-content .record-v3.rv-manual .rv-primary>.rv-record-type-slider>.rv-record-type-option::after{content:none!important}
 :root[data-app-theme] #app .main-content .record-v3.rv-manual .rv-primary>.rv-record-type-slider>.rv-record-type-option:focus-visible{outline:3px solid var(--rl-theme-focus)!important;outline-offset:-3px!important}
+
+/* H11 reproduction repair: the approved editor's canvas is owned by the
+   actual application shell, not a screenshot wrapper. Keep all H11 cards,
+   typography, editor behavior and shared navigation unchanged. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .app-shell:has(#annotation-editor-root)>.main-frame{
+  background:var(--rl-v4-canvas)!important;
+  color:var(--rl-v4-ink);
+ }
+ :root[data-app-theme] #app .app-shell:has(#annotation-editor-root)>.main-frame>.main-content{
+  background:var(--rl-v4-canvas-wash,none),var(--rl-v4-canvas)!important;
+  color:var(--rl-v4-ink);
+ }
+}
+@media screen{
+ :root[data-app-theme] #app .app-shell:has(#annotation-editor-root)>.main-frame>.main-content{
+  padding-top:0!important;padding-inline:0!important;min-height:100dvh;
+ }
+}

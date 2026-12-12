@@ -151,7 +151,7 @@ export function operationForStatus(status,action){
  if(action==='RETRACT')return status==='ACTIVE'?'RETRACT':null;
  return status==='ACTIVE'?'CORRECT':status==='NO_ANSWER'||status==='RETRACTED'?'ADD':null;
 }
-export function makePostHocRequest(ref,field,action,status,payload,{now=()=>new Date().toISOString(),uuid=()=>globalThis.crypto?.randomUUID?.(),declaredPhase='UNSPECIFIED',timeBasis='RECALLED',latest=null}={}){
+export function makePostHocRequest(ref,field,action,status,payload,{now=()=>new Date().toISOString(),uuid=()=>globalThis.crypto?.randomUUID?.(),declaredPhase='UNSPECIFIED',timeBasis='UNKNOWN',latest=null}={}){
  if(!POST_HOC_FIELDS.includes(field))return fail('未定義の補完項目です');
  const operation=operationForStatus(status,action);
  if(!operation)return fail('現在の状態ではこの操作を実行できません。保存状態を再読込してください');

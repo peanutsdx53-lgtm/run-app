@@ -477,7 +477,7 @@ export function mountResult(host,inputDraft={},options={}){
   return '<details class="rv4-method-disclosure rv4-reference-help">'+referenceSummary('参考値の見方・限界')+'<p>タップで部位を確認</p><p>100はその部位の研究基準です。例えば120は、同じ文献指標の基準値に対して1.2倍の参考値を表します。</p><p>色は60〜140で表示します。参考値は変更しません。</p><p>'+detail+' この色は各部位自身の文献基準100との差を示し、危険度や部位間の順位ではありません。個人の身体負荷を直接測定した値ではありません。</p></details>';
  };
  const resultActions=()=>!hasInput&&!options.annotationLink?'':'<div class="rv4-actions"><details class="rv4-export-menu"><summary><span>操作</span><span class="rv4-export-chevron" aria-hidden="true"></span></summary><div class="rv4-export-options">'+
-   (options.annotationLink?'<a class="rv4-posthoc-entry" data-posthoc-entry href="'+clean(options.annotationLink)+'">記録に情報を追加（任意）</a>':'')+
+   (options.annotationLink?'<a class="rv4-posthoc-entry" data-posthoc-entry href="'+clean(options.annotationLink)+'">記録の修正・追記</a>':'')+
    (hasInput?'<p class="rv4-export-heading">保存・出力</p><button type="button" data-download '+(!(distance!==null&&duration>0)?'disabled':'')+'>画像で保存</button><button type="button" data-print>印刷</button><div class="rv4-export-privacy"><label><input type="checkbox" data-export-date '+(exportDate?'checked':'')+'>日付を画像に含める（任意）</label><label><input type="checkbox" data-export-rof '+(exportRof?'checked':'')+'>自分で回答した疲労感を画像・印刷に含める（任意）</label><small>既定では日付・疲労感・後日申告・自由記述・GPS経路を出力しません。本人が明示的に選んだ項目だけを追加できます。</small><p class="rv4-export-status" data-export-status role="status" aria-live="polite" hidden></p></div>':'')+
    '</div></details></div>';
  const sourceDetails=()=>'<details class="rv4-hero-sources"><summary>記録の出所を確認</summary><div class="rv4-hero-source-grid">'+
