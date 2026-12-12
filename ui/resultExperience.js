@@ -72,6 +72,7 @@ const RESULT_REFLECTION_ENTRY_STYLES=String.raw`
 .rv4-next-link strong,.rv4-next-link small{display:block;overflow-wrap:anywhere}
 .rv4-next-link strong{font-size:1rem;font-weight:740}
 .rv4-next-link small{margin-top:4px;font-size:.8rem;color:var(--rl-theme-muted)}
+.rv4-next-link:first-child small{color:var(--rl-theme-text)}
 .rv4-next-link>span:last-child{font-size:1.5rem;color:var(--rl-theme-action);text-align:end}
 .rv4-next-link:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
 .rv4-next-link:active{background:var(--rl-theme-selected)}
