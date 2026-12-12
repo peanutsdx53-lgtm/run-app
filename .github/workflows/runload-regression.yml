@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   static-unit:
-    if: github.ref_name == 'verification' && !contains(github.event.head_commit.message, '[history-h7]')
+    if: github.ref_name == 'verification' && !contains(github.event.head_commit.message, '[history-h7]') && !contains(github.event.head_commit.message, '[publication5]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -38,7 +38,7 @@ jobs:
           name: static-unit
           path: evidence/
   journey:
-    if: github.ref_name == 'verification' && !contains(github.event.head_commit.message, '[history-h7]')
+    if: github.ref_name == 'verification' && !contains(github.event.head_commit.message, '[history-h7]') && !contains(github.event.head_commit.message, '[publication5]')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
@@ -176,4 +176,98 @@ jobs:
         if: always()
         with:
           name: history-h7-${{ matrix.engine }}
+          path: evidence/
+
+  publication5:
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[publication5]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [static, history-chromium, history-webkit, journey-chromium, journey-webkit, update-chromium, update-webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconstruct exact publication candidate
+        shell: bash
+        run: |
+          set -e
+          mkdir -p evidence "$RUNNER_TEMP/h11"/{old,candidate}
+          git rev-parse HEAD > evidence/verification-commit.txt
+          for d in old candidate; do
+            git archive 7b0adaa69992d3c621573fc0783bf235935fec74 | tar -xf - -C "$RUNNER_TEMP/h11/$d"
+          done
+          gzip -dc verification/publication5.patch.gz > "$RUNNER_TEMP/publication5.diff"
+          cd "$RUNNER_TEMP/h11/candidate"
+          git apply --check --whitespace=nowarn "$RUNNER_TEMP/publication5.diff"
+          git apply --whitespace=nowarn "$RUNNER_TEMP/publication5.diff"
+          python - "$GITHUB_WORKSPACE/verification/publication5_manifest.tsv" "$GITHUB_WORKSPACE/evidence/product-verification.json" <<'PY'
+          from pathlib import Path
+          import hashlib,json,sys
+          expected={}
+          for line in Path(sys.argv[1]).read_text().splitlines():
+              mode,sha,path=line.split('\t');expected[path]=(mode,sha)
+          actual={}
+          for p in Path('.').rglob('*'):
+              if p.is_file():
+                  b=p.read_bytes()
+                  actual[p.as_posix()]=('100755' if p.stat().st_mode&0o111 else '100644',hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest())
+          result={'expected':len(expected),'actual':len(actual),'missing':sorted(set(expected)-set(actual)),'extra':sorted(set(actual)-set(expected)),'different':sorted(p for p in expected.keys()&actual.keys() if expected[p]!=actual[p]),'matched':sum(actual.get(p)==v for p,v in expected.items())}
+          Path(sys.argv[2]).write_text(json.dumps(result,indent=2))
+          print(result)
+          assert len(expected)==233 and actual==expected
+          PY
+      - name: Static and isolated tests (actual candidate)
+        if: matrix.suite == 'static'
+        shell: bash
+        run: |
+          set -e
+          product="$RUNNER_TEMP/h11/candidate"
+          cp -a verification .github "$product/"
+          cd "$product"
+          git init -q
+          git add -A
+          status=0
+          out="$GITHUB_WORKSPACE/evidence"
+          python verification/publication_inventory.py > "$out/publication-inventory.json" 2>&1 || status=1
+          python verification/static_audit.py --out "$out" > "$out/static.log" 2>&1 || status=1
+          node verification/static_cache.cjs . > "$out/cache.json" 2>&1 || status=1
+          for f in smoke persistence phase6 integration legacy-cleanup context-only resource-compatibility; do
+            node --experimental-default-type=module "verification/$f.test.mjs" > "$out/$f.json" 2>&1 || status=1
+          done
+          exit "$status"
+      - name: Install browser
+        if: matrix.suite != 'static'
+        shell: bash
+        run: |
+          suite="${{ matrix.suite }}"
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "${suite##*-}"
+      - name: Test normal app, persistence, regression and update
+        if: matrix.suite != 'static'
+        shell: bash
+        run: |
+          set -e
+          suite="${{ matrix.suite }}"
+          product="$RUNNER_TEMP/h11/candidate"
+          engine="${suite##*-}"
+          case "$suite" in
+            history-*) python verification/history_h11_integration.py --product "$product" --engine "$engine" --out evidence ;;
+            journey-*) python verification/journey_h11.py --product "$product" --release 20261212.publication5 --expect-resume --engine "$engine" --out evidence
+                       python verification/consultation_pdf.py --product "$product" --engine "$engine" --out evidence ;;
+            update-*) python verification/update_h11.py --old "$RUNNER_TEMP/h11/old" --candidate "$product" --engine "$engine" --out evidence ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publication5-${{ matrix.suite }}
           path: evidence/
