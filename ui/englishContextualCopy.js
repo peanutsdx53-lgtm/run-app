@@ -260,7 +260,7 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
    const h=s.match(/^(比較相手|選択中) (\d{4}-\d{2}-\d{2})$/);
    if(h)return (h[1]==='比較相手'?'Comparison Record ':'Current Record ')+h[2];
   }
-  if(element?.matches?.('.rv4-comparison-table td,.rv4-compare-card span')){
+  if(element?.matches?.('.rv4-comparison-table td')){
    const n=s.match(/^([+-]?(?:[\d,]+(?:\.\d+)?|\d+:\d{2})) (分\/km|分|点)$/);
    if(n)return n[1]+' '+({'分/km':'min/km','分':'min','点':'points'}[n[2]]);
   }

@@ -19,19 +19,29 @@ export function referenceKnowledge(ref,bodyId,kind){
 }
 const page=h=>String(h||'').split('?')[0];
 const knowledgePage=h=>['#/learning','#/exploration-tree'].includes(page(h));
+function sameRecordFile(origin,destination){
+ if(page(origin)!=='#/result'||page(destination)!=='#/result')return false;
+ const a=new URLSearchParams(origin.split('?')[1]||''),b=new URLSearchParams(destination.split('?')[1]||'');
+ if(a.has('report')||b.getAll('report').length!==1||b.get('report')!=='1')return false;
+ return ['record','gps'].some(key=>{
+  const other=key==='record'?'gps':'record';
+  return a.getAll(key).length===1&&b.getAll(key).length===1&&!!a.get(key)&&a.get(key)===b.get(key)&&!a.has(other)&&!b.has(other);
+ });
+}
 export function createKnowledgeReturn(){
  let journey=null,arrival=null;
  return {
   start({origin,destination,result=null,region=null,scroll=0,focus='activity'}){
-   if(!['#/record','#/measurement','#/result'].includes(page(origin))||!knowledgePage(destination)||origin===destination)return false;
-   journey={origin,destination,result,region,scroll:Number.isFinite(scroll)?Math.max(0,scroll):0,focus};arrival=null;return true;
+   const recordFile=!!result&&sameRecordFile(origin,destination);
+   if(!['#/record','#/measurement','#/result'].includes(page(origin))||(!knowledgePage(destination)&&!recordFile)||origin===destination)return false;
+   journey={origin,destination,result,region,recordFile,scroll:Number.isFinite(scroll)?Math.max(0,scroll):0,focus};arrival=null;return true;
   },
   route(hash){
    if(!journey)return;
    if(hash===journey.origin){arrival=journey;journey=null;return;}
-   if(!knowledgePage(hash)){journey=null;arrival=null;}
+   if(journey.recordFile?hash!==journey.destination:!knowledgePage(hash)){journey=null;arrival=null;}
   },
-  active(hash){return journey&&knowledgePage(hash)?journey:null;},
+  active(hash){return journey&&(journey.recordFile?hash===journey.destination:knowledgePage(hash))?journey:null;},
   takeRegion(hash){if(journey?.destination!==hash)return null;const region=journey.region;journey.region=null;return region;},
   take(hash){const value=arrival?.origin===hash?arrival:null;arrival=null;return value;}
  };

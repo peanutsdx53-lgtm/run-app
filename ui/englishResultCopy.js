@@ -93,6 +93,7 @@ export const ENGLISH_RESULT_COPY=Object.freeze({
  "二件の記録の比較": "Comparing Two Saved Records",
  "保存した走行情報を現在の同一モデルで再計算した参考値です。記録当時の結果を再現したものではありません。": "Reference values are recalculated from saved activity data using the same current model. They do not reproduce the results originally shown when those activities were recorded.",
  "両方の記録について参考情報を確認できません": "Research Reference Information Is Unavailable for Both Records",
+ "記録のメモ": "Record Notes",
  "比較相手のメモ": "Notes From the Comparison Record",
  "選択中の記録のメモ": "Notes From the Selected Record",
  "比較結果の限界": "Limitations of This Comparison",

@@ -40,7 +40,7 @@ export function resultImageAnnotation({gps=false,saved=false,reference=null}={})
 }
 const PRIVATE_PRINT_STYLES=`
 @media print{
- .rv4-hero-report,.rv4-date,.rv4-fatigue,.rv4-history,.rv4-next-path,.rv4-export-menu,.rv4-details:not(.rv4-region-evidence){display:none!important}
+ .rv4-date,.rv4-fatigue,.rv4-history,.rv4-next-path,.rv4-export-menu,.rv4-details:not(.rv4-region-evidence){display:none!important}
  .rv4-posthoc-summary{display:none!important}
   .rv4-fatigue-method{display:none!important}
  .rv4-app[data-print-rof="true"] .rv4-fatigue{display:block!important}
@@ -64,43 +64,24 @@ export function resultReflectionEntry({saved=false,recordId=null,record=null}={}
  return explorationHref({sourceType:'MANUAL',recordId});
 }
 const RESULT_REFLECTION_ENTRY_STYLES=String.raw`
-.rv4-next-phase{display:grid;gap:9px;margin:16px 0 8px}
-.rv4-explore-next{
- display:grid;gap:14px;padding:clamp(14px,4vw,22px);
- border:1px solid var(--rl-theme-control-border,#66829a);border-radius:16px;
- color:var(--rl-theme-text,#eefbfc);
- background:
-  repeating-radial-gradient(circle at 100% 0,transparent 0 13px,color-mix(in srgb,var(--rl-theme-accent,#7295b7) 13%,transparent) 14px 15px,transparent 16px 22px) right top / 110px 85px no-repeat,
-  linear-gradient(130deg,var(--rl-theme-surface,#153049),var(--rl-theme-subsurface,#10283d));
- box-shadow:inset 0 1px 0 color-mix(in srgb,var(--rl-theme-text,#fff) 12%,transparent);
-}
-.rv4-explore-next header{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px}
-.rv4-explore-next svg{display:block;width:2.5rem;height:2.5rem;padding:.58rem;border-radius:11px;border:1px solid var(--rl-theme-control-border,#66829a);color:var(--rl-theme-action,#aad6eb);background:var(--rl-theme-surface,#153049)}
-.rv4-explore-next h2{margin:0;color:inherit;font-size:1.125rem;line-height:1.35;word-break:keep-all}
-.rv4-explore-next p{margin:5px 0 0;color:inherit;font-size:.875rem;line-height:1.6;text-wrap:balance}
-.rv4-explore-next .rv4-explore-action{
- display:grid;grid-template-columns:1em minmax(0,1fr) 1em;align-items:center;gap:.35em;padding:10px 13px;text-align:center;
-}
-.rv4-explore-next .rv4-explore-action>span:first-child{grid-column:2}
-.rv4-explore-next .rv4-explore-action>span:last-child{grid-column:3}
-.rv4-explore-next .rv4-explore-action:active{outline:2px solid currentColor;outline-offset:-4px}
-.rv4-explore-next p span{display:inline-block}
-.rv4-next-phase>.rv4-reflection-next{margin:0}
-.rv4-next-phase>.rv4-reflection-next>div{flex-basis:135px}
-.rv4-reflection-next{margin:12px 0 8px;padding:14px 16px;border:1px solid #4a8c9b;border-radius:15px;background:#0c2d3d;color:#eefbfc;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-.rv4-reflection-next>div{flex:1 1 230px;min-width:0}
-.rv4-reflection-next h2{font-size:16px;margin:3px 0 6px;color:#ecffff}
-.rv4-reflection-next p{font-size:12px;line-height:1.7;color:#bad9de;margin:0}
-.rv4-reflection-next>a{flex:0 1 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border:1px solid #73d4d4;border-radius:10px;background:#176676;color:#f3ffff;text-decoration:none;font-size:13px;font-weight:700;line-height:1.5}
-.rv4-reflection-next>a:focus-visible{outline:3px solid #a1f6e8;outline-offset:3px}
-@media (max-width:800px), print{@media(max-width:560px){.rv4-reflection-next{padding:14px}.rv4-reflection-next>a{width:100%}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){.rv4-reflection-next{padding:14px}.rv4-reflection-next>a{width:100%}}}
+.rv4-next-phase{display:grid;gap:5px;margin:16px 0 8px;padding:0 2px}
+.rv4-next-link{display:grid;grid-template-columns:2rem minmax(0,1fr) 1rem;gap:12px;align-items:center;min-height:60px;padding:10px 10px;color:var(--rl-theme-text);border-radius:14px;text-decoration:none;line-height:1.45}
+.rv4-next-link:first-child{background:radial-gradient(ellipse at 12% 0%,var(--result-blue-wash,transparent),transparent 70%),var(--result-satin,var(--rl-theme-surface));border:1px solid var(--result-material-edge,var(--rl-theme-control-border));box-shadow:var(--result-shadow,none)}
+.rv4-next-link+.rv4-next-link{background:transparent;border:1px solid transparent;border-radius:10px;box-shadow:none}
+.rv4-next-link svg{width:1.65rem;height:1.65rem;color:var(--rl-theme-action)}
+.rv4-next-link strong,.rv4-next-link small{display:block;overflow-wrap:anywhere}
+.rv4-next-link strong{font-size:1rem;font-weight:740}
+.rv4-next-link small{margin-top:4px;font-size:.8rem;color:var(--rl-theme-muted)}
+.rv4-next-link:first-child strong,.rv4-next-link:first-child small{color:var(--rl-theme-text)}
+.rv4-next-link>span:last-child{font-size:1.5rem;color:var(--rl-theme-action);text-align:end}
+.rv4-next-link:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
+.rv4-next-link:active{background:var(--rl-theme-selected)}
 .rv4-reflection-memory{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;width:100%;padding-top:9px;border-top:1px solid #316574;font-size:12px;line-height:1.6;color:#d6ebee}
 .rv4-reflection-memory>a{min-height:44px;display:inline-flex;align-items:center;padding:8px 12px;border-radius:9px;border:1px solid #6fabb5;color:#e8fcff;text-decoration:none}
 .rv4-reflection-memory>a:focus-visible{outline:3px solid #a1f6e8;outline-offset:3px}
 .rv4-hero .rv4-run-details{grid-column:1/-1;margin:0;padding:0;border:0;border-top:1px solid #2c6679;border-radius:0;box-shadow:none;background:transparent;overflow:visible}
 .rv4-hero .rv4-run-details>summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 1px;list-style:none;color:#c4e7ed;font-size:13px}
 .rv4-hero .rv4-run-details>summary::-webkit-details-marker{display:none}
-.rv4-hero .rv4-run-details>summary b{color:#93dcdb;font-size:18px}
 .rv4-hero .rv4-run-details .rv4-note p{white-space:pre-wrap;overflow-wrap:anywhere}
 .rv4-condition-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:12px 0 0;padding:10px 12px;border:1px solid #526f83;border-radius:11px;color:#d8d1fb;text-decoration:none;font-size:.875rem;overflow-wrap:anywhere}
 .rv4-condition-link:focus-visible,.rv4-run-details>summary:focus-visible{outline:3px solid #a1f6e8;outline-offset:3px}
@@ -174,7 +155,6 @@ const RESULT_BUTTON_CONTRAST_STYLES=String.raw`
 const RESULT_READABILITY_STYLES=String.raw`
 .rv4-app .rv4-card-heading p,
 .rv4-app .rv4-date,
-.rv4-app .rv4-hero-report>span,
 .rv4-app .rv4-reading>small,
 .rv4-app .rv4-body .rv4-figure-actions span,
 .rv4-app .rv4-body .rv4-value-diff,
@@ -235,7 +215,7 @@ export function mountResult(host,inputDraft={},options={}){
  const disclosureSelectors=Object.freeze([
   '.rv4-export-menu','.rv4-header-help','.rv4-hero-sources',
   '.rv4-region-evidence','.rv4-fatigue-method','.rv4-rof-time-help','.rv4-rof-revisions','.rv4-rof-correction',
-  '.rv4-region-compare-method','.rv4-comparison-caution',
+  '.rv4-region-compare-method','.rv4-comparison-caution','.rv4-comparison-notes',
   '.rv4-gps-compare-method','.rv4-question-continuation',
   '.rv4-run-details','.rv4-reference-help','[data-run-article]'
  ]);
@@ -344,19 +324,21 @@ export function mountResult(host,inputDraft={},options={}){
    return '<section class="rv4-card rv4-body" data-pane="body"><div class="rv4-card-heading"><span class="rv4-icon">'+icon('body')+'</span><div><h2>部位の文献参考値</h2></div></div>'
 
     +'<div class="rv4-view-tabs" role="group" aria-label="'+(document.documentElement.lang==='en'?'Body View':'人体図の表示方向')+'">'+BODY_REGION_VIEWS.map(item=>'<button type="button" data-view="'+item.key+'" aria-pressed="'+(view===item.key)+'" class="'+(view===item.key?'active':'')+'">'+item.title+'</button>').join('')+'</div>'
-    +'<div class="rv4-native-region-selection"><select data-result-region-select aria-label="部位を選ぶ">'+v.paths.map(([id])=>'<option value="'+clean(id)+'" '+(id===chosen?'selected':'')+'>'+clean(data.find(x=>x.id===id)?.name||id)+'</option>').join('')+'</select></div>'
+
     +'<div class="rv4-body-content"><div class="rv4-body-figure"><span class="rv4-orbit"></span>'+svgMap()+'</div>'
     +'<div class="rv4-reading"><small>選択中の部位</small><h3>'+clean(r.name)+'</h3>'
+    +'<div class="rv4-native-region-selection"><select data-result-region-select aria-label="部位を選ぶ">'+v.paths.map(([id])=>'<option value="'+clean(id)+'" '+(id===chosen?'selected':'')+'>'+clean(data.find(x=>x.id===id)?.name||id)+'</option>').join('')+'</select></div>'
     +'<div class="rv4-big-score" data-reference-region="'+clean(r.id)+'">'+(r.value===null?'—':format(r.value,1))+'</div>'
     +(r.value!==null?'<div class="rv4-value-diff">部位の文献基準100との差 <strong>'+delta+'</strong></div>':'')
-     +'</div></div>'
+    +(scale?.clipped?'<small class="rv4-scale-cap" aria-label="'+(document.documentElement.lang==='en'?'Color display is limited to 60 through 140':'色の表示範囲は60から140です')+'">'+(document.documentElement.lang==='en'?(r.value>140?'Color upper limit: 140':'Color lower limit: 60'):(r.value>140?'色表示の上限：140':'色表示の下限：60'))+'</small>':'')
+     +'<div class="rv4-figure-actions"><button type="button" data-label-toggle aria-pressed="'+showBodyNumbers+'">'+(showBodyNumbers?'数値を隠す':'図に数値を表示')+'</button></div></div>'
     +(r.value===null?'<div class="rv4-score-caption">この部位の参考値は算出できません</div>':
       '<div class="rv4-reference-scale-section"><div class="rv4-scale" style="background-image:'+BODY_REFERENCE_GRADIENT+';background-color:#66C4B5" role="img" aria-label="部位ごとの文献参考値の色目盛り。左端60、中央は文献基準100、右端140。色は数値の相対的な違いを示します。">'+
       '<span class="rv4-scale-ref"></span>'+(scale?'<span class="rv4-scale-current" style="left:'+scale.position.toFixed(2)+'%"></span>':'')+'</div>'+
-      '<div class="rv4-scale-labels"><span>60</span><span>100</span><span>140</span></div>'+
-      '<div class="rv4-scale-note" data-reference-scale-meaning>色は部位ごとの文献基準100との差を表します。<br>本人の負荷・危険度の測定値ではありません。</div>'+
-      (scale?.clipped?'<div class="rv4-scale-note">色は60〜140で表示します。参考値は変更しません。</div>':'')+'</div>')
-     +'<div class="rv4-figure-actions"><span>タップで部位を確認</span><button type="button" data-label-toggle aria-pressed="'+showBodyNumbers+'">'+(showBodyNumbers?'数値を隠す':'図に数値を表示')+'</button></div>'
+      '<div class="rv4-scale-labels"><span>60</span><span>'+(document.documentElement.lang==='en'?'Baseline 100':'文献基準 100')+'</span><span>140</span></div>'+
+      '<div class="rv4-scale-note" data-reference-scale-meaning>本人の負荷・危険度の測定値ではありません。</div>'+
+      '</div>')
+     +'</div>'
     +(fromGps&&gps.detailSaved&&['RUNNING','JOGGING','WALK'].includes(gps.activity)?
        '<div class="rv4-gps-gate"><div><small>GPSコースと身体の変化</small><strong>フラッグ地点の参考値を振り返る</strong><span>コース上の地点・速度・人体図を連動表示します</span></div><a data-gps-dynamic-gate href="#/dynamic-result?record='+encodeURIComponent(gps.id)+'">動的結果を見る ›</a></div>':'')
 
@@ -369,12 +351,11 @@ export function mountResult(host,inputDraft={},options={}){
   const shown=valid?value+' / 10':'未回答';
   return '<div class="rv4-fatigue-scale-row" data-rof-stage="'+phase+'"><div class="rv4-fatigue-scale-heading"><span>'+stage+'</span><strong>'+shown+'</strong></div>'+
     '<div class="rv4-fatigue-scale-rail'+(!valid?' is-unanswered':value===0?' is-zero':'')+'" aria-hidden="true">'+
-    (valid?'<span class="rv4-fatigue-scale-fill" style="width:'+(value*10)+'%"></span>':'')+
-    (valid&&value===0?'<span class="rv4-fatigue-scale-zero"></span>':'')+'</div></div>';
+    (valid?'<span class="rv4-fatigue-scale-marker" style="left:'+(value*10)+'%"></span>':'')+'</div></div>';
  };
  const fatigueScale=()=>'<div class="rv4-fatigue-scale" role="group" aria-label="自分で回答した疲労感（0〜10）">'+
    fatigueScaleRow('before',before)+fatigueScaleRow('after',after)+
-   '<div class="rv4-fatigue-scale-axis" aria-hidden="true"><span>0</span><span>5</span><span>10</span></div></div>';
+   '<div class="rv4-fatigue-scale-axis" aria-hidden="true">'+Array.from({length:11},(_,i)=>'<span style="--rof-position:'+i*10+'%">'+i+'</span>').join('')+'</div></div>';
  const instant=value=>{
   const display=formatLocalInstant(value,{language:document.documentElement.lang==='en'?'en':'ja'});
   return display?'<time datetime="'+clean(value)+'"><span>'+clean(display.date)+'</span> <span>'+clean(display.time)+'</span> <small>'+clean(display.offset)+'</small></time>':'<span>不明</span>';
@@ -400,13 +381,12 @@ export function mountResult(host,inputDraft={},options={}){
   const labels=comparisonRecordLabels(choices,activityName,(_record,activity)=>activity);
 
   const selectedSequence=labels.find(r=>r.id===compareId)?.sequence;
-  const comparisonFacts=r=>'<span class="rv4-compare-facts">'+comparisonRecordDetails(r,activityName(r))
-   .split(' ・ ').map(part=>'<span>'+clean(part)+'</span>').join('')+'</span>';
+  const comparisonFacts=r=>'<span class="rv4-compare-facts">'+(comparison?.status==='ready'?[activityName(r)]:comparisonRecordDetails(r,activityName(r)).split(' ・ ')).map(part=>'<span>'+clean(part)+'</span>').join('')+'</span>';
   const english=document.documentElement.lang==='en';
   const englishActivities={RUNNING:'Running',JOGGING:'Jogging',WALK:'Walking'};
   const optionsHtml=choices.map((r,i)=>{
    const {label,sequence}=labels[i],gait=gaitOf(r);
-   const caption=english?[sequence?'Record '+sequence:null,r.date,englishActivities[gait]||'Activity Type Unknown'].filter(Boolean).join(' · '):label;
+   const caption=english?[sequence?'Record '+sequence:null,r.date,comparisonRecordDetails(r,englishActivities[gait]||'Activity Type Unknown')].filter(Boolean).join(' · '):label;
    const difference=gait===gaitOf(options.record)?'':english?' (Different Activity Type)':'（活動種別が異なる）';
    return '<option value="'+clean(r.id)+'"'+(compareId===r.id?' selected':'')+'>'+clean(caption+difference)+'</option>';
   }).join('');
@@ -416,7 +396,7 @@ export function mountResult(host,inputDraft={},options={}){
   const regionCmp=fromSaved&&other?compareBodyReferenceRows(
     options.record,other,reference,calculateActivityReference(other),bodyReferenceEngineId(chosen)):null;
   // The compared record may share a date or be later than the selected record.
-   const provenance=fromSaved&&other?'<div class="rv4-compare-summary" aria-label="比較中の記録"><div><small>比較する記録</small><strong>'+clean(other.date)+(selectedSequence?' · '+(document.documentElement.lang==='en'?'Record ':'記録')+clean(selectedSequence):'')+'</strong>'+comparisonFacts(other)+'</div><div><small>今回の記録</small><strong>'+clean(options.record.date)+'</strong>'+comparisonFacts(options.record)+'</div></div>':'';
+   const provenance=fromSaved&&other&&comparison?.status!=='ready'?'<div class="rv4-compare-summary" aria-label="比較中の記録"><div><small>比較相手</small><strong>'+clean(other.date)+(selectedSequence?' · '+(document.documentElement.lang==='en'?'Record ':'記録')+clean(selectedSequence):'')+'</strong>'+comparisonFacts(other)+'</div><div><small>選択中</small><strong>'+clean(options.record.date)+'</strong>'+comparisonFacts(options.record)+'</div></div>':'';
    const regionCmpView=fromSaved&&other&&comparison?.status==='ready'?'<section class="rv4-region-compare" aria-label="同一部位の文献参考値比較">'+
     '<div class="rv4-region-compare-heading"><h3>部位の文献参考値</h3><span>同一部位</span></div>'+
     '<label class="rv4-region-compare-picker">比較する部位 <select data-reference-compare-region aria-label="文献参考値を比較する部位">'+
@@ -424,15 +404,27 @@ export function mountResult(host,inputDraft={},options={}){
     '</select></label>'+
     (regionCmp?.status==='ready'?
       '<div class="rv4-region-compare-stats" role="group" aria-label="同一部位の文献参考値の差">'+
-        '<div><small>比較相手</small><time class="rv4-region-compare-date" data-compare-date datetime="'+clean(other.date)+'">'+clean(other.date)+'</time><strong>'+format(regionCmp.previousValue,1)+'</strong></div>'+
-        '<div><small>選択中</small><time class="rv4-region-compare-date" data-compare-date datetime="'+clean(options.record.date)+'">'+clean(options.record.date)+'</time><strong>'+format(regionCmp.currentValue,1)+'</strong></div>'+
+        '<div><small>比較相手</small><strong>'+format(regionCmp.previousValue,1)+'</strong></div>'+
+        '<div><small>選択中</small><strong>'+format(regionCmp.currentValue,1)+'</strong></div>'+
         '<div class="rv4-region-compare-change"><small>参考値の差</small><strong>'+(regionCmp.difference>0?'+':'')+format(regionCmp.difference,1)+' <em>ポイント</em></strong></div>'+
       '</div>':
       '<p class="rv4-region-compare-unavailable" role="status">この部位の参考値は比較できません</p>')+
     '<details class="rv4-region-compare-method"><summary>'+(regionCmp?.status==='ready'?'比較値の算出条件と限界':'比較できない理由')+'</summary><p>'+(regionCmp?.status==='ready'?'保存した走行情報を現在の同一モデルで再計算した参考値です。記録当時の結果を再現したものではありません。'+clean(regionCmp.note):clean(regionCmp?.reason||'両方の記録について参考情報を確認できません'))+'</p></details></section>':'';
-  const compareCards=comparison?.status==='ready'?'<div class="rv4-compare-cards" aria-label="二件の記録の比較">'+comparison.rows.map(r=>'<div class="rv4-compare-card"><strong>'+clean(r.label)+'</strong><div><span><small>比較相手</small>'+clean(r.first)+'</span><span><small>今回</small>'+clean(r.second)+'</span><span><small>差</small>'+clean(comparisonDifference(r,document.documentElement.lang==='en'))+'</span></div></div>').join('')+'</div>':'';
-  const compareTable=comparison?.status==='ready'?'<div class="rv4-comparison-scroller"><table class="rv4-comparison-table"><thead><tr><th scope="col">項目</th><th scope="col">比較相手 '+clean(comparison.other.date)+'</th><th scope="col">選択中 '+clean(comparison.current.date)+'</th><th scope="col">差</th></tr></thead><tbody>'+comparison.rows.map(r=>'<tr><th scope="row">'+clean(r.label)+'</th><td>'+clean(r.first)+'</td><td>'+clean(r.second)+'</td><td>'+clean(comparisonDifference(r,document.documentElement.lang==='en'))+'</td></tr>').join('')+'</tbody></table></div>'+compareCards+'<div class="rv4-comparison-memos"><div><small>比較相手のメモ</small><p'+(comparison.other.memo?' data-user-authored':'')+'>'+clean(comparison.other.memo||'メモなし')+'</p></div><div><small>選択中の記録のメモ</small><p'+(comparison.current.memo?' data-user-authored':'')+'>'+clean(comparison.current.memo||'メモなし')+'</p></div></div><details class="rv4-comparison-caution"><summary>比較結果の限界</summary><p>'+comparison.uncertainty+'</p></details>':
+  const comparisonCell=(r,record,value)=>{
+   const metric=r.key==='distance'?'distanceKm':r.key==='duration'?'durationSeconds':null;
+   if(!metric)return clean(value);
+   const displayed=entry=>metric==='distanceKm'?Number(entry[metric].toFixed(2)):entry[metric];
+   const max=Math.max(displayed(comparison.current),displayed(comparison.other));
+   if(!Number.isFinite(max)||max<=0)return clean(value);
+   const percent=Math.max(0,Math.min(100,displayed(record)/max*100));
+   return clean(value)+'<span class="rv4-compare-meter" aria-hidden="true"><i style="width:'+percent.toFixed(2)+'%"></i></span>';
+  };
+  const comparisonRowLabel=row=>row.key==='rofBefore'?(english?'Fatigue (before activity)':'疲労感（運動前）'):row.key==='rofAfter'?(english?'Fatigue (after activity)':'疲労感（運動後）'):row.label;
+  const columnRecord=(label,record,sequence)=>'<span>'+label+'</span><small class="rv4-compare-column-date">'+clean(record.date)+'</small>'+(sequence?'<small class="rv4-compare-column-date">'+(english?'Record ':'記録')+clean(sequence)+'</small>':'');
+  const compareTable=comparison?.status==='ready'?'<div class="rv4-comparison-scroller"><table class="rv4-comparison-table" role="table"><caption>'+ (english?'Activity and self-reported fatigue':'走行記録・本人の疲労感の比較') +'</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">項目</th><th scope="col" role="columnheader">'+columnRecord(english?'Compared Record':'比較相手',comparison.other,selectedSequence)+'</th><th scope="col" role="columnheader">'+columnRecord(english?'Selected Record':'選択中',comparison.current,null)+'</th><th scope="col" role="columnheader">差</th></tr></thead><tbody role="rowgroup">'+comparison.rows.map(r=>'<tr role="row"><th scope="row" role="rowheader">'+clean(comparisonRowLabel(r))+'</th><td role="cell">'+comparisonCell(r,comparison.other,r.first)+'</td><td role="cell">'+comparisonCell(r,comparison.current,r.second)+'</td><td role="cell" data-difference-label="'+(english?'Difference: ':'差：')+'">'+clean(comparisonDifference(r,document.documentElement.lang==='en'))+'</td></tr>').join('')+'</tbody></table></div>'+'<details class="rv4-comparison-caution"><summary>比較結果の限界</summary><p>'+comparison.uncertainty+'</p><p>'+(english?'The longer bar within each distance or duration row represents the larger displayed value. Do not compare bar lengths across different metrics.':'距離・経過時間の棒は、各行の大きい表示値を基準にしています。異なる項目同士の棒の長さは比較できません。')+'</p></details>':
    '<p class="rv4-comparison-empty">'+clean(!hasInput?'走行記録を保存すると、過去との比較を確認できます。':fromGps?'GPS記録の文献参考値は自動で比較しません。':hasInvalidCompare?'指定された比較相手は保存記録にありません。':comparison?.reason||'同じ活動種別の保存記録をもう1件残すと、距離・時間・疲労感を見比べられます。')+'</p>';
+
+  const compareMemos=comparison?.status==='ready'?'<details class="rv4-comparison-notes"><summary>記録のメモ</summary><div class="rv4-comparison-memos"><div><small>比較相手のメモ</small><p'+(comparison.other.memo?' data-user-authored':'')+'>'+clean(comparison.other.memo||'メモなし')+'</p></div><div><small>選択中の記録のメモ</small><p'+(comparison.current.memo?' data-user-authored':'')+'>'+clean(comparison.current.memo||'メモなし')+'</p></div></div></details>':'';
 
   // A previous note remains on its original run. The user chooses a specific
   // note AND writes a new observation before any new run-linked note is saved.
@@ -447,7 +439,7 @@ export function mountResult(host,inputDraft={},options={}){
    notes.map(n=>'<option value="'+clean(n.id)+'">'+clean(n.text.slice(0,90))+'</option>').join('')+'</select></label>'+
    '<label>今回考えたこと（1〜500文字）<textarea data-run-question-text maxlength="500" rows="3" placeholder="前回の問いを見て、今回どう感じたかを書きます"></textarea></label>'+
    '<button type="button" data-run-question-save>本人が選んで保存する</button><p role="status" class="rv4-question-notice"></p><small>元の問いや走行記録は変更しません。科学的な因果や改善を判定する機能ではありません。</small></details>':'';
-  return '<section class="rv4-card rv4-history" data-pane="radar"><div class="rv4-card-heading"><span class="rv4-icon">'+icon('radar')+'</span><div><h2>過去と比較</h2><p>保存した走行の違いを確かめる</p></div></div>'+selector+provenance+regionCmpView+compareTable+(fromGps?'<a class="rv4-history-back" href="#/history">保存履歴でほかの記録を確認する</a><details class="rv4-gps-compare-method"><summary>GPS比較の条件と限界</summary><p>保存方法・活動条件・計算基準を確認できない参考値は同列に並べません。</p></details>':'')+questionPanel+
+  return '<section class="rv4-card rv4-history" data-pane="radar"><div class="rv4-card-heading"><span class="rv4-icon">'+icon('radar')+'</span><div><h2>過去と比較</h2></div></div>'+selector+provenance+compareTable+regionCmpView+compareMemos+(fromGps?'<a class="rv4-history-back" href="#/history">保存履歴でほかの記録を確認する</a><details class="rv4-gps-compare-method"><summary>GPS比較の条件と限界</summary><p>保存方法・活動条件・計算基準を確認できない参考値は同列に並べません。</p></details>':'')+questionPanel+
    '</section>';
  };
   const reflectionInvite=()=>{
@@ -455,19 +447,18 @@ export function mountResult(host,inputDraft={},options={}){
    if(!explore)return '';
    const recordQuery=fromGps?'gps='+encodeURIComponent(gps.id):'record='+encodeURIComponent(options.recordId);
    const en=document.documentElement.lang==='en';
-   return `<div class="rv4-next-phase">
-    <section class="rv4-explore-next" aria-labelledby="rv4-explore-title">
-     <header>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M10.5 7v7M7 10.5h7"/></svg>
-      <div><h2 id="rv4-explore-title">${en?'Explore this run':'この走行から探究する'}</h2>
-       <p>${en?'Read related articles and save what you notice in a note.':'<span>関連する記事を読み、</span><span>気づきをメモに残せます。</span>'}</p></div>
-     </header>
-     <a href="${clean(explore)}" class="rv4-explore-action" data-result-knowledge="explore"><span>${en?'Open Explore':'探究を開く'}</span><span aria-hidden="true">→</span></a>
-    </section>
-    <section class="rv4-reflection-next" data-result-reflection-entry aria-label="${en?'Record File':'記録ファイル'}"><div><h2>記録ファイル</h2><p>この走行の記録とメモ</p></div><a href="#/result?${recordQuery}&amp;report=1">記録ファイルを開く</a></section>
-   </div>`;
+   return `<nav class="rv4-next-phase" aria-label="${en?'Related actions':'次にできること'}">
+    <a class="rv4-next-link" data-result-reflection-entry href="#/result?${recordQuery}&amp;report=1">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3zM3 6V4h8l2 2h8v2"/></svg>
+     <span><strong>${en?'View record file':'記録ファイルを見る'}</strong><small>${en?'Records and notes for this activity':'この走行の記録とメモ'}</small></span><span aria-hidden="true">›</span>
+    </a>
+    <a class="rv4-next-link" href="${clean(explore)}" data-result-knowledge="explore">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14"/></svg>
+     <span><strong>${en?'Read related articles':'関連する記事を読む'}</strong><small>${en?'Learn about your run and note what you notice.':'走行について知り、気づきをメモに残せます。'}</small></span><span aria-hidden="true">›</span>
+    </a>
+   </nav>`;
   };
-  const extras=()=>!hasInput?'':'<details class="rv4-details rv4-run-details"><summary><span><strong>走行の詳細</strong></span><b aria-hidden="true">⌄</b></summary><div class="rv4-extra-grid"><div><small>シューズ</small><strong data-user-authored>'+clean(draft.shoeName||'—')+'</strong></div><div><small>歩数</small><strong>'+(positive(draft.steps)!==null?format(positive(draft.steps))+' 歩':'—')+'</strong></div><div><small>上り割合</small><strong>'+(number(draft.upPercent)!==null?format(number(draft.upPercent))+'%':'—')+'</strong></div></div><div class="rv4-note"><small>記録時のメモ</small><p '+(draft.memo?'data-user-authored':'')+'>'+clean(draft.memo||'記録がありません')+'</p></div></details>';
+  const extras=()=>!hasInput?'':'<details class="rv4-details rv4-run-details"><summary><span><strong>走行の詳細</strong></span></summary><div class="rv4-extra-grid"><div><small>シューズ</small><strong data-user-authored>'+clean(draft.shoeName||'—')+'</strong></div><div><small>歩数</small><strong>'+(positive(draft.steps)!==null?format(positive(draft.steps))+' 歩':'—')+'</strong></div><div><small>上り割合</small><strong>'+(number(draft.upPercent)!==null?format(number(draft.upPercent))+'%':'—')+'</strong></div></div><div class="rv4-note"><small>記録時のメモ</small><p '+(draft.memo?'data-user-authored':'')+'>'+clean(draft.memo||'記録がありません')+'</p></div></details>';
 
  const missingActivityPanel=()=>!activityMissing?'':`<section class="rv4-activity-missing" role="group" aria-label="保存済み記録の活動種別を設定"><div><strong>12部位の参考値を表示するために、活動種別を選択してください</strong><p>この記録は活動種別が未設定です。距離と時間から活動の種類を推測しないため、数値は未取得となっています。</p></div><div class="rv4-activity-options">${[['RUNNING','ランニング'],['JOGGING','ジョギング'],['WALK','ウォーキング']].map(([id,label])=>`<button type="button" data-result-gait="${id}">${label}</button>`).join('')}</div><small>選択した活動種別だけをこの記録に保存します。走歩混在や文献の適用速度範囲外では、数値を算出できない場合があります。</small></section>`;
  const reflectionPath=()=>'<details class="rv4-reading-route rv4-header-help"><summary aria-label="結果の見方を開く">？</summary><p>記録を理解する順番：走行の事実、疲労感、文献の参考情報、過去比較。詳しい条件は各項目で確認できます。</p></details>';
@@ -478,12 +469,12 @@ export function mountResult(host,inputDraft={},options={}){
   if(!hasInput)return '<div class="rv4-notice" role="status"><span>記録なし</span><span>走行記録を保存すると結果を確認できます。</span></div>';
   return '<div class="rv4-notice rv4-result-status" role="status" data-result-source="'+(fromGps?'GPS_V2':fromSaved?'MANUAL':'DRAFT')+'"><span>'+label+'</span>'+(fromGps?'<small class="rv4-result-detail-state">'+(gps.detailSaved?'GPSコース詳細を保存済み':'GPS概要のみ（位置情報なし）')+'</small>':'')+(status?'<strong>'+status+'</strong>':'')+'</div>';
  };
- const referenceSummary=label=>'<summary><span class="rv4-method-label">'+clean(label)+'</span><span class="rv4-disclosure-chevron" aria-hidden="true">⌄</span></summary>';
+ const referenceSummary=label=>'<summary><span class="rv4-method-label">'+clean(label)+'</span></summary>';
  const referenceHelp=()=>{
   if(!hasInput)return '';
   const reason=reference?.reason==='MIXED_GAIT_NOT_QUANTIFIED'?'走歩混在は単一活動として数値化しません。':reference?.reason==='GAIT_NOT_SELECTED'?'活動種別が未選択のため部位別値は表示しません。':'この速度条件で算出可能な部位別文献参考値はありません。';
   const detail=reference?.count?'活動種別：'+clean(ACTIVITY_LABELS[reference.activity]||'未設定')+'。平均速度：'+format(reference.speedMps,2)+' m/s。文献条件に合う'+reference.count+'/12部位のみ算出。路面・勾配は数値補正していません。':reason;
-  return '<details class="rv4-method-disclosure rv4-reference-help">'+referenceSummary('参考値の見方・限界')+'<p>100はその部位の研究基準です。例えば120は、同じ文献指標の基準値に対して1.2倍の参考値を表します。</p><p>'+detail+' この色は各部位自身の文献基準100との差を示し、危険度や部位間の順位ではありません。個人の身体負荷を直接測定した値ではありません。</p></details>';
+  return '<details class="rv4-method-disclosure rv4-reference-help">'+referenceSummary('参考値の見方・限界')+'<p>タップで部位を確認</p><p>100はその部位の研究基準です。例えば120は、同じ文献指標の基準値に対して1.2倍の参考値を表します。</p><p>色は60〜140で表示します。参考値は変更しません。</p><p>'+detail+' この色は各部位自身の文献基準100との差を示し、危険度や部位間の順位ではありません。個人の身体負荷を直接測定した値ではありません。</p></details>';
  };
  const resultActions=()=>!hasInput&&!options.annotationLink?'':'<div class="rv4-actions"><details class="rv4-export-menu"><summary><span>操作</span><span class="rv4-export-chevron" aria-hidden="true"></span></summary><div class="rv4-export-options">'+
    (options.annotationLink?'<a class="rv4-posthoc-entry" data-posthoc-entry href="'+clean(options.annotationLink)+'">記録に情報を追加（任意）</a>':'')+
@@ -494,7 +485,7 @@ export function mountResult(host,inputDraft={},options={}){
  '<p><strong>時間</strong><span data-source-duration>出所：'+clean(origin.duration)+'</span></p>'+
  '<p><strong>平均ペース</strong><span data-source-pace>出所：'+clean(origin.pace)+'</span></p>'+
  '<p><strong>疲労感</strong><span data-source-rof-detail>出所：'+clean(origin.rof)+'</span></p></div></details>';
- const hero=()=>!hasInput?'':'<section class="rv4-hero"><div class="rv4-hero-glow"></div><div class="rv4-hero-left"><small class="rv4-date">'+titleDate+'　<span>'+clean(ACTIVITY_LABELS[fromGps?gps.activity:fromSaved?gaitOf(options.record):draft.activityGait]||'活動種別未設定')+'</span></small><div class="rv4-measures"><div class="rv4-distance"><small>距離</small><strong>'+format(distance,2)+'</strong><span>km</span></div><div class="rv4-secondary"><div><small>'+(fromGps?'測定中の時間':'経過時間')+'</small><strong>'+durationText+'</strong></div><div><small>平均ペース</small><strong>'+pace+' <em>/km</em></strong></div></div></div></div><div class="rv4-hero-report"><span>疲労感（本人回答）</span><div class="rv4-today-chips"><span>運動前 <b>'+(before??'—')+'</b></span><span>運動後 <b>'+(after??'—')+'</b></span></div></div>'+resultNotice()+extras()+sourceDetails()+'</section>';
+ const hero=()=>!hasInput?'':'<section class="rv4-hero"><div class="rv4-hero-left"><small class="rv4-date">'+titleDate+'　<span>'+clean(ACTIVITY_LABELS[fromGps?gps.activity:fromSaved?gaitOf(options.record):draft.activityGait]||'活動種別未設定')+'</span></small><div class="rv4-measures"><div class="rv4-distance"><small>距離</small><strong>'+format(distance,2)+'</strong><span>km</span></div><div class="rv4-secondary"><div><small>'+(fromGps?'測定中の時間':'経過時間')+'</small><strong>'+durationText+'</strong></div><div><small>平均ペース</small><strong>'+pace+' <em>/km</em></strong></div></div></div></div>'+resultNotice()+'<div class="rv4-hero-details">'+extras()+sourceDetails()+'</div></section>';
  // WebKit can keep a native <summary> at 13px even when its rem-based
  // style is important. Match the *visible* text to the actual document root.
  // This does not measure or change any running/scientific reference values.
@@ -526,6 +517,11 @@ export function mountResult(host,inputDraft={},options={}){
    if(!options.onExplore||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
    event.preventDefault();
    options.onExplore({chosen,view,tab,showBodyNumbers,compareId,openEvidence:app.querySelector('.rv4-region-evidence')?.open===true});
+  });
+  app.querySelector('[data-result-reflection-entry]')?.addEventListener('click',event=>{
+   if(!options.onRecordFile||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+   const snapshot={chosen,view,tab,showBodyNumbers,compareId,openEvidence:app.querySelector('.rv4-region-evidence')?.open===true};
+   if(options.onRecordFile(event.currentTarget.getAttribute('href'),snapshot))event.preventDefault();
   });
   if(!rendered&&options.knowledgeState?.recordKey===recordKey&&options.knowledgeState?.openEvidence===true){const detail=app.querySelector('.rv4-region-evidence');if(detail)detail.open=true;}
   for(const [selector,open] of openState){
@@ -655,7 +651,14 @@ export function mountResult(host,inputDraft={},options={}){
       root.querySelector('[data-reference-compare-region]')?.focus({preventScroll:true});
     }
   });
-  root.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;draw();root.querySelector('[data-tab="'+tab+'"]')?.focus({preventScroll:true})}));
+  root.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
+   const changed=tab!==b.dataset.tab,rail=root.querySelector('.rv4-mobile-tabs');
+   const pinned=changed&&rail&&getComputedStyle(rail).position==='sticky'&&root.querySelector('.rv4-hero')?.getBoundingClientRect().bottom<0;
+   tab=b.dataset.tab;draw();const next=root.querySelector('[data-tab="'+tab+'"]');next?.focus({preventScroll:true});
+   const pane=root.querySelector('[data-pane="'+tab+'"]');
+   if(changed&&pane)pane.dataset.panelArrival='';
+   if(pinned&&pane)pane.scrollIntoView({block:'start',behavior:'instant'});
+  }));
   bindResultNavigation(root);
   root.querySelector('[data-print]')?.addEventListener('click',()=>window.print());
   root.querySelector('[data-download]')?.addEventListener('click',saveCard);
@@ -729,11 +732,11 @@ export function mountResult(host,inputDraft={},options={}){
  :host{overflow-anchor:none}
  .rv4-body .rv4-region-outline{fill:none;stroke:#153b4b;stroke-width:1.15;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
  .rv4-body .rv4-region-outline.is-selected-outline{stroke:#f5ffff;stroke-width:2.6;filter:drop-shadow(0 0 1px #081e2b)}
- .rv4-body .rv4-native-region-selection{display:block;margin:12px 0 2px;padding:0;border:0;min-width:0}
- .rv4-body .rv4-native-region-selection select{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;padding:10px 12px;border-radius:11px;border:1px solid #65a4b0;background:#103e50;color:#e9ffff;color-scheme:dark;font:inherit;line-height:1.4}
+ .rv4-body .rv4-native-region-selection{display:block;margin:6px 0 8px;padding:0;border:0;min-width:0}
+ .rv4-body .rv4-native-region-selection select{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;padding:8px 6px;border-radius:11px;border:1px solid #65a4b0;background:#103e50;color:#e9ffff;color-scheme:dark;font:inherit;line-height:1.4}
  .rv4-body .rv4-native-region-selection select:focus-visible{outline:2px solid #a8fff0;outline-offset:2px}
  .rv4-body .rv4-method-disclosure p+p{margin-top:8px}
- .rv4-body .rv4-method-disclosure{margin:12px 0 0;border:0;border-top:1px solid #376777;padding:0;background:none;box-shadow:none;border-radius:0}
+ .rv4-body .rv4-method-disclosure{margin:5px 0 0;border:0;border-top:1px solid #376777;padding:0;background:none;box-shadow:none;border-radius:0}
  .rv4-body .rv4-method-disclosure>summary{display:flex;width:100%;justify-content:space-between;align-items:center;min-height:44px;padding:12px 0;gap:12px;list-style:none;cursor:pointer}
  .rv4-body .rv4-method-disclosure>summary::-webkit-details-marker{display:none}
  .rv4-body .rv4-method-label{min-width:0;line-height:1.6;overflow-wrap:anywhere}
@@ -743,6 +746,7 @@ export function mountResult(host,inputDraft={},options={}){
  @media print{.rv4-body .rv4-region-evidence[open]{display:block!important}}
  :host([data-result-theme="light"]) .rv4-body .rv4-native-region-selection select{color-scheme:light;background:var(--rl-theme-surface);color:var(--rl-theme-text);border-color:var(--rl-theme-control-border)}
  :host([data-result-theme="light"]) .rv4-body .rv4-region-outline.is-selected-outline{stroke:#ffffff;filter:drop-shadow(0 0 1px #061d2d)}
+ @media screen{.rv4-body .rv4-reading:has(.rv4-native-region-selection) h3{display:none}}
  @media print{.rv4-body .rv4-native-region-selection{display:none!important}}
 
 
@@ -753,15 +757,13 @@ export function mountResult(host,inputDraft={},options={}){
 }
 
 @media screen{
- :host .rv4-app .rv4-compare-summary>div{display:grid;grid-template-rows:auto auto 1fr;gap:.28rem;min-width:0}
+ :host .rv4-app .rv4-compare-summary>div{display:grid;grid-template-rows:auto auto auto;gap:.2rem;min-width:0}
  :host .rv4-app .rv4-compare-summary .rv4-compare-facts{
-  display:grid;grid-template-columns:repeat(2,max-content);gap:.24rem .55rem;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.24rem .55rem;
   justify-content:start;border-top:1px solid var(--rl-v4-edge);padding-top:.3rem;font-variant-numeric:tabular-nums;
  }
- :host .rv4-app .rv4-compare-summary .rv4-compare-facts>span{white-space:nowrap}
- :host .rv4-app .rv4-hero .rv4-hero-report{padding:.65rem .75rem}
- :host .rv4-app .rv4-frame .rv4-card[data-pane]{border-radius:var(--rl-v4-radius)}
- :host .rv4-app .rv4-hero .rv4-run-details,:host .rv4-app .rv4-hero .rv4-hero-sources{border-radius:10px}
+ :host .rv4-app .rv4-compare-summary .rv4-compare-facts>span{white-space:normal;overflow-wrap:anywhere}
+ :host .rv4-app .rv4-compare-summary .rv4-compare-facts:has(>span:only-child){grid-template-columns:1fr}
  @container result-tabs (max-width:20rem){
   :host .rv4-app .rv4-compare-summary .rv4-compare-facts{grid-template-columns:1fr}
  }
@@ -780,24 +782,16 @@ export function mountResult(host,inputDraft={},options={}){
  }
 }
 @keyframes rv4-sources-arrival{from{opacity:.82}to{opacity:1}}
-/* B+ result: report-like hierarchy, softly framed disclosure groups.
-   Decorative light and arc are static, behind the data, not a data encoding. */
+/* Shared result material: emphasize recorded measures and use dividers for supporting information.
+   Decorative light and arc remain separate from data. */
 @media screen and (forced-colors:none){
- :host{--rl-control-rest-shadow:0 1px 3px color-mix(in srgb,var(--rl-theme-text) 9%,transparent),inset 0 1px 0 var(--rl-material-rim);--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border),var(--rl-material-selection-shadow);}
- :host .rv4-app{background:var(--rl-v4-canvas);color:var(--rl-v4-ink);box-shadow:none}
+ :host{--result-satin:linear-gradient(148deg,#526a82 0%,#354a60 21%,#293e54 48%,#233449 73%,#1c2b3b 100%);--result-material-edge:#526b82;--result-material-rim:#a0bad775;--result-shadow:0 10px 26px #050d1c4d,0 2px 5px #050d1c38,inset 0 1px 0 #d7e9ff30;--result-mint-wash:#50aa9940;--result-blue-wash:#548bd638;--result-warm-wash:#d9ae783b;--rl-control-rest-shadow:0 1px 3px color-mix(in srgb,var(--rl-theme-text) 9%,transparent),inset 0 1px 0 var(--rl-material-rim);--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border),var(--rl-material-selection-shadow);}
+ :host([data-result-theme="light"]){--result-satin:linear-gradient(148deg,#fcfdff 0%,#dce8f3 21%,#f7fafc 43%,#e1eaf3 70%,#d5e2ed 100%);--result-material-edge:#acbfd1;--result-material-rim:#fff;--result-shadow:0 9px 22px #284d7023,0 2px 4px #284d7010,inset 0 1px 0 #fff;--result-mint-wash:#9ed6c969;--result-blue-wash:#b8d2f369;--result-warm-wash:#eed9b075;}
+ :host .rv4-app{background:transparent;color:var(--rl-v4-ink);box-shadow:none}
  :host .rv4-app .rv4-hero{
-  border:1px solid var(--rl-v4-edge);border-radius:var(--rl-v4-radius);
-  background:var(--rl-v4-hero,none),var(--rl-v4-surface);
-  box-shadow:var(--rl-v4-shadow);
- }
- :host .rv4-app .rv4-hero:before{
-  height:1px;background:linear-gradient(90deg,var(--rl-material-rim),transparent 65%);
- }
- :host .rv4-app .rv4-hero-glow{
-  top:0;right:0;width:min(244px,70%);height:210px;border-radius:0;
-  background:repeating-radial-gradient(circle at 100% 0%,transparent 0 23px,color-mix(in srgb,var(--rl-v4-pattern,var(--rl-v4-orbit)) 78%,transparent) 24px 25px,transparent 26px 38px);
-  mask-image:radial-gradient(ellipse at 100% 0%,#000 10%,transparent 72%);
-  transform:none;pointer-events:none;z-index:-1;
+  border:1px solid var(--result-material-edge);border-top-color:var(--result-material-rim);border-radius:20px;
+  padding:13px 13px 2px;gap:4px;
+  background:radial-gradient(ellipse at 10% 0%,var(--result-blue-wash),transparent 65%),linear-gradient(148deg,transparent 12%,color-mix(in srgb,var(--result-material-rim) 62%,transparent) 43%,transparent 68%),var(--result-satin);box-shadow:var(--result-shadow);
  }
  :host .rv4-app .rv4-hero .rv4-distance strong,
  :host .rv4-app .rv4-hero .rv4-secondary strong{color:var(--rl-v4-ink);font-variant-numeric:tabular-nums}
@@ -806,54 +800,46 @@ export function mountResult(host,inputDraft={},options={}){
  }
  :host .rv4-app .rv4-hero-left{container:result-run / inline-size}
  :host .rv4-app .rv4-hero .rv4-measures{
-  display:grid;grid-template-columns:1.12fr 1fr 1fr;gap:0;align-items:stretch;
-  border:1px solid var(--rl-metric-rule,var(--rl-v4-edge));border-radius:12px;
-  background:var(--rl-v4-detail);overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 12px;align-items:center;
+  border:0;border-radius:0;background:transparent;
  }
- :host .rv4-app .rv4-hero .rv4-secondary{display:contents}
+ :host .rv4-app .rv4-hero .rv4-secondary{display:grid;gap:5px;min-width:0;border-inline-start:1px solid var(--rl-metric-rule,var(--rl-v4-edge));padding-inline-start:10px}
  :host .rv4-app .rv4-hero .rv4-measures :is(.rv4-distance,.rv4-secondary>div){
-  min-width:0;padding:8px;align-content:end;
+  min-width:0;padding:3px 0;align-content:center;
  }
- :host .rv4-app .rv4-hero .rv4-secondary>div{border-inline-start:1px solid var(--rl-metric-rule,var(--rl-v4-edge))}
- :host .rv4-app .rv4-hero .rv4-measures strong{font-size:1.08rem;letter-spacing:0;line-height:1.3;white-space:nowrap}
+ :host .rv4-app .rv4-hero .rv4-secondary>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 7px;border:0;padding:2px 0}
+ :host .rv4-app .rv4-hero .rv4-measures strong{font-size:1.08rem;letter-spacing:0;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+ :host .rv4-app .rv4-hero .rv4-measures .rv4-distance strong{font-size:clamp(2.2rem,12vw,3.5rem);line-height:1.04;letter-spacing:-.05em}
  :host .rv4-app .rv4-hero .rv4-distance>span{font-size:.72rem;margin-inline-start:.25em;white-space:nowrap}
  :host .rv4-app .rv4-hero .rv4-measures small{margin-bottom:3px}
- @container result-run (max-width:17.5rem){
+ @container result-run (max-width:16rem){
   :host .rv4-app .rv4-hero .rv4-measures{grid-template-columns:1fr}
-  :host .rv4-app .rv4-hero .rv4-measures .rv4-distance{white-space:nowrap}
+  :host .rv4-app .rv4-hero .rv4-secondary{border:0;padding-inline-start:0}
+  :host .rv4-app .rv4-hero .rv4-measures .rv4-distance{white-space:normal}
   :host .rv4-app .rv4-hero .rv4-measures small{display:inline-block;margin:0 auto 0 0;white-space:normal}
-  :host .rv4-app .rv4-hero .rv4-measures :is(.rv4-distance,.rv4-secondary>div){display:flex;align-items:baseline;gap:.3rem;padding:6px 9px}
+  :host .rv4-app .rv4-hero .rv4-measures :is(.rv4-distance,.rv4-secondary>div){display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem;padding:6px 0}
   :host .rv4-app .rv4-hero .rv4-secondary>div{border-inline-start:0;border-block-start:1px solid var(--rl-metric-rule,var(--rl-v4-edge))}
  }
 
- :host .rv4-app .rv4-hero .rv4-hero-report{
-  background:var(--rl-v4-detail);border:1px solid var(--rl-v4-edge);
-  border-radius:var(--rl-v4-inner-radius);box-shadow:none;
- }
- :host .rv4-app .rv4-hero .rv4-hero-report>span{color:var(--rl-v4-ink)}
- :host .rv4-app .rv4-hero .rv4-today-chips>span{
-  background:var(--rl-v4-surface);border-color:var(--rl-v4-edge);color:var(--rl-v4-muted);
- }
- :host .rv4-app .rv4-hero .rv4-today-chips b{color:var(--rl-v4-ink)}
  :host .rv4-app .rv4-hero .rv4-notice{
   background:transparent;border:0;border-top:1px solid var(--rl-v4-edge);
-  border-radius:0;color:var(--rl-v4-muted);padding:9px 0 4px;box-shadow:none;
+  border-radius:0;color:var(--rl-v4-muted);padding:5px 0 3px;margin:2px 0;box-shadow:none;
  }
+ :host .rv4-app .rv4-hero-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;grid-column:1/-1}
+ :host .rv4-app .rv4-hero-details:has(details[open]){grid-template-columns:minmax(0,1fr)}
  :host .rv4-app .rv4-hero :is(.rv4-run-details,.rv4-hero-sources){
-  margin:5px 0 0;grid-column:1/-1;min-width:0;padding:0;
-  border:1px solid var(--rl-v4-control);border-radius:var(--rl-v4-inner-radius);
-  background:var(--rl-v4-detail);box-shadow:none;overflow:visible;
+  margin:0;grid-column:auto;min-width:0;padding:0;
+  border:0;border-top:1px solid var(--rl-v4-control);border-radius:0;
+  background:transparent;box-shadow:none;overflow:visible;
  }
  :host .rv4-app .rv4-hero :is(.rv4-run-details,.rv4-hero-sources)>summary{
-  min-height:44px;padding:10px 12px;border-radius:calc(var(--rl-v4-inner-radius) - 1px);
+  min-height:44px;padding:7px 3px;border-radius:0;font-size:.82rem;
   color:var(--rl-v4-ink);background:transparent;line-height:1.5;
   cursor:pointer;
  }
  :host .rv4-app .rv4-hero :is(.rv4-run-details,.rv4-hero-sources)>summary:focus-visible{
   outline:3px solid var(--rl-theme-focus);outline-offset:2px;
  }
- :host .rv4-app .rv4-hero .rv4-run-details>summary b{color:var(--rl-v4-accent)}
- :host .rv4-app .rv4-hero .rv4-run-details[open]>summary b{transform:rotate(180deg)}
  :host .rv4-app .rv4-hero :is(.rv4-run-details,.rv4-hero-sources)[open]>summary{
   border-bottom:1px solid var(--rl-v4-edge);border-bottom-left-radius:0;border-bottom-right-radius:0;
  }
@@ -868,10 +854,105 @@ export function mountResult(host,inputDraft={},options={}){
  :host .rv4-app .rv4-hero :is(.rv4-extra-grid strong,.rv4-note p,.rv4-hero-source-grid p,.rv4-hero-source-grid strong){color:var(--rl-v4-ink)}
  :host .rv4-app .rv4-hero .rv4-hero-source-grid{padding:12px}
  :host .rv4-app .rv4-card:not([role=alert]){
-  background:var(--rl-v4-surface);border-color:var(--rl-v4-edge);border-radius:var(--rl-v4-radius);
-  box-shadow:var(--rl-v4-shadow);
+  background:transparent;border:0;border-radius:0;padding:12px 4px;
+  box-shadow:none;
  }
+ :host .rv4-app .rv4-card::before{display:none}
+ :host .rv4-app .rv4-card-heading{gap:10px;margin:0 0 12px}
+ :host .rv4-app .rv4-card-heading h2{font-size:1.14rem;font-weight:800;letter-spacing:-.018em;line-height:1.35}
+ :host .rv4-app .rv4-card-heading .rv4-icon{border:0;border-radius:11px;box-shadow:inset 0 1px 0 var(--result-material-rim);background:var(--result-mint-wash);color:var(--rl-theme-action)}
+ :host .rv4-app .rv4-fatigue .rv4-card-heading .rv4-icon{background:var(--result-warm-wash);color:var(--rl-v4-ink)}
+ :host .rv4-app .rv4-history .rv4-card-heading .rv4-icon{background:var(--result-blue-wash);color:var(--rl-v4-ink)}
+ :host .rv4-app :is(.rv4-mobile-tabs,.rv4-view-tabs){border-color:var(--result-material-edge);background:var(--result-satin);box-shadow:inset 0 1px 3px color-mix(in srgb,var(--rl-v4-ink) 10%,transparent)}
+ :host .rv4-app .rv4-mobile-tabs{margin-top:16px}
+
+ :host .rv4-app .rv4-mobile-tabs button{font-size:.88rem;min-height:44px;line-height:1.3}
+ :host .rv4-app .rv4-view-tabs button{min-height:44px;font-size:.83rem;line-height:1.3}
+ :host .rv4-app .rv4-body .rv4-body-content{background:radial-gradient(ellipse at 25% 28%,var(--result-mint-wash),transparent 72%),linear-gradient(148deg,transparent 24%,color-mix(in srgb,var(--result-material-rim) 25%,transparent) 46%,transparent 68%),var(--result-satin);border:1px solid var(--result-material-edge);border-top-color:var(--result-material-rim);border-radius:21px;padding:9px;gap:7px;box-shadow:var(--result-shadow);margin-top:7px;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr)}
+ :host .rv4-app .rv4-body .rv4-body-figure{min-height:0;padding:0}
+ :host .rv4-app .rv4-body .rv4-body-svg{height:clamp(260px,75vw,328px);width:100%;max-width:100%}
+ :host .rv4-app .rv4-body .rv4-reading{padding:3px 3px 3px 6px;min-width:0;align-self:center}
+ :host .rv4-app .rv4-body .rv4-big-score{font-size:clamp(2.2rem,10vw,3.2rem);letter-spacing:-.045em;line-height:1.08}
+ :host .rv4-app .rv4-body .rv4-value-diff{display:grid;gap:4px;font-size:.76rem;line-height:1.4}
+ :host .rv4-app .rv4-body .rv4-value-diff strong{font-size:1.15rem;font-variant-numeric:tabular-nums;color:var(--rl-v4-ink)}
+ :host .rv4-app .rv4-body .rv4-orbit{border:0;background:radial-gradient(ellipse,var(--result-mint-wash),transparent 72%);width:100%;max-width:240px;box-shadow:none}
+ :host .rv4-app .rv4-body :is(.rv4-reference-scale-section,.rv4-score-caption){grid-column:1/-1}
+ :host .rv4-app .rv4-body .rv4-reference-scale-section{margin:0;padding:8px 3px 1px;border-top:1px solid var(--result-material-edge)}
+ :host .rv4-app .rv4-body .rv4-reference-scale-section .rv4-scale-note{font-size:.76rem;margin:6px 0 0;line-height:1.5}
+ :host .rv4-app .rv4-scale-cap{display:block;font-size:.76rem;color:var(--rl-v4-ink);margin-top:6px;line-height:1.45;font-weight:650}
+ :host .rv4-app .rv4-body .rv4-figure-actions{justify-content:flex-start;margin-top:8px}
+ :host .rv4-app .rv4-body .rv4-figure-actions button{max-width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+ :host .rv4-app .rv4-fatigue-scale{border:1px solid var(--result-material-edge);border-top-color:var(--result-material-rim);border-radius:21px;background:radial-gradient(ellipse at 90% 0%,var(--result-warm-wash),transparent 70%),var(--result-satin);box-shadow:var(--result-shadow);padding:12px 14px;margin:9px 0 7px;gap:8px;grid-template-columns:minmax(0,1fr)}
+ :host .rv4-app .rv4-fatigue-scale-row,:host .rv4-app .rv4-fatigue-scale-axis{grid-column:1/-1}
+ :host .rv4-app .rv4-fatigue-scale-heading span{font-size:.85rem;font-weight:700;display:flex;align-items:center;gap:6px}
+ :host .rv4-app .rv4-fatigue-scale-heading span::before{content:'';width:9px;height:9px;border-radius:50%;background:#507ca8;flex:none;box-shadow:0 0 0 1px var(--rl-v4-ink)}
+ :host .rv4-app [data-rof-stage=after] .rv4-fatigue-scale-heading span::before{border-radius:2px;background:#aa7745}
+ :host .rv4-app .rv4-fatigue-scale-row[data-rof-stage=after]{border-top:1px solid var(--result-material-edge);padding-top:6px}
+  :host .rv4-app .rv4-fatigue-scale-axis{font-size:.72rem;position:relative;height:1.1rem;margin-inline:7px;padding:0}
+ :host .rv4-app .rv4-fatigue-scale-axis span{position:absolute;left:var(--rof-position);transform:translateX(-50%)}
+ :host .rv4-app .rv4-fatigue-scale-row{display:grid;gap:4px;grid-template-columns:minmax(0,1fr)}
+ :host .rv4-app .rv4-fatigue-scale-heading{display:flex;justify-content:space-between;align-items:center;gap:4px 8px;min-width:0}
+ :host .rv4-app .rv4-fatigue-scale-heading strong{font-size:clamp(1.55rem,7vw,2.35rem);line-height:1.12;font-variant-numeric:tabular-nums;letter-spacing:-.035em;white-space:normal}
+ :host .rv4-app .rv4-fatigue-scale-rail{margin-inline:7px;background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),color-mix(in srgb,var(--rl-v4-ink) 26%,transparent) calc(10% - 1px),color-mix(in srgb,var(--rl-v4-ink) 26%,transparent) 10%)}
+
+ :host .rv4-app .rv4-compare-summary{gap:0;margin:7px 0 13px;border:1px solid var(--result-material-edge);border-radius:13px;overflow:hidden;background:var(--result-satin);box-shadow:none}
+ :host .rv4-app .rv4-compare-summary>div{border:0;padding:8px 9px;gap:2px;min-width:0}
+ :host .rv4-app .rv4-compare-summary>div+div{background:var(--result-blue-wash);border-inline-start:1px solid var(--result-material-edge)}
+ :host .rv4-app .rv4-compare-summary strong{font-size:.9rem;margin:0;font-variant-numeric:tabular-nums;overflow-wrap:normal}
+ :host .rv4-app .rv4-compare-summary .rv4-compare-facts{border:0;padding:0}
+ :host .rv4-app .rv4-comparison-scroller{container:result-comparison / inline-size}
+ :host .rv4-app .rv4-comparison-table{font-size:.84rem;margin:0 0 8px}
+ :host .rv4-app .rv4-comparison-table caption{text-align:start;font-size:.98rem;font-weight:800;padding:9px 2px 7px;color:var(--rl-v4-ink)}
+ :host .rv4-app .rv4-comparison-table th,:host .rv4-app .rv4-comparison-table td{font-size:.82rem;padding:7px 4px;line-height:1.35;font-variant-numeric:tabular-nums}
+ :host .rv4-app .rv4-comparison-table thead th{font-size:.72rem;background:var(--result-blue-wash);border-bottom:0;vertical-align:top}
+ :host .rv4-app .rv4-comparison-table thead th:nth-child(3){background:color-mix(in srgb,var(--result-blue-wash) 80%,var(--rl-v4-surface))}
+ :host .rv4-app .rv4-compare-column-date{display:block;font-size:.66rem;line-height:1.35;font-weight:600;overflow-wrap:anywhere;margin-top:2px;font-variant-numeric:tabular-nums}
+ :host .rv4-app .rv4-comparison-table thead th:first-child{border-radius:8px 0 0 8px}
+ :host .rv4-app .rv4-comparison-table thead th:last-child{border-radius:0 8px 8px 0}
+ :host .rv4-app .rv4-comparison-table td:nth-child(3){font-weight:800;background:var(--result-blue-wash)}
+ :host .rv4-app .rv4-comparison-table tbody tr:nth-child(4)>*{border-top:2px solid var(--result-material-edge)}
+ :host .rv4-app .rv4-compare-meter{display:block;height:4px;border-radius:4px;background:color-mix(in srgb,var(--rl-v4-ink) 11%,transparent);margin-top:4px;overflow:hidden}
+ :host .rv4-app .rv4-compare-meter i{display:block;height:100%;border-radius:inherit;background:#839bb1}
+ :host .rv4-app .rv4-comparison-table td:nth-child(3) .rv4-compare-meter i{background:var(--rl-theme-action)}
+ @container result-comparison (max-width:22rem){
+  :host .rv4-app .rv4-comparison-table{display:block;width:100%;min-width:0}
+  :host .rv4-app .rv4-comparison-table :is(caption,thead,tbody){display:block}
+  :host .rv4-app .rv4-comparison-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;position:relative}
+  :host .rv4-app .rv4-comparison-table thead th{padding:8px 6px;text-align:start;border-radius:8px;min-width:0}
+  :host .rv4-app .rv4-comparison-table thead th:is(:first-child,:last-child){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  :host .rv4-app .rv4-comparison-table tbody tr{padding:7px 0 6px;border-bottom:1px solid var(--result-material-edge)}
+  :host .rv4-app .rv4-comparison-table tbody tr:nth-child(4){border-top:2px solid var(--result-material-edge)}
+  :host .rv4-app .rv4-comparison-table tbody tr:nth-child(4)>*{border-top:0}
+  :host .rv4-app .rv4-comparison-table tbody :is(th,td){border:0;text-align:start;min-width:0;overflow-wrap:anywhere;padding:4px 6px;line-height:1.4}
+  :host .rv4-app .rv4-comparison-table tbody th{grid-column:1;grid-row:1;font-weight:750;width:auto}
+  :host .rv4-app .rv4-comparison-table tbody td:nth-child(2){grid-column:1;grid-row:2;font-size:1rem}
+  :host .rv4-app .rv4-comparison-table tbody td:nth-child(3){grid-column:2;grid-row:2;font-size:1rem;border-radius:6px}
+  :host .rv4-app .rv4-comparison-table tbody td:last-child{grid-column:2;grid-row:1;font-weight:600;font-size:.78rem}
+  :host .rv4-app .rv4-comparison-table tbody td:last-child::before{content:attr(data-difference-label);font-weight:500}
+ }
+ :host .rv4-app :is(.rv4-native-region-selection select,.rv4-region-compare-picker select,[data-compare-select]){border-color:var(--result-material-edge);border-radius:10px;box-shadow:inset 0 1px 0 var(--result-material-rim),0 2px 4px color-mix(in srgb,var(--rl-v4-ink) 6%,transparent);min-height:44px;padding-inline:10px 20px;appearance:auto;-webkit-appearance:auto;background-color:var(--rl-v4-surface);background-image:none}
+ :host .rv4-app .rv4-region-compare{padding:10px 10px 4px;border:1px solid var(--result-material-edge);border-radius:18px;background:radial-gradient(ellipse at 95% 0%,var(--result-blue-wash),transparent 72%),var(--result-satin);box-shadow:var(--result-shadow);margin-top:8px}
+ :host .rv4-app .rv4-history select[data-compare-select]{margin-bottom:5px}
+ :host .rv4-app .rv4-region-compare-heading{margin-bottom:7px}
+ :host .rv4-app .rv4-region-compare-picker{gap:5px;margin-bottom:7px}
+ :host .rv4-app .rv4-region-compare-method{margin-top:5px;padding-top:5px}
+ :host .rv4-app .rv4-region-compare-stats{gap:4px;margin:6px 0 8px}
+ :host .rv4-app .rv4-region-compare-stats>div{border:0;padding:5px 2px}
+ :host .rv4-app .rv4-region-compare-stats strong{font-size:clamp(1.15rem,5.4vw,1.7rem);letter-spacing:-.02em}
+ :host .rv4-app .rv4-region-compare-stats .rv4-region-compare-change{background:var(--result-blue-wash);padding:5px 4px}
+ @container (max-width:314px){:host .rv4-app .rv4-body .rv4-body-content{grid-template-columns:minmax(0,1fr)} :host .rv4-app .rv4-body .rv4-body-svg{height:246px} :host .rv4-app .rv4-region-compare-stats{grid-template-columns:repeat(2,minmax(0,1fr))} :host .rv4-app .rv4-region-compare-stats .rv4-region-compare-change{grid-column:1/-1}}
 }
+/* Supporting text is disclosed through native details; the header help stays a question mark. */
+.rv4-app :is(.rv4-run-details,.rv4-hero-sources,.rv4-method-disclosure,.rv4-fatigue-method,.rv4-region-compare-method,.rv4-comparison-caution,.rv4-comparison-notes,.rv4-rof-time-help,.rv4-rof-revisions,.rv4-rof-correction,.rv4-question-continuation,.rv4-gps-compare-method)>summary{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:44px;list-style:none;cursor:pointer;line-height:1.45;font-weight:650}
+.rv4-app :is(.rv4-run-details,.rv4-hero-sources,.rv4-method-disclosure,.rv4-fatigue-method,.rv4-region-compare-method,.rv4-comparison-caution,.rv4-comparison-notes,.rv4-rof-time-help,.rv4-rof-revisions,.rv4-rof-correction,.rv4-question-continuation,.rv4-gps-compare-method)>summary::-webkit-details-marker{display:none}
+.rv4-app :is(.rv4-run-details,.rv4-hero-sources,.rv4-method-disclosure,.rv4-fatigue-method,.rv4-region-compare-method,.rv4-comparison-caution,.rv4-comparison-notes,.rv4-rof-time-help,.rv4-rof-revisions,.rv4-rof-correction,.rv4-question-continuation,.rv4-gps-compare-method)>summary::before{content:'';flex:none;width:0;height:0;border-block:5px solid transparent;border-inline-start:7px solid currentColor;opacity:.8}
+.rv4-app :is(.rv4-run-details,.rv4-hero-sources,.rv4-method-disclosure,.rv4-fatigue-method,.rv4-region-compare-method,.rv4-comparison-caution,.rv4-comparison-notes,.rv4-rof-time-help,.rv4-rof-revisions,.rv4-rof-correction,.rv4-question-continuation,.rv4-gps-compare-method)[open]>summary::before{transform:rotate(90deg)}
+.rv4-app :is(.rv4-run-details,.rv4-hero-sources,.rv4-method-disclosure,.rv4-fatigue-method,.rv4-region-compare-method,.rv4-comparison-caution,.rv4-comparison-notes,.rv4-rof-time-help,.rv4-rof-revisions,.rv4-rof-correction,.rv4-question-continuation,.rv4-gps-compare-method)>summary::after{content:none}
+.rv4-app :is(.rv4-run-details,.rv4-hero-sources,.rv4-method-disclosure,.rv4-fatigue-method,.rv4-region-compare-method,.rv4-comparison-caution,.rv4-comparison-notes,.rv4-rof-time-help,.rv4-rof-revisions,.rv4-rof-correction,.rv4-question-continuation,.rv4-gps-compare-method)>summary:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) and (prefers-contrast:no-preference){
+ :host-context(:root:not(.rl-reduce-motion)) .rv4-app [data-panel-arrival]:not([hidden]){animation:rv4-panel-arrival 160ms ease-out}
+}
+@keyframes rv4-panel-arrival{from{opacity:.86;transform:translateY(2px)}to{opacity:1;transform:none}}
 @media(prefers-contrast:more){:host{--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--rl-theme-selected-border);}}
 @media screen and (forced-colors:active){
  :host .rv4-app .rv4-hero :is(.rv4-run-details,.rv4-hero-sources){
