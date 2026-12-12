@@ -145,7 +145,7 @@ with server as s,sync_playwright() as pw:
    q('[data-draft=distance]').fill('6')
    q('[data-draft=minutes]').fill('33')
    click('[data-manual-gait=RUNNING]')
-   if a.release in ('20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9','20261212.publication1','20261212.publication2','20261212.publication3'):
+   if a.release in ('20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9','20261212.publication1','20261212.publication2','20261212.publication3','20261212.publication4'):
     switch=q('[data-record-type-slider]')
     switch.scroll_into_view_if_needed()
     def swipe(origin,destination):
@@ -163,7 +163,7 @@ with server as s,sync_playwright() as pw:
      page.mouse.up()
      expect(q('[data-record-type='+destination+']')).to_have_attribute('aria-pressed','true')
     def verify_single_thumb():
-     if a.release not in ('20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9','20261212.publication1','20261212.publication2','20261212.publication3'):return
+     if a.release not in ('20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9','20261212.publication1','20261212.publication2','20261212.publication3','20261212.publication4'):return
      expect(q('.rv-record-type-thumb')).to_have_count(1)
      expect(q('.rv-record-type-option[aria-pressed=true]')).to_have_count(1)
      styles=q('.rv-record-type-option').evaluate_all("""es=>es.map(e=>{const c=getComputedStyle(e);return {bg:c.backgroundColor,image:c.backgroundImage,shadow:c.boxShadow,border:c.borderTopWidth,before:getComputedStyle(e,'::before').content,after:getComputedStyle(e,'::after').content}})""")
@@ -204,12 +204,12 @@ with server as s,sync_playwright() as pw:
     click('[data-rv-surface=track]')
    option('record-course','[data-draft=courseName]',course,'[data-rv-apply]')
    def fatigue():
-    if a.release in ('20261211.record2','20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9','20261212.publication1','20261212.publication2','20261212.publication3'):
+    if a.release in ('20261211.record2','20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9','20261212.publication1','20261212.publication2','20261212.publication3','20261212.publication4'):
      expect(q('[data-rof-v4-direct]')).to_have_count(0)
      expect(q('[data-rof-v4-tick]')).to_have_count(11)
      expect(q('[data-rof-v4-number]')).to_have_text('—')
      axis=q('[data-rof-v4-range]')
-     if a.release in ('20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9','20261212.publication1','20261212.publication2','20261212.publication3'):
+     if a.release in ('20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9','20261212.publication1','20261212.publication2','20261212.publication3','20261212.publication4'):
       expect(q('.rv4-visible-thumb')).to_be_visible()
       marks=q('[data-rof-v4-tick]').evaluate_all("""es=>es.map(e=>({visible:e.getBoundingClientRect().width>0&&getComputedStyle(e).visibility==='visible',height:getComputedStyle(e,'::before').height,text:e.textContent}))""")
       assert [m['text'] for m in marks]==[str(i) for i in range(11)] and all(m['visible'] and m['height']=='6px' for m in marks),marks
@@ -236,11 +236,11 @@ with server as s,sync_playwright() as pw:
    option('record-rof','[data-rof-v4-range]',fatigue,'.rv4-next-actions .rl-record-return')
    def gait():
     q('[data-draft=steps]').fill('5700')
-    if a.release in ('20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9','20261212.publication1','20261212.publication2','20261212.publication3'):
+    if a.release in ('20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9','20261212.publication1','20261212.publication2','20261212.publication3','20261212.publication4'):
      assert all('任意' not in v and 'Optional' not in v for v in q('.g4-panel-top').all_inner_texts())
    option('record-compare','[data-draft=steps]',gait,'[data-g4-apply]')
    def environment():
-    if a.release in ('20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9','20261212.publication1','20261212.publication2','20261212.publication3'):
+    if a.release in ('20261211.record3','20261211.record4','20261212.record5','20261212.record6','20261212.record7','20261212.record8','20261212.record9','20261212.publication1','20261212.publication2','20261212.publication3','20261212.publication4'):
      assert all('任意' not in v and 'Optional' not in v for v in q('.e4-top').all_inner_texts())
     q('[data-draft=temperatureC]').fill('14')
     click('[data-e4-weather=SUN]')
@@ -288,22 +288,55 @@ with server as s,sync_playwright() as pw:
    expect(invitation).to_have_attribute('href',f'#/exploration-tree?source=manual&record={rid}')
    page.evaluate("scrollTo(0,document.documentElement.scrollHeight)")
    step('next-phase','[data-result-knowledge=explore]')
-   layout=q('.rv4-explore-next').evaluate("""e=>({
-    width:e.getBoundingClientRect().width,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,
-    color:getComputedStyle(e.querySelector('a')).color,fill:getComputedStyle(e.querySelector('a')).webkitTextFillColor,background:getComputedStyle(e.querySelector('a')).backgroundImage,
-    actions:[...e.parentElement.querySelectorAll('a')].map(a=>({text:a.textContent.trim(),width:a.clientWidth,scrollWidth:a.scrollWidth,height:a.offsetHeight}))
-   })""")
-   case['result_invitation']=layout
-   def luminance(rgb):
-    linear=[n/12.92 if n<=.04045 else ((n+.055)/1.055)**2.4 for n in (int(v)/255 for v in rgb)]
-    return sum(w*n for w,n in zip((.2126,.7152,.0722),linear))
-   rgb_pattern=r'rgb\((\d+), (\d+), (\d+)\)'
-   fg=luminance(re.fullmatch(rgb_pattern,layout['color']).groups())
-   backgrounds=[luminance(rgb) for rgb in re.findall(rgb_pattern,layout['background'])]
-   assert layout['color']==layout['fill'] and backgrounds,layout
-   layout['minimum_gradient_contrast']=min((max(fg,bg)+.05)/(min(fg,bg)+.05) for bg in backgrounds)
-   assert layout['minimum_gradient_contrast']>=4.5,layout
-   assert layout['scrollWidth']<=layout['clientWidth']+1 and all(a['height']>=44 and a['scrollWidth']<=a['width']+1 for a in layout['actions']),layout
+   if a.release=='20261212.publication4':
+    layout=q('.rv4-next-phase').evaluate("""e=>{
+      const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+      function rgba(s){ctx.clearRect(0,0,1,1);ctx.fillStyle='rgba(0,0,0,0)';ctx.fillStyle=s;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data].map(x=>x/255)}
+      const blend=(f,b)=>f.slice(0,3).map((x,i)=>x*f[3]+b[i]*(1-f[3]));
+      const lum=rgb=>rgb.reduce((sum,x,i)=>sum+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4),0);
+      const uniq=xs=>[...new Map(xs.map(x=>[x.map(v=>Math.round(v*255)).join(','),x])).values()];
+      function layers(s){let n=0,part='',out=[];for(const c of s){if(c==='(')n++;if(c===')')n--;if(c===','&&!n){out.push(part);part=''}else part+=c}out.push(part);return out}
+      function palette(el){const chain=[];for(let p=el;p;p=p.parentElement||p.getRootNode().host)chain.unshift(p);let colors=[[1,1,1]];
+        for(const p of chain){const st=getComputedStyle(p);colors=uniq(colors.map(b=>blend(rgba(st.backgroundColor),b)));
+          for(const layer of layers(st.backgroundImage).reverse()){if(!layer.includes('gradient('))continue;
+            const stops=[...layer.matchAll(/(?:rgba?|hsla?|color|oklch|oklab|lab|lch)\([^()]*\)|#[0-9a-f]{3,8}|transparent/gi)].map(m=>rgba(m[0]));
+            if(stops.length)colors=uniq(colors.flatMap(b=>stops.map(f=>blend(f,b))));
+          }
+        }return colors
+      }
+      const actions=[...e.querySelectorAll(':scope > a')].map(a=>{
+        const r=a.getBoundingClientRect(),label=a.querySelector('span:has(strong)'),lr=label.getBoundingClientRect(),backgrounds=palette(a);
+        const contrast=[...label.querySelectorAll('strong,small')].map(t=>{const st=getComputedStyle(t),f=rgba(st.color),L=lum(f.slice(0,3));return {text:t.textContent.trim(),color:st.color,fill:st.webkitTextFillColor,minimum:Math.min(...backgrounds.map(b=>{const l=lum(b);return (Math.max(l,L)+.05)/(Math.min(l,L)+.05)}))}});
+        return {href:a.getAttribute('href'),record:a.hasAttribute('data-result-reflection-entry'),explore:a.dataset.resultKnowledge==='explore',width:a.clientWidth,scrollWidth:a.scrollWidth,height:a.offsetHeight,x:r.x,labelX:lr.x,labelRight:lr.right,right:r.right,align:getComputedStyle(label).textAlign,background:getComputedStyle(a).backgroundImage,contrast};
+      });
+      return {width:e.getBoundingClientRect().width,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,actions};
+    }""")
+    actions=layout['actions']
+    assert len(actions)==2 and actions[0]['record'] and actions[1]['explore'],layout
+    assert actions[0]['href']==f'#/result?record={rid}&report=1',layout
+    assert actions[1]['href']==f'#/exploration-tree?source=manual&record={rid}',layout
+    assert actions[0]['background']!='none' and actions[1]['background']=='none',layout
+    assert layout['scrollWidth']<=layout['clientWidth']+1 and all(a['height']>=44 and a['scrollWidth']<=a['width']+1 and a['labelRight']<=a['right']+1 for a in actions),layout
+    assert abs(actions[0]['labelX']-actions[1]['labelX'])<=1 and all(a['align'] in ('left','start') for a in actions),layout
+    assert all(c['color']==c['fill'] and c['minimum']>=4.5 for a in actions for c in a['contrast']),layout
+    case['result_invitation']=layout
+   else:
+    layout=q('.rv4-explore-next').evaluate("""e=>({
+     width:e.getBoundingClientRect().width,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,
+     color:getComputedStyle(e.querySelector('a')).color,fill:getComputedStyle(e.querySelector('a')).webkitTextFillColor,background:getComputedStyle(e.querySelector('a')).backgroundImage,
+     actions:[...e.parentElement.querySelectorAll('a')].map(a=>({text:a.textContent.trim(),width:a.clientWidth,scrollWidth:a.scrollWidth,height:a.offsetHeight}))
+    })""")
+    case['result_invitation']=layout
+    def luminance(rgb):
+     linear=[n/12.92 if n<=.04045 else ((n+.055)/1.055)**2.4 for n in (int(v)/255 for v in rgb)]
+     return sum(w*n for w,n in zip((.2126,.7152,.0722),linear))
+    rgb_pattern=r'rgb\((\d+), (\d+), (\d+)\)'
+    fg=luminance(re.fullmatch(rgb_pattern,layout['color']).groups())
+    backgrounds=[luminance(rgb) for rgb in re.findall(rgb_pattern,layout['background'])]
+    assert layout['color']==layout['fill'] and backgrounds,layout
+    layout['minimum_gradient_contrast']=min((max(fg,bg)+.05)/(min(fg,bg)+.05) for bg in backgrounds)
+    assert layout['minimum_gradient_contrast']>=4.5,layout
+    assert layout['scrollWidth']<=layout['clientWidth']+1 and all(a['height']>=44 and a['scrollWidth']<=a['width']+1 for a in layout['actions']),layout
    invitation.evaluate('e=>e.addEventListener("click",()=>window.__resultDeparture={scroll:scrollY,top:e.getBoundingClientRect().top},{capture:true,once:true})')
    click('[data-result-knowledge=explore]')
    expect(q('.xv2-run-summary')).to_contain_text('6.00')
@@ -336,22 +369,33 @@ with server as s,sync_playwright() as pw:
    click('.knowledge-return')
    expect(q('.rv4-mobile-tabs [data-tab=fatigue]')).to_have_attribute('aria-pressed','true')
    page.wait_for_function("document.querySelector('#activity-result')?.shadowRoot.activeElement?.dataset.resultKnowledge==='explore'")
-   center=invitation.evaluate("""e=>{
-    const r=e.getBoundingClientRect(), label=e.firstElementChild.getBoundingClientRect();
-    const secondary=e.closest('.rv4-next-phase').querySelector('.rv4-reflection-next a').getBoundingClientRect();
-    return {center:r.x+r.width/2,label:label.x+label.width/2,secondary:secondary.x+secondary.width/2,align:getComputedStyle(e).textAlign};
-   }""")
-   assert center['align']=='center' and abs(center['center']-center['label'])<=1 and abs(center['label']-center['secondary'])<=1,center
-   case['center_alignment']=center
+   if a.release=='20261212.publication4':
+    alignment=invitation.evaluate("""e=>{
+      const a=e.closest('.rv4-next-phase').querySelector('[data-result-reflection-entry]'),label=e.querySelector('span:has(strong)'),other=a.querySelector('span:has(strong)');
+      return {primary:a.getBoundingClientRect().x,secondary:e.getBoundingClientRect().x,firstLabel:other.getBoundingClientRect().x,secondLabel:label.getBoundingClientRect().x,align:getComputedStyle(label).textAlign};
+    }""")
+    assert alignment['align'] in ('start','left') and abs(alignment['firstLabel']-alignment['secondLabel'])<=1 and abs(alignment['primary']-alignment['secondary'])<=1,alignment
+    case['result_action_alignment']=alignment
+   else:
+    center=invitation.evaluate("""e=>{
+     const r=e.getBoundingClientRect(), label=e.firstElementChild.getBoundingClientRect();
+     const secondary=e.closest('.rv4-next-phase').querySelector('.rv4-reflection-next a').getBoundingClientRect();
+     return {center:r.x+r.width/2,label:label.x+label.width/2,secondary:secondary.x+secondary.width/2,align:getComputedStyle(e).textAlign};
+    }""")
+    assert center['align']=='center' and abs(center['center']-center['label'])<=1 and abs(center['label']-center['secondary'])<=1,center
+    case['center_alignment']=center
    departure=page.evaluate('window.__resultDeparture')
    page.wait_for_function('y=>Math.abs(scrollY-Math.min(y,document.scrollingElement.scrollHeight-innerHeight))<=3',arg=departure['scroll'])
    assert abs(invitation.bounding_box()['y']-departure['top'])<=8
    case['result_return']={'tab':'fatigue','focus':'explore','before':departure,'after':{'scroll':page.evaluate('scrollY'),'top':invitation.bounding_box()['y']}}
-   click('[data-result-reflection-entry] a')
+   click('[data-result-reflection-entry]' if a.release=='20261212.publication4' else '[data-result-reflection-entry] a')
    expect(q('[data-ra-tab=record]')).to_be_visible()
    assert page.url.endswith(f'record={rid}&report=1')
    page.go_back(wait_until='commit')
    shown('.rv4-distance strong')
+   if a.release=='20261212.publication4':
+    expect(q('.rv4-mobile-tabs [data-tab=fatigue]')).to_have_attribute('aria-pressed','true')
+    case['record_file_result_tab_restored']=True
    click('.mobile-nav [href="#/history"]')
    click('[data-history-scope=all]')
    target=f'[data-select-id="{rid}"]'
@@ -631,7 +675,7 @@ with server as s,sync_playwright() as pw:
      assert not case['errors'],case['errors']
     finally:
      g.close()
-   if a.release in ('20261212.publication1','20261212.publication2','20261212.publication3'):
+   if a.release in ('20261212.publication1','20261212.publication2','20261212.publication3','20261212.publication4'):
     # Publication boundary: actual entry and direct hashes must never request geolocation.
     g=b.new_context(viewport={'width':width,'height':844},is_mobile=True,has_touch=True,color_scheme=theme,service_workers='block',user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
     try:
@@ -645,7 +689,7 @@ with server as s,sync_playwright() as pw:
      click('.rv-method-gps')
      expect(q('[data-gps-publication]')).to_be_visible()
      expect(q('[data-gps-publication] h2')).to_have_text('GPS測定は今回の公開版では利用できません' if lang=='ja' else 'GPS measurement is unavailable in this release')
-     if a.release in ('20261212.publication2','20261212.publication3'):
+     if a.release in ('20261212.publication2','20261212.publication3','20261212.publication4'):
       expect(q('.gps-publication-card p').first).to_have_text('今回の公開版では、GPSによる新規測定を停止しています。' if lang=='ja' else 'New GPS measurements are disabled in this release.')
       expect(q('.gps-publication-action')).to_have_text('手入力で記録する' if lang=='ja' else 'Record manually')
       # Test geometry in both normal and large-text narrow layouts. The card must
@@ -672,8 +716,8 @@ with server as s,sync_playwright() as pw:
     fresh=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,service_workers='block')
     try:
      p0=fresh.new_page();p0.goto(base)
-     expect(p0.locator('.fu-publication > div[lang="ja"] > [data-gps-publication-notice]')).to_contain_text('今回の公開版では、GPSによる新規測定を停止しています。走行記録は手入力をご利用ください。' if a.release in ('20261212.publication2','20261212.publication3') else 'GPS測定は卒業研究の評価対象外の拡張機能のため、今回の公開版では新規測定を停止しています。走行記録は手入力をご利用ください。')
-     expect(p0.locator('.fu-publication > div[lang="en"] > [data-gps-publication-notice]')).to_contain_text('New GPS measurements are disabled in this release. Please use manual entry to record your runs.' if a.release in ('20261212.publication2','20261212.publication3') else 'GPS measurement is an extension outside the scope of the graduation research evaluation. New GPS measurements are disabled in this release. Please use manual entry to record your runs.')
+     expect(p0.locator('.fu-publication > div[lang="ja"] > [data-gps-publication-notice]')).to_contain_text('今回の公開版では、GPSによる新規測定を停止しています。走行記録は手入力をご利用ください。' if a.release in ('20261212.publication2','20261212.publication3','20261212.publication4') else 'GPS測定は卒業研究の評価対象外の拡張機能のため、今回の公開版では新規測定を停止しています。走行記録は手入力をご利用ください。')
+     expect(p0.locator('.fu-publication > div[lang="en"] > [data-gps-publication-notice]')).to_contain_text('New GPS measurements are disabled in this release. Please use manual entry to record your runs.' if a.release in ('20261212.publication2','20261212.publication3','20261212.publication4') else 'GPS measurement is an extension outside the scope of the graduation research evaluation. New GPS measurements are disabled in this release. Please use manual entry to record your runs.')
      case['first_use_scope_notice']=True
     finally:
      fresh.close()
