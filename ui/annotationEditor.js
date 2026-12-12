@@ -116,7 +116,7 @@ export async function mountAnnotationEditor(root,hash,services={}){
  if(!root)return;
  editorGuards.delete(root);
  const parsed=parseEditorLink(hash);
- const style='<link rel="stylesheet" href="./ui/annotationEditor.css?v=20261212.publication5">';
+ const style='<link rel="stylesheet" href="./ui/annotationEditor.css?v=20261212.publication6">';
  if(!parsed.ok){root.innerHTML=style+'<section class="ax-page"><p role="alert">'+esc(parsed.reason)+'</p><a href="#/history">履歴へ戻る</a></section>';return;}
  const ref=parsed.value,record=await (services.resolveParent||resolveRecord)(ref);
  if(!root.isConnected)return;
