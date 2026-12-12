@@ -41,7 +41,7 @@ try:
     def decline_traversal(direction,editor_hash,expected):
      before=len(case['dialogs']);choices.append('dismiss');page.evaluate(f'history.{direction}()');page.wait_for_function('h=>location.hash===h',arg=editor_hash);page.wait_for_timeout(300);expect(q('[name=text]')).to_have_value(expected);assert len(case['dialogs'])==before+1 and not choices,case['dialogs']
     try:
-     page.goto(base);expect(q('html')).to_have_attribute('data-app-theme',theme);page.wait_for_function('window.appBoot?.isReady===true',timeout=15000);page.goto(base+'#/home');shown('.hx-start-primary');start=q('.hx-start-primary').bounding_box();page.touchscreen.tap(start['x']+start['width']/2,start['y']+start['height']/2)
+     page.goto(base);expect(q('html')).to_have_attribute('data-app-theme',theme);page.wait_for_function('window.appBoot?.isReady===true',timeout=15000);page.goto(base+'#/home');shown('.hx-start-primary');q('.hx-start-primary').first.tap()
      q('[data-draft=date]').fill('2026-12-08');q('[data-draft=distance]').fill('6');q('[data-draft=minutes]').fill('33');click('[data-manual-gait=RUNNING]')
      click('main a[href="#/record-course"]');q('[data-draft=courseName]').fill('H11 synthetic loop');click('[data-rv-grade=FLAT]');click('[data-rv-surface-mode=SINGLE]');click('[data-rv-surface=track]');click('[data-rv-apply]')
      click('main a[href="#/record-reflection"]');q('[data-draft=memo]').fill('Original synthetic memo');click('[data-apply]');click('[data-open-record-review]');shown('.rr-hero');click('[data-review-jump-scope]');shown('#rr-save-scope');click('[data-manual-run-save]');shown('.rv4-distance strong');expect(q('.rv4-distance strong')).to_have_text('6.00');rid=page.url.split('record=')[-1].split('&')[0];assert rid.startswith('run-v1-')
