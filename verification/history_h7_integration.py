@@ -18,10 +18,11 @@ try:
   b=getattr(pw,a.engine).launch()
   try:
    for lang,theme,w in [('ja','light',390),('en','dark',390)]:
-    c=b.new_context(viewport={'width':w,'height':844},is_mobile=True,has_touch=True,color_scheme=theme,reduced_motion='reduce');case={'lang':lang,'theme':theme,'errors':[],'dialogs':[],'checks':{}};report['cases'].append(case);choices=[]
+    c=b.new_context(viewport={'width':w,'height':844},is_mobile=True,has_touch=True,color_scheme=theme,reduced_motion='reduce');case={'lang':lang,'theme':theme,'errors':[],'dialogs':[],'consoleErrors':[],'checks':{}};report['cases'].append(case);choices=[]
     c.add_init_script('''(()=>{if(sessionStorage.getItem('h7-profile'))return;sessionStorage.setItem('h7-profile','1');localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:LANG}));localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:LANG,theme:THEME,textSize:'standard',motion:'reduce'}));})()'''.replace('LANG',json.dumps(lang)).replace('THEME',json.dumps(theme)))
     page=c.new_page();page.set_default_timeout(12000);q=page.locator
     page.on('pageerror',lambda e:case['errors'].append(str(e)))
+    page.on('console',lambda m:case['consoleErrors'].append(m.text) if m.type=='error' else None)
     def dialog(d):
      decision=choices.pop(0) if choices else 'unexpected';case['dialogs'].append({'type':d.type,'decision':decision,'message':d.message});d.accept() if decision=='accept' else d.dismiss()
     page.on('dialog',dialog)
@@ -40,7 +41,7 @@ try:
     def decline_traversal(direction,editor_hash,expected):
      before=len(case['dialogs']);choices.append('dismiss');page.evaluate(f'history.{direction}()');page.wait_for_function('h=>location.hash===h',arg=editor_hash);page.wait_for_timeout(300);expect(q('[name=text]')).to_have_value(expected);assert len(case['dialogs'])==before+1 and not choices,case['dialogs']
     try:
-     page.goto(base);expect(q('html')).to_have_attribute('data-app-theme',theme);page.goto(base+'#/home');shown('.hx-start-primary');start=q('.hx-start-primary').bounding_box();page.touchscreen.tap(start['x']+start['width']/2,start['y']+start['height']/2)
+     page.goto(base);expect(q('html')).to_have_attribute('data-app-theme',theme);page.wait_for_function('window.appBoot?.isReady===true',timeout=15000);page.goto(base+'#/home');shown('.hx-start-primary');start=q('.hx-start-primary').bounding_box();page.touchscreen.tap(start['x']+start['width']/2,start['y']+start['height']/2)
      q('[data-draft=date]').fill('2026-12-08');q('[data-draft=distance]').fill('6');q('[data-draft=minutes]').fill('33');click('[data-manual-gait=RUNNING]')
      click('main a[href="#/record-course"]');q('[data-draft=courseName]').fill('H7 synthetic loop');click('[data-rv-grade=FLAT]');click('[data-rv-surface-mode=SINGLE]');click('[data-rv-surface=track]');click('[data-rv-apply]')
      click('main a[href="#/record-reflection"]');q('[data-draft=memo]').fill('Original synthetic memo');click('[data-apply]');click('[data-open-record-review]');shown('.rr-hero');click('[data-review-jump-scope]');shown('#rr-save-scope');click('[data-manual-run-save]');shown('.rv4-distance strong');expect(q('.rv4-distance strong')).to_have_text('6.00');rid=page.url.split('record=')[-1].split('&')[0];assert rid.startswith('run-v1-')
@@ -62,7 +63,7 @@ try:
      race=page.evaluate('''async id=>{const ref={sourceType:'MANUAL',recordId:id};const [c,e]=await Promise.all([import('./ui/annotationEditorCore.js'),import('./ui/annotationEditor.js')]);const q1=c.makePostHocRequest(ref,'environmentNote','SAVE','NO_ANSWER',{text:'race A'}),q2=c.makePostHocRequest(ref,'environmentNote','SAVE','NO_ANSWER',{text:'race B'});if(!q1.ok||!q2.ok)throw Error(JSON.stringify([q1,q2]));const results=await Promise.all([e.commitPostHocRequest(q1.request),e.commitPostHocRequest(q2.request)]);return results.map(x=>({ok:x.ok,code:x.code||null}));}''',rid);case['checks']['race']=race;assert sum(x['ok'] for x in race)==1 and any(x['code']=='HEAD_CONFLICT' for x in race),race;assert read()['original']==original
      assert not choices and not any(x['decision']=='unexpected' for x in case['dialogs']) and not case['errors'],case;case['passed']=True;print(lang,'PASS',flush=True)
     except Exception:
-     case['traceback']=traceback.format_exc();print(case['traceback'],flush=True)
+     case['traceback']=traceback.format_exc();print(case['traceback'],flush=True);print('console errors',case['consoleErrors'],flush=True)
      try:screenshot('failure')
      except Exception:pass
     finally:c.close();(a.out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
