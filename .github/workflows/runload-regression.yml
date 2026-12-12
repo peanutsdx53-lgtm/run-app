@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   static-unit:
-    if: github.ref_name == 'verification'
+    if: github.ref_name == 'verification' && !contains(github.event.head_commit.message, '[history-h7]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -38,7 +38,7 @@ jobs:
           name: static-unit
           path: evidence/
   journey:
-    if: github.ref_name == 'verification'
+    if: github.ref_name == 'verification' && !contains(github.event.head_commit.message, '[history-h7]')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
@@ -117,4 +117,63 @@ jobs:
         if: always()
         with:
           name: history-visual-${{ matrix.engine }}
+          path: evidence/
+
+  history-h7:
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[history-h7]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reconstruct exact candidate from immutable published base
+        shell: bash
+        run: |
+          set -e
+          mkdir -p evidence "$RUNNER_TEMP/h7-product"
+          git rev-parse HEAD > evidence/verification-commit.txt
+          git archive 7b0adaa69992d3c621573fc0783bf235935fec74 | tar -xf - -C "$RUNNER_TEMP/h7-product"
+          gzip -dc verification/history_h7_candidate.patch.gz > "$RUNNER_TEMP/history-h7.diff"
+          cd "$RUNNER_TEMP/h7-product"
+          git apply --check --whitespace=nowarn "$RUNNER_TEMP/history-h7.diff"
+          git apply --whitespace=nowarn "$RUNNER_TEMP/history-h7.diff"
+          python - "$GITHUB_WORKSPACE/verification/product_blobs_H7.tsv" "$GITHUB_WORKSPACE/evidence/product-verification.json" <<'PY'
+          from pathlib import Path
+          import hashlib,json,sys
+          root=Path('.')
+          expected={}
+          for line in Path(sys.argv[1]).read_text().splitlines():
+              mode,sha,path=line.split('\t');expected[path]=(mode,sha)
+          actual={}
+          for p in root.rglob('*'):
+              if p.is_file():
+                  b=p.read_bytes()
+                  actual[p.as_posix()]=('100755' if p.stat().st_mode&0o111 else '100644',hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest())
+          missing=sorted(set(expected)-set(actual))
+          extra=sorted(set(actual)-set(expected))
+          diff=sorted(p for p in expected.keys()&actual.keys() if expected[p]!=actual[p])
+          out={'expected':len(expected),'actual':len(actual),'missing':missing,'extra':extra,'different':diff,'matched':sum(actual.get(p)==v for p,v in expected.items())}
+          Path(sys.argv[2]).write_text(json.dumps(out,indent=2))
+          print(out)
+          assert len(expected)==233 and actual==expected
+          PY
+      - run: |
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+      - name: Full application history, navigation and real annotation store
+        run: |
+          python verification/history_h7_integration.py --product "$RUNNER_TEMP/h7-product" --engine "${{ matrix.engine }}" --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: history-h7-${{ matrix.engine }}
           path: evidence/
