@@ -30,6 +30,7 @@ try:
   def capture(label,sel):
    shown(sel);page.evaluate('document.fonts.ready');page.wait_for_timeout(150)
    v=q(sel).first.evaluate('''e=>({viewport:innerWidth,width:document.documentElement.scrollWidth,lang:document.documentElement.lang,theme:document.documentElement.dataset.appTheme,box:[e.getBoundingClientRect().width,e.getBoundingClientRect().height],text:e.innerText})''');report['screens'][label]=v
+   page.screenshot(path=a.out/f'{label}-viewport.png',animations='disabled',full_page=False)
    page.screenshot(path=a.out/f'{label}.png',animations='disabled',full_page=True)
    assert v['viewport']==v['width']==390,v
    print(label,'PASS',flush=True)
@@ -56,7 +57,7 @@ try:
    go('home','[data-achievement-open]');click('[data-achievement-open]');capture('achievement-empty','.hx-ach-dialog');expect(q('.hx-ach-milestone.is-earned')).to_have_count(0);click('[data-home-close]');expect(q('[data-achievement-open]')).to_be_focused()
    # Use actual manual run editor rather than injecting a record envelope.
    click('.hx-start-primary');q('[data-draft=date]').fill(today);q('[data-draft=distance]').fill('49.99');q('[data-draft=minutes]').fill('33');click('[data-manual-gait=RUNNING]');click('[data-open-record-review]');shown('.rr-hero');click('[data-review-jump-scope]');shown('#rr-save-scope');click('[data-manual-run-save]');shown('.rv4-distance strong');expect(q('.rv4-distance strong')).to_have_text('49.99')
-   go('home','[data-achievement-open]');assert '49.99' in q('.hx-achievement').inner_text();expect(q('.hx-progress')).to_have_attribute('aria-valuenow','49.99');click('[data-achievement-open]');expect(q('.hx-ach-distance')).to_contain_text('49.99');expect(q('.hx-ach-milestone.is-earned')).to_have_count(2);capture('achievement-boundary','.hx-ach-dialog');click('.hx-ach-help summary');capture('achievement-help','.hx-ach-dialog');click('[data-home-close]');expect(q('[data-achievement-open]')).to_be_focused()
+   go('home','[data-achievement-open]');expect(q('[data-home-dashboard-id=topics] .hx-compact-card')).to_contain_text('49.99');capture('achievement-compact','[data-home-dashboard-id=topics]');click('[data-home-edit]');click('[data-widget-id=topics][data-widget-action=size]');click('[data-home-edit]');expect(q('.hx-achievement')).to_contain_text('49.99');capture('achievement-full','[data-home-dashboard-id=topics]');expect(q('.hx-progress')).to_have_attribute('aria-valuenow','49.99');click('[data-achievement-open]');expect(q('.hx-ach-distance')).to_contain_text('49.99');expect(q('.hx-ach-milestone.is-earned')).to_have_count(2);capture('achievement-boundary','.hx-ach-dialog');click('.hx-ach-help summary');capture('achievement-help','.hx-ach-dialog');click('[data-home-close]');expect(q('[data-achievement-open]')).to_be_focused()
    assert not report['errors'],report['errors'];report['passed']=True
   except Exception:
    report['traceback']=traceback.format_exc();print(report['traceback'],flush=True);page.screenshot(path=a.out/'failure.png',animations='disabled',full_page=True)
