@@ -96,3 +96,57 @@ jobs:
         with:
           name: publication9-${{ matrix.suite }}
           path: evidence/
+
+  publication9-live:
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[publication9-live]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        theme: [light, dark]
+        lang: [ja, en]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+      - name: Verify exact product identity and served bytes
+        run: |
+          set -e
+          mkdir -p evidence
+          git ls-tree -r HEAD | awk -F '\t' '$2 !~ /^(verification\/|\.github\/)/ {split($1,a," ");print a[1]"\t"a[3]"\t"$2}' | sort > evidence/actual.tsv
+          sort verification/publication9_manifest.tsv > evidence/expected.tsv
+          diff -u evidence/expected.tsv evidence/actual.tsv
+          python - <<'PY'
+          import hashlib,json,urllib.request,time
+          from pathlib import Path
+          base='https://peanutsdx53-lgtm.github.io/run-app/'
+          paths=["app.js","index.html","sw.js","ui/annotationEditor.js","ui/conditionJourney.css","ui/conditionJourney.js","ui/englishContextualCopy.js","ui/englishHomeDataCopy.js","ui/englishOnboardingCopy.js","ui/englishUi.js","ui/firstUseExperience.css","ui/firstUseExperience.js","ui/homeExperience.css","ui/homeExperience.js"]
+          deadline=time.monotonic()+180
+          while True:
+              out={}
+              for path in paths:
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(base+path,headers={'Cache-Control':'no-cache'}),timeout=15) as r: b=r.read()
+                      out[path]={'match':b==Path(path).read_bytes(),'sha256':hashlib.sha256(b).hexdigest()}
+                  except Exception as e:out[path]={'match':False,'error':str(e)}
+              Path('evidence/deployed-bytes.json').write_text(json.dumps(out,indent=2))
+              if all(x['match'] for x in out.values()):break
+              if time.monotonic()>deadline:raise AssertionError(out)
+              time.sleep(5)
+          PY
+      - name: Exercise actual public application
+        run: |
+          python verification/publication9_reproduction.py --product . --public-url https://peanutsdx53-lgtm.github.io/run-app/ --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme "${{ matrix.theme }}" --out evidence/new
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publication9-live-${{ matrix.lang }}-${{ matrix.theme }}-${{ matrix.engine }}
+          path: evidence/

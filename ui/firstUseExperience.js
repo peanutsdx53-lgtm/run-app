@@ -16,10 +16,10 @@ const notice=()=>'<section class="fu-panel fu-publication" data-onboard-localize
 function language(state){
   const en=state.language==='en';
   return shell("表示言語","",
-    notice()+'<div class="fu-language-list" aria-label="表示言語">'
+    '<div class="fu-language-list" aria-label="表示言語">'
     +'<button type="button" data-onboard-language="ja" class="fu-language-option '+(!en?'fu-chosen':'')+'" aria-pressed="'+String(!en)+'"><span class="fu-language-mark" aria-hidden="true">あ</span><div><strong>日本語</strong></div><span class="fu-language-status">'+(!en?'✓ 使用中':'選択する')+'</span></button>'
     +'<button type="button" data-onboard-language="en" lang="en" class="fu-language-option '+(en?'fu-chosen':'')+'" aria-pressed="'+String(en)+'"><span class="fu-language-mark" aria-hidden="true">A</span><div><strong>English</strong></div><span class="fu-language-status">'+(en?'✓ Selected':'Select')+'</span></button>'
-    +'</div>','');
+    +'</div>'+notice(),'');
 }
 function legal(state){
   return shell("利用規約とプライバシー","利用を開始する前に、利用条件と個人情報の取扱いを確認してください。",
@@ -86,9 +86,9 @@ function explore(state){
 function profile(state){
   return shell("プロフィールの設定","利用目的や身体情報を必要に応じて登録できます。すべて任意で、後から設定できます。",
     '<div class="fu-profile-form">'
-    +'<label>表示名（任意）<input data-onboard-nickname maxlength="40" autocomplete="nickname" placeholder="未入力でも利用できます" value="'+h(state.nickname)+'"></label>'
+    +'<label>表示名（任意）<input data-onboard-nickname maxlength="40" autocomplete="nickname" placeholder="未入力" value="'+h(state.nickname)+'"></label>'
     +'<label>運動の目的（任意）<select data-onboard-purpose>'+[
-      ["","選択しない"],["health","健康のため"],["record","ランニングの記録"],["learn","身体に関する理解"],["other","その他"]
+      ["","選択しない"],["health","健康のため"],["record","ランニング記録"],["learn","身体の理解"],["other","その他"]
     ].map(function(item){return '<option value="'+item[0]+'" '+(state.purpose===item[0]?'selected':'')+'>'+item[1]+'</option>';}).join('')+'</select></label>'
     +'<div class="fu-profile-pair"><label>身長（cm・任意）<input data-onboard-height type="number" inputmode="decimal" min="80" max="250" step="0.1" placeholder="未入力" value="'+h(state.heightCm)+'"></label>'
     +'<label>体重（kg・任意）<input data-onboard-weight type="number" inputmode="decimal" min="15" max="400" step="0.1" placeholder="未入力" value="'+h(state.weightKg)+'"></label></div>'
@@ -114,8 +114,8 @@ export function renderFirstUse(state){
   const sidebar='<aside class="fu-rail"><span class="fu-rail-mark" aria-hidden="true">◈</span><strong>走行記録</strong><ol>'
     +sequence.map((id,i)=>'<li class="'+(i===index?'is-current':i<index?'is-done':'')+'"><span>'+String(i+1).padStart(2,"0")+'</span>'+h(stepName(id))+'</li>').join('')+'</ol></aside>';
   const footer='<footer class="fu-footer" '+(final?'data-onboard-profile-footer':'')+'><button class="fu-button fu-secondary" type="button" data-onboard-back '+(index===0?'disabled':'')+'>戻る</button><div class="fu-footer-actions">'
-    +(final?'<button class="fu-button fu-secondary" type="button" data-onboard-skip-profile>設定せずに始める</button>':'')
-    +'<button class="fu-button fu-primary" type="button" data-onboard-next '+(canAdvance?'':'disabled')+'>'+(guideEnd?'ガイドを終了':final?'保存して始める':step===1?'同意して次へ':'次へ')+'</button></div></footer>';
+    +(final?'<button class="fu-button fu-secondary" type="button" data-onboard-skip-profile>設定せず開始</button>':'')
+    +'<button class="fu-button fu-primary" type="button" data-onboard-next '+(canAdvance?'':'disabled')+'>'+(guideEnd?'ガイドを終了':final?'保存して開始':step===1?'同意して次へ':'次へ')+'</button></div></footer>';
   const doc=state.documentOpen?renderLegalDocumentModal(state.documentOpen,{showEnglishReference:state.language==='en'}):'';
   return '<div class="onboard-overlay fu-overlay" data-onboard-overlay><section class="onboard-dialog fu-shell" '+(step===1?'data-onboard-legal-step lang="'+(state.language==='en'?'en':'ja')+'" ':'')+'role="dialog" aria-modal="true" aria-labelledby="onboard-title"><div class="fu-layout">'
     +sidebar+'<div class="fu-workspace"><div class="fu-topbar"><div class="fu-topbrand">走行記録</div>'+currentStep+(state.replay?'<button type="button" data-onboard-close aria-label="ガイドを閉じる">閉じる ×</button>':'')+'</div>'

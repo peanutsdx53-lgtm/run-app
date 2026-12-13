@@ -1153,3 +1153,208 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
  }
  :root #app .home-v3 .hc-day .hc-plan-kind{white-space:normal}
 }
+
+/* K1: condition modal only; keep home widgets and achievement dialog unchanged. */
+:root #app .home-v3 .hx-condition-dialog{--hx-sleep-wash:#c4b5fd16;--hx-mood-wash:#81bfa61a;--hx-note-wash:#e8bf8214}
+:root[data-app-theme="light"] #app .home-v3 .hx-condition-dialog{--hx-sleep-wash:#aa91e120;--hx-mood-wash:#81bfa623;--hx-note-wash:#e8bf8220}
+:root #app .home-v3 .hx-condition-dialog form{display:grid;gap:16px;min-width:0}
+:root #app .home-v3 .hx-condition-dialog form>h3{margin:0;font-size:1rem}
+:root #app .home-v3 .hx-condition-dialog form>label{display:grid;gap:4px;min-width:0;margin:0}
+:root #app .home-v3 .hx-condition-dialog .hx-date-row{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
+:root #app .home-v3 .hx-condition-dialog .hx-date-row .rl-date-control{width:100%;max-width:none;min-width:0;box-sizing:border-box}
+:root #app .home-v3 .hx-condition-dialog .hx-sleep-section{gap:12px;padding:14px;border:1px solid var(--condition-line);border-radius:16px;background:linear-gradient(150deg,var(--hx-sleep-wash),transparent 80%),var(--condition-surface)}
+:root #app .home-v3 .hx-condition-dialog .hx-sleep-head h3{margin:0;font-size:1rem}
+:root #app .home-v3 .hx-condition-dialog .hx-sleep-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;gap:6px}
+:root #app .home-v3 .hx-condition-dialog .hx-sleep-modes>button{grid-column:auto;min-width:0;min-height:48px;padding:8px 4px;font-size:.83rem;line-height:1.35;overflow-wrap:anywhere;box-shadow:none}
+:root #app .home-v3 .hx-condition-dialog .hx-time-card{padding:0;border:0;background:transparent;box-shadow:none;gap:4px}
+:root #app .home-v3 .hx-condition-dialog .hx-time-grid{gap:12px}
+:root #app .home-v3 .hx-condition-dialog .hx-time-card small{margin:0}
+:root #app .home-v3 .hx-condition-dialog .hx-day-details{margin:8px 0 0}
+:root #app .home-v3 .hx-condition-dialog .hx-day-details summary{min-height:44px}
+:root #app .home-v3 .hx-condition-dialog .hx-duration-entry{padding:0;border:0;background:transparent;box-shadow:none}
+:root #app .home-v3 .hx-condition-dialog .hx-sleep-result{padding:12px;border:0;border-radius:10px;background:var(--condition-selected);margin:0}
+:root #app .home-v3 .hx-condition-dialog .hx-sleep-result strong{font-variant-numeric:tabular-nums}
+:root #app .home-v3 .hx-condition-dialog .hx-daily-state{margin:0;padding:12px;border-radius:16px;background:linear-gradient(145deg,var(--hx-mood-wash),transparent 75%),var(--condition-surface)}
+:root #app .home-v3 .hx-condition-dialog .hx-daily-state>p{margin:0 0 8px}
+:root #app .home-v3 .hx-condition-dialog .hx-daily-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+:root #app .home-v3 .hx-condition-dialog .hx-daily-choices label{padding:8px 7px;gap:6px;min-height:48px;min-width:0;line-height:1.4;box-sizing:border-box}
+:root #app .home-v3 .hx-condition-dialog .hx-daily-choices label span{min-width:0;overflow-wrap:anywhere}
+:root #app .home-v3 .hx-condition-dialog .hx-daily-state details{margin-top:8px}
+:root #app .home-v3 .hx-condition-dialog .hx-dialog-foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+:root #app .home-v3 .hx-condition-dialog .hx-dialog-foot button{width:100%;min-width:0;min-height:48px;box-sizing:border-box;text-align:center;justify-content:center;border:1px solid var(--condition-line);border-radius:10px;background:var(--condition-raised);color:var(--condition-text);box-shadow:none;padding:10px 8px;line-height:1.4}
+:root #app .home-v3 .hx-condition-dialog .hx-dialog-foot .hx-save:not(:disabled){background:var(--condition-accent);color:var(--condition-on-accent);border-color:var(--condition-accent);font-weight:750}
+:root #app .home-v3 .hx-condition-dialog .hx-delete-record{display:grid;gap:8px;margin:16px 0 0;padding:12px;border-radius:12px}
+:root #app .home-v3 .hx-condition-dialog .hx-delete-record button{width:100%;min-height:44px;justify-content:center;box-sizing:border-box}
+:root #app .home-v3 .hx-condition-dialog .hx-dialog-trend{margin:16px 0 0;padding:12px;border:1px solid var(--condition-line);border-radius:16px;background:linear-gradient(145deg,var(--hx-sleep-wash),transparent),var(--condition-surface)}
+:root #app .home-v3 .hx-condition-dialog .hx-dialog-trend h3{margin:0 0 8px}
+@media(max-width:359px){:root #app .home-v3 .hx-condition-dialog :is(.hx-sleep-modes,.hx-daily-choices){grid-template-columns:1fr}}
+@media(forced-colors:active){:root #app .home-v3 .hx-condition-dialog :is(.hx-sleep-section,.hx-daily-state,.hx-dialog-trend){background:Canvas;border-color:CanvasText;box-shadow:none}}
+/* Allow the same layout to adapt to enlarged text, not only viewport pixels. */
+:root #app .home-v3 .hx-condition-dialog form{container:hx-condition-form / inline-size}
+@container hx-condition-form (max-width:20rem){:root #app .home-v3 .hx-condition-dialog :is(.hx-sleep-modes,.hx-daily-choices){grid-template-columns:1fr}:root #app .home-v3 .hx-condition-dialog .hx-time-grid{grid-template-columns:1fr}}
+:root[data-app-theme="light"] #app .home-v3 .hx-condition-dialog .hx-time-card{background:transparent}
+:root #app .home-v3 .hx-condition-dialog .hx-date-row .rl-date-control{justify-self:stretch;inline-size:100%;max-inline-size:none}
+
+/* K2: editorial condition entry. Scope to this modal, including common-button overrides. */
+:root #app .home-v3 .hx-condition-dialog{--k2-rhythm:12px;--k2-mood:#8ac5b1;--k2-violet:#b9a5e9;--k2-gold:#d8b37d}
+:root #app .home-v3 .hx-condition-dialog form{gap:16px}
+:root #app .home-v3 .hx-condition-dialog .hx-sleep-section{gap:12px;padding:12px;background:radial-gradient(ellipse at 100% 0%,var(--hx-sleep-wash),transparent 72%),var(--condition-surface)}
+:root #app .home-v3 .hx-condition-dialog .hx-sleep-head{padding-inline-start:8px;border-inline-start:3px solid var(--condition-accent)}
+:root #app .home-v3 .hx-condition-dialog .hx-sleep-modes{gap:4px;padding:4px;border:1px solid var(--condition-line);border-radius:12px;background:var(--condition-bg);box-shadow:none}
+:root #app .home-v3 .hx-condition-dialog .hx-sleep-modes>button{position:relative;display:grid;place-items:center;min-height:52px;padding:6px 2px 10px;line-height:1.35;text-align:center;white-space:normal;overflow-wrap:normal;word-break:normal;text-wrap:balance;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--condition-text);-webkit-text-fill-color:currentColor;box-shadow:none}
+:root #app .home-v3 .hx-condition-dialog .hx-sleep-modes>button[aria-pressed=true]{background:var(--condition-selected);border-color:var(--condition-accent);color:var(--condition-text);-webkit-text-fill-color:currentColor;font-weight:800;box-shadow:inset 0 0 0 1px var(--condition-accent)}
+:root #app .home-v3 .hx-condition-dialog .hx-sleep-modes>button[aria-pressed=true]::after{content:"";position:absolute;bottom:3px;left:calc(50% - 9px);width:18px;height:3px;border-radius:2px;background:var(--condition-accent);margin:0}
+:root #app .home-v3 .hx-condition-dialog .hx-time-grid{gap:10px;align-items:start}
+:root #app .home-v3 .hx-condition-dialog form label.hx-time-card{padding:0;background:none;border:0;box-shadow:none;gap:4px}
+:root #app .home-v3 .hx-condition-dialog .hx-time-card small{min-height:0;line-height:1.5;text-wrap:balance;overflow-wrap:normal;word-break:auto-phrase}
+:root #app .home-v3 .hx-condition-dialog .hx-day-details{margin:4px 0 0}
+:root #app .home-v3 .hx-condition-dialog .hx-sleep-result{padding:12px;gap:4px;background:linear-gradient(115deg,var(--hx-sleep-wash),transparent 85%),var(--condition-raised);border-inline-start:3px solid var(--condition-accent)}
+:root #app .home-v3 .hx-condition-dialog .hx-sleep-result>strong{line-height:1.3;word-break:keep-all;overflow-wrap:normal}
+:root #app .home-v3 .hx-condition-dialog .hx-daily-state{padding:12px;background:radial-gradient(ellipse at 100% 0%,var(--hx-mood-wash),transparent 70%),var(--condition-surface)}
+:root #app .home-v3 .hx-condition-dialog .hx-daily-state legend{max-width:100%;white-space:normal;text-wrap:balance;word-break:auto-phrase}
+:root #app .home-v3 .hx-condition-dialog .hx-daily-state>p{margin:0 0 8px;line-height:1.55;word-break:auto-phrase;overflow-wrap:normal}
+:root #app .home-v3 .hx-condition-dialog .hx-daily-choices{gap:6px}
+:root #app .home-v3 .hx-condition-dialog .hx-daily-choices label{min-height:48px;padding:6px;gap:6px;background:var(--condition-bg);border-color:var(--condition-line);border-radius:8px;box-shadow:none}
+:root #app .home-v3 .hx-condition-dialog .hx-daily-choices label:has(input:checked){background:linear-gradient(120deg,var(--hx-mood-wash),transparent),var(--condition-selected);border-color:var(--condition-accent);box-shadow:inset 0 0 0 1px var(--condition-accent);font-weight:650}
+:root #app .home-v3 .hx-condition-dialog .hx-daily-choices label span{font-size:.92rem;line-height:1.45;word-break:auto-phrase;overflow-wrap:normal;text-wrap:balance}
+:root #app .home-v3 .hx-condition-dialog .hx-daily-choices input{accent-color:var(--condition-accent);flex:0 0 18px;width:18px;min-width:18px;height:18px;min-height:18px}
+:root #app .home-v3 .hx-condition-dialog form>label:has(textarea){padding-block-start:4px}
+:root #app .home-v3 .hx-condition-dialog .hx-dialog-foot{padding-top:12px;border-top:1px solid color-mix(in srgb,var(--condition-line) 50%,transparent);gap:8px}
+:root #app .home-v3 .hx-condition-dialog .hx-dialog-foot button{min-height:48px;text-wrap:balance}
+:root #app .home-v3 .hx-condition-dialog .hx-delete-record{padding:0;margin:16px 0 0;border:0;background:transparent;box-shadow:none}
+:root #app .home-v3 .hx-condition-dialog .hx-delete-record button{white-space:normal;text-wrap:balance;overflow-wrap:normal;word-break:auto-phrase}
+:root #app .home-v3 .hx-condition-dialog .hx-dialog-trend{margin:16px 0 0;background:linear-gradient(160deg,var(--hx-sleep-wash),transparent 80%),var(--condition-surface)}
+@container hx-condition-form (max-width:20rem){:root #app .home-v3 .hx-condition-dialog .hx-sleep-modes>button{min-height:44px;padding:8px 12px;text-align:start;place-items:center start}:root #app .home-v3 .hx-condition-dialog .hx-sleep-modes>button[aria-pressed=true]::after{left:auto;right:10px;bottom:calc(50% - 5px);width:10px;height:10px;border-radius:50%}}
+@media(forced-colors:active){:root #app .home-v3 .hx-condition-dialog :is(.hx-sleep-section,.hx-sleep-result,.hx-daily-state,.hx-sleep-modes,.hx-dialog-trend){background:Canvas;border-color:CanvasText;box-shadow:none}:root #app .home-v3 .hx-condition-dialog .hx-sleep-modes>button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}:root #app .home-v3 .hx-condition-dialog .hx-daily-choices label:has(input:checked){outline:2px solid Highlight;outline-offset:-2px}}
+/* Override the common choice paint only within the segmented sleep picker. */
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog .hx-sleep-modes>button:not(:disabled){background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--condition-text)!important}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog .hx-sleep-modes>button[aria-pressed=true]:not(:disabled){background:var(--condition-selected)!important;border-color:var(--condition-accent)!important;box-shadow:inset 0 -3px 0 var(--condition-accent)!important;color:var(--condition-text)!important}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog .hx-sleep-modes>button[aria-pressed=true]::after{content:none!important}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog form label.hx-time-card{background:transparent!important;border:0;box-shadow:none!important}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog .hx-delete-record{background:transparent!important;box-shadow:none!important}
+:root #app .home-v3 .hx-condition-dialog .hx-date-row{grid-template-columns:auto minmax(0,1fr);justify-content:stretch}
+:root #app .home-v3 .hx-condition-dialog .hx-date-row .rl-date-control{width:100%!important;max-width:none!important;max-inline-size:none!important;min-width:0}
+@media(forced-colors:active){:root[data-app-theme] #app .home-v3 .hx-condition-dialog .hx-sleep-modes>button[aria-pressed=true]:not(:disabled){outline:2px solid Highlight!important;outline-offset:-2px;box-shadow:none!important}}
+@container hx-condition-form (max-width:16rem){:root #app .home-v3 .hx-condition-dialog .hx-dialog-foot{grid-template-columns:1fr}:root #app .home-v3 .hx-condition-dialog .hx-dialog-foot button{white-space:normal;word-break:normal;overflow-wrap:break-word}}
+
+/* K3: quiet slate / linen editorial palette, local to the condition editor. */
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog{
+ --condition-bg:#111d29;--condition-surface:#1a2734;--condition-raised:#233342;--condition-text:#f2f5f8;--condition-secondary:#bdc9d3;--condition-line:#687d90;--condition-accent:#a2c0d6;--condition-on-accent:#152535;--condition-selected:#31495d;
+ --hx-sleep-wash:#a2c0d612;--hx-mood-wash:#c9bca70b;--hx-note-wash:#c9bca70b;
+ --k3-primary:#adc9e0;--k3-primary-ink:#132637;--k3-control:#202f3e;--k3-bar:#92aec6;--k3-divider:#586b7c;
+}
+:root[data-app-theme="light"] #app .home-v3 .hx-condition-dialog{
+ --condition-bg:#f5f7f9;--condition-surface:#fff;--condition-raised:#f0f3f6;--condition-text:#23313e;--condition-secondary:#536372;--condition-line:#8293a2;--condition-accent:#47657d;--condition-on-accent:#fff;--condition-selected:#e0eaf2;
+ --hx-sleep-wash:#819eb315;--hx-mood-wash:#b8a68c0d;--hx-note-wash:#b8a68c0d;
+ --k3-primary:#3e5e78;--k3-primary-ink:#fff;--k3-control:#fff;--k3-bar:#63829c;--k3-divider:#c4cdd5;
+}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog :is(.hx-sleep-section,.hx-daily-state,.hx-dialog-trend){border-color:var(--k3-divider);box-shadow:inset 0 1px 0 #ffffff0e}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog .hx-sleep-section{background:linear-gradient(145deg,var(--hx-sleep-wash),transparent 68%),var(--condition-surface)}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog .hx-daily-state{background:linear-gradient(145deg,var(--hx-mood-wash),transparent 60%),var(--condition-surface)}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog .hx-sleep-result{background:var(--condition-raised);border-inline-start-color:var(--condition-accent)}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog :is(.hx-sleep-result>strong,.hx-day-details summary,.hx-daily-state summary,.hx-daily-state legend){color:var(--condition-text)!important;-webkit-text-fill-color:currentColor}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog :is(.hx-time-card small,.hx-sleep-result>div,.hx-sleep-result>p,.hx-sleep-result>small,.hx-daily-state>p,.hx-dialog-trend small){color:var(--condition-secondary)}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog :is(.hx-time-clock,.hx-time-card .hx-icon,.rl-date-icon){color:var(--condition-accent)!important}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog :is(form input:not([type=checkbox]):not([type=radio]),form select,form textarea,.hx-time-control,.rl-date-control){background:var(--k3-control)!important;color:var(--condition-text)!important;border-color:var(--condition-line)!important;-webkit-text-fill-color:currentColor}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog :is(.hx-sleep-modes,.hx-day-options){background:var(--condition-bg)!important;border-color:var(--k3-divider)!important}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog :is(.hx-sleep-modes>button,.hx-duration-picks>button):not(:disabled){background:var(--k3-control)!important;border-color:var(--condition-line)!important;color:var(--condition-text)!important;box-shadow:none!important;-webkit-text-fill-color:currentColor}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog :is(.hx-sleep-modes>button,.hx-duration-picks>button)[aria-pressed=true]:not(:disabled){background:var(--condition-selected)!important;border-color:var(--condition-accent)!important;color:var(--condition-text)!important;box-shadow:inset 0 -3px 0 var(--condition-accent)!important;font-weight:800}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog .hx-daily-choices label{background:var(--k3-control);border-color:var(--condition-line);color:var(--condition-text)}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog :is(.hx-daily-choices label:has(input:checked),.hx-day-radio:has(input:checked)){background:var(--condition-selected);border-color:var(--condition-accent);box-shadow:inset 0 0 0 1px var(--condition-accent);color:var(--condition-text)}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog :is(.hx-dialog-close,.hx-dialog-foot button:not(.hx-save)):not(:disabled){background:var(--k3-control)!important;color:var(--condition-text)!important;border-color:var(--condition-line)!important;box-shadow:none!important;-webkit-text-fill-color:currentColor}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog .hx-dialog-foot .hx-save:not(:disabled){background:var(--k3-primary)!important;color:var(--k3-primary-ink)!important;border-color:var(--k3-primary)!important;box-shadow:0 2px 6px #0002!important;-webkit-text-fill-color:currentColor}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog .hx-bar:not(.hx-missing){background:var(--k3-bar)!important;box-shadow:none}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog :is(button,input,select,textarea,summary,a):focus-visible{outline:3px solid var(--condition-accent)!important;outline-offset:2px}
+@media(forced-colors:active){:root[data-app-theme] #app .home-v3 .hx-condition-dialog :is(.hx-sleep-section,.hx-daily-state,.hx-dialog-trend,.hx-sleep-result){background:Canvas!important;border-color:CanvasText!important;box-shadow:none!important}:root[data-app-theme] #app .home-v3 .hx-condition-dialog :is(.hx-sleep-modes>button,.hx-duration-picks>button)[aria-pressed=true]:not(:disabled){outline:2px solid Highlight!important;outline-offset:-2px;box-shadow:none!important}:root[data-app-theme] #app .home-v3 .hx-condition-dialog .hx-bar:not(.hx-missing){background:CanvasText!important;forced-color-adjust:none}}
+
+/* K3: local shared-control tokens; common rules resolve the same palette. */
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog{
+ --rl-theme-surface:var(--k3-control);--rl-theme-text:var(--condition-text);--rl-theme-muted:var(--condition-secondary);--rl-theme-control-border:var(--condition-line);
+ --rl-theme-selected:var(--condition-selected);--rl-theme-selected-text:var(--condition-text);--rl-theme-selected-border:var(--condition-accent);--rl-control-choice-bg:var(--condition-selected);--rl-control-selected-shadow:inset 0 -3px 0 var(--condition-accent);
+ --rl-theme-focus:var(--condition-accent);--rl-theme-action:var(--k3-primary);--rl-theme-on-action:var(--k3-primary-ink);--rl-button-primary-fill:var(--k3-primary);--rl-button-primary-ink:var(--k3-primary-ink);--rl-button-primary-edge:var(--k3-primary);--rl-button-primary-glint:none;--rl-button-variant-glint:none;--rl-button-variant-fill:var(--k3-primary);--rl-button-variant-edge:var(--k3-primary);--rl-button-primary-shadow:0 2px 6px #0002;
+ --rl-button-quiet-fill:var(--k3-control);--rl-button-quiet-edge:var(--condition-line);
+}
+:root[data-app-theme] #app .home-v3 .hx-condition-dialog :is(.hx-sleep-modes>button,.hx-duration-picks>button)[aria-pressed=true]:not(:disabled):not([aria-disabled=true]){--rl-control-choice-bg:var(--condition-selected);--rl-theme-selected-border:var(--condition-accent);--rl-theme-selected-text:var(--condition-text)}
+
+/* A1: milestone details only. Home card, calculation and modal lifecycle stay unchanged. */
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog{
+ --a1-bg:#202931;--a1-header:#252d34;--a1-ink:#f1f3f5;--a1-muted:#c0c9d0;--a1-line:#53616b;
+ --a1-panel:#29343d;--a1-wash:#d2b47e18;--a1-accent:#e1c38d;--a1-icon-bg:#a98d5330;
+ --a1-neutral:#34424d;--a1-focus:#a9d3ee;
+ background:var(--a1-bg);color:var(--a1-ink);border-color:var(--a1-line);
+}
+:root[data-app-theme="light"] #app .home-v3 .hx-dialog.hx-ach-dialog{
+ --a1-bg:#fcfcfb;--a1-header:#fcfcfb;--a1-ink:#26343e;--a1-muted:#52626e;--a1-line:#b4bfc6;
+ --a1-panel:#eef2f3;--a1-wash:#b99c6524;--a1-accent:#795621;--a1-icon-bg:#e8dcc6;
+ --a1-neutral:#e4eaee;--a1-focus:#365f80;
+}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-dialog-head{background:var(--a1-header);border-bottom-color:var(--a1-line);gap:8px}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-dialog-head h2{color:var(--a1-ink);font-size:1.125rem;line-height:1.3;overflow-wrap:break-word}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-dialog-head :is(.hx-dialog-close,.hx-ach-help>summary){width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;display:grid!important;place-items:center;padding:0!important;border:1px solid var(--a1-line)!important;border-radius:11px!important;background:var(--a1-neutral)!important;color:var(--a1-ink)!important;-webkit-text-fill-color:currentColor!important;box-shadow:none!important;line-height:1;flex:none}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-dialog-head :is(.hx-dialog-close,.hx-ach-help>summary):focus-visible{outline:3px solid var(--a1-focus)!important;outline-offset:2px}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-help>p{background:var(--a1-bg);color:var(--a1-ink);border-color:var(--a1-line);font-size:.875rem;line-height:1.6;overflow-wrap:break-word}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-dialog-scroll{container:achievement-detail / inline-size; padding:16px;scrollbar-gutter:auto}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-summary{
+ margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:12px 0;
+ border:1px solid var(--a1-line);border-radius:16px;
+ background:radial-gradient(ellipse at 95% 0%,var(--a1-wash),transparent 65%),linear-gradient(155deg,var(--a1-panel),var(--a1-bg));
+ box-shadow:inset 0 1px 0 #ffffff12;
+}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-summary>div{display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:3px 12px;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-summary>div+div{border-inline-start:1px solid var(--a1-line)}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-summary small{color:var(--a1-muted);font-size:.78rem;line-height:1.5;overflow-wrap:break-word;word-break:normal}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-summary strong{color:var(--a1-ink);font-size:1.55rem;line-height:1.2;font-weight:780;margin:0;letter-spacing:-.025em;overflow-wrap:anywhere;white-space:normal}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-section-title{margin:20px 0 8px;color:var(--a1-ink);font-size:.95rem;line-height:1.45;font-weight:750}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-grid.hx-ach-milestones{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0;padding:0 12px;background:var(--a1-panel);border:1px solid var(--a1-line);border-radius:16px}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-milestone:is(.is-earned,.is-unearned){display:grid;grid-template-columns:36px minmax(0,1fr) auto;grid-template-rows:auto;gap:10px;align-items:center;min-height:58px;padding:10px 0;border:0;border-radius:0;background:none;box-shadow:none}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-milestone+.hx-ach-milestone{border-top:1px solid var(--a1-line)}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-milestone .hx-ach-milestone-symbol{grid-column:1;grid-row:1;width:36px;height:36px;box-sizing:border-box;border-radius:10px;border:1px solid var(--a1-line);background:var(--a1-neutral);color:var(--a1-muted);box-shadow:none}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-milestone.is-earned .hx-ach-milestone-symbol{background:var(--a1-icon-bg);color:var(--a1-accent);border-color:var(--a1-accent)}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-milestone-symbol svg{width:21px;height:21px}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-milestone-label{grid-column:2;grid-row:1;color:var(--a1-ink);font-size:.875rem;line-height:1.45;word-break:normal;overflow-wrap:break-word}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-milestone .hx-ach-milestone-status{grid-column:3;grid-row:1;justify-self:end;color:var(--a1-muted);font-size:.75rem;line-height:1.4;font-weight:600;white-space:normal;text-align:end;overflow-wrap:break-word}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-milestone.is-earned .hx-ach-milestone-status{color:var(--a1-ink);font-weight:750}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-milestone.is-earned .hx-ach-milestone-status::before{content:"✓";margin-inline-end:4px;color:var(--a1-accent)}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-dialog-scroll>[role=alert]{margin:0;padding:12px 14px;border:1px solid var(--a1-line);border-inline-start:3px solid var(--a1-accent);border-radius:12px;background:var(--a1-panel);color:var(--a1-ink);line-height:1.65;overflow-wrap:break-word}
+@container achievement-detail (max-width:18rem){
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-summary{grid-template-columns:minmax(0,1fr);padding:0 12px}
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-summary>div{padding:12px 0}
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-summary>div+div{border-inline-start:0;border-top:1px solid var(--a1-line)}
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-milestone:is(.is-earned,.is-unearned){grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:3px}
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-milestone .hx-ach-milestone-symbol{grid-row:1/3}
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-milestone .hx-ach-milestone-status{grid-column:2;grid-row:2;justify-self:start;text-align:start}
+}
+@media(forced-colors:active){
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-summary,
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-grid.hx-ach-milestones{background:Canvas;border-color:CanvasText;box-shadow:none}
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-milestone.is-earned .hx-ach-milestone-status::before{color:CanvasText}
+}
+
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-phrase{white-space:nowrap;display:inline;padding:0;margin:0;border:0;border-radius:0;background:none;font:inherit;color:inherit;box-shadow:none}
+
+/* A2: keep the standard detail composition; adapt the compact summary and
+   non-interactive milestone rows without shrinking readable text or controls. */
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-dialog-head{
+ --rl-theme-focus:var(--a1-focus);--rl-theme-control-border:var(--a1-line);
+ --rl-theme-surface:var(--a1-neutral);--rl-theme-text:var(--a1-ink);
+ --rl-theme-selected:var(--a1-panel);--rl-theme-selected-text:var(--a1-ink);--rl-theme-selected-border:var(--a1-focus);
+}
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-dialog-head .hx-ach-help[open]>summary{border-color:var(--a1-focus)!important}
+@container achievement-detail (min-width:16rem) and (max-width:18rem){
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-summary{grid-template-columns:minmax(0,2fr) minmax(0,3fr);padding:9px 0}
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-summary>div{padding:2px 8px;gap:4px}
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-summary>div+div{border-top:0;border-inline-start:1px solid var(--a1-line)}
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-milestone:is(.is-earned,.is-unearned){grid-template-columns:32px minmax(0,1fr) auto;grid-template-rows:auto;gap:8px;min-height:52px;padding:8px 0}
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-milestone .hx-ach-milestone-symbol{grid-row:1;width:32px;height:32px}
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-milestone .hx-ach-milestone-status{grid-column:3;grid-row:1;justify-self:end;text-align:end}
+}
+@container achievement-detail (max-width:16rem){
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-summary>div{padding:8px 0;gap:2px}
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-section-title{margin:14px 0 8px}
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-milestone:is(.is-earned,.is-unearned){padding:7px 0;row-gap:2px;column-gap:8px}
+}
+@media(forced-colors:active){
+ :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-dialog-head{--rl-theme-focus:Highlight;--rl-theme-control-border:ButtonText;--rl-theme-surface:ButtonFace;--rl-theme-text:ButtonText;--rl-theme-selected:Canvas;--rl-theme-selected-text:CanvasText;--rl-theme-selected-border:Highlight}
+}
+
+:root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-summary .hx-ach-unit{display:inline;white-space:nowrap;font:inherit;font-size:.72em;letter-spacing:0;color:inherit;background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0}

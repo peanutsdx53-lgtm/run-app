@@ -189,3 +189,153 @@ body > .fu-doc-backdrop .fu-doc-scroll{min-height:0;overflow-y:auto;overscroll-b
  :root[data-app-theme] .fu-shell .fu-guide-flow li strong{color:var(--rl-v4-ink)}
  :root[data-app-theme] .fu-shell .fu-guide-flow li p,:root[data-app-theme] .fu-shell .fu-guide-boundary{color:var(--rl-v4-muted)}
 }
+
+/* U1 — first-use and legal reading surfaces only. Preserve consent and copy. */
+:root[data-app-theme="light"] :is(.fu-shell,.fu-doc-dialog){
+ --fu-bg:#f4f6f9;--fu-paper:#ffffff;--fu-panel:#fdfefe;--fu-header:#edf1f6;--fu-ink:#20303f;--fu-muted-ink:#485a6b;--fu-edge:#c8d3df;--fu-accent:#3c6088;--fu-select:#e3ecf7;--fu-select-edge:#6b89ab;--fu-accent-on:#fff;--fu-tint:#e8eef5;--fu-wash:radial-gradient(ellipse at 85% 0%,#dce6f580,transparent 57%);--fu-focus:#315f9c;
+}
+:root[data-app-theme="dark"] :is(.fu-shell,.fu-doc-dialog){
+ --fu-bg:#121e2c;--fu-paper:#1c2a3a;--fu-panel:#1a2838;--fu-header:#172536;--fu-ink:#f1f5fa;--fu-muted-ink:#bac8d7;--fu-edge:#43566c;--fu-accent:#b0c9e9;--fu-select:#304863;--fu-select-edge:#92afd1;--fu-accent-on:#142335;--fu-tint:#24354a;--fu-wash:radial-gradient(ellipse at 85% 0%,#31496580,transparent 57%);--fu-focus:#b0d2ff;
+}
+:root[data-app-theme] .fu-overlay .fu-shell,:root[data-app-theme] .fu-doc-backdrop .fu-doc-dialog{color:var(--fu-ink);background:var(--fu-bg);border-color:var(--fu-edge);}
+:root[data-app-theme] .fu-shell .fu-workspace{background:var(--fu-wash),var(--fu-bg);min-width:0}
+:root[data-app-theme] .fu-shell :is(.fu-topbar,.fu-footer,.fu-rail),:root[data-app-theme] .fu-doc-dialog :is(header,footer){background:var(--fu-header);border-color:var(--fu-edge);color:var(--fu-ink)}
+:root[data-app-theme] .fu-shell .fu-topbar{min-height:48px;height:auto;padding:12px 16px;gap:8px;box-sizing:border-box;flex-wrap:wrap}
+:root[data-app-theme] .fu-shell .fu-topbrand{color:var(--fu-ink);font-size:.875rem;line-height:1.35}
+:root[data-app-theme] .fu-shell .fu-step-indicator{max-width:100%;font-size:.75rem;color:var(--fu-muted-ink);gap:4px 8px}
+:root[data-app-theme] .fu-shell .fu-step-count{color:var(--fu-ink);font-size:inherit}
+:root[data-app-theme] .fu-shell .fu-progress{gap:4px;padding:12px 16px 0}
+:root[data-app-theme] .fu-shell .fu-progress span{height:4px;background:var(--fu-edge)}
+:root[data-app-theme] .fu-shell .fu-progress span.is-done{background:var(--fu-accent)}
+:root[data-app-theme] .fu-shell .fu-content{padding:20px 16px 24px;min-width:0;overflow-x:hidden;scrollbar-color:var(--fu-edge) transparent;scrollbar-gutter:stable}
+:root[data-app-theme] .fu-shell .fu-screen-title{margin:0 0 16px}
+:root[data-app-theme] .fu-shell .fu-screen-title h1{font-size:1.5rem;line-height:1.35;letter-spacing:0;color:var(--fu-ink);margin:0 0 8px;text-wrap:balance;overflow-wrap:break-word}
+:root[data-app-theme] .fu-shell .fu-eyebrow{font-size:.75rem;line-height:1.45;color:var(--fu-muted-ink);letter-spacing:.02em;margin-bottom:8px}
+:root[data-app-theme] .fu-shell :is(.fu-screen-title>p,.fu-number-card p,.fu-panel p,.fu-muted,.fu-legal-checks label){color:var(--fu-muted-ink);font-size:.875rem;line-height:1.65;overflow-wrap:break-word;word-break:normal;line-break:strict;text-wrap:pretty}
+:root[data-app-theme] .fu-shell :is(.fu-number-card strong,.fu-panel h3,.fu-profile-form label,.fu-body-map strong){color:var(--fu-ink);font-size:.9375rem;line-height:1.45;overflow-wrap:break-word;text-wrap:balance}
+:root[data-app-theme] .fu-shell :is(.fu-language-list,.fu-doc-links){display:grid;gap:8px;min-width:0;grid-template-columns:minmax(0,1fr)}
+:root[data-app-theme] .fu-shell .fu-language-list{margin-bottom:16px}
+:root[data-app-theme] .fu-shell :is(.fu-language-option,.fu-doc-link){--rl-control-font:1rem;--rl-control-small-font:.875rem;--rl-button-quiet-fill:var(--fu-paper);--rl-button-quiet-edge:var(--fu-edge);--rl-theme-text:var(--fu-ink);--rl-control-choice-bg:var(--fu-select);--rl-theme-selected-text:var(--fu-ink);--rl-theme-selected-border:var(--fu-select-edge);--rl-control-rest-shadow:none;--rl-control-selected-shadow:inset 0 0 0 1px var(--fu-select-edge);padding:12px;gap:12px;min-height:64px!important;text-align:start;min-width:0;text-wrap:wrap}
+:root[data-app-theme] .fu-shell .fu-language-option{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+:root[data-app-theme] .fu-shell .fu-doc-link{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;row-gap:4px}
+:root[data-app-theme] .fu-shell .fu-doc-link>span:nth-child(2){grid-column:2;min-width:0}
+:root[data-app-theme] .fu-shell .fu-doc-link .fu-doc-chevron{grid-column:2;justify-self:end;margin:0;text-align:end;font-size:.8125rem!important;color:var(--fu-accent)!important;white-space:normal;line-height:1.4;overflow-wrap:break-word}
+:root[data-app-theme] .fu-shell .fu-doc-link small{font-size:.875rem!important;line-height:1.55;color:var(--fu-muted-ink)!important;font-weight:400!important;text-wrap:pretty;overflow-wrap:break-word}
+:root[data-app-theme] .fu-shell :is(.fu-language-mark,.fu-doc-symbol,.fu-icon-graphic,.fu-number-card>span){background:var(--fu-tint);border:0;color:var(--fu-accent)!important;box-shadow:none;font-weight:700;flex:none}
+:root[data-app-theme] .fu-shell :is(.fu-language-mark,.fu-doc-symbol){width:2.25rem;height:2.25rem;font-size:1.125rem!important;border-radius:10px}
+:root[data-app-theme] .fu-shell .fu-language-status{font-size:.8125rem!important;color:var(--fu-muted-ink)!important;font-weight:500!important;text-align:end;white-space:normal}
+:root[data-app-theme] .fu-shell .fu-language-option[aria-pressed=true] .fu-language-status{font-weight:700!important;color:var(--fu-ink)!important}
+:root[data-app-theme] .fu-shell .fu-legal-checks{gap:0;margin:16px 0 0;padding-top:8px;border-color:var(--fu-edge)}
+:root[data-app-theme] .fu-shell .fu-legal-checks label{color:var(--fu-ink);box-sizing:border-box;min-height:44px;padding:10px 4px;align-items:flex-start;gap:12px}
+:root[data-app-theme] .fu-shell .fu-legal-checks label+label{border-top:1px solid var(--fu-edge)}
+:root[data-app-theme] .fu-shell .fu-legal-checks input{width:1.25rem;height:1.25rem;min-width:19px;min-height:19px;margin:2px 0 0;accent-color:var(--fu-accent)}
+:root[data-app-theme] .fu-shell :is(.fu-panel,.fu-body-map){background:var(--fu-paper);border:1px solid var(--fu-edge);color:var(--fu-ink);border-radius:14px;padding:16px;margin-top:12px;box-shadow:none}
+:root[data-app-theme] .fu-shell .fu-panel h3{margin:0 0 8px}
+:root[data-app-theme] .fu-shell .fu-publication{margin:0;gap:12px}
+:root[data-app-theme] .fu-shell .fu-publication>div+div{border-color:var(--fu-edge);padding-top:12px}
+:root[data-app-theme] .fu-shell .fu-publication p{margin:6px 0 0}
+:root[data-app-theme] .fu-shell .fu-intro-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:0;background:var(--fu-paper);border:1px solid var(--fu-edge);border-radius:14px;padding:0 12px}
+:root[data-app-theme] .fu-shell :is(.fu-intro-cards,.fu-two-col) .fu-number-card{display:grid;grid-template-columns:2rem minmax(0,1fr);align-items:start;gap:12px;background:transparent;border:0;border-radius:0;padding:12px 0;margin:0;box-shadow:none}
+:root[data-app-theme] .fu-shell :is(.fu-intro-cards,.fu-two-col) .fu-number-card+.fu-number-card{border-top:1px solid var(--fu-edge)}
+:root[data-app-theme] .fu-shell .fu-number-card>span{width:2rem;height:2rem;font-size:.8125rem;margin:0;border-radius:8px;font-variant-numeric:tabular-nums}
+:root[data-app-theme] .fu-shell .fu-number-card p{margin:4px 0 0}
+:root[data-app-theme] .fu-shell .fu-two-col{gap:12px}
+:root[data-app-theme] .fu-shell .fu-two-col>.fu-panel{margin:0}
+:root[data-app-theme] .fu-shell .fu-icon-graphic{width:2.75rem;height:2.75rem;font-size:1.375rem;margin:8px 0;border-radius:12px}
+:root[data-app-theme] .fu-shell .fu-body-map{margin:0;padding:8px;background:var(--fu-tint)}
+:root[data-app-theme] .fu-shell .fu-body-map svg{background:transparent}
+:root[data-app-theme] .fu-shell .fu-body-map svg>g{fill:#a9c0d7;stroke:#41607f}
+:root[data-app-theme="dark"] .fu-shell .fu-body-map svg>g{fill:#809eba;stroke:#d1e1f0}
+:root[data-app-theme] .fu-shell .fu-guide-flow{margin:8px 0 12px}
+:root[data-app-theme] .fu-shell .fu-guide-flow li{padding:12px 0;gap:4px 8px;border-color:var(--fu-edge)}
+:root[data-app-theme] .fu-shell .fu-guide-flow li::before{color:var(--fu-accent);font-size:.8125rem}
+:root[data-app-theme] .fu-shell .fu-guide-flow li strong{color:var(--fu-ink);font-size:.9375rem}
+:root[data-app-theme] .fu-shell .fu-guide-boundary{border-top:1px solid var(--fu-edge);padding-top:12px;margin-top:0}
+:root[data-app-theme] .fu-shell .fu-profile-form{gap:16px}
+:root[data-app-theme] .fu-shell .fu-profile-form label{gap:8px;text-wrap:wrap}
+:root[data-app-theme] .fu-shell .fu-profile-form :is(input,select){--rl-theme-surface:var(--fu-paper);--rl-theme-control-border:var(--fu-edge);--rl-theme-text:var(--fu-ink);background:var(--fu-paper)!important;color:var(--fu-ink)!important;border-color:var(--fu-edge)!important;min-height:48px!important;font-size:1rem!important;font-weight:400!important;appearance:auto;-webkit-appearance:auto;background-image:none;padding:10px 12px}
+:root[data-app-theme] .fu-shell .fu-profile-form input::placeholder{color:var(--fu-muted-ink);-webkit-text-fill-color:var(--fu-muted-ink);font-weight:400}
+:root[data-app-theme] .fu-shell .fu-profile-form select option{background:var(--fu-paper);color:var(--fu-ink)}
+:root[data-app-theme] .fu-shell .fu-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));align-items:stretch}
+:root[data-app-theme] .fu-shell .fu-footer[data-onboard-profile-footer]{grid-template-columns:repeat(3,minmax(0,1fr))}
+:root[data-app-theme] .fu-shell .fu-footer-actions{display:contents}
+:root[data-app-theme] .fu-shell .fu-footer .fu-button{width:100%;max-width:100%;min-height:48px!important;padding:8px 6px;font-size:.875rem!important;line-height:1.35!important;text-wrap:balance;overflow-wrap:break-word;--rl-theme-text:var(--fu-ink);--rl-button-quiet-fill:var(--fu-paper);--rl-button-quiet-edge:var(--fu-edge);--rl-button-primary-fill:var(--fu-accent);--rl-button-primary-glint:none;--rl-button-primary-ink:var(--fu-accent-on);--rl-button-primary-edge:var(--fu-accent);--rl-button-primary-shadow:none;--rl-control-rest-shadow:none}
+:root[data-app-theme] .fu-shell .fu-footer .fu-primary:not(:disabled){background:var(--fu-accent)!important;color:var(--fu-accent-on)!important;border-color:var(--fu-accent)!important;box-shadow:none!important}
+/* Legal: preserve all headings, sections, translation and original. Reading sizes use rem. */
+:root[data-app-theme] body>.fu-doc-backdrop .fu-doc-dialog{grid-template-rows:auto minmax(0,1fr) auto;border-color:var(--fu-edge);background:var(--fu-paper);color:var(--fu-ink)}
+:root[data-app-theme] body>.fu-doc-backdrop .fu-doc-dialog header{padding:8px 12px;gap:8px}
+:root[data-app-theme] body>.fu-doc-backdrop .fu-doc-dialog header strong{font-size:1.0625rem;line-height:1.35;color:var(--fu-ink);text-wrap:balance;overflow-wrap:break-word}
+:root[data-app-theme] body>.fu-doc-backdrop .fu-doc-dialog :is(.fu-doc-close,footer button){background:var(--fu-paper);border-color:var(--fu-edge);color:var(--fu-ink);-webkit-text-fill-color:currentColor;min-height:44px;box-sizing:border-box}
+:root[data-app-theme] body>.fu-doc-backdrop .fu-doc-scroll{padding:20px 16px;overflow-x:hidden;scrollbar-color:var(--fu-edge) transparent}
+:root[data-app-theme] .fu-doc-dialog .fu-document-body h2{color:var(--fu-ink);font-size:1.375rem;line-height:1.4;text-wrap:balance;overflow-wrap:break-word;margin:0 0 20px}
+:root[data-app-theme] .fu-doc-dialog .fu-document-section{border-color:var(--fu-edge);padding-bottom:16px;margin-bottom:20px}
+:root[data-app-theme] .fu-doc-dialog .fu-document-section h3{font-size:1rem;color:var(--fu-ink);line-height:1.45;text-wrap:pretty;overflow-wrap:break-word;margin:0 0 12px}
+:root[data-app-theme] .fu-doc-dialog :is(.fu-document-section p,.fu-document-contact){font-size:.875rem;line-height:1.85;color:var(--fu-muted-ink);overflow-wrap:break-word;text-wrap:pretty;word-break:normal;line-break:strict}
+:root[data-app-theme] .fu-doc-dialog .fu-document-contact a{color:var(--fu-accent);overflow-wrap:anywhere}
+:root[data-app-theme] .fu-doc-dialog .fu-english-legal-reference{border-color:var(--fu-edge);padding-bottom:24px;margin-bottom:24px}
+:root[data-app-theme] body>.fu-doc-backdrop .fu-doc-dialog footer{padding:8px 12px;gap:8px;flex-wrap:wrap}
+:root[data-app-theme] body>.fu-doc-backdrop .fu-doc-dialog footer span{display:block;color:var(--fu-muted-ink);font-size:.75rem;line-height:1.45;overflow-wrap:break-word;min-width:0;flex:1 1 9rem}
+:root[data-app-theme] body>.fu-doc-backdrop .fu-doc-dialog footer button{font-size:.875rem;flex:0 0 auto;min-width:72px;margin-left:auto}
+:root[data-app-theme] :is(.fu-shell,.fu-doc-dialog) :is(button,input,select,a,[tabindex]):focus-visible{outline:3px solid var(--fu-focus)!important;outline-offset:2px}
+/* Use rem-based wrapping at enlarged text, rather than decreasing font size. */
+.fu-workspace{container-type:inline-size;container-name:fu-workspace}
+@container fu-workspace (max-width:19rem){
+ :root[data-app-theme] .fu-shell .fu-footer[data-onboard-profile-footer]{grid-template-columns:minmax(0,1fr)}
+ :root[data-app-theme] .fu-shell .fu-language-option{grid-template-columns:auto minmax(0,1fr)}
+ :root[data-app-theme] .fu-shell .fu-language-status{grid-column:2;text-align:start;margin-left:0}
+ :root[data-app-theme] .fu-shell .fu-profile-pair{grid-template-columns:minmax(0,1fr)}
+ :root[data-app-theme] .fu-shell .fu-doc-link{grid-template-columns:minmax(0,1fr)}
+ :root[data-app-theme] .fu-shell .fu-doc-link>span:nth-child(2),:root[data-app-theme] .fu-shell .fu-doc-link .fu-doc-chevron{grid-column:1}
+}
+@media(forced-colors:active){
+ :root[data-app-theme] .fu-shell .fu-progress span{border:1px solid GrayText}
+ :root[data-app-theme] .fu-shell .fu-progress span.is-done{background:Highlight;forced-color-adjust:none;border-color:Highlight}
+ :root[data-app-theme] .fu-shell .fu-language-option[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}
+ :root[data-app-theme] :is(.fu-shell,.fu-doc-dialog) :is(button,input,select,a,[tabindex]):focus-visible{outline-color:Highlight!important}
+}
+/* Keep the language notice compact without concealing either language. */
+:root[data-app-theme] #app .fu-shell .fu-publication p{font-size:.8125rem;line-height:1.55}
+:root[data-app-theme] #app .fu-shell :is(.fu-eyebrow,.fu-step-count){color:var(--fu-ink)}
+:root[data-app-theme] #app .fu-shell .fu-language-option:not([aria-pressed=true]){background:var(--fu-paper)!important;border-color:var(--fu-edge)!important}
+:root[data-app-theme] #app .fu-shell .fu-language-option[aria-pressed=true]{background:var(--fu-select)!important;border-color:var(--fu-select-edge)!important}
+:root[data-app-theme] #app .fu-shell .fu-language-option .fu-language-status{font-size:.8125rem!important;color:var(--fu-muted-ink)!important;font-weight:500!important}
+:root[data-app-theme] #app .fu-shell .fu-doc-link .fu-doc-chevron{font-size:.8125rem!important;font-weight:650!important;color:var(--fu-accent)!important}
+:root[data-app-theme] #app .fu-shell .fu-footer .fu-button{--rl-control-font:.875rem;--rl-control-small-font:.875rem;font-size:.875rem!important}
+:root[data-app-theme] #app .fu-shell .fu-footer .fu-button:disabled{background:var(--fu-tint)!important;border-color:var(--fu-edge)!important;color:var(--fu-muted-ink)!important}
+:root[data-app-theme] .fu-shell .fu-content,:root[data-app-theme] .fu-doc-dialog .fu-doc-scroll{overflow-x:auto}
+@container fu-workspace (max-width:19rem){
+ :root[data-app-theme] .fu-shell .fu-screen-title h1{font-size:1.25rem;word-break:auto-phrase;overflow-wrap:break-word;text-wrap:wrap}
+ :root[data-app-theme] .fu-shell .fu-doc-link .fu-doc-symbol{width:1.75rem;height:1.75rem}
+}
+:root[data-app-theme] #app .fu-shell .fu-topbar [data-onboard-close]{min-height:44px!important;min-width:44px;--rl-theme-surface:var(--fu-paper);--rl-theme-control-border:var(--fu-edge);--rl-theme-text:var(--fu-ink);--rl-control-font:.875rem;--rl-control-rest-shadow:none}
+
+/* U2: editorial spacing and hierarchy. No change to text, control contract or legal body. */
+:root[data-app-theme] .fu-shell .fu-relation-guide{padding:16px 12px 12px;margin-top:0;background:linear-gradient(135deg,var(--fu-paper) 65%,var(--fu-tint));}
+:root[data-app-theme] .fu-shell .fu-relation-guide .fu-guide-flow{margin:4px 0 0;}
+:root[data-app-theme] .fu-shell .fu-relation-guide .fu-guide-flow li{padding:8px 0;grid-template-columns:1.5rem minmax(0,1fr);column-gap:8px;row-gap:4px;}
+:root[data-app-theme] .fu-shell .fu-relation-guide .fu-guide-flow li:last-child{border-bottom:0;}
+:root[data-app-theme] .fu-shell .fu-relation-guide .fu-guide-boundary{margin:4px 0 0;padding:12px 0 0;border-top:1px solid var(--fu-edge);}
+:root[data-app-theme] .fu-shell .fu-relation-guide+.fu-panel[data-onboard-localized]{margin-top:12px;border-radius:14px 14px 0 0;border-bottom:0;padding:12px 16px;}
+:root[data-app-theme] .fu-shell .fu-relation-guide+.fu-panel[data-onboard-localized]+.fu-panel[data-onboard-localized]{margin-top:0;border-radius:0 0 14px 14px;padding:12px 16px;}
+:root[data-app-theme] .fu-shell .fu-content:has(.fu-relation-guide)>.fu-two-col{margin-top:12px;}
+:root[data-app-theme] .fu-shell .fu-two-col>.fu-panel:has(>.fu-icon-graphic){display:grid;grid-template-columns:2.25rem minmax(0,1fr);grid-template-areas:'icon heading' 'copy copy';column-gap:8px;row-gap:8px;align-items:center;padding:12px 16px;}
+:root[data-app-theme] .fu-shell .fu-two-col>.fu-panel:has(>.fu-icon-graphic)>h3{grid-area:heading;margin:0;text-wrap:pretty;}
+:root[data-app-theme] .fu-shell .fu-two-col>.fu-panel:has(>.fu-icon-graphic)>.fu-icon-graphic{grid-area:icon;width:2.25rem;height:2.25rem;margin:0;border-radius:9px;font-size:1.125rem;}
+:root[data-app-theme] .fu-shell .fu-two-col>.fu-panel:has(>.fu-icon-graphic)>p{grid-area:copy;margin:0;}
+/* Reading surface: keep 14px-equivalent and original wording, tighten excess gaps. */
+:root[data-app-theme] .fu-doc-dialog .fu-document-body h2{margin-bottom:16px;}
+:root[data-app-theme] .fu-doc-dialog .fu-document-section{padding-bottom:12px;margin-bottom:16px;}
+:root[data-app-theme] .fu-doc-dialog .fu-document-section h3{margin-bottom:8px;}
+:root[data-app-theme] .fu-doc-dialog :is(.fu-document-section p,.fu-document-contact){color:var(--fu-ink);line-height:1.75;}
+:root[data-app-theme] .fu-doc-dialog .fu-document-section p:last-child{margin-bottom:0;}
+@container fu-workspace (max-width:19rem){
+ :root[data-app-theme] .fu-shell .fu-two-col>.fu-panel:has(>.fu-icon-graphic){grid-template-columns:1.5rem minmax(0,1fr);grid-template-areas:'icon heading' 'copy copy';row-gap:8px;}
+ :root[data-app-theme] .fu-shell .fu-two-col>.fu-panel:has(>.fu-icon-graphic)>.fu-icon-graphic{width:1.5rem;height:1.5rem;font-size:1rem;}
+ :root[data-app-theme] .fu-shell .fu-relation-guide .fu-guide-flow li{grid-template-columns:1.25rem minmax(0,1fr);}
+}
+
+:root[data-app-theme] .fu-shell .fu-relation-guide .fu-guide-flow li p{text-wrap:balance;}
+:root[data-app-theme] .fu-shell .fu-two-col>.fu-panel:has(>.fu-icon-graphic)>p{text-wrap:balance;}
+/* Japanese phrasing keeps short clauses and compound words together where supported. */
+:root[lang=ja][data-app-theme] .fu-shell .fu-relation-guide .fu-guide-flow li p,
+:root[lang=ja][data-app-theme] .fu-shell .fu-two-col>.fu-panel:has(>.fu-icon-graphic)>p{word-break:auto-phrase;text-wrap:pretty;overflow-wrap:break-word;}

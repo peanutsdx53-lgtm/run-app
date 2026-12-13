@@ -245,10 +245,25 @@ export function achievementSummary(savedRuns){
  return {ok:true,runs:runs.length,distance,achieved,count:achieved.filter(Boolean).length,
   target:distance<50?50:100,progress:Math.min(100,Math.round(distance/(distance<50?50:100)*100))};
 }
+// Presentation only. Keep the exact milestone comparison in achievementSummary.
+// If rounding would imply a milestone was reached, show another decimal or an
+// explicit upper bound. Do not invent precision for arbitrary stored floats.
+function achievementDistanceText(distance){
+ const one=distance.toFixed(1),two=distance.toFixed(2),three=distance.toFixed(3);
+ for(const threshold of [50,100]){
+  if(distance<threshold&&Number(one)>=threshold)return Number(two)<threshold?two:Number(three)<threshold?three:'< '+threshold;
+ }
+ if(distance>0&&Number(one)===0)return Number(two)>0?two:'< 0.01';
+ return one;
+}
+function achievementProgressValue(result){
+ const distance=Math.min(result.distance,result.target),one=distance.toFixed(1);
+ return (distance<result.target&&Number(one)>=result.target)||(distance>0&&Number(one)===0)?String(distance):one;
+}
 export function achievementCard(savedRuns={ok:true,records:[]}){
  const result=achievementSummary(savedRuns);
  const track=!result.ok?'<div class="hx-ach-main"><div class="hx-medal hx-unearned" aria-hidden="true">'+designMedal(false)+'</div><div class="hx-ach-data"><strong>実績を確認できません</strong><small>'+escape(result.reason)+'</small></div></div>'
- :'<div class="hx-ach-main"><div class="hx-medal '+(result.count?'':'hx-unearned')+'" aria-hidden="true">'+designMedal(result.count>0)+'</div><div class="hx-ach-data"><strong>'+result.distance.toFixed(1)+' <em>/ '+result.target+' km</em></strong><div class="hx-progress" role="progressbar" aria-label="累計走行距離の節目" aria-valuemin="0" aria-valuemax="'+result.target+'" aria-valuenow="'+Math.min(result.distance,result.target).toFixed(1)+'"><span style="width:'+result.progress+'%"></span></div><small>'+(result.runs?'累計走行距離 '+result.distance.toFixed(1)+' km':'記録を保存すると実績を確認できます')+'</small></div></div><div class="hx-awards" role="list" aria-label="保存済み走行による実績4項目">'+result.achieved.map((yes,i)=>
+ :'<div class="hx-ach-main"><div class="hx-medal '+(result.count?'':'hx-unearned')+'" aria-hidden="true">'+designMedal(result.count>0)+'</div><div class="hx-ach-data"><strong>'+escape(achievementDistanceText(result.distance))+' <em>/ '+result.target+' km</em></strong><div class="hx-progress" role="progressbar" aria-label="累計走行距離の節目" aria-valuemin="0" aria-valuemax="'+result.target+'" aria-valuenow="'+achievementProgressValue(result)+'"><span style="width:'+(result.distance<result.target?Math.min(99,result.progress):result.progress)+'%"></span></div><small>'+(result.runs?'累計走行距離 '+escape(achievementDistanceText(result.distance))+' km':'記録を保存すると実績を確認できます')+'</small></div></div><div class="hx-awards" role="list" aria-label="保存済み走行による実績4項目">'+result.achieved.map((yes,i)=>
  '<div class="hx-award-item '+(yes?'won':'locked')+'" role="listitem" aria-label="'+['初回の走行','30分以上の走行','累計50 km','累計100 km'][i]+' '+(yes?'達成':'未達成')+'">'+
  '<span class="hx-award-symbol" aria-hidden="true">'+designMark(i)+'</span><div class="hx-award-copy"><strong>'+['初回の走行','30分以上','累計50 km','累計100 km'][i]+'</strong><small>'+(yes?'達成':'未達成')+'</small></div></div>'
  ).join('')+'</div>';
@@ -308,7 +323,7 @@ export function conditionPanel(storage,selectedDate=todayLocal(),deletePendingDa
  const mode=existing?.sleepMinutes===null?"none":existing?.sleepSource==="clock"||!existing?"clock":"duration";
  const feeling=existing?.feeling||"";
  // A first-time answer must never be inferred from a pre-selected neutral category.
- const opts='<option value=""'+(feeling===""?' selected':'')+'>選択してください（未回答）</option>'+FEELINGS.map(v=>'<option value="'+escape(v)+'"'+(feeling===v?' selected':'')+'>'+escape(v)+'</option>').join("");
+ const opts='<option value=""'+(feeling===""?' selected':'')+'>未回答</option>'+FEELINGS.map(v=>'<option value="'+escape(v)+'"'+(feeling===v?' selected':'')+'>'+escape(v)+'</option>').join("");
  const bars=chartEntries.some(e=>Number.isInteger(e.sleepMinutes))?sevenBars(chartEntries):'<p class="hx-no-sleep">睡眠の記録はまだありません</p>';
  const durationHours=Number.isInteger(existing?.sleepMinutes)?Math.floor(existing.sleepMinutes/60):"";
  const durationMinutes=Number.isInteger(existing?.sleepMinutes)?existing.sleepMinutes%60:"";
@@ -354,12 +369,12 @@ export function achievementPanel(savedRuns={ok:true,records:[]}){
  const labels=['初回の走行記録を保存','30分以上の走行記録を保存','累計50 km','累計100 km'];
  const shortLabels=['初回の走行','30分以上の走行','累計50 km','累計100 km'];
  const body=!r.ok?'<p role="alert">'+escape(r.reason)+'。元のデータは変更しません。</p>'
- :'<div class="hx-ach-summary" aria-label="保存済み手入力走行の集計"><div><small>保存済み手入力走行</small><strong>'+r.runs+' 件</strong></div><div><small>累計走行距離</small><strong>'+r.distance.toFixed(1)+' km</strong></div></div>'+
+ :'<div class="hx-ach-summary" aria-label="保存済み手入力走行の集計"><div><small>保存済み手入力走行</small><strong>'+r.runs+' 件</strong></div><div><small>累計走行距離</small><strong class="hx-ach-distance">'+escape(achievementDistanceText(r.distance))+' <span class="hx-ach-unit">km</span></strong></div></div>'+
  '<h3 class="hx-ach-section-title">4つの節目</h3>'+
  '<div class="hx-ach-grid hx-ach-milestones" role="list" aria-label="走行記録に基づく4つの節目">'+labels.map((label,i)=>
  '<div class="hx-ach-milestone '+(r.achieved[i]?'is-earned':'is-unearned')+'" role="listitem" aria-label="'+label+'（'+(r.achieved[i]?'達成':'未達成')+'）">'+
  '<div class="hx-ach-milestone-symbol" aria-hidden="true">'+designMark(i)+'</div>'+
- '<strong class="hx-ach-milestone-label">'+shortLabels[i]+'</strong>'+
+ '<strong class="hx-ach-milestone-label">'+(i===1?'<span class="hx-ach-phrase">30分以上</span><wbr><span class="hx-ach-phrase">の走行</span>':shortLabels[i])+'</strong>'+
  '<small class="hx-ach-milestone-status">'+(r.achieved[i]?'達成':'未達成')+'</small></div>').join('')+'</div>'+
  ''+
  '';
@@ -400,5 +415,5 @@ export function compactConditionCard(storage,language='ja'){
 }
 export function compactAchievementCard(savedRuns,language='ja'){
  const t=(a,b)=>language==='en'?b:a,m=achievementSummary(savedRuns);
- return `<section class="hx-card hx-compact-card">${head(t('実績','Milestones'),'trophy')}${!m.ok?`<p role="alert">${t('実績を確認できません','Milestones unavailable')}</p>`:`<div class="hc-mini-metric"><small>${t('累計距離（手入力）','Recorded distance')}</small><strong>${m.distance.toFixed(1)} km</strong></div><div class="hc-mini-metric"><small>${t('手入力の運動記録','Manual activities')}</small><strong>${m.runs}${t('件','')}</strong></div>`}<button type="button" class="hc-mini-link" data-achievement-open>${t('詳細','Details')} ›</button></section>`;
+ return `<section class="hx-card hx-compact-card">${head(t('実績','Milestones'),'trophy')}${!m.ok?`<p role="alert">${t('実績を確認できません','Milestones unavailable')}</p>`:`<div class="hc-mini-metric"><small>${t('累計距離（手入力）','Recorded distance')}</small><strong>${escape(achievementDistanceText(m.distance))} km</strong></div><div class="hc-mini-metric"><small>${t('手入力の運動記録','Manual activities')}</small><strong>${m.runs}${t('件','')}</strong></div>`}<button type="button" class="hc-mini-link" data-achievement-open>${t('詳細','Details')} ›</button></section>`;
 }
