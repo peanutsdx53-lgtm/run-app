@@ -1,0 +1,98 @@
+name: RunLoad publication9 integrated verification
+on:
+  push:
+    branches: [verification]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publication9:
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[publication9]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [static, app-ja-light-chromium, app-ja-dark-chromium, app-en-light-chromium, app-en-dark-chromium, app-ja-light-webkit, app-ja-dark-webkit, app-en-light-webkit, app-en-dark-webkit, update-chromium, update-webkit, journey-chromium, journey-webkit, explore-chromium, explore-webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconstruct exact candidate from immutable publication8
+        shell: bash
+        run: |
+          set -e
+          mkdir -p evidence "$RUNNER_TEMP/publication9"/{old,candidate}
+          git rev-parse HEAD > evidence/verification-commit.txt
+          for d in old candidate; do
+            git archive c1bcdbe75547ba241c36b2d28129fa453d60fec5 | tar -xf - -C "$RUNNER_TEMP/publication9/$d"
+          done
+          gzip -dc verification/publication9.patch.gz > "$RUNNER_TEMP/publication9.diff"
+          cd "$RUNNER_TEMP/publication9/candidate"
+          git apply --check --whitespace=nowarn "$RUNNER_TEMP/publication9.diff"
+          git apply --whitespace=nowarn "$RUNNER_TEMP/publication9.diff"
+          git init -q
+          git add -A
+          git ls-files -s | awk -F '\t' '{split($1,a," ");print a[1]"\t"a[2]"\t"$2}' | sort > "$GITHUB_WORKSPACE/evidence/actual.tsv"
+          sort "$GITHUB_WORKSPACE/verification/publication9_manifest.tsv" > "$GITHUB_WORKSPACE/evidence/expected.tsv"
+          diff -u "$GITHUB_WORKSPACE/evidence/expected.tsv" "$GITHUB_WORKSPACE/evidence/actual.tsv"
+          test "$(git write-tree)" = 105400fa9cf4a13913799192f5ba26b60ec54663
+          test "$(wc -l < "$GITHUB_WORKSPACE/evidence/actual.tsv")" -eq 233
+          rm -rf .git
+      - name: Static, cache and unit regression on reconstructed product
+        if: matrix.suite == 'static'
+        shell: bash
+        run: |
+          set -e
+          product="$RUNNER_TEMP/publication9/candidate"
+          cp -a verification .github "$product/"
+          cd "$product"
+          git init -q
+          git add -A
+          out="$GITHUB_WORKSPACE/evidence"
+          python verification/publication_inventory.py > "$out/inventory.json"
+          python verification/static_audit.py --root "$product" --out "$out"
+          node verification/static_cache.cjs "$product" > "$out/cache.json"
+          for f in smoke persistence phase6 integration legacy-cleanup context-only resource-compatibility; do
+            node --experimental-default-type=module "verification/$f.test.mjs" > "$out/$f.json"
+          done
+      - name: Install browser
+        if: matrix.suite != 'static'
+        shell: bash
+        run: |
+          suite="${{ matrix.suite }}"
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "${suite##*-}"
+      - name: Actual app and prior release regression
+        if: matrix.suite != 'static'
+        shell: bash
+        run: |
+          set -e
+          suite="${{ matrix.suite }}"
+          engine="${suite##*-}"
+          product="$RUNNER_TEMP/publication9/candidate"
+          if [[ "$suite" == app-* ]]; then
+            IFS=- read -r _ lang theme _ <<< "$suite"
+            python verification/publication9_reproduction.py --product "$product" --lang "$lang" --theme "$theme" --engine "$engine" --out evidence/new
+            python verification/publication8_reproduction.py --product "$product" --lang "$lang" --theme "$theme" --engine "$engine" --out evidence/prior
+          elif [[ "$suite" == journey-* ]]; then
+            python verification/history_h11_reproduction.py --release 20261213.publication9 --product "$product" --lang ja --theme dark --engine "$engine" --out evidence/history-ja-dark
+            python verification/history_h11_reproduction.py --release 20261213.publication9 --product "$product" --lang en --theme light --engine "$engine" --out evidence/history-en-light
+            python verification/consultation_pdf.py --product "$product" --engine "$engine" --out evidence
+          elif [[ "$suite" == explore-* ]]; then
+            python verification/exploration_reproduction.py --product "$product" --lang ja --theme dark --engine "$engine" --out evidence
+          else
+            python verification/update_h11.py --old "$RUNNER_TEMP/publication9/old" --candidate "$product" --engine "$engine" --out evidence
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publication9-${{ matrix.suite }}
+          path: evidence/
