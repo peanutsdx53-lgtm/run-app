@@ -66,13 +66,13 @@ export function resultReflectionEntry({saved=false,recordId=null,record=null}={}
 const RESULT_REFLECTION_ENTRY_STYLES=String.raw`
 .rv4-next-phase{display:grid;gap:5px;margin:16px 0 8px;padding:0 2px}
 .rv4-next-link{display:grid;grid-template-columns:2rem minmax(0,1fr) 1rem;gap:12px;align-items:center;min-height:60px;padding:10px 10px;color:var(--rl-theme-text);border-radius:14px;text-decoration:none;line-height:1.45}
-.rv4-next-link:first-child{background:radial-gradient(ellipse at 12% 0%,var(--result-blue-wash,transparent),transparent 70%),var(--result-satin,var(--rl-theme-surface));border:1px solid var(--result-material-edge,var(--rl-theme-control-border));box-shadow:var(--result-shadow,none)}
-.rv4-next-link+.rv4-next-link{background:transparent;border:1px solid transparent;border-radius:10px;box-shadow:none}
+.rv4-next-link[data-result-knowledge="explore"]{background:radial-gradient(ellipse at 12% 0%,var(--result-blue-wash,transparent),transparent 70%),var(--result-satin,var(--rl-theme-surface));border:1px solid var(--rl-theme-action,var(--rl-theme-control-border));box-shadow:var(--result-shadow,none)}
+.rv4-next-link[data-result-reflection-entry]{background:transparent;border:1px solid transparent;border-radius:10px;box-shadow:none}
 .rv4-next-link svg{width:1.65rem;height:1.65rem;color:var(--rl-theme-action)}
 .rv4-next-link strong,.rv4-next-link small{display:block;overflow-wrap:anywhere}
 .rv4-next-link strong{font-size:1rem;font-weight:740}
 .rv4-next-link small{margin-top:4px;font-size:.8rem;color:var(--rl-theme-muted)}
-.rv4-next-link:first-child strong,.rv4-next-link:first-child small{color:var(--rl-theme-text)}
+.rv4-next-link[data-result-knowledge="explore"] strong,.rv4-next-link[data-result-knowledge="explore"] small{color:var(--rl-theme-text)}
 .rv4-next-link>span:last-child{font-size:1.5rem;color:var(--rl-theme-action);text-align:end}
 .rv4-next-link:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
 .rv4-next-link:active{background:var(--rl-theme-selected)}
@@ -448,13 +448,13 @@ export function mountResult(host,inputDraft={},options={}){
    const recordQuery=fromGps?'gps='+encodeURIComponent(gps.id):'record='+encodeURIComponent(options.recordId);
    const en=document.documentElement.lang==='en';
    return `<nav class="rv4-next-phase" aria-label="${en?'Related actions':'次にできること'}">
+    <a class="rv4-next-link" href="${clean(explore)}" data-result-knowledge="explore">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14"/></svg>
+     <span><strong>${en?'Explore related articles':'探究で関連記事を読む'}</strong><small>${en?'Learn about your run and note what you notice.':'走行について知り、気づきをメモに残せます。'}</small></span><span aria-hidden="true">›</span>
+    </a>
     <a class="rv4-next-link" data-result-reflection-entry href="#/result?${recordQuery}&amp;report=1">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3zM3 6V4h8l2 2h8v2"/></svg>
      <span><strong>${en?'View record file':'記録ファイルを見る'}</strong><small>${en?'Records and notes for this activity':'この走行の記録とメモ'}</small></span><span aria-hidden="true">›</span>
-    </a>
-    <a class="rv4-next-link" href="${clean(explore)}" data-result-knowledge="explore">
-     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14"/></svg>
-     <span><strong>${en?'Read related articles':'関連する記事を読む'}</strong><small>${en?'Learn about your run and note what you notice.':'走行について知り、気づきをメモに残せます。'}</small></span><span aria-hidden="true">›</span>
     </a>
    </nav>`;
   };
