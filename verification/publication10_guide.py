@@ -29,7 +29,7 @@ try:
    for _ in range(4):
     x=bounds()
     if x['top']>=0 and x['bottom']<=x['limit']:break
-    page.mouse.move(195,350);page.mouse.wheel(0,round((x['top']+x['bottom']-x['limit'])/2));page.wait_for_timeout(320)
+    page.evaluate('(dy)=>window.scrollBy({top:dy,behavior:"instant"})',round((x['top']+x['bottom']-x['limit'])/2));page.wait_for_timeout(320)
    x=bounds();check(sel+' fully visible above nav',x['top']>=0 and x['bottom']<=x['limit'])
   def capture(label):
    shown('.mobile-nav');page.evaluate('document.fonts.ready');page.screenshot(path=a.out/f'{label}.png',animations='allow');check(label+'-width',page.evaluate('document.documentElement.scrollWidth===innerWidth'))
