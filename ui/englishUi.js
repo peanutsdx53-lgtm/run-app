@@ -1,21 +1,21 @@
 import {translateOptInActionText} from './actionCopyKeys.js?v=20261202.2.19';
-import {ENGLISH_RECORD_HISTORY_COPY} from './englishRecordHistoryCopy.js?v=20261213.publication8';
+import {ENGLISH_RECORD_HISTORY_COPY} from './englishRecordHistoryCopy.js?v=20261213.publication9';
 import {ENGLISH_RESULT_COPY} from './englishResultCopy.js?v=20261203.4';
 import {ENGLISH_GPS_EXPLORATION_COPY} from './englishGpsExplorationCopy.js?v=20261202.2.43';
 import {ENGLISH_SETTINGS_COPY} from './englishSettingsCopy.js?v=20261202.2.44';
 import {ENGLISH_GUIDE_COPY} from './englishGuideCopy.js?v=20261202.2.44';
-import {ENGLISH_SHARING_COPY} from './englishSharingCopy.js?v=20261213.publication8';
+import {ENGLISH_SHARING_COPY} from './englishSharingCopy.js?v=20261213.publication9';
 import {ENGLISH_ERRORS_COPY} from './englishErrorsCopy.js?v=20261202.2.46';
-import {ENGLISH_ONBOARDING_COPY} from './englishOnboardingCopy.js?v=20261213.publication8';
-import {ENGLISH_RECORDING_COPY} from './englishRecordingCopy.js?v=20261213.publication8';
-import {ENGLISH_CONDITIONS_COPY} from './englishConditionsCopy.js?v=20261213.publication8';
-import {ENGLISH_HOME_DATA_COPY} from './englishHomeDataCopy.js?v=20261211.home1';
+import {ENGLISH_ONBOARDING_COPY} from './englishOnboardingCopy.js?v=20261213.publication9';
+import {ENGLISH_RECORDING_COPY} from './englishRecordingCopy.js?v=20261213.publication9';
+import {ENGLISH_CONDITIONS_COPY} from './englishConditionsCopy.js?v=20261213.publication9';
+import {ENGLISH_HOME_DATA_COPY} from './englishHomeDataCopy.js?v=20261213.publication9';
 import {ENGLISH_BACKUP_COPY} from './englishBackupCopy.js?v=20261202.2.35';
-import {ENGLISH_GPS_COPY} from './englishGpsCopy.js?v=20261213.publication8';
-import {ENGLISH_ANNOTATION_COPY} from './englishAnnotationCopy.js?v=20261213.publication8';
+import {ENGLISH_GPS_COPY} from './englishGpsCopy.js?v=20261213.publication9';
+import {ENGLISH_ANNOTATION_COPY} from './englishAnnotationCopy.js?v=20261213.publication9';
 import {ENGLISH_INQUIRY_COPY} from './englishInquiryCopy.js';
-import {ENGLISH_APP_SHELL_COPY} from './englishAppShellCopy.js?v=20261213.publication8';
-import {ENGLISH_CONTEXTUAL_COPY,translateContextualText} from './englishContextualCopy.js?v=20261213.publication8';
+import {ENGLISH_APP_SHELL_COPY} from './englishAppShellCopy.js?v=20261213.publication9';
+import {ENGLISH_CONTEXTUAL_COPY,translateContextualText} from './englishContextualCopy.js?v=20261213.publication9';
 
 /* English interface: explicit, offline display phrase mappings. Never translate saved
  * user text, record IDs, scientific numbers, consent or legal document bodies.
@@ -416,6 +416,19 @@ export function translateUiText(text,context={}){
  if(!context.attribute&&e?.matches?.('[data-rv-preset-grade],[data-rv-preset-surface],[data-rv-summary-slope],[data-rv-summary-surface],[data-rv-course-count]')){
   const local=translateContextualText(trimmed,context);if(local!==null)return raw.replace(trimmed,local);
  }
+ // Achievement detail only: compact readable labels and complete accessible names.
+ if(e?.closest?.('.hx-ach-dialog')){
+  if(e.matches('.hx-ach-phrase')&&!context.attribute){if(trimmed==='30分以上')return '30+ min';if(trimmed==='の走行')return ' run';}
+  const copy={'保存済み手入力走行':'Saved manual runs','累計走行距離':'Total running distance','4つの節目':'Four milestones','初回の走行':'First run','30分以上の走行':'30+ min run','累計50 km':'Total 50 km','累計100 km':'Total 100 km','達成':'Reached','未達成':'Not reached','実績詳細を閉じる':'Close milestone details','保存済み手入力走行の集計':'Saved manual run totals','走行記録に基づく4つの節目':'Four milestones based on saved runs','保存済みの走行記録を読み取れません。元のデータは変更しません。':'Saved running records could not be read. Original data is unchanged.'};
+  if(Object.hasOwn(copy,trimmed))return raw.replace(trimmed,copy[trimmed]);
+  const count=trimmed.match(/^(\d+)\s+件$/);
+  if(count&&e.matches('.hx-ach-summary strong'))return raw.replace(trimmed,count[1]+(count[1]==='1'?' run':' runs'));
+  if(context.attribute==='aria-label'){
+   const m=trimmed.match(/^(初回の走行記録を保存|30分以上の走行記録を保存|累計50 km|累計100 km)（(達成|未達成)）$/);
+   if(m){const title={'初回の走行記録を保存':'First run saved','30分以上の走行記録を保存':'Run of at least 30 min saved','累計50 km':'Total 50 km','累計100 km':'Total 100 km'};return raw.replace(trimmed,title[m[1]]+': '+copy[m[2]]);}
+  }
+ }
+ if(!context.attribute&&e?.matches?.('.cj-screen select[data-cj-method] option')){const short={'最新の方法':'Latest method','申告した睡眠時間':'Self-reported sleep','就床〜起床の経過時間':'Elapsed time in bed'};if(Object.hasOwn(short,trimmed))return raw.replace(trimmed,short[trimmed]);}
  const exact=Object.prototype.hasOwnProperty.call(ENGLISH_UI_TEXT,trimmed)?ENGLISH_UI_TEXT[trimmed]:null;
  const translated=exact??translateContextualText(trimmed,context);
  return translated===null?raw:raw.replace(trimmed,translated);

@@ -457,7 +457,7 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
   return (m[3]?'Records in ':'')+MONTHS[Number(m[2])-1]+' '+m[1];
  if((m=s.match(/^保存済み手入力走行から確認 · (\d+) \/ 4 項目$/)))
   return 'Based on Saved Manually Entered Runs · '+m[1]+' / 4 Milestones';
- if((m=s.match(/^累計走行距離 ([\d.]+) km$/)))return 'Total Running Distance '+m[1]+' km';
+ if((m=s.match(/^累計走行距離 ((?:< )?[\d.]+) km$/)))return 'Total Running Distance '+m[1]+' km';
  if((m=s.match(/^(30分以上の走行|初回の走行|累計(?:50|100) km) (達成|未達成)$/))){
   const titles={'30分以上の走行':'Run of At Least 30 min','初回の走行':'First Run','累計50 km':'Cumulative 50 km','累計100 km':'Cumulative 100 km'};
   return titles[m[1]]+': '+(m[2]==='達成'?'Reached':'Not Yet Reached');
@@ -472,6 +472,7 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
  if((m=s.match(/^(\d+)\s*分$/)))return m[1]+' min';
  if((m=s.match(/^（目安：(.+)）$/)))return '(Anchor: '+(ENGLISH_CONTEXTUAL_COPY[m[1]]||m[1])+')';
  if((m=s.match(/^尺度：(.+)。図：(.+)。$/)))return 'Scale Source: '+m[1]+'. Illustration Source: '+m[2]+'.';
+ if(s==='棒の基準：最大'&&element?.matches?.('.cj-legend-scale-label'))return 'Chart Maximum:';
  if((m=s.match(/^(本人申告の睡眠時間|就床から起床までの経過時間)：(\d+)日分(?: ／ 棒の基準：最大(\d+)時間(\d{2})分)?$/)))
   return (m[1]==='本人申告の睡眠時間'?'Self-Reported Sleep Duration':'Elapsed Time in Bed') +': '+m[2]+(m[2]==='1'?' Day':' Days')+(m[3]?' / Chart Maximum: '+m[3]+' h '+m[4]+' min':'');
  if((m=s.match(/^(\d{4}-\d{2}-\d{2}) (記録なし|選択した方法の記録なし)$/)))return m[1]+' '+(m[2]==='記録なし'?'No Record':'No Record for the Selected Method');
