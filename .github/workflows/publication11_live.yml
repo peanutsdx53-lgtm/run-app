@@ -1,0 +1,87 @@
+name: RunLoad publication11 live verification
+on:
+  push:
+    branches: [verification]
+permissions:
+  contents: read
+jobs:
+  bytes:
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[publication11-live]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check all public files against exact tested tree
+        run: |
+          set -e
+          mkdir -p evidence "$RUNNER_TEMP/published"
+          git archive cf6b1f1d46b9f15f220787427c2471e8bfca340c | tar -xf - -C "$RUNNER_TEMP/published"
+          test "$(git rev-parse cf6b1f1d46b9f15f220787427c2471e8bfca340c^{tree})" = 34960b31043b2dffaba3fe8beeb33f4534eb2c44
+          python verification/publication10_live_bytes.py --product "$RUNNER_TEMP/published" --manifest verification/publication11_manifest.tsv --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publication11-live-bytes
+          path: evidence/
+  guide:
+    needs: bytes
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[publication11-live]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        theme: [light, dark]
+        lang: [ja, en]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+      - name: Actual public application with disposable browser context
+        run: |
+          mkdir -p evidence "$RUNNER_TEMP/published"
+          git archive cf6b1f1d46b9f15f220787427c2471e8bfca340c | tar -xf - -C "$RUNNER_TEMP/published"
+          python verification/publication11_guide_live.py --product "$RUNNER_TEMP/published" --public-url https://peanutsdx53-lgtm.github.io/run-app/ --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme "${{ matrix.theme }}" --out evidence/guide
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publication11-live-${{ matrix.lang }}-${{ matrix.theme }}-${{ matrix.engine }}
+          path: evidence/
+  sync:
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[publication11-sync]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Confirm exact product scope on verification and main
+        shell: bash
+        run: |
+          set -e
+          mkdir -p evidence
+          git ls-tree -r HEAD | awk -F '\t' '$2 !~ /^(verification\/|\.github\/)/ {split($1,a," ");print a[1]"\t"a[3]"\t"$2}' | sort > evidence/verification.tsv
+          git ls-tree -r cf6b1f1d46b9f15f220787427c2471e8bfca340c | awk -F '\t' '{split($1,a," ");print a[1]"\t"a[3]"\t"$2}' | sort > evidence/main.tsv
+          sort verification/publication11_manifest.tsv > evidence/expected.tsv
+          diff -u evidence/expected.tsv evidence/verification.tsv
+          diff -u evidence/expected.tsv evidence/main.tsv
+          test "$(wc -l < evidence/main.tsv)" -eq 236
+          python verification/publication_inventory.py > evidence/inventory.json
+          echo 'main and verification product: 236/236 exact' | tee evidence/result.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publication11-sync
+          path: evidence/
