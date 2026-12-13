@@ -43,7 +43,7 @@ try:
    click('[data-onboard-next]');capture('intro','[data-onboard-overlay]');saved_consent=json.loads(raw(consent));assert saved_consent['termsVersion']==saved_consent['privacyVersion']=='2026-12-03' and saved_consent['termsAccepted'] and saved_consent['privacyConfirmed']
    click('[data-onboard-next]');capture('explore','[data-onboard-overlay]');click('[data-onboard-next]');capture('profile','[data-onboard-overlay]');q('[data-onboard-nickname]').fill('PUB9_SYNTHETIC');click('[data-onboard-next]');expect(q('[data-onboard-overlay]')).to_have_count(0);assert json.loads(raw(intro))['completed'] and json.loads(raw(profile))['nickname']=='PUB9_SYNTHETIC'
    page.reload();shown('.hx-start-primary');expect(q('[data-onboard-overlay]')).to_have_count(0);assert json.loads(raw(consent))==saved_consent
-   go('settings','[data-settings-v2]');click('[data-onboard-open]');capture('guide2','[data-onboard-overlay]')
+   go('settings','[data-settings-v2]');click('[data-settings-item=guide]>summary');click('[data-onboard-open]');capture('guide2','[data-onboard-overlay]')
    for i in range(3,7):click('[data-onboard-next]');capture('guide'+str(i),'[data-onboard-overlay]')
    click('[data-onboard-next]');expect(q('[data-onboard-overlay]')).to_have_count(0);assert json.loads(raw(consent))==saved_consent
    go('home','[data-condition-open]');click('[data-condition-open]');capture('condition-clock','.hx-condition-dialog');today=q('[data-condition-form] [name=date]').input_value();yesterday=page.evaluate('''()=>{let d=new Date();d.setDate(d.getDate()-1);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}''')

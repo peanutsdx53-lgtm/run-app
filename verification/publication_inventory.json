@@ -238,6 +238,7 @@
     "ui/visualMaterial.css"
   ],
   "verification_only": [
+    ".github/workflows/publication9.yml",
     ".github/workflows/runload-regression.yml",
     ".github/workflows/runload-webkit-probe.yml",
     "verification/README.md",
@@ -262,6 +263,9 @@
     "verification/publication7_manifest.tsv",
     "verification/publication8_manifest.tsv",
     "verification/publication8_reproduction.py",
+    "verification/publication9.patch.gz",
+    "verification/publication9_manifest.tsv",
+    "verification/publication9_reproduction.py",
     "verification/publication_inventory.json",
     "verification/publication_inventory.py",
     "verification/resource-compatibility.test.mjs",
