@@ -356,6 +356,10 @@
  :root[data-app-theme] #app .record-v3.rv-method .rv-method-cards>a.rv-method-manual{
   --rl-method-base:#382b3a;--rl-method-end:#86564e;--rl-method-light:#ffc2a34a;--rl-method-mark:#ffe0cd;--rl-method-edge:#b98781;--rl-method-pattern:#ffe2cf;
  }
+ /* Saved-record reflection uses a light sage surface rather than the dark default. */
+ :root[data-app-theme=light] #app .record-v3.rv-method .rv-method-cards>a.rv-method-reflection{
+  --rl-method-base:#f4f9f5;--rl-method-end:#b5d2c0;--rl-method-light:#effaf0f2;--rl-method-mark:#285745;--rl-method-edge:#7b9f8d;--rl-method-pattern:#457f67;
+ }
  :root[data-app-theme=light] #app .record-v3.rv-method .rv-method-cards>a.rv-method-gps{
   --rl-method-base:#f3f8fa;--rl-method-end:#a6cfdc;--rl-method-light:#effffff2;--rl-method-mark:#214e60;--rl-method-edge:#789eac;--rl-method-pattern:#397d8c;
  }
