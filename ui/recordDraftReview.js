@@ -5,6 +5,10 @@ const nonblank=value=>value!==null&&value!==undefined&&String(value).trim()!==""
 const n=value=>nonblank(value)?Number(value):null;
 const finite=value=>typeof value==="number"&&Number.isFinite(value);
 const range=(value,min,max,errors,name)=>{const x=n(value);if(x!==null&&(!finite(x)||x<min||x>max))errors.push(name+"の入力値を確認してください");return x};
+// New manual-run distance bounds agree with the existing saved-record contract.
+export const MANUAL_DISTANCE_MIN_KM=0.01, MANUAL_DISTANCE_MAX_KM=10000;
+const MANUAL_DISTANCE_ERROR="距離は0.01 km以上、10,000 km以下で入力してください";
+export const validManualDistance=value=>nonblank(value)&&finite(Number(value))&&Number(value)>=MANUAL_DISTANCE_MIN_KM&&Number(value)<=MANUAL_DISTANCE_MAX_KM;
 export const surfaceKeys=Object.freeze(["paved","track","treadmill","soil","trail","naturalGrass","artificialTurf","sand"]);
 export const legacyRecordDraftFields=Object.freeze(["distance","hours","minutes","seconds","date","rofBefore","rofAfter","steps","stepsProvenance","activityGait","runningFormat","runWalkRunningDistanceKm","runWalkRunningDurationMinutes","courseName","gradeMode","surfaceMode","primarySurface","upPercent","downPercent","upGradePercent","downGradePercent","temperatureC","environmentNote","bodyObservation","shoeName","memo",...surfaceKeys.map(k=>"surface"+k),...Array.from({length:5},(_,i)=>["sectionShare"+i,"sectionDirection"+i,"sectionGrade"+i,"sectionSurface"+i]).flat()]);
 // Compare mixed running phases with measured totals, never calculate a mixed load.
@@ -31,8 +35,8 @@ export function checkManualRequiredFields(d={}){
  const errors=[],fields={distance:false,time:false,activity:false};
  const distanceText=String(d.distance??'').trim();
  if(!distanceText)errors.push('距離を入力してください（必須）');
- else if(!Number.isFinite(Number(distanceText))||Number(distanceText)<=0||Number(distanceText)>10000)
-  errors.push('距離は0より大きい有効な値で入力してください');
+ else if(!validManualDistance(distanceText))
+  errors.push(MANUAL_DISTANCE_ERROR);
  else fields.distance=true;
  const timeFields=['hours','minutes','seconds'];
  const hasTime=timeFields.some(k=>nonblank(d[k]));
@@ -73,7 +77,7 @@ export function checkRecordDraft(d={},isRun=true){
   if(nonblank(d["sectionSurface"+i])&&!["UNKNOWN",...surfaceKeys].includes(String(d["sectionSurface"+i])))
    errors.push("区間"+(i+1)+"の路面を確認してください");
  }
- range(d.distance,0,10000,errors,"距離");
+ if(nonblank(d.distance)&&!validManualDistance(d.distance))errors.push(MANUAL_DISTANCE_ERROR);
  range(d.hours,0,10000,errors,"時間（時）");
  range(d.minutes,0,100000,errors,"時間（分）");
  range(d.seconds,0,59,errors,"時間（秒）");

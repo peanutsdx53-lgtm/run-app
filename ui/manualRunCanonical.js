@@ -7,8 +7,19 @@ import {MANUAL_RUN_KEY,readManualRuns} from './manualRunStore.js';
 export const MANUAL_DB='running-app-v2-manual-authoritative-v1',MANUAL_STORE='envelopes',MANUAL_ENTRY='current';
 const error='保存済みの手入力記録を安全に読み取れません。元の記録は変更しません';
 let opening=null,raw=null,ready=false,notice=error;
+const readinessListeners=new Set();
+let storageHealthy=false;
+// Observed health is for optional UI only; it never relaxes or replaces ready.
+export const isReady=()=>ready&&storageHealthy;
+export function onReadinessChange(listener){if(typeof listener!=='function')return ()=>{};readinessListeners.add(listener);return ()=>readinessListeners.delete(listener);}
+function notifyReadiness(before){const next=isReady();if(before!==next)for(const listener of readinessListeners){try{listener(next)}catch{/* Optional observers cannot alter canonical storage. */}}}
+function setReady(next){const before=isReady();ready=next;notifyReadiness(before);}
+function setStorageHealthy(next){const before=isReady();storageHealthy=next;notifyReadiness(before);}
 const requested=req=>new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('IDB request'))});
-const settled=tx=>new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error('IDB failed'));tx.onabort=()=>reject(tx.error||Error('IDB aborted'))});
+const settled=tx=>{const done=new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error('IDB failed'));tx.onabort=()=>reject(tx.error||Error('IDB aborted'))});
+ // A request may reject before this transaction promise is awaited. Preserve
+ // rejection for its awaiters without emitting an unhandled parallel rejection.
+ done.catch(()=>{});return done;};
 function open(){
  if(typeof globalThis.indexedDB?.open!=='function')return Promise.reject(Error('IndexedDB unavailable'));
  if(opening)return opening;
@@ -20,7 +31,7 @@ function open(){
   request.onerror=()=>fail(request.error||Error('IDB open'));
   request.onblocked=()=>fail(Error('IDB blocked'));
   request.onsuccess=()=>{const db=request.result;if(done){db.close();return}done=true;clearTimeout(timer);
-   db.onversionchange=()=>{db.close();opening=null;ready=false;notice='保存情報の形式が変更されました。画面を再読み込みしてください'};
+   db.onversionchange=()=>{db.close();opening=null;notice='保存情報の形式が変更されました。画面を再読み込みしてください';setReady(false);setStorageHealthy(false)};
    resolve(db)};
  });
  const guarded=p.catch(e=>{if(opening===guarded)opening=null;throw e});opening=guarded;return guarded;
@@ -46,10 +57,10 @@ export async function readCanonical(){
  try{const db=await open(),tx=db.transaction(MANUAL_STORE,'readonly'),done=settled(tx);
   const r=await requested(tx.objectStore(MANUAL_STORE).get(MANUAL_ENTRY));await done;
   const value=r===undefined?null:r;if(!valid(value))throw Error('corrupt canonical record');
-  return {ok:true,raw:value,read:readManualRuns(single(value))};
- }catch{return failure(error)}
+  setStorageHealthy(true);return {ok:true,raw:value,read:readManualRuns(single(value))};
+ }catch{setStorageHealthy(false);return failure(error)}
 }
-export async function refresh(){const r=await readCanonical();if(r.ok){raw=r.raw;ready=true;notice=''}else{ready=false;notice=r.reason}return r}
+export async function refresh(){const r=await readCanonical();if(r.ok){raw=r.raw;notice='';setReady(true)}else{notice=r.reason;setReady(false)}return r}
 export const initialize=refresh;
 /** One synchronous legacy-domain mutation per IDB readwrite transaction.
  * No awaits between validation and put except IDB request callbacks.
@@ -59,7 +70,7 @@ export async function mutate(operation){
  if(!ready)return failure(notice);
  try{const db=await open(),tx=writeTransaction(db),done=settled(tx),store=tx.objectStore(MANUAL_STORE);
   const saved=await requested(store.get(MANUAL_ENTRY)),old=saved===undefined?null:saved;
-  if(!valid(old)){tx.abort();await done.catch(()=>{});return failure(error)}
+  if(!valid(old)){tx.abort();await done.catch(()=>{});setStorageHealthy(false);return failure(error)}
   let next=old;
   const adapter={getItem:k=>k===MANUAL_RUN_KEY?next:null,
    setItem(k,v){if(k!==MANUAL_RUN_KEY)throw Error('key not allowed');next=String(v)},
@@ -72,8 +83,8 @@ export async function mutate(operation){
     result?.ok?failure('手入力記録として保存できない内容です'):result||failure(error);
   }
   if(next!==old){if(next===null)store.delete(MANUAL_ENTRY);else store.put(next,MANUAL_ENTRY)}
-  await done;raw=next;ready=true;notice='';return result;
- }catch{return failure('手入力記録の保存を確認できません。保存済みの記録を確認してください')}
+  await done;raw=next;notice='';setStorageHealthy(true);setReady(true);return result;
+ }catch{setStorageHealthy(false);return failure('手入力記録の保存を確認できません。保存済みの記録を確認してください')}
 }
 /** For export, IDB snapshot is refreshed then rechecked after other stores. */
 export async function snapshotTask(base,operation){
@@ -107,8 +118,8 @@ export async function portableMutation(base,operation){
  if(!valid(staged))return {ok:false,partial:true,reason:'保存済み記録の形式を確認できません'};
  try{const db=await open(),tx=writeTransaction(db),done=settled(tx),store=tx.objectStore(MANUAL_STORE);
   const current=await requested(store.get(MANUAL_ENTRY));
-  if((current===undefined?null:current)!==initial){tx.abort();await done.catch(()=>{});return {ok:false,partial:true,reason:'復元中に別の操作で記録が変更されました。保存済み記録とバックアップを確認してください'}}
+  if((current===undefined?null:current)!==initial){tx.abort();await done.catch(()=>{});if(!valid(current===undefined?null:current))setStorageHealthy(false);return {ok:false,partial:true,reason:'復元中に別の操作で記録が変更されました。保存済み記録とバックアップを確認してください'}}
   if(staged===null)store.delete(MANUAL_ENTRY);else store.put(staged,MANUAL_ENTRY);
-  await done;raw=staged;ready=true;notice='';return result;
- }catch{return {ok:false,partial:true,reason:'手入力記録の復元・削除が完了していません。他の保存済み情報も確認してください'}}
+  await done;raw=staged;notice='';setStorageHealthy(true);setReady(true);return result;
+ }catch{setStorageHealthy(false);return {ok:false,partial:true,reason:'手入力記録の復元・削除が完了していません。他の保存済み情報も確認してください'}}
 }
