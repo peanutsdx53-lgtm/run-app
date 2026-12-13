@@ -1,0 +1,42 @@
+"""C7 full product normal boot on authorized GitHub verification runner. Synthetic record, never user data."""
+import argparse,json,traceback
+from pathlib import Path
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from functools import partial
+from threading import Thread
+from playwright.sync_api import sync_playwright,expect
+p=argparse.ArgumentParser();p.add_argument('--product',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--engine',choices=['chromium','webkit'],required=True);p.add_argument('--lang',choices=['ja','en'],required=True);p.add_argument('--theme',choices=['light','dark'],required=True);a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
+class Quiet(SimpleHTTPRequestHandler):
+ def log_message(self,*_):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=a.product.resolve()));Thread(target=server.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{server.server_port}/'
+r={'engine':a.engine,'lang':a.lang,'theme':a.theme,'passed':False,'screens':{},'checks':[],'errors':[]}
+try:
+ with sync_playwright() as pw:
+  b=getattr(pw,a.engine).launch();c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True,color_scheme=a.theme,reduced_motion='no-preference')
+  c.add_init_script('''(()=>{if(sessionStorage.getItem('c7-init'))return;sessionStorage.setItem('c7-init','1');localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:LANG,theme:THEME,textSize:'standard',motion:'system'}));})()'''.replace('LANG',json.dumps(a.lang)).replace('THEME',json.dumps(a.theme)))
+  page=c.new_page();page.set_default_timeout(15000);q=page.locator;page.on('pageerror',lambda e:r['errors'].append(str(e)))
+  def check(name,truth):
+   r['checks'].append({'name':name,'ok':bool(truth)});assert truth,name
+  def shown(sel):expect(q(sel).first).to_be_visible()
+  def click(sel):q(sel).first.click()
+  def raw(key):return page.evaluate('(key)=>localStorage.getItem(key)',key)
+  def capture(label):
+   shown('.mobile-nav');page.evaluate('document.fonts.ready');page.screenshot(path=a.out/f'{label}.png',animations='allow');check(label+'-width',page.evaluate('document.documentElement.scrollWidth===innerWidth'))
+  def cue(id,mode,sel):
+   o=q('.og-motion-layer[data-og-id="'+id+'"]');expect(o).to_have_count(1,timeout=5000);expect(o).to_have_attribute('data-og-mode',mode);s=q(sel).first
+   x=o.evaluate('''e=>({p:getComputedStyle(e).pointerEvents,a:e.getAnimations({subtree:true}).length,box:[e.getBoundingClientRect().x,e.getBoundingClientRect().y,e.getBoundingClientRect().width,e.getBoundingClientRect().height]})''');target=s.evaluate('''e=>[e.getBoundingClientRect().x,e.getBoundingClientRect().y,e.getBoundingClientRect().width,e.getBoundingClientRect().height]''');check(id+'-pointer',x['p']=='none');check(id+'-geometry',all(abs(v-w)<1 for v,w in zip(x['box'],target)));check(id+'-animation',x['a']>=1);r['screens'][id]=x
+   # Sample the real running animation, not a mock or replacement; do not force layout or stop the product's timers.
+   o.evaluate("e=>e.getAnimations({subtree:true}).forEach(a=>a.currentTime=500)");capture(id+'-mid')
+  try:
+   page.goto(base+'#/home');page.wait_for_function('window.appBoot?.isReady===true',timeout=30000);shown('[data-onboard-overlay]');check('no hint during consent',q('.og-motion-layer').count()==0)
+   click('[data-onboard-language='+a.lang+']');click('[data-onboard-next]');q('[data-onboard-terms]').check();q('[data-onboard-privacy]').check();click('[data-onboard-next]');click('[data-onboard-next]');click('[data-onboard-next]');shown('[data-onboard-nickname]');q('[data-onboard-nickname]').fill('C7_SYNTHETIC');expect(q('[data-og-initial]')).to_be_checked();click('[data-onboard-next]');shown('.hx-start-primary');cue('home.record','sweep','.hx-start-primary');click('.hx-start-primary');shown('.rv-manual .rv-primary');cue('record.required','glow','.rv-manual .rv-primary')
+   distance=q('[data-draft=distance]');distance.fill('0');check('no cue while typing',q('.og-motion-layer').count()==0);distance.blur();shown('#og-error-distance');capture('distance-error');distance.fill('6');distance.blur();expect(q('#og-error-distance')).to_be_hidden();q('[data-draft=minutes]').fill('33');click('[data-manual-gait=RUNNING]');q('[data-open-record-review]').scroll_into_view_if_needed();cue('record.review','trace','[data-open-record-review]');click('[data-open-record-review]');shown('.rr-hero');check('no save before explicit save',raw('running-app-v2-manual-runs-v2') is None);capture('review')
+   q('[data-review-jump-scope]').scroll_into_view_if_needed();cue('review.jump','trace','[data-review-jump-scope]');click('[data-review-jump-scope]');q('[data-manual-run-save]').scroll_into_view_if_needed();cue('review.confirm','trace','[data-manual-run-save]');check('no auto save on jump',raw('running-app-v2-manual-runs-v2') is None);click('[data-manual-run-save]');shown('.rv4-distance strong');expect(q('.rv4-distance strong')).to_have_text('6.00');check('record exists',raw('running-app-v2-manual-runs-v2') is not None);record=raw('running-app-v2-manual-runs-v2');check('no initial result cue',q('.og-motion-layer').count()==0);capture('result-initial')
+   click('button[data-tab=fatigue]');q('[data-result-knowledge=explore]').scroll_into_view_if_needed();cue('result.explore','trace','[data-result-knowledge=explore]');click('[data-result-knowledge=explore]');shown('.xv2-context-selected');q('[data-xv2-record-file]').scroll_into_view_if_needed();cue('explore.file','sweep','[data-xv2-record-file]');click('[data-xv2-record-file]');shown('#activity-result');check('file does not modify saved data',raw('running-app-v2-manual-runs-v2')==record);capture('record-file')
+   page.goto(base+'#/settings');shown('[data-settings-item=guide]');click('[data-settings-item=guide]>summary');q('.og-setting-row input').uncheck();check('OFF persisted',json.loads(raw('running-app-operation-guide-v1'))['enabled'] is False);page.goto(base+'#/home');shown('.hx-start-primary');page.wait_for_timeout(700);check('OFF after navigation',q('.og-motion-layer').count()==0);capture('home-off');page.reload();shown('.hx-start-primary');page.wait_for_timeout(700);check('OFF after reload',q('.og-motion-layer').count()==0);check('no console exceptions',not r['errors']);r['passed']=True
+  except Exception:
+   r['traceback']=traceback.format_exc();print(r['traceback'],flush=True);page.screenshot(path=a.out/'failure.png',animations='allow')
+  finally:c.close();b.close()
+finally:
+ server.shutdown();(a.out/'report.json').write_text(json.dumps(r,ensure_ascii=False,indent=2))
+raise SystemExit(0 if r['passed'] else 1)
