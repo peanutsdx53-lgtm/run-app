@@ -1,6 +1,6 @@
 // Presentation and interaction helpers for the current record screens.
 // Record and scientific validation remain separate from presentation.
-import {checkManualRequiredFields} from './recordDraftReview.js';
+import {checkManualRequiredFields,MANUAL_DISTANCE_MIN_KM,MANUAL_DISTANCE_MAX_KM} from './recordDraftReview.js';
 import {recordIcon} from './recordIcons.js?v=20261202.2.04';
 export const SURFACES = Object.freeze([
  ['paved','舗装路'],['track','陸上トラック'],['treadmill','トレッドミル'],
@@ -44,8 +44,9 @@ export function requiredFeedback(d={},key,{attempted=false,badInput=false,englis
  if(key==='distance'){
   if(badInput)return t('距離を数値で入力','Enter a number for distance.');
   if(!has)return t('距離を入力してください','Enter the distance.');
-  if(Number(d.distance)>10000)return t('10,000 km以下で入力','Enter 10,000 km or less.');
-  return t('0より大きい距離を入力','Enter a distance greater than 0.');
+  if(Number(d.distance)>MANUAL_DISTANCE_MAX_KM)return t('10,000 km以下で入力','Enter 10,000 km or less.');
+  if(Number(d.distance)<MANUAL_DISTANCE_MIN_KM)return t('0.01 km以上で入力','Enter at least 0.01 km.');
+  return t('有効な距離を入力','Enter a valid distance.');
  }
  if(key==='time'){
   if(!has&&!badInput)return t('時間を入力してください','Enter the activity duration.');

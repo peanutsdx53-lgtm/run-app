@@ -2,7 +2,7 @@
  * This store never runs a biomechanical calculation.
  * Source and persistence status are explicit; GPS previews / drafts cannot be saved as runs.
  */
-import {checkRecordDraft,checkManualRequiredFields,legacyRecordDraftFields} from './recordDraftReview.js';
+import {checkRecordDraft,checkManualRequiredFields,legacyRecordDraftFields,validManualDistance,MANUAL_DISTANCE_MIN_KM,MANUAL_DISTANCE_MAX_KM} from './recordDraftReview.js';
 import {secondsFromDraft} from './recordReviewExperience.js';
 export const MANUAL_RUN_KEY='running-app-v2-manual-runs-v2';
 export const MANUAL_RUN_VERSION=2;
@@ -53,7 +53,7 @@ const validRecord=r=>{
  if(typeof r.id!=='string'||!/^run-v1-[0-9a-f-]{36}$/.test(r.id))return false;
  if(r.source!=='manual'||r.type!=='run'||r.schema!==2||!isoDate(r.date))return false;
  if(typeof r.createdAt!=='string'||!Number.isFinite(Date.parse(r.createdAt)))return false;
- if(!nullable(r.distanceKm,0.01,10000)||r.distanceKm===null)return false;
+ if(!nullable(r.distanceKm,MANUAL_DISTANCE_MIN_KM,MANUAL_DISTANCE_MAX_KM)||r.distanceKm===null)return false;
  if(!Number.isInteger(r.durationSeconds)||r.durationSeconds<1||r.durationSeconds>6000000)return false;
  if(!rof(r.rofBefore)||!rof(r.rofAfter)||!nullable(r.steps,0,10000000)||r.steps!==null&&!Number.isInteger(r.steps))return false;
  if(!['courseName','shoeName','memo'].every(k=>cleanString(r[k],k==='memo'?MAX_CHARS:100)!==null))return false;
@@ -100,7 +100,7 @@ export function validateManualRunDraft(draft,{source='manual',type='run'}={}){
  if(audit.errors.length)return {ok:false,reason:audit.errors.join('、')};
  if(!isoDate(draft.date))return {ok:false,reason:'実在する日付を入力してください'};
  const distance=Number(draft.distance),seconds=secondsFromDraft(draft);
- if(String(draft.distance??'').trim()===''||!Number.isFinite(distance)||distance<=0||distance>10000||
+ if(!validManualDistance(draft.distance)||
   seconds===null||!Number.isInteger(seconds)||seconds>6000000)
    return {ok:false,reason:'距離・時間が正しく入力されていません'};
  if(['courseName','shoeName'].some(k=>String(draft[k]??'').length>100))

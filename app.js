@@ -1,4 +1,4 @@
-import {createOperationGuide} from "./ui/operationGuide.js?v=20261213.publication10";
+import {createOperationGuide} from "./ui/operationGuide.js?v=20261213.publication11";
 import {decorateHome,captureHomeRows,animateHomeRows} from "./ui/homeDashboardPresentation.js?v=20261211.home1";
 import {installButtonDesign} from './ui/buttonDesignSystem.js';
 import {bindSlideNavigation,disposeSlideNavigation,disposeViewSwitch,markRouteArrival} from "./ui/navigationMotion.js";
@@ -10,8 +10,8 @@ import {createInquiryIntegration,inquiryHref} from './ui/inquiryIntegration.js';
 import {isCurrentArticle} from './ui/explorationV2Model.js';
 import * as restDayStore from './ui/restDayStore.js';
 import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261202.2.13';
-import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261213.publication10';
-import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261213.publication10';
+import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261213.publication11';
+import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261213.publication11';
 (async function appMain(){
   "use strict";
   installButtonDesign();
@@ -58,40 +58,40 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261213.publication
   ]=await Promise.all([
     import("./ui/homeDashboardLayout.js?v=20261211.home1"),
     import("./ui/homeDashboardDrag.js?v=20261211.home1"),
-    import("./ui/homeExperience.js?v=20261213.publication10"),
-    import("./ui/rofExperience.js?v=20261213.publication10"),
+    import("./ui/homeExperience.js?v=20261213.publication11"),
+    import("./ui/rofExperience.js?v=20261213.publication11"),
     import("./ui/recordDraftReview.js"),
-    import("./ui/recordReviewExperience.js?v=20261213.publication10"),
+    import("./ui/recordReviewExperience.js?v=20261213.publication11"),
     import("./ui/manualRunStore.js?v=20261202.2"),
     import("./ui/manualRunLock.js"),
     import("./ui/manualRunCanonical.js"),
-    import("./ui/recordExperience.js?v=20261213.publication10"),
+    import("./ui/recordExperience.js?v=20261213.publication11"),
     import("./ui/coursePresetStore.js?v=20261202.2"),
-    import("./ui/gaitExperience.js?v=20261213.publication10"),
-    import("./ui/environmentExperience.js?v=20261213.publication10"),
-    import("./ui/bodyContextExperience.js?v=20261213.publication10"),
+    import("./ui/gaitExperience.js?v=20261213.publication11"),
+    import("./ui/environmentExperience.js?v=20261213.publication11"),
+    import("./ui/bodyContextExperience.js?v=20261213.publication11"),
     import("./ui/gpsPlatform.js?v=20261202.2.03"),
-    import("./ui/measurementExperience.js?v=20261213.publication10"),
-    import("./ui/gpsMeasurementCore.js?v=20261213.publication10"),
+    import("./ui/measurementExperience.js?v=20261213.publication11"),
+    import("./ui/gpsMeasurementCore.js?v=20261213.publication11"),
     import("./ui/gpsReplayIndexedDbStore.js?v=20261202.2"),
     import("./ui/gpsDynamicResult.js?v=20261202.2.30"),
     import("./ui/gpsStorageHealth.js?v=20261202.2.02"),
-    import("./ui/resultExperience.js?v=20261213.publication10"),
+    import("./ui/resultExperience.js?v=20261213.publication11"),
     import("./ui/runQuestionContinuation.js"),
-    import("./ui/historyExperience.js?v=20261213.publication10"),
-    import("./ui/settingsExperience.js?v=20261213.publication10"),
+    import("./ui/historyExperience.js?v=20261213.publication11"),
+    import("./ui/settingsExperience.js?v=20261213.publication11"),
     import("./ui/portableDataV2.js?v=20261202.2.30"),
     import("./ui/recordRef.js"),
     import("./ui/explorationLinkPolicy.js?v=20261202.2.05"),
-    import("./ui/annotationEditor.js?v=20261213.publication10"),
+    import("./ui/annotationEditor.js?v=20261213.publication11"),
     import("./ui/dataManagementUi.js?v=20261202.2"),
-    import("./ui/firstUseExperience.js?v=20261213.publication10"),
+    import("./ui/firstUseExperience.js?v=20261213.publication11"),
     import("./ui/legalDocuments.js?v=20261203.2"),
-    import("./ui/consultationExperience.js?v=20261213.publication10"),
+    import("./ui/consultationExperience.js?v=20261213.publication11"),
     import("./ui/inquiryNotes.js"),
     import("./ui/interpretationRules.js?v=20261202.2.30"),
     import("./ui/actionIntentStore.js?v=20261202.2"),
-    import("./ui/conditionJourney.js?v=20261213.publication10"),
+    import("./ui/conditionJourney.js?v=20261213.publication11"),
     import("./ui/conditionInsights.js?v=20261202.2")
   ]);
   // Independent IndexedDB stores can initialize together. Wait for canonical data
@@ -546,12 +546,16 @@ function recordExtras(){
     const tagRoutePosition=(position,url=location.href)=>window.history.replaceState({...window.history.state,[ROUTE_POSITION]:position},'',url);
     let routePosition=readRoutePosition()??0,restoringRoute=false;
     tagRoutePosition(routePosition);
-    const operationGuide=createOperationGuide({app,storage:onboardStorage,context:()=>{
+    // Optional presentation must not prevent startup or record operations.
+    const noGuide={afterRender(){},used(){},stop(){},quiet(){}};
+    let operationGuide=noGuide;
+    try{operationGuide=createOperationGuide({app,storage:onboardStorage,context:()=>{
       const route=currentPage(),required=reviewDraft.checkManualRequiredFields(state.recordDraft);
       return {route,english:settingsUi.display.language==='en',activity:state.recordType,requiredValid:state.recordType==='run'&&required.ok,
         canRecord:!homeEditState.editing,reviewReady:state.recordReviewSource==='manual'&&state.recordType==='run'&&!!app.querySelector('[data-manual-run-save]:not(:disabled)'),
-        blocked:onboardingState.open,editing:homeEditState.editing,error:route==='record-review'&&(!!manualSaveNotice||!!app.querySelector('#rr-review-validation')),saving:recordSaveBusy};
-    }});
+        blocked:onboardingState.open,editing:homeEditState.editing,error:route==='record-review'&&(!!manualSaveNotice||!!app.querySelector('#rr-review-validation')),saving:recordSaveBusy,storageFault:!canonical.isReady()};
+    }});}catch{operationGuide=noGuide;}
+    canonical.onReadinessChange(ready=>{if(!ready)operationGuide.stop();else operationGuide.afterRender();});
     function render(){
       operationGuide.stop();
       lastRenderedHash=location.hash;

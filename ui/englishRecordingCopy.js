@@ -123,6 +123,7 @@ export const ENGLISH_RECORDING_COPY=Object.freeze({
  "路面を2種類以上選択してください。": "Select at least two surface types.",
  "距離を入力してください（必須）": "Distance Is Required",
  "距離は0より大きい有効な値で入力してください": "Enter a valid distance greater than zero.",
+ "距離は0.01 km以上、10,000 km以下で入力してください": "Enter a distance from 0.01 to 10,000 km.",
  "時間を入力してください（必須）": "Duration Is Required",
  "時間は0より大きい有効な値で入力してください": "Enter a valid duration greater than zero.",
  "活動種目を選択してください（必須）": "Select an Activity Type (Required)",
