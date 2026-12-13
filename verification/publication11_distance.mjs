@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {checkManualRequiredFields,checkRecordDraft,validManualDistance} from '../ui/recordDraftReview.js';
+import {validateManualRunDraft,saveManualRun,readManualRuns,MANUAL_RUN_KEY} from '../ui/manualRunStore.js';
+import {requiredFeedback} from '../ui/recordExperience.js';
+import {reviewView} from '../ui/recordReviewExperience.js';
+const results=[];const check=(name,ok,detail)=>{results.push({name,ok:!!ok,detail});assert.ok(ok,name)};
+const base={date:'2026-12-13',minutes:'33',activityGait:'RUNNING'};
+const map=new Map(),s={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+const first=saveManualRun(s,{...base,distance:'6'},{requestId:'run-v1-00000000-0000-4000-8000-000000000001'});assert.ok(first.ok);const original=s.getItem(MANUAL_RUN_KEY);
+const cases=[['',false],['-1',false],['0',false],['0.001',false],['0.009',false],['0.009999',false],['0.01',true],['0.011',true],['0.02',true],['6',true],['10000',true],['10000.01',false],['Infinity',false],['NaN',false],['abc',false]];
+for(const [distance,expected] of cases){const draft={...base,distance};const m=new Map([[MANUAL_RUN_KEY,original]]),adapter={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};const req=checkManualRequiredFields(draft),validation=validateManualRunDraft(draft),result=saveManualRun(adapter,draft,{requestId:'run-v1-00000000-0000-4000-8000-000000000002'}),read=readManualRuns(adapter);const html=reviewView(draft,{source:'manual',recordType:'run'}),save=html.match(/<button type="button" class="rr-save"[^>]*>/)?.[0];const feedbackJa=requiredFeedback(draft,'distance',{attempted:true}),feedbackEn=requiredFeedback(draft,'distance',{attempted:true,english:true});const enabled=!!save&&!save.includes('disabled');check('distance '+JSON.stringify(distance),req.ok===expected&&validManualDistance(distance)===expected&&validation.ok===expected&&result.ok===expected&&read.ok&&enabled===expected&&read.records.length===(expected?2:1)&&(!expected?adapter.getItem(MANUAL_RUN_KEY)===original:read.records.some(x=>x.distanceKm===Number(distance)))&&(!expected?!!feedbackJa&&!!feedbackEn:!feedbackJa&&!feedbackEn),{distance,expected,req:req.ok,validation:validation.ok,enabled,saved:result.ok,records:read.records.length,feedbackJa,feedbackEn});}
+const draft={...base,distance:'0.009'};check('specific lower bound messages',requiredFeedback(draft,'distance',{attempted:true})==='0.01 km以上で入力'&&requiredFeedback(draft,'distance',{english:true,attempted:true})==='Enter at least 0.01 km.'&&checkRecordDraft(draft).errors.includes('距離は0.01 km以上、10,000 km以下で入力してください'));
+check('historical original stays exact',s.getItem(MANUAL_RUN_KEY)===original&&readManualRuns(s).records[0].distanceKm===6);
+console.log(JSON.stringify(results,null,2));
