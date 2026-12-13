@@ -188,7 +188,7 @@
 100644	4129df99b34306e3a5e274d6fb4354b836d40f5f	ui/navigationMotion.js
 100644	9eda3e9a960e957a06b29762962a2be143e2848d	ui/noteRunLink.js
 100644	2ae68f90f6cfbcf408b718a47f8a8a0f1bb6522a	ui/operationGuide.css
-100644	90161697b5d1eef41e11ef6e6de6ca98ec6588c3	ui/operationGuide.js
+100644	0ff7540df1592fe72ba9f1d5d09ae68137bbb90b	ui/operationGuide.js
 100644	7bef1ad352b3080b9b3140b0ad3285b4c98d0292	ui/portableDataV2.js
 100644	6b222c5a5f02a04cb3a182407c367c4558052ff5	ui/practiceExperience.js
 100644	91359d93ee68ff34b46ad77dec939fa5e91acd6c	ui/practiceHistory.js

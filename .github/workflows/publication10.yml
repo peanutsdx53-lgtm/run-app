@@ -43,7 +43,7 @@ jobs:
           git ls-files -s | awk -F '\t' '{split($1,a," ");print a[1]"\t"a[2]"\t"$2}' | sort > "$GITHUB_WORKSPACE/evidence/actual.tsv"
           sort "$GITHUB_WORKSPACE/verification/publication10_manifest.tsv" > "$GITHUB_WORKSPACE/evidence/expected.tsv"
           diff -u "$GITHUB_WORKSPACE/evidence/expected.tsv" "$GITHUB_WORKSPACE/evidence/actual.tsv"
-          test "$(git write-tree)" = 5a3d4f1fa9b82c821de8a62931a0fe9bead2fa02
+          test "$(git write-tree)" = bebd864525b787dfb8095ebe83ec6031c7faa6b3
           test "$(wc -l < "$GITHUB_WORKSPACE/evidence/actual.tsv")" -eq 236
           rm -rf .git
       - name: Static, cache and unit regression on reconstructed product
