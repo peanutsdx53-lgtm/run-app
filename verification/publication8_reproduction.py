@@ -94,8 +94,13 @@ try:
    snap=snapshot();assert 'PUBLICATION8_PRIVATE' not in snap and '6.00' in snap,snap
    capture('consultation-preview','#consultation-root')
    assert q('#cp-print').bounding_box()['width']==q('[data-consultation-pdf]').bounding_box()['width']
-   page.evaluate('window.__printCalls=0;window.print=()=>window.__printCalls++')
-   click('#cp-print');assert page.evaluate('window.__printCalls')==1
+   page.evaluate('''()=>{window.__printCalls=0;window.__printEvents=[];window.print=()=>{window.__printCalls++};document.addEventListener('click',e=>{if(e.target.closest('#cp-print'))window.__printEvents.push({trusted:e.isTrusted,disabled:e.target.closest('#cp-print').disabled})},true);return null}''')
+   assert page.evaluate('window.__printCalls')==0
+   click('#cp-print')
+   page.wait_for_timeout(500)
+   report['printTrace']=page.evaluate('''()=>({calls:window.__printCalls,events:window.__printEvents,disabled:document.querySelector('#cp-print').disabled})''')
+   print('printTrace',report['printTrace'],flush=True)
+   assert report['printTrace']['calls']==1 and len(report['printTrace']['events'])==1 and report['printTrace']['events'][0]['trusted'],report['printTrace']
    click('[data-consultation-pdf]');expect(q('[data-consultation-pdf-output] a')).to_have_attribute('href',re.compile('^blob:'),timeout=45000)
    pdf=page.evaluate('''async()=>{const b=new Uint8Array(await(await fetch(document.querySelector('[data-consultation-pdf-output] a').href)).arrayBuffer());return {header:String.fromCharCode(...b.slice(0,8)),bytes:b.length}}''')
    assert pdf['header'].startswith('%PDF-') and pdf['bytes']>1000,pdf

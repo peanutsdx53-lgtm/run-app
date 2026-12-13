@@ -509,7 +509,8 @@ jobs:
             IFS=- read -r _ lang theme _ <<< "$suite"
             python verification/publication8_reproduction.py --product "$RUNNER_TEMP/publication8-release/candidate" --lang "$lang" --theme "$theme" --engine "$engine" --out evidence
           elif [[ "$suite" == journey-* ]]; then
-            python verification/journey_h11.py --product "$RUNNER_TEMP/publication8-release/candidate" --release 20261213.publication8 --expect-resume --engine "$engine" --out evidence
+            python verification/history_h11_reproduction.py --product "$RUNNER_TEMP/publication8-release/candidate" --lang ja --theme dark --engine "$engine" --out evidence/history-ja-dark
+            python verification/history_h11_reproduction.py --product "$RUNNER_TEMP/publication8-release/candidate" --lang en --theme light --engine "$engine" --out evidence/history-en-light
             python verification/consultation_pdf.py --product "$RUNNER_TEMP/publication8-release/candidate" --engine "$engine" --out evidence
           elif [[ "$suite" == explore-* ]]; then
             python verification/exploration_reproduction.py --product "$RUNNER_TEMP/publication8-release/candidate" --lang ja --theme dark --engine "$engine" --out evidence
