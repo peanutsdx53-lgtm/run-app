@@ -384,3 +384,100 @@
 .cp-app [data-consultation-pdf-output] [hidden]{display:none!important}
 .cp-app [data-consultation-pdf-output] p{flex-basis:100%;overflow-wrap:anywhere}
 @media print{.cp-app [data-consultation-pdf-output]{display:none!important}}
+
+/* Consultation editor: distinct selection, disclosure and narrative surfaces.
+   Report paper and PDF output are outside these screen-only rules. */
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .cp-app #consultation-root{--cp-tone-record:#4c87a4;--cp-tone-share:#8176ad;--cp-tone-note:#9b8058;--cp-tone-preview:#548e82}
+ :root[data-app-theme=dark] #app .cp-app #consultation-root{--cp-tone-record:#7fb3d0;--cp-tone-share:#afa0df;--cp-tone-note:#d0ae7c;--cp-tone-preview:#7fbcad}
+ :root[data-app-theme] #app .cp-app .cp-edit{gap:14px}
+ :root[data-app-theme] #app .cp-app .cp-edit>.cp-panel{--cp-tone:var(--cp-tone-record);padding:15px;border-radius:18px;background:radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--cp-tone) 18%,transparent),transparent 38%),linear-gradient(140deg,var(--rl-v4-glint),transparent 55%),var(--rl-v4-surface);border-color:var(--rl-v4-edge);min-width:0}
+ :root[data-app-theme] #app .cp-app .cp-edit>.cp-panel:nth-child(2){--cp-tone:var(--cp-tone-share)}
+ :root[data-app-theme] #app .cp-app .cp-edit>.cp-panel:nth-child(3){--cp-tone:var(--cp-tone-note)}
+ :root[data-app-theme] #app .cp-app .cp-panel-head{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:nowrap}
+ :root[data-app-theme] #app .cp-app .cp-panel-head .cp-step{flex:0 0 auto;display:grid;place-items:center;min-width:30px;min-height:30px;background:color-mix(in srgb,var(--cp-tone) 12%,var(--rl-v4-detail));color:var(--rl-v4-ink);border:1px solid color-mix(in srgb,var(--cp-tone) 45%,var(--rl-v4-edge));font-variant-numeric:tabular-nums;border-radius:9px}
+ :root[data-app-theme] #app .cp-app .cp-panel-head h2{font-size:1.08rem;line-height:1.4;text-wrap:pretty}
+ :root[data-app-theme] #app .cp-app .cp-edit :is(.cp-description,.cp-note,.cp-active-scope){font-size:.88rem;line-height:1.6;text-wrap:pretty}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-mode-button{min-height:90px;padding:10px 8px;gap:5px;align-content:center;grid-template-rows:auto auto;border-radius:12px;text-wrap:pretty}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-mode-button small{font-size:.78rem;line-height:1.4}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-label{font-size:.88rem;line-height:1.45;color:var(--rl-v4-ink);text-wrap:pretty}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-select{min-height:48px;width:100%;font-size:max(16px,.9rem)!important}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-item-grid{grid-template-columns:minmax(0,1fr);gap:0;border-top:1px solid var(--rl-v4-edge)}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-item-grid>.cp-check{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 7px;margin:0;border-width:0 0 1px!important;border-color:var(--rl-v4-edge)!important;border-radius:0;background:transparent;box-shadow:none;color:var(--rl-v4-ink);-webkit-text-fill-color:currentColor;font-size:.92rem;line-height:1.45;text-wrap:pretty;overflow-wrap:anywhere}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-item-grid>.cp-check:has(input:checked){background:color-mix(in srgb,var(--cp-tone) 11%,var(--rl-v4-surface));box-shadow:inset 3px 0 var(--cp-tone)}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-item-grid>.cp-check input{width:20px;height:20px;flex:0 0 20px;margin:0;accent-color:var(--rl-theme-action)}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-sensitive{margin-top:13px;border:0;border-inline-start:3px solid var(--cp-tone-share);border-radius:0 9px 9px 0;background:color-mix(in srgb,var(--cp-tone-share) 9%,var(--rl-v4-detail));color:var(--rl-v4-muted);padding:11px 12px;line-height:1.65;font-size:.82rem;overflow-wrap:anywhere}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-sensitive strong{display:block;color:var(--rl-v4-ink);margin-bottom:6px}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-text-group{gap:12px}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-field{width:100%;min-height:88px;line-height:1.55;border-radius:10px;padding:10px 12px;resize:vertical}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-field::placeholder{color:var(--rl-v4-muted);opacity:1}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-text-group label{display:grid;gap:6px}
+ :root[data-app-theme] #app .cp-app .cp-preview-panel{border-radius:18px;background:linear-gradient(150deg,color-mix(in srgb,var(--cp-tone-preview) 11%,transparent),transparent 35%),var(--rl-v4-surface);padding:12px}
+ :root[data-app-theme] #app .cp-app .cp-preview-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+ :root[data-app-theme] #app .cp-app .cp-preview-actions .cp-button{min-height:48px;width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center}
+ :root[data-app-theme] #app .cp-app .cp-source-banner{background:color-mix(in srgb,var(--cp-tone-preview) 9%,var(--rl-v4-detail));color:var(--rl-v4-ink);border-color:var(--rl-v4-edge);font-size:.85rem}
+ @media(max-width:350px){:root[data-app-theme] #app .cp-app .cp-preview-actions{grid-template-columns:minmax(0,1fr)}}
+ /* Review precedes two equally sized output operations; standalone has one output. */
+ :root[data-app-theme] #app .cp-app .cp-preview-actions #cp-show-full{grid-column:1/-1}
+ :root[data-app-theme] #app .cp-app .cp-preview-actions:not(:has([data-consultation-pdf])) #cp-print{grid-column:1/-1}
+ :root[data-app-theme] #app .cp-app .cp-preview-actions .cp-button{min-height:48px;line-height:1.45;padding:8px 6px}
+ :root[data-app-theme] #app .cp-app .cp-preview-panel [data-consultation-pdf-output]:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%;margin-bottom:10px}
+ :root[data-app-theme] #app .cp-app .cp-preview-panel [data-consultation-pdf-output] .cp-button:not([hidden]){min-height:48px;width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+ :root[data-app-theme] #app .cp-app .cp-edit>.cp-panel{background:repeating-linear-gradient(135deg,transparent 0 12px,color-mix(in srgb,var(--cp-tone) 12%,transparent) 12px 13px,transparent 13px 20px) right top/106px 58px no-repeat,radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--cp-tone) 24%,transparent),transparent 38%),var(--rl-v4-surface);box-shadow:var(--rl-v4-shadow)}
+ :root[data-app-theme] #app .cp-app .cp-edit>.cp-panel:nth-child(2){background:repeating-linear-gradient(90deg,transparent 0 12px,color-mix(in srgb,var(--cp-tone) 12%,transparent) 12px 13px) right top/96px 55px no-repeat,radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--cp-tone) 23%,transparent),transparent 40%),var(--rl-v4-surface)}
+ :root[data-app-theme] #app .cp-app .cp-edit>.cp-panel:nth-child(3){background:repeating-radial-gradient(ellipse at 100% 0,transparent 0 17px,color-mix(in srgb,var(--cp-tone) 14%,transparent) 17px 18px,transparent 18px 28px) right top/110px 58px no-repeat,radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--cp-tone) 21%,transparent),transparent 36%),var(--rl-v4-surface)}
+ :root[data-app-theme] #app .cp-app .cp-panel-head .cp-step{background:color-mix(in srgb,var(--cp-tone) 18%,var(--rl-v4-detail));border-radius:8px}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-item-grid>.cp-check{min-height:44px;padding:8px 8px}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-text-group{gap:9px}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-text-group label{gap:3px}
+ :root[data-app-theme] #app .cp-app .cp-edit .cp-text-group .cp-label{margin-bottom:2px}
+ :root[data-app-theme] #app .cp-app .cp-preview-panel{background:repeating-linear-gradient(135deg,transparent 0 13px,color-mix(in srgb,var(--cp-tone-preview) 12%,transparent) 13px 14px) right top/100px 50px no-repeat,radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--cp-tone-preview) 20%,transparent),transparent 30%),var(--rl-v4-surface)}
+ :root[data-app-theme] #app .cp-app .cp-preview-top{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ @container content-pane (max-width:21rem){:root[data-app-theme] #app .cp-app .cp-preview-actions{grid-template-columns:minmax(0,1fr)}}
+
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-preview-actions{align-items:stretch}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-preview-actions button.cp-button{height:auto!important;min-height:52px!important;align-self:stretch!important}
+ :root[data-app-theme] #app .cp-app .cp-preview-top .cp-output-hint{margin:0;padding:7px 9px;border-inline-start:3px solid var(--cp-tone-preview);color:var(--rl-v4-muted);font-size:.8rem;line-height:1.55;overflow-wrap:anywhere;text-wrap:pretty}
+ :root[data-app-theme] #app .cp-app .cp-preview-top{container:cp-output / inline-size}
+ @container cp-output (max-width:21rem){
+  :root[data-app-theme] #app .cp-app #consultation-root .cp-preview-actions{grid-template-columns:minmax(0,1fr)}
+  :root[data-app-theme] #app .cp-app #consultation-root .cp-preview-actions:has([data-consultation-pdf]){grid-template-rows:auto 1fr 1fr}
+  :root[data-app-theme] #app .cp-app #consultation-root .cp-preview-actions button.cp-button{height:100%!important;min-height:max(52px,2.5rem)!important}
+ }
+
+
+}
+
+@media screen and (forced-colors:none){
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit>.cp-panel{border-top-color:color-mix(in srgb,var(--cp-tone) 48%,var(--rl-v4-edge));background:repeating-linear-gradient(135deg,transparent 0 15px,color-mix(in srgb,var(--cp-tone) 20%,transparent) 15px 16px,transparent 16px 24px) right top/105px 62px no-repeat,radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--cp-tone) 22%,transparent),transparent 46%),linear-gradient(155deg,var(--rl-v4-glint),transparent 60%),var(--rl-v4-surface)}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit>.cp-panel:nth-child(2){background:repeating-linear-gradient(90deg,transparent 0 12px,color-mix(in srgb,var(--cp-tone) 19%,transparent) 12px 13px) right top/96px 62px no-repeat,radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--cp-tone) 23%,transparent),transparent 46%),var(--rl-v4-surface)}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit>.cp-panel:nth-child(3){background:repeating-radial-gradient(ellipse at 100% 0,transparent 0 18px,color-mix(in srgb,var(--cp-tone) 23%,transparent) 18px 19px,transparent 19px 29px) right top/116px 65px no-repeat,radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--cp-tone) 23%,transparent),transparent 45%),var(--rl-v4-surface)}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-panel-head .cp-step{background:linear-gradient(150deg,color-mix(in srgb,var(--cp-tone) 24%,var(--rl-v4-detail)),var(--rl-v4-detail));box-shadow:inset 0 1px 0 var(--rl-v4-glint);border-color:color-mix(in srgb,var(--cp-tone) 65%,var(--rl-v4-edge));font-size:1rem;font-weight:750}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-item-grid>.cp-check:has(input:checked){background:linear-gradient(90deg,color-mix(in srgb,var(--cp-tone) 15%,var(--rl-v4-surface)),color-mix(in srgb,var(--cp-tone) 4%,var(--rl-v4-surface)));box-shadow:inset 3px 0 var(--cp-tone)}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-text-group .cp-field{background:var(--rl-v4-detail);border-color:color-mix(in srgb,var(--cp-tone) 22%,var(--rl-v4-edge))}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-output-hint{background:color-mix(in srgb,var(--cp-tone-preview) 8%,var(--rl-v4-detail));border-radius:0 9px 9px 0}
+}
+
+/* C2.3: semantic spacing, edit and preview controls only; never the paper. */
+@media screen {
+ :root[data-app-theme] #app .cp-app #consultation-root{--cp-label-gap:4px;--cp-item-gap:8px;--cp-group-gap:12px;--cp-section-gap:16px}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit{gap:var(--cp-section-gap)}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit>.cp-panel{padding:var(--cp-section-gap)}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-panel-head{margin:0 0 var(--cp-item-gap);gap:var(--cp-item-gap)}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit .cp-description{margin:0 0 var(--cp-group-gap)}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit .cp-mode-grid{gap:var(--cp-item-gap)}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit .cp-mode-grid+div{margin-top:var(--cp-group-gap)!important}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit .cp-label{margin:0 0 var(--cp-label-gap)}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit .cp-active-scope{margin:var(--cp-item-gap) 0 0}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit .cp-sensitive{margin:var(--cp-group-gap) 0 0;padding:var(--cp-group-gap)}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit .cp-sensitive strong{margin-bottom:var(--cp-item-gap)}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit .cp-text-group{gap:var(--cp-group-gap)}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit .cp-text-group label{gap:var(--cp-label-gap);margin:0}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit .cp-text-group .cp-label{margin:0}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit .cp-note{margin:var(--cp-group-gap) 0 0}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-preview-panel{padding:var(--cp-group-gap)}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-preview-top{gap:var(--cp-item-gap);margin:0 0 var(--cp-group-gap)}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-preview-top>div:first-child p{margin:var(--cp-label-gap) 0 0}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-preview-panel .cp-active-scope{margin:0 0 var(--cp-item-gap)}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-preview-panel .cp-source-banner{margin:0 0 var(--cp-section-gap)}
+}

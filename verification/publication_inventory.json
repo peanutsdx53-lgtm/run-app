@@ -260,6 +260,8 @@
     "verification/publication5_manifest.tsv",
     "verification/publication6_manifest.tsv",
     "verification/publication7_manifest.tsv",
+    "verification/publication8_manifest.tsv",
+    "verification/publication8_reproduction.py",
     "verification/publication_inventory.json",
     "verification/publication_inventory.py",
     "verification/resource-compatibility.test.mjs",

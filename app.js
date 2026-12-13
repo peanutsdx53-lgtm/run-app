@@ -9,8 +9,8 @@ import {createInquiryIntegration,inquiryHref} from './ui/inquiryIntegration.js';
 import {isCurrentArticle} from './ui/explorationV2Model.js';
 import * as restDayStore from './ui/restDayStore.js';
 import {gpsSummariesToHistoryRows} from './ui/historyGpsAdapter.js?v=20261202.2.13';
-import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261213.publication7';
-import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261213.publication7';
+import {startEnglishUi,translateUiText} from './ui/englishUi.js?v=20261213.publication8';
+import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261213.publication8';
 (async function appMain(){
   "use strict";
   installButtonDesign();
@@ -57,36 +57,36 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261213.publication
   ]=await Promise.all([
     import("./ui/homeDashboardLayout.js?v=20261211.home1"),
     import("./ui/homeDashboardDrag.js?v=20261211.home1"),
-    import("./ui/homeExperience.js?v=20261213.publication7"),
-    import("./ui/rofExperience.js?v=20261213.publication7"),
+    import("./ui/homeExperience.js?v=20261213.publication8"),
+    import("./ui/rofExperience.js?v=20261213.publication8"),
     import("./ui/recordDraftReview.js"),
-    import("./ui/recordReviewExperience.js?v=20261213.publication7"),
+    import("./ui/recordReviewExperience.js?v=20261213.publication8"),
     import("./ui/manualRunStore.js?v=20261202.2"),
     import("./ui/manualRunLock.js"),
     import("./ui/manualRunCanonical.js"),
-    import("./ui/recordExperience.js?v=20261213.publication7"),
+    import("./ui/recordExperience.js?v=20261213.publication8"),
     import("./ui/coursePresetStore.js?v=20261202.2"),
-    import("./ui/gaitExperience.js?v=20261213.publication7"),
-    import("./ui/environmentExperience.js?v=20261213.publication7"),
-    import("./ui/bodyContextExperience.js?v=20261213.publication7"),
+    import("./ui/gaitExperience.js?v=20261213.publication8"),
+    import("./ui/environmentExperience.js?v=20261213.publication8"),
+    import("./ui/bodyContextExperience.js?v=20261213.publication8"),
     import("./ui/gpsPlatform.js?v=20261202.2.03"),
-    import("./ui/measurementExperience.js?v=20261213.publication7"),
-    import("./ui/gpsMeasurementCore.js?v=20261213.publication7"),
+    import("./ui/measurementExperience.js?v=20261213.publication8"),
+    import("./ui/gpsMeasurementCore.js?v=20261213.publication8"),
     import("./ui/gpsReplayIndexedDbStore.js?v=20261202.2"),
     import("./ui/gpsDynamicResult.js?v=20261202.2.30"),
     import("./ui/gpsStorageHealth.js?v=20261202.2.02"),
-    import("./ui/resultExperience.js?v=20261213.publication7"),
+    import("./ui/resultExperience.js?v=20261213.publication8"),
     import("./ui/runQuestionContinuation.js"),
-    import("./ui/historyExperience.js?v=20261213.publication7"),
-    import("./ui/settingsExperience.js?v=20261213.publication7"),
+    import("./ui/historyExperience.js?v=20261213.publication8"),
+    import("./ui/settingsExperience.js?v=20261213.publication8"),
     import("./ui/portableDataV2.js?v=20261202.2.30"),
     import("./ui/recordRef.js"),
     import("./ui/explorationLinkPolicy.js?v=20261202.2.05"),
-    import("./ui/annotationEditor.js?v=20261213.publication7"),
+    import("./ui/annotationEditor.js?v=20261213.publication8"),
     import("./ui/dataManagementUi.js?v=20261202.2"),
-    import("./ui/firstUseExperience.js?v=20261213.publication7"),
+    import("./ui/firstUseExperience.js?v=20261213.publication8"),
     import("./ui/legalDocuments.js?v=20261203.2"),
-    import("./ui/consultationExperience.js?v=20261205.layout1"),
+    import("./ui/consultationExperience.js?v=20261213.publication8"),
     import("./ui/inquiryNotes.js"),
     import("./ui/interpretationRules.js?v=20261202.2.30"),
     import("./ui/actionIntentStore.js?v=20261202.2"),

@@ -85,8 +85,11 @@ export function applyDisplay(settings,root){
  if(meta)meta.content=theme==='light'?'#f7f8f4':'#061725';
 }
 const choice=(options,selected)=>options.map(([value,label])=>`<option value="${escape(value)}" ${selected===value?'selected':''}>${escape(label)}</option>`).join('');
-const item=(id,symbol,title,desc,body,{hint='',open=false}={})=>`<details class="s2-item" data-settings-item="${id}" ${open?'open':''}><summary><span class="s2-item-icon" aria-hidden="true">${symbol}</span><span class="s2-item-copy"><strong>${title}</strong><small>${desc}</small></span>${hint?`<em class="s2-indicator">${hint}</em>`:''}<span class="s2-chevron" aria-hidden="true">⌄</span></summary><div class="s2-item-content">${body}</div></details>`;
-const group=(icon,title,children)=>{const tones={'表示と言語':'aqua','利用者情報':'mint','記録と測定':'blue','データとプライバシー':'violet','アプリとヘルプ':'slate'};return `<section class="s2-panel" data-settings-tone="${tones[title]||'aqua'}"><header class="s2-panel-head"><span class="s2-panel-icon" aria-hidden="true">${icon}</span><h2>${title}</h2></header><div class="s2-rows">${children.join('')}</div></section>`;};
+const iconPaths={appearance:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',language:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18"/>', 'text-size':'<path d="M3 19 9 5l6 14M5 14h8m3 5 3-7 3 7m-5-2h4"/>',motion:'<path d="M3 7h13m-9 5h14M3 17h13"/><circle cx="17" cy="7" r="2"/><circle cx="6" cy="12" r="2"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',location:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',backup:'<path d="M4 7h16v14H4zM3 3h18v4H3zM9 12h6m-3 0v5m-2-2 2 2 2-2"/>',legal:'<path d="M12 3 4 6v6c0 4 4 7 8 9 4-2 8-5 8-9V6l-8-3Z"/><path d="m8 12 3 3 5-6"/>',delete:'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',install:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 7v7m-3-3 3 3 3-3m-4 4h2"/>',guide:'<path d="M3 4h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6v15h-6a3 3 0 0 0-3 2 3 3 0 0 0-3-2H3zM12 7v14"/>',about:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/>'};
+const icon=id=>`<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${iconPaths[id]||''}</svg>`;
+const item=(id,symbol,title,desc,body,{hint='',open=false}={})=>`<details class="s2-item" data-settings-item="${id}" ${open?'open':''}><summary><span class="s2-item-icon" aria-hidden="true">${icon(id)}</span><span class="s2-item-copy"><strong>${title}</strong><small>${desc}</small></span>${hint?`<em class="s2-indicator">${hint}</em>`:''}<span class="s2-chevron" aria-hidden="true">⌄</span></summary><div class="s2-item-content">${body}</div></details>`;
+const preference=(id,symbol,title,desc,body)=>`<div class="s2-preference" data-preference="${id}"><div class="s2-pref-label"><span class="s2-item-icon">${icon(id)}</span><span class="s2-item-copy"><strong>${title}</strong><small>${desc}</small></span></div>${body}</div>`;
+const group=(iconName,title,children)=>{const tones={'表示と言語':'aqua','利用者情報':'mint','記録と測定':'blue','データとプライバシー':'violet','アプリとヘルプ':'slate'};return `<section class="s2-panel" data-settings-tone="${tones[title]||'aqua'}"><header class="s2-panel-head"><h2>${title}</h2></header><div class="s2-rows">${children.join('')}</div></section>`;};
 export function renderSettings({profile,display,notice='',dataUi}){
  const p=profile||loadProfile(null),d=display||loadDisplay(null),management=dataUi||makeDataUi();
  const textOptions=`<div class="s2-choice-row" role="group" aria-label="文字サイズ"><button type="button" data-settings-text="standard" aria-pressed="${d.textSize==='standard'}">標準</button><button type="button" data-settings-text="large" aria-pressed="${d.textSize==='large'}">大きめ</button></div>`;
@@ -105,16 +108,16 @@ export function renderSettings({profile,display,notice='',dataUi}){
  </form>`;
  const groups=[
   group('◈','表示と言語',[
-   item('appearance','☾','外観','ダーク・ライトを切り替える',`<div class="s2-choice-row" role="group" aria-label="外観"><button type="button" data-settings-theme="dark" aria-pressed="${d.theme!=='light'}"><span aria-hidden="true">☾ </span>ダーク</button><button type="button" data-settings-theme="light" aria-pressed="${d.theme==='light'}"><span aria-hidden="true">☀ </span>ライト</button></div>`,{hint:d.theme==='light'?'ライト':'ダーク'}),
-   item('language','あ','表示言語','日本語・English',languageOptions,{hint:d.language==='en'?'English':'日本語'}),
-   item('text-size','文','文字サイズ','読みやすい大きさに調整',textOptions),
-   item('motion','◌','画面の動き','端末の設定を尊重',motionOptions)
+   preference('appearance','☾','外観','ダーク・ライトを切り替える',`<div class="s2-choice-row" role="group" aria-label="外観"><button type="button" data-settings-theme="dark" aria-pressed="${d.theme!=='light'}"><span aria-hidden="true">☾ </span>ダーク</button><button type="button" data-settings-theme="light" aria-pressed="${d.theme==='light'}"><span aria-hidden="true">☀ </span>ライト</button></div>`),
+   preference('language','あ','表示言語','日本語・English',languageOptions),
+   preference('text-size','文','文字サイズ','読みやすい大きさに調整',textOptions),
+   preference('motion','◌','画面の動き','端末の設定を尊重',motionOptions)
   ]),
   group('♧','利用者情報',[
    item('profile','♙','プロフィール','身長・体重・走る目的など',profileForm,{hint:'任意'})
   ]),
   group('◉','記録と測定',[
-   item('location','◎','位置情報','今回の公開版の位置情報',`<p>今回の公開版ではGPSによる新規測定を停止しており、位置情報の許可は必要ありません。</p>`)
+   item('location','◎','位置情報','GPS測定は今回の公開版では利用できません',`<p>今回の公開版ではGPSによる新規測定を停止しており、位置情報の許可は必要ありません。</p>`)
   ]),
   group('▤','データとプライバシー',[
    item('backup','▣','バックアップ・復元','記録と設定をファイルで管理',renderDataBackup(management)),

@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   static-unit:
-    if: github.ref_name == 'verification' && !contains(github.event.head_commit.message, '[history-h7]') && !contains(github.event.head_commit.message, '[publication5]') && !contains(github.event.head_commit.message, '[publication6]') && !contains(github.event.head_commit.message, '[publication7]') && !contains(github.event.head_commit.message, '[publication7-live]')
+    if: github.ref_name == 'verification' && !contains(github.event.head_commit.message, '[history-h7]') && !contains(github.event.head_commit.message, '[publication5]') && !contains(github.event.head_commit.message, '[publication6]') && !contains(github.event.head_commit.message, '[publication7]') && !contains(github.event.head_commit.message, '[publication7-live]') && !contains(github.event.head_commit.message, '[publication8]') && !contains(github.event.head_commit.message, '[publication8-live]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -38,7 +38,7 @@ jobs:
           name: static-unit
           path: evidence/
   journey:
-    if: github.ref_name == 'verification' && !contains(github.event.head_commit.message, '[history-h7]') && !contains(github.event.head_commit.message, '[publication5]') && !contains(github.event.head_commit.message, '[publication6]') && !contains(github.event.head_commit.message, '[publication7]') && !contains(github.event.head_commit.message, '[publication7-live]')
+    if: github.ref_name == 'verification' && !contains(github.event.head_commit.message, '[history-h7]') && !contains(github.event.head_commit.message, '[publication5]') && !contains(github.event.head_commit.message, '[publication6]') && !contains(github.event.head_commit.message, '[publication7]') && !contains(github.event.head_commit.message, '[publication7-live]') && !contains(github.event.head_commit.message, '[publication8]') && !contains(github.event.head_commit.message, '[publication8-live]')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
@@ -447,4 +447,120 @@ jobs:
         if: always()
         with:
           name: publication7-live-${{ matrix.theme }}-${{ matrix.engine }}
+          path: evidence/
+
+  publication8:
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[publication8]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [static, app-ja-light-chromium, app-ja-dark-chromium, app-en-light-chromium, app-en-dark-chromium, app-ja-light-webkit, app-ja-dark-webkit, app-en-light-webkit, app-en-dark-webkit, update-chromium, update-webkit, journey-chromium, journey-webkit, explore-chromium, explore-webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify complete product identity and publication boundary
+        shell: bash
+        run: |
+          set -e
+          mkdir -p evidence "$RUNNER_TEMP/publication8-release"/{old,candidate}
+          git rev-parse HEAD > evidence/commit.txt
+          git ls-tree -r HEAD | awk -F '\t' '$2 !~ /^(verification\/|\.github\/)/ {split($1,a," ");print a[1]"\t"a[3]"\t"$2}' | sort > evidence/actual.tsv
+          sort verification/publication8_manifest.tsv > evidence/expected.tsv
+          diff -u evidence/expected.tsv evidence/actual.tsv
+          test "$(wc -l < evidence/actual.tsv)" -eq 233
+          git archive HEAD | tar --exclude=.github --exclude=verification -xf - -C "$RUNNER_TEMP/publication8-release/candidate"
+          git archive 9d0b1265b69885546f45eb18ad46cf5753bbe4f3 | tar -xf - -C "$RUNNER_TEMP/publication8-release/old"
+      - name: Static, cache and unit regression
+        if: matrix.suite == 'static'
+        shell: bash
+        run: |
+          set -e
+          python verification/publication_inventory.py > evidence/inventory.json
+          python verification/static_audit.py --root "$RUNNER_TEMP/publication8-release/candidate" --out evidence
+          node verification/static_cache.cjs "$RUNNER_TEMP/publication8-release/candidate" > evidence/cache.json
+          for f in smoke persistence phase6 integration legacy-cleanup context-only resource-compatibility; do
+            node --experimental-default-type=module "verification/$f.test.mjs" > "evidence/$f.json"
+          done
+      - name: Install browser
+        if: matrix.suite != 'static'
+        shell: bash
+        run: |
+          suite="${{ matrix.suite }}"
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "${suite##*-}"
+      - name: Normal app reproduction and real storage or update test
+        if: matrix.suite != 'static'
+        shell: bash
+        run: |
+          set -e
+          suite="${{ matrix.suite }}"
+          engine="${suite##*-}"
+          if [[ "$suite" == app-* ]]; then
+            IFS=- read -r _ lang theme _ <<< "$suite"
+            python verification/publication8_reproduction.py --product "$RUNNER_TEMP/publication8-release/candidate" --lang "$lang" --theme "$theme" --engine "$engine" --out evidence
+          elif [[ "$suite" == journey-* ]]; then
+            python verification/journey_h11.py --product "$RUNNER_TEMP/publication8-release/candidate" --release 20261213.publication8 --expect-resume --engine "$engine" --out evidence
+            python verification/consultation_pdf.py --product "$RUNNER_TEMP/publication8-release/candidate" --engine "$engine" --out evidence
+          elif [[ "$suite" == explore-* ]]; then
+            python verification/exploration_reproduction.py --product "$RUNNER_TEMP/publication8-release/candidate" --lang ja --theme dark --engine "$engine" --out evidence
+          else
+            python verification/update_h11.py --old "$RUNNER_TEMP/publication8-release/old" --candidate "$RUNNER_TEMP/publication8-release/candidate" --engine "$engine" --out evidence
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publication8-${{ matrix.suite }}
+          path: evidence/
+
+
+  publication8-live:
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[publication8-live]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        theme: [light, dark]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+      - name: Confirm deployed bytes and exercise actual public URL
+        run: |
+          mkdir -p evidence
+          python - <<'PY'
+          import hashlib, json, urllib.request
+          from pathlib import Path
+          base='https://peanutsdx53-lgtm.github.io/run-app/'
+          paths=["app.js","index.html","sw.js","ui/annotationEditor.js","ui/consultationExperience.css","ui/consultationExperience.js","ui/consultationPdf.js","ui/englishSharingCopy.js","ui/englishUi.js","ui/practiceExperience.js","ui/practiceMarkup.js","ui/settingsExperience.css","ui/settingsExperience.js"]
+          out={}
+          for path in paths:
+              with urllib.request.urlopen(urllib.request.Request(base+path,headers={'Cache-Control':'no-cache'}),timeout=30) as r: b=r.read()
+              want=Path(path).read_bytes()
+              out[path]={'match':b==want,'sha256':hashlib.sha256(b).hexdigest()}
+          Path('evidence/deployed-bytes.json').write_text(json.dumps(out,indent=2))
+          assert all(x['match'] for x in out.values()),out
+          PY
+          python verification/publication8_reproduction.py --product . --public-url https://peanutsdx53-lgtm.github.io/run-app/ --engine "${{ matrix.engine }}" --lang ja --theme "${{ matrix.theme }}" --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publication8-live-${{ matrix.theme }}-${{ matrix.engine }}
           path: evidence/

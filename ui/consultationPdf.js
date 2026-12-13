@@ -134,12 +134,15 @@ export function mountConsultationPdf(host,redraw,signal){
  const en=()=>doc.documentElement.lang==='en';const tr=(ja,eng)=>en()?eng:ja;
  const prepare=standalone?print:doc.createElement('button');
  if(!standalone){prepare.type='button';prepare.className='cp-button';prepare.dataset.consultationPdf='';actions.append(prepare);}
- prepare.textContent=tr('PDFを作成','Create PDF');
+ prepare.textContent=tr('PDFファイルを作成','Create PDF file');
+ const hint=doc.createElement('p');hint.className='cp-description cp-output-hint';
+ hint.textContent=standalone?tr('アプリ内で画像形式のA4 PDFを作成します。','Creates an image-based A4 PDF in the app.'):tr('印刷画面：端末の印刷機能（対応端末ではPDF保存も可能）。PDFファイル：アプリ内で画像形式のA4 PDFを作成。','Print dialog: device printing (PDF saving if supported). PDF file: creates an image-based A4 PDF in the app.');
+ actions.insertAdjacentElement('afterend',hint);
  const output=doc.createElement('div');output.dataset.consultationPdfOutput='';output.hidden=true;
  const status=doc.createElement('p');status.className='cp-description';status.setAttribute('role','status');
  const save=doc.createElement('a');save.className='cp-button';save.hidden=true;
  const share=doc.createElement('button');share.type='button';share.className='cp-button';share.hidden=true;
- output.append(status,save,share);actions.insertAdjacentElement('afterend',output);
+ output.append(status,save,share);hint.insertAdjacentElement('afterend',output);
  let generation=0,url=null,file=null;
  const clear=()=>{generation++;if(url)URL.revokeObjectURL(url);url=null;file=null;save.removeAttribute('href');save.hidden=true;share.hidden=true;output.hidden=true;status.textContent='';prepare.disabled=print.disabled;};
  signal.addEventListener('abort',clear,{once:true});
