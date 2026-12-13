@@ -67,7 +67,6 @@
 100644	436ed4cf104521573285acb6d51594df375dcd5f	ui/consultationPdf.js
 100644	4444339ed971259972a5932a8aacaa3d78785371	ui/annotationEditorCore.js
 100644	44b56a0dbf659c4944fb7c0fcf7947c77112a7f0	ui/desktopContentLayout.css
-100644	44b5f7ee36202d5a80f89f55aab3d3215da4705c	ui/operationGuide.js
 100644	47681946f1758e3f773ebd2c0bf73049fc4ed777	ui/explorationContentView.css
 100644	48727f593b5415fa3ad3287833d2f138b4d858ed	ui/dataManagementUi.js
 100644	4928e8cedfe89e4602498c3a668185427e1f1216	assets/editorial/body-study-body-thumb.svg
@@ -118,6 +117,7 @@
 100644	7c01906dde8e957929b70adcc5177a9b2c21eb27	ui/englishRecordHistoryCopy.js
 100644	7c7f99503c308480dc19657040ee9f79a5dbfe13	ui/visualMaterial.css
 100644	7d8b16a27fe2305b403a931a9a0189ec3fba98a8	ui/runQuestionContinuation.js
+100644	7e438831e28d3e2d51dbcaf38ac3ecad17c37379	ui/operationGuide.js
 100644	7f3f7e174bc8256672fb74d314404fbdfba48750	ui/homeExperience.js
 100644	8106d01375080ffead896c5816bc71a357ae0685	assets/rof/rof-visual-low.png
 100644	846e497d2fb103652fc70666a4f35e802a68ff89	ui/homeDashboardPresentation.js

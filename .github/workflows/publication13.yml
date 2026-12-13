@@ -41,12 +41,15 @@ jobs:
           gzip -dc "$GITHUB_WORKSPACE/verification/publication13_c91.patch.gz" > "$RUNNER_TEMP/c91.diff"
           git apply --check "$RUNNER_TEMP/c91.diff"
           git apply "$RUNNER_TEMP/c91.diff"
+          gzip -dc "$GITHUB_WORKSPACE/verification/publication13_c92.patch.gz" > "$RUNNER_TEMP/c92.diff"
+          git apply --check "$RUNNER_TEMP/c92.diff"
+          git apply "$RUNNER_TEMP/c92.diff"
           git init -q
           git add -A
           git ls-files -s | awk -F '\t' '{split($1,a," ");print a[1]"\t"a[2]"\t"$2}' | sort > "$GITHUB_WORKSPACE/evidence/actual.tsv"
           sort "$GITHUB_WORKSPACE/verification/publication13_manifest.tsv" > "$GITHUB_WORKSPACE/evidence/expected.tsv"
           diff -u "$GITHUB_WORKSPACE/evidence/expected.tsv" "$GITHUB_WORKSPACE/evidence/actual.tsv"
-          test "$(git write-tree)" = 6fb2c2e62375d0b7460b8bcd65e39adaec4caea4
+          test "$(git write-tree)" = 78966fd5e24803567f6d16f34ebed764d4612a5f
           test "$(wc -l < "$GITHUB_WORKSPACE/evidence/actual.tsv")" -eq 236
           rm -rf .git
       - name: Static, cache and unit regression on reconstructed product
