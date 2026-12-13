@@ -57,7 +57,7 @@ jobs:
           import json,sys
           from pathlib import Path
           p=Path(sys.argv[1]); v=json.loads(p.read_text())
-          v["product"]+=["ui/guidePolicy.js","ui/operationGuide.js","ui/operationGuide.css"]
+          v["product"]=sorted(set(v["product"]+["ui/guidePolicy.js","ui/operationGuide.js","ui/operationGuide.css"]))
           p.write_text(json.dumps(v,indent=2)+"\n")
           PY
           cd "$product"

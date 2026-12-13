@@ -58,3 +58,30 @@ jobs:
         with:
           name: publication10-live-${{ matrix.lang }}-${{ matrix.theme }}-${{ matrix.engine }}
           path: evidence/
+  sync:
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[publication10-sync]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Confirm exact product scope on verification and main
+        shell: bash
+        run: |
+          set -e
+          mkdir -p evidence
+          git ls-tree -r HEAD | awk -F '\t' '$2 !~ /^(verification\/|\.github\/)/ {split($1,a," ");print a[1]"\t"a[3]"\t"$2}' | sort > evidence/verification.tsv
+          git ls-tree -r 625d24bc75dddd1e2d81a5edcf2f3b6e33e899df | awk -F '\t' '{split($1,a," ");print a[1]"\t"a[3]"\t"$2}' | sort > evidence/main.tsv
+          sort verification/publication10_manifest.tsv > evidence/expected.tsv
+          diff -u evidence/expected.tsv evidence/verification.tsv
+          diff -u evidence/expected.tsv evidence/main.tsv
+          test "$(wc -l < evidence/main.tsv)" -eq 236
+          python verification/publication_inventory.py > evidence/inventory.json
+          echo 'main and verification product: 236/236 exact' | tee evidence/result.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publication10-sync
+          path: evidence/

@@ -1,0 +1,51 @@
+/* C5: semantic base UI, no auto overlay, bounded direction/unit cues. */
+#app .og-settings{padding:12px;display:grid;gap:10px;color:var(--rl-theme-text,#fff);}
+#app .og-setting-row{display:flex;align-items:center;gap:12px;min-height:44px;}
+#app .og-setting-row span{flex:1;min-width:0;}#app .og-setting-row small{display:block;line-height:1.5;margin-top:4px;}
+#app .og-setting-row input{width:24px;height:24px;flex:none;accent-color:var(--rl-theme-action,#6995c2);}
+#app :is(.og-reset,.og-manual-open,.og-dismiss){min-height:44px;max-width:100%;padding:8px;border:1px solid var(--rl-theme-control-border,#71839a);border-radius:10px;background:var(--rl-theme-surface,#173347);color:var(--rl-theme-text,#fff);white-space:normal;overflow-wrap:break-word;text-align:start;}
+#app .og-manual-detail{margin-block:8px;min-width:0;max-width:100%;color:var(--rl-theme-text,#fff);line-height:1.55;overflow-wrap:break-word;}
+#app .og-manual-detail strong{font-size:1em;}#app .og-manual-detail p{margin:4px 0 8px;position:static!important;width:auto!important;max-width:100%;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;color:inherit!important;}
+#app .og-setting-status:empty{display:none;}
+#app .rv-manual .rv-secondary .rv-section-title{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:3px;}
+#app .rv-manual .rv-secondary .rv-section-title>.og-optional-label{flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:break-word;margin-inline-start:auto;}
+#app .og-detail-dialog{box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:clamp(12px,4vw,24px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--rl-theme-control-border,#71839a);border-radius:18px;background:var(--rl-theme-surface,#173347);color:var(--rl-theme-text,#fff);font-size:1rem;line-height:1.55;overflow-wrap:break-word;}
+#app .og-detail-dialog::backdrop{background:#0005;}
+#app .og-detail-dialog header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;}
+#app .og-detail-dialog h2{font-size:1.15em;line-height:1.3;margin:0;min-width:0;}
+#app .og-detail-dialog .og-dismiss{width:100%;}
+#app :is(.og-detail-close,.og-dismiss):focus-visible{outline:2px solid var(--rl-theme-action,#6995c2);outline-offset:2px;}
+
+#app .og-detail-close{min-width:44px;min-height:44px;padding:6px 12px;border:1px solid var(--rl-theme-control-border);border-radius:10px;background:var(--rl-theme-surface);color:var(--rl-theme-text);font:inherit;cursor:pointer;}
+#app .og-help-topics{margin-block:12px;}
+#app .og-help-topics details{border-bottom:1px solid var(--rl-theme-control-border);}
+#app .og-help-topics summary{min-height:44px;padding:10px 0;box-sizing:border-box;font-weight:650;cursor:pointer;overflow-wrap:break-word;}
+#app .og-help-topics p{margin:0 0 12px;line-height:1.55;}
+#app .og-help-topics summary:focus-visible{outline:2px solid var(--rl-theme-focus,var(--rl-theme-action));outline-offset:2px;}
+#app .rv-manual [data-open-record-review]{display:flex;align-items:center;justify-content:center;gap:.5em;}
+#app .rv-manual [data-open-record-review]>span:first-child{min-width:0;overflow-wrap:break-word;}
+#app .og-inline-direction{display:inline-block;flex:none;}
+/* Cues affect only internal presentation, never the target's geometry. */
+/* The save label remains steady: never suggest that saving already happened. */
+
+#app .fu-profile-form .og-initial-choice label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;}
+#app .fu-profile-form .og-initial-choice label span{min-width:0;overflow-wrap:break-word;}
+#app .fu-profile-form .og-initial-choice input{width:24px;height:24px;padding:0;flex:none;accent-color:var(--rl-theme-action);}
+#app .og-initial-choice p:empty{display:none;}
+#app .og-initial-choice p{margin:4px 0;color:var(--rl-theme-error-text);}
+
+/* C6: explicit feedback is base UI, not an automatic guide. */
+#app .rv-manual .og-field-error{margin:0;color:var(--rl-theme-error-text,#a13a42);font-size:.8rem;font-weight:600;line-height:1.5;overflow-wrap:anywhere;min-width:0;}
+#app .rv-manual .og-field-error[hidden]{display:none!important;}
+#app .rv-manual .rv-numbers .rv-field{grid-template-rows:auto auto;align-content:start;}
+#app .rv-manual [data-og-input-state="editing"]>.rv-unit-input,#app .rv-manual [data-og-input-state="pending"]>.rv-unit-input{border-color:var(--rl-theme-control-border)!important;}
+#app .rr-save{display:flex;align-items:center;justify-content:center;gap:.45em;}
+#app .rr-save>span{min-width:0;overflow-wrap:break-word;}
+#app .og-save-icon{width:1.1em;height:1.1em;flex:none;}
+#app .og-topic,#app .og-topic-back{display:block;width:100%;text-align:start;min-height:44px;border:0;border-bottom:1px solid var(--rl-theme-control-border);background:transparent;color:inherit;font:inherit;font-weight:600;white-space:normal;overflow-wrap:anywhere;padding:10px 4px;}
+#app .og-topic-back{font-weight:500;}
+#app .og-topic:focus-visible,#app .og-topic-back:focus-visible{outline:2px solid var(--rl-theme-focus,var(--rl-theme-action));outline-offset:-2px;}
+#app .og-detail-dialog h3{font-size:1em;margin:12px 0 4px;}
+/* C7 motion layers are aria-hidden and pointer-transparent; they do not alter target geometry. */
+.og-motion-layer{pointer-events:none!important;user-select:none;}
+@media print{.og-motion-layer{display:none!important;}}

@@ -471,13 +471,13 @@
 .record-v3 .rv-section-title .rv-required-heading{color:#ffdfae;font-weight:750}
 .record-v3 .rv-required-progress{font-size:12px;line-height:1.5;margin:8px 0 15px}
 
-.record-v3.rv-manual [data-required-field][data-required-ok="false"]>.rv-unit-input{
+.record-v3.rv-manual [data-required-field][data-required-ok="false"]:not([data-og-input-state="empty"])>.rv-unit-input{
  border-color:var(--rl-theme-error-border);
 }
-:root[data-app-theme="dark"] .record-v3.rv-manual [data-required-field][data-required-ok="false"]>.rv-unit-input:has(input:placeholder-shown){
+:root[data-app-theme="dark"] .record-v3.rv-manual [data-required-field][data-required-ok="false"]:not([data-og-input-state="empty"])>.rv-unit-input:has(input:placeholder-shown){
  border-color:var(--rl-manual-required-edge,var(--rl-theme-warning-border));
 }
-.record-v3 .rv-gait-entry[data-required-ok="false"]{border-color:#a98258}
+.record-v3 .rv-gait-entry[data-required-ok="false"]:not([data-og-input-state="empty"]){border-color:#a98258}
 .record-v3 .rv-field>span{display:flex;align-items:center;gap:8px}
 /* Course-name label and optional/required explanation must reflow independently. */
 .record-v3.rv-course .rv-course-name-inline .rv-field>span{flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0}
@@ -1084,7 +1084,7 @@ html[lang="en"] .record-v3.rv-course .rv-condition-pair .rv-choice{white-space:n
 :root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-required-heading,.rv-invalid,.e4-error){color:var(--rl-theme-error-text)!important}
 :root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-ok,.e4-selection-status[data-state="applied"]){color:var(--rl-theme-success-text)!important}
 :root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) .e4-selection-status[data-state="applied"]{background:var(--rl-theme-success)!important;border-color:var(--rl-theme-success-border)!important}
-:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is([data-required-ok="false"] .rv-unit-input,.rv-gait-entry[data-required-ok="false"],input[aria-invalid="true"]):not(.rv-manual .rv-gait-entry){border-color:var(--rl-theme-error-border)!important}
+:root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is([data-required-ok="false"]:not([data-og-input-state="empty"]) .rv-unit-input,.rv-gait-entry[data-required-ok="false"]:not([data-og-input-state="empty"]),input[aria-invalid="true"]):not(.rv-manual .rv-gait-entry){border-color:var(--rl-theme-error-border)!important}
 :root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-slope-up,.rv-mix-up,.g4-bar [data-g4-run]){background:var(--rl-theme-series-a)!important}
 :root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-slope-down,.rv-mix-down,.g4-bar .g4-rest){background:var(--rl-theme-series-c)!important}
 :root[data-app-theme="light"] #app .record-v3:is(.rv-method,.rv-manual,.rv-course,.gait-v4,.environment-v4,.rv-aux) :is(.rv-slope-flat,.rv-mix-flat){background:var(--rl-theme-series-b)!important}
