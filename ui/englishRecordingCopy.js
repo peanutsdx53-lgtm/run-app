@@ -1,6 +1,8 @@
 /* English text for manual recording, course selection, draft validation,
  * review, steps and mixed running/walking. All validation rules unchanged. */
 export const ENGLISH_RECORDING_COPY=Object.freeze({
+ "省略可": "Optional",
+ "保存前の内容を見る": "Review save details",
  "入力済み区間": "Segments entered",
  "割合の合計": "Total share",
  "入力分の合計": "Entered share",

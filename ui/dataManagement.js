@@ -42,7 +42,7 @@ function decodeLocalFields(local){
  if(DATA_KEYS.some((key,i)=>key!==REST_DAY_KEY&&key!==PRACTICE_KEY&&!Object.hasOwn(local,names[i])))return null;
  return Object.fromEntries(DATA_KEYS.map((key,i)=>[key,Object.hasOwn(local,names[i])?local[names[i]]:null]));
 }
-export const RESET_KEYS=Object.freeze([...DATA_KEYS,LEGAL_CONSENT_KEY,"running-app-v2-introduction-preview-v1"]);
+export const RESET_KEYS=Object.freeze([...DATA_KEYS,LEGAL_CONSENT_KEY,"running-app-v2-introduction-preview-v1","running-app-operation-guide-v1"]);
 const countKey=Object.freeze({
  [PRACTICE_KEY]:"weeks",[MANUAL_RUN_KEY]:"records",[REST_DAY_KEY]:"records",[CONDITION_KEY]:null,[COURSE_PRESET_KEY]:"records",
  [CONDITION_INSIGHTS_KEY]:"entries",[EXPLORATION_NOTE_KEY]:null

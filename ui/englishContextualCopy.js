@@ -462,7 +462,7 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
   const titles={'30分以上の走行':'Run of At Least 30 min','初回の走行':'First Run','累計50 km':'Cumulative 50 km','累計100 km':'Cumulative 100 km'};
   return titles[m[1]]+': '+(m[2]==='達成'?'Reached':'Not Yet Reached');
  }
- if((m=s.match(/^(\d+) \/ (\d+) 項目に入力あり$/)))return m[1]+' of '+m[2]+' Fields Entered';
+ if((m=s.match(/^(\d+) \/ (\d+) 項目に入力あり(・未入力は省略可)?$/)))return m[1]+' of '+m[2]+' Fields Entered'+(m[3]?' · Optional blanks allowed':'');
  if((m=s.match(/^(\d+)\s+件$/))&&element?.closest?.('.hx-ach-summary'))return m[1]+' Runs';
  if((m=s.match(/^保存済み (\d+)件$/)))return m[1]+' Saved Records';
  if((m=s.match(/^(\d+)件$/)))return m[1]+' Records';

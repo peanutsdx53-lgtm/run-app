@@ -35,6 +35,37 @@ export function requiredProgress(d){
  if(r.ok||(!filled(d.distance)&&!filled(d.minutes)&&!r.fields.activity))return '';
  return '要入力：'+[['distance','距離'],['time','時間'],['activity','活動種目']].filter(([key])=>!r.fields[key]).map(([,label])=>label).join('・');
 }
+// C6: presentation of the existing required-field verdict; no alternate validator.
+export function requiredFeedback(d={},key,{attempted=false,badInput=false,english=false}={}){
+ const verdict=checkManualRequiredFields(d);if(verdict.fields[key])return '';
+ const has=key==='distance'?filled(d.distance):key==='time'?[d.hours,d.minutes,d.seconds].some(filled):false;
+ if(!attempted&&!has&&!badInput)return '';
+ const t=(ja,en)=>english?en:ja;
+ if(key==='distance'){
+  if(badInput)return t('距離を数値で入力','Enter a number for distance.');
+  if(!has)return t('距離を入力してください','Enter the distance.');
+  if(Number(d.distance)>10000)return t('10,000 km以下で入力','Enter 10,000 km or less.');
+  return t('0より大きい距離を入力','Enter a distance greater than 0.');
+ }
+ if(key==='time'){
+  if(!has&&!badInput)return t('時間を入力してください','Enter the activity duration.');
+  return t('有効な時間を分で入力','Enter a valid duration in minutes.');
+ }
+ if(key==='activity')return t('活動種目を選択してください','Choose an activity type.');
+ return '';
+}
+export function paintRequiredFeedback(root,d,{attempted=false,english=false,editing=null}={}){
+ const r=checkManualRequiredFields(d);
+ for(const key of ['distance','time','activity']){
+  const box=root.querySelector(`.rv-manual [data-required-field="${key}"]`);if(!box)continue;
+  const input=box.querySelector('input'),note=box.querySelector('[data-og-error]');if(!note)continue;
+  const bad=!!input?.validity.badInput;const has=key==='distance'?filled(d.distance):key==='time'?[d.hours,d.minutes,d.seconds].some(filled):false;
+  const prior=note.textContent;const reason=editing===key&&!prior?'':requiredFeedback(d,key,{attempted,badInput:bad,english});
+  const visible=!!reason;box.dataset.requiredOk=String(r.fields[key]);box.dataset.ogInputState=r.fields[key]?'valid':visible?'invalid':editing===key?'editing':has||bad?'pending':'empty';
+  if(note.textContent!==reason)note.textContent=reason;note.hidden=!visible;
+  const controls=input?[input]:[box];for(const control of controls){control.setAttribute('aria-invalid',String(visible));if(visible)control.setAttribute('aria-describedby',note.id);else control.removeAttribute('aria-describedby');}
+ }
+}
 export function manualPage(state){
  const d=state.recordDraft,run=state.recordType==='run',s=courseSummary(d,state.recordCourseUi),required=checkManualRequiredFields(d);
  const date=escape(d.date);
@@ -49,17 +80,17 @@ export function manualPage(state){
  <div class="rv-manual-grid"><section class="rv-panel rv-primary"><h2 class="rv-section-title">基本情報 <small class="rv-required-heading">必須</small></h2>
  <div class="rv-choice-row rv-record-type-slider" data-record-type-slider role="group" aria-label="記録の種類" style="--record-slide:${run?0:1}"><span class="rv-record-type-thumb" aria-hidden="true"></span>${[['run','走行'],['rest','休養']].map(([key,label])=>`<button type="button" data-record-type="${key}" aria-pressed="${state.recordType===key}" class="rv-record-type-option">${label}</button>`).join('')}</div>
  <label class="rv-field rv-date"><span>${run?'活動日':'休養日'}</span><span class="rl-date-control"><span class="rl-date-value" data-date-display aria-hidden="true">${date.replaceAll("-", "/")}</span><svg class="rl-date-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><input aria-label="${run?'活動日':'休養日'}" data-draft="date" type="date" value="${date}"></span></label>
- ${run?`<div class="rv-numbers"><label class="rv-field" data-required-field="distance" data-required-ok="${required.fields.distance}"><span>距離</span><div class="rv-unit-input"><input data-draft="distance" aria-label="距離（km）" aria-required="true" aria-invalid="${!required.fields.distance}" type="number" inputmode="decimal" min="0.01" max="10000" step="0.01" placeholder="例：5.00" value="${escape(d.distance)}"><em>km</em></div></label>
- <label class="rv-field" data-required-field="time" data-required-ok="${required.fields.time}"><span>時間</span><div class="rv-unit-input"><input data-draft="minutes" aria-label="時間（分）" aria-required="true" aria-invalid="${!required.fields.time}" type="number" inputmode="decimal" min="0.01" max="100000" step="0.01" placeholder="例：30" value="${escape(d.minutes)}"><em>分</em></div></label></div>
- <div class="rv-gait-entry" role="group" aria-label="必須：記録の活動種目" data-required-field="activity" data-required-ok="${required.fields.activity}">
+ ${run?`<div class="rv-numbers"><label class="rv-field" data-required-field="distance" data-required-ok="${required.fields.distance}" data-og-input-state="${required.fields.distance?'valid':filled(d.distance)?'invalid':'empty'}"><span>距離</span><div class="rv-unit-input"><input data-draft="distance" aria-label="距離（km）" aria-required="true" aria-invalid="${!required.fields.distance&&filled(d.distance)}" type="number" inputmode="decimal" min="0.01" max="10000" step="0.01" placeholder="例：5.00" value="${escape(d.distance)}"><em>km</em></div><small class="og-field-error" id="og-error-distance" data-og-error data-onboard-localized hidden></small></label>
+ <label class="rv-field" data-required-field="time" data-required-ok="${required.fields.time}" data-og-input-state="${required.fields.time?'valid':[d.hours,d.minutes,d.seconds].some(filled)?'invalid':'empty'}"><span>時間</span><div class="rv-unit-input"><input data-draft="minutes" aria-label="時間（分）" aria-required="true" aria-invalid="${!required.fields.time&&[d.hours,d.minutes,d.seconds].some(filled)}" type="number" inputmode="decimal" min="0.01" max="100000" step="0.01" placeholder="例：30" value="${escape(d.minutes)}"><em>分</em></div><small class="og-field-error" id="og-error-time" data-og-error data-onboard-localized hidden></small></label></div>
+ <div class="rv-gait-entry" role="group" aria-label="必須：記録の活動種目" data-required-field="activity" data-required-ok="${required.fields.activity}" data-og-input-state="${required.fields.activity?'valid':'empty'}">
   <div class="rv-gait-entry-title"><strong>活動種目</strong></div>
   <div class="rv-gait-options">${[['RUNNING','ランニング'],['JOGGING','ジョギング'],['WALK','ウォーキング']].map(([key,label])=>`<button type="button" data-manual-gait="${key}" aria-pressed="${d.activityGait===key}">${label}</button>`).join('')}</div>
-  <button type="button" class="activity-knowledge-link" data-activity-knowledge><span>活動種目の違いを知る</span><span aria-hidden="true">▶︎</span></button>
+  <button type="button" class="activity-knowledge-link" data-activity-knowledge><span>活動種目の違いを知る</span><span aria-hidden="true">▶︎</span></button><p class="og-field-error" id="og-error-activity" data-og-error data-onboard-localized hidden></p>
  </div>`:
  '<p class="rv-muted">休養日は日付と任意のメモを記録します。</p>'}
- </section><section class="rv-panel rv-secondary"><h2 class="rv-section-title">追加情報 <small>任意</small></h2>
+ </section><section class="rv-panel rv-secondary"><h2 class="rv-section-title"><span>追加情報</span><small class="og-optional-label">省略可</small></h2>
  <div class="rv-links">${(run?access:access.slice(3)).map(([url,icon,label,sub])=>`<a href="${url}" class="rv-link"><span class="rv-link-icon">${recordIcon(icon)}</span><span class="rv-link-content"><strong>${label}</strong><small>${sub}</small></span><span class="rv-chevron">›</span></a>`).join('')}</div></section></div>
- <div class="rv-bottom-actions"><button type="button" class="rv-main-button" data-open-record-review>入力内容を確認</button></div></div>`;
+ <div class="rv-bottom-actions"><button type="button" class="rv-main-button" data-open-record-review><span>入力内容を確認</span><span class="og-inline-direction" aria-hidden="true">›</span></button></div></div>`;
 }
 export function recordMethodPage(isGpsPhone=true,gpsEnabled=true){return `<div class="record-v3 rv-method"><header class="rv-head"><h1>記録</h1><details class="rv-screen-help"><summary aria-label="記録方法の説明">？</summary><p>${gpsEnabled?'手入力かGPS測定を選びます。GPS測定はスマートフォンで利用できます。':'今回の公開版では手入力で記録します。GPS測定は利用対象外です。'}</p></details></header>
  <div class="rv-method-cards">
