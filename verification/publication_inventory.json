@@ -287,6 +287,7 @@
     "verification/publication12_policy.mjs",
     "verification/publication12_safety.py",
     "verification/publication13.patch.gz",
+    "verification/publication13_c91.patch.gz",
     "verification/publication13_guide.py",
     "verification/publication13_guide_faults.py",
     "verification/publication13_manifest.tsv",
