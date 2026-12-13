@@ -239,6 +239,7 @@
   ],
   "verification_only": [
     ".github/workflows/publication10.yml",
+    ".github/workflows/publication10_live.yml",
     ".github/workflows/publication9.yml",
     ".github/workflows/runload-regression.yml",
     ".github/workflows/runload-webkit-probe.yml",
@@ -260,6 +261,8 @@
     "verification/product_blobs_H7.tsv",
     "verification/publication10.patch.gz",
     "verification/publication10_guide.py",
+    "verification/publication10_guide_live.py",
+    "verification/publication10_live_bytes.py",
     "verification/publication10_manifest.tsv",
     "verification/publication5.patch.gz",
     "verification/publication5_manifest.tsv",

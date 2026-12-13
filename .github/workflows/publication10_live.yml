@@ -1,0 +1,60 @@
+name: RunLoad publication10 live verification
+on:
+  push:
+    branches: [verification]
+permissions:
+  contents: read
+jobs:
+  bytes:
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[publication10-live]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check all public files against exact tested tree
+        run: |
+          set -e
+          mkdir -p evidence "$RUNNER_TEMP/published"
+          git archive 625d24bc75dddd1e2d81a5edcf2f3b6e33e899df | tar -xf - -C "$RUNNER_TEMP/published"
+          test "$(git rev-parse 625d24bc75dddd1e2d81a5edcf2f3b6e33e899df^{tree})" = bebd864525b787dfb8095ebe83ec6031c7faa6b3
+          python verification/publication10_live_bytes.py --product "$RUNNER_TEMP/published" --manifest verification/publication10_manifest.tsv --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publication10-live-bytes
+          path: evidence/
+  guide:
+    needs: bytes
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[publication10-live]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        theme: [light, dark]
+        lang: [ja, en]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+      - name: Actual public application with disposable browser context
+        run: |
+          mkdir -p evidence "$RUNNER_TEMP/published"
+          git archive 625d24bc75dddd1e2d81a5edcf2f3b6e33e899df | tar -xf - -C "$RUNNER_TEMP/published"
+          python verification/publication10_guide_live.py --product "$RUNNER_TEMP/published" --public-url https://peanutsdx53-lgtm.github.io/run-app/ --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme "${{ matrix.theme }}" --out evidence/guide
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publication10-live-${{ matrix.lang }}-${{ matrix.theme }}-${{ matrix.engine }}
+          path: evidence/
