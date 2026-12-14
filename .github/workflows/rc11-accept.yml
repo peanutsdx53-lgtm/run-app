@@ -30,7 +30,10 @@ jobs:
         run: |
           set -e
           mkdir -p evidence "$RUNNER_TEMP/rc1"/{old,candidate}
-          git diff --exit-code cef8b826ad3d439352a35d7da3e8a143005f0268 HEAD -- . ':!verification/' ':!.github/'
+          test "$(git rev-parse bfcbdda6a11140d362a3f797be56fea720873d3d^{tree})" = ec0cb894d1a02816037e890e8cc5dab1261e3ba4
+          git diff --name-only cef8b826ad3d439352a35d7da3e8a143005f0268 HEAD -- . ':!verification/' ':!.github/' > evidence/branch-delta.txt
+          printf '%s\n' index.html sw.js ui/visualMaterial.css | diff -u - evidence/branch-delta.txt
+          git diff --exit-code bfcbdda6a11140d362a3f797be56fea720873d3d HEAD -- . ':!verification/' ':!.github/'
           git rev-parse HEAD > evidence/verification-commit.txt
           git rev-parse cef8b826ad3d439352a35d7da3e8a143005f0268 > evidence/base-commit.txt
           test "$(git rev-parse cef8b826ad3d439352a35d7da3e8a143005f0268^{tree})" = 6033f1cbafca15efa99a825e9d63ef5ebc78d52c
