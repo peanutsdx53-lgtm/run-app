@@ -67,6 +67,14 @@ try:
    def shot(name): page.screenshot(path=a.out/(name+'.png'),full_page=True,animations='disabled')
    page.goto(base+'#/history')
    click('.h4-scope-link[data-history-scope=all]')
+   print('pre-restart snapshot after direct fixture import',q('[data-select-id]').evaluate_all("els=>els.map(e=>e.dataset.selectId)"),flush=True)
+   shot('before-cold-start')
+   # The fixture is imported by a storage module after the first app boot, outside
+   # the app's import UI. Start again against truly pre-existing records.
+   page.reload(wait_until='load')
+   page.wait_for_function('window.appBoot?.isReady===true')
+   click('.h4-scope-link[data-history-scope=all]')
+   print('after startup',q('[data-select-id]').evaluate_all("els=>els.map(e=>e.dataset.selectId)"),flush=True)
    for record in [rid]+ids:expect(q('[data-select-id="'+record+'"]')).to_have_count(1)
    check('same date and distance preserve four distinct IDs',q('[data-select-id]').count()==4)
    shot('history')
