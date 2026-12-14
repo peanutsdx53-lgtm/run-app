@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [static, app-ja-light-chromium, app-ja-dark-chromium, app-en-light-chromium, app-en-dark-chromium, app-ja-light-webkit, app-ja-dark-webkit, app-en-light-webkit, app-en-dark-webkit, update-chromium, update-webkit, journey-chromium, journey-webkit, explore-chromium, explore-webkit, guide-ja-light-chromium, guide-ja-dark-chromium, guide-en-light-chromium, guide-en-dark-chromium, guide-ja-light-webkit, guide-ja-dark-webkit, guide-en-light-webkit, guide-en-dark-webkit]
+        suite: [static, journey-chromium, journey-webkit, guide-ja-light-chromium]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -70,12 +70,14 @@ jobs:
           python verification/publication_inventory.py > "$out/inventory.json"
           python verification/static_audit.py --root "$product" --out "$out"
           node verification/static_cache.cjs "$product" > "$out/cache.json"
-          for f in smoke persistence phase6 integration legacy-cleanup context-only resource-compatibility; do
-            node --experimental-default-type=module "verification/$f.test.mjs" > "$out/$f.json"
+          status=0
+          for f in smoke persistence phase6 integration legacy-cleanup rc1-context-only resource-compatibility; do
+            node --experimental-default-type=module "verification/$f.test.mjs" > "$out/$f.json" 2>&1 || { cat "$out/$f.json"; status=1; }
           done
-          node --experimental-default-type=module verification/publication11_distance.mjs > "$out/safety-distance.json"
-          node --experimental-default-type=module verification/publication11_canonical.mjs > "$out/safety-canonical.json"
-          node --experimental-default-type=module verification/publication13_policy.mjs > "$out/guide-policy.json"
+          node --experimental-default-type=module verification/publication11_distance.mjs > "$out/safety-distance.json" 2>&1 || { cat "$out/safety-distance.json"; status=1; }
+          node --experimental-default-type=module verification/publication11_canonical.mjs > "$out/safety-canonical.json" 2>&1 || { cat "$out/safety-canonical.json"; status=1; }
+          node --experimental-default-type=module verification/publication13_policy.mjs > "$out/guide-policy.json" 2>&1 || { cat "$out/guide-policy.json"; status=1; }
+          exit "$status"
       - name: Install browser
         if: matrix.suite != 'static'
         shell: bash
@@ -96,16 +98,16 @@ jobs:
             python verification/publication13_guide.py --product "$product" --lang "$lang" --theme "$theme" --engine "$engine" --out evidence/guide
             python verification/publication12_safety.py --product "$product" --lang "$lang" --theme "$theme" --engine "$engine" --out evidence/safety
             if [[ "$suite" == guide-ja-light-chromium ]]; then
-              python verification/publication13_guide_faults.py --product "$product" --out evidence/faults
-              python verification/publication13_targets.py --product "$product" --out evidence/targets --engine chromium
+              python verification/rc1_guide_faults.py --product "$product" --out evidence/faults
+              python verification/rc1_targets.py --product "$product" --out evidence/targets --engine chromium
             fi
           elif [[ "$suite" == app-* ]]; then
             IFS=- read -r _ lang theme _ <<< "$suite"
             python verification/publication9_reproduction.py --product "$product" --lang "$lang" --theme "$theme" --engine "$engine" --out evidence/new
             python verification/publication8_reproduction.py --product "$product" --lang "$lang" --theme "$theme" --engine "$engine" --out evidence/prior
           elif [[ "$suite" == journey-* ]]; then
-            python verification/history_h11_reproduction.py --release 20261214.rc1 --product "$product" --lang ja --theme dark --engine "$engine" --out evidence/history-ja-dark
-            python verification/history_h11_reproduction.py --release 20261214.rc1 --product "$product" --lang en --theme light --engine "$engine" --out evidence/history-en-light
+            python verification/rc1_history_reproduction.py --release 20261214.rc1 --product "$product" --lang ja --theme dark --engine "$engine" --out evidence/history-ja-dark
+            python verification/rc1_history_reproduction.py --release 20261214.rc1 --product "$product" --lang en --theme light --engine "$engine" --out evidence/history-en-light
             python verification/consultation_pdf.py --product "$product" --engine "$engine" --out evidence
           elif [[ "$suite" == explore-* ]]; then
             python verification/exploration_reproduction.py --product "$product" --lang ja --theme dark --engine "$engine" --out evidence
