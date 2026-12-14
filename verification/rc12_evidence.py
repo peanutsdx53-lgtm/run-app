@@ -91,7 +91,17 @@ for entry in spec['runs']:
      image.verify()
     counts['png']+=1
    if filename.endswith('.json'):
-    report=json.loads(raw)
+    # These three original Node suites use one JSON object per console.log.
+    expected_lines={'legacy-cleanup.json':2,'rc1-context-only.json':5,'resource-compatibility.json':7}
+    if name=='rc12-regress-static' and filename in expected_lines:
+     report=[json.loads(line) for line in raw.splitlines()]
+     assert len(report)==expected_lines[filename],(filename,len(report))
+     assert all(isinstance(v,dict) and v.get('passed') is not False for v in report)
+     assert any(v.get('passed') is True for v in report)
+     print('JSON Lines',filename,len(report))
+    else:
+     try:report=json.loads(raw)
+     except ValueError as e:raise ValueError((name,filename,str(e))) from e
     counts['json']+=1
     if type(report) is dict:
      assert report.get('passed') is not False,(name,filename)
