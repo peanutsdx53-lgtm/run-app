@@ -40,7 +40,7 @@ def case(lang,theme,width):
  p.evaluate("""()=>{window.origSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='running-app-v2-condition-insights-v1')throw new DOMException('full','QuotaExceededError');return origSet.call(this,k,v)}}""")
  save=p.locator('[data-cj-save-insight]');save.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})");save.click()
  v=check('rejected');assert t.input_value()==note and v[3] and 0<=v[4]<v[5]<=844 and not p.evaluate("k=>localStorage.getItem(k)",ik)
- p.evaluate("Storage.prototype.setItem=origSet");save.click();v=check('retry')
+ p.evaluate("()=>{Storage.prototype.setItem=window.origSet;delete window.origSet}");save.click();v=check('retry')
  assert t.input_value()=='' and p.evaluate("k=>localStorage.getItem(k)",key)==orig
  a=p.evaluate("k=>JSON.parse(localStorage.getItem(k))",ik);assert len(a['entries'])==1 and a['entries'][0]['text']==note
  t.fill(note);q.evaluate("k=>{const d=JSON.parse(localStorage.getItem(k));d[0].sleepMinutes=481;localStorage.setItem(k,JSON.stringify(d))}",key)
