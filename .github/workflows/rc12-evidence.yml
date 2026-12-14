@@ -1,0 +1,49 @@
+name: RunLoad RC12 evidence integrity and read-only publication rehearsal
+on:
+  push:
+    branches: [verification]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[rc12-evidence]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 49420031194
+          path: ${{ runner.temp }}/stage21/49420031194
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 49420538637
+          path: ${{ runner.temp }}/stage21/49420538637
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 49421129093
+          path: ${{ runner.temp }}/stage21/49421129093
+      - name: Verify all archive files without serving or publishing them
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -u verification/rc12_evidence.py "$RUNNER_TEMP/stage21"
+          cp verification/rc12_evidence.json verification/rc12_manifest.tsv audit/
+          git rev-parse HEAD > audit/verification-head.txt
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc12-evidence-audit
+          path: audit/
