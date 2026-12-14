@@ -1,0 +1,120 @@
+name: RunLoad RC11 stage 20 scoped evidence
+on:
+  push:
+    branches: [verification]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rc11:
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[rc11-accept]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [scope, ja-light-chromium, en-dark-chromium, ja-light-webkit, en-dark-webkit, update-chromium, update-webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconstruct and verify fixed RC11 from publication14
+        shell: bash
+        run: |
+          set -e
+          mkdir -p evidence "$RUNNER_TEMP/rc1"/{old,candidate}
+          git diff --exit-code cef8b826ad3d439352a35d7da3e8a143005f0268 HEAD -- . ':!verification/' ':!.github/'
+          git rev-parse HEAD > evidence/verification-commit.txt
+          git rev-parse cef8b826ad3d439352a35d7da3e8a143005f0268 > evidence/base-commit.txt
+          test "$(git rev-parse cef8b826ad3d439352a35d7da3e8a143005f0268^{tree})" = 6033f1cbafca15efa99a825e9d63ef5ebc78d52c
+          for d in old candidate; do
+            git archive cef8b826ad3d439352a35d7da3e8a143005f0268 | tar -xf - -C "$RUNNER_TEMP/rc1/$d"
+          done
+          gzip -dc verification/rc1.patch.gz > "$RUNNER_TEMP/rc1.diff"
+          cd "$RUNNER_TEMP/rc1/candidate"
+          git apply --check --whitespace=nowarn "$RUNNER_TEMP/rc1.diff"
+          git apply --whitespace=nowarn "$RUNNER_TEMP/rc1.diff"
+          cp -a . "$RUNNER_TEMP/rc1/predecessor"
+          gzip -dc "$GITHUB_WORKSPACE/verification/rc2.patch.gz" > "$RUNNER_TEMP/rc2.diff"
+          git apply --check --whitespace=nowarn "$RUNNER_TEMP/rc2.diff"
+          git apply --whitespace=nowarn "$RUNNER_TEMP/rc2.diff"
+          git init -q
+          git add -A
+          test "$(git write-tree)" = 504912d81145731e764d4e63b60bb6b882936d7d
+          rm -rf .git
+          cp -a . "$RUNNER_TEMP/rc1/rc2"
+          gzip -dc "$GITHUB_WORKSPACE/verification/rc3.patch.gz" > "$RUNNER_TEMP/rc3.diff"
+          git apply --check --whitespace=nowarn "$RUNNER_TEMP/rc3.diff"
+          git apply --whitespace=nowarn "$RUNNER_TEMP/rc3.diff"
+          git init -q
+          git add -A
+          test "$(git write-tree)" = 38bb1ff7ef1dded0b79314eb3af11e58ee5d2bcd
+          mkdir "$RUNNER_TEMP/rc1/rc3"
+          git archive "$(git write-tree)" | tar -xf - -C "$RUNNER_TEMP/rc1/rc3"
+          git apply --check --whitespace=nowarn "$GITHUB_WORKSPACE/verification/rc10_design.patch"
+          git apply --whitespace=nowarn "$GITHUB_WORKSPACE/verification/rc10_design.patch"
+          git add -A
+          test "$(git write-tree)" = 6c19fcdffd878adb02a9b76fd3b03caadc035f59
+          git apply --check --whitespace=nowarn "$GITHUB_WORKSPACE/verification/rc11_design.patch"
+          git apply --whitespace=nowarn "$GITHUB_WORKSPACE/verification/rc11_design.patch"
+          git add -A
+          git ls-files -s | awk -F '\t' '{split($1,a," ");print a[1]"\t"a[2]"\t"$2}' | sort > "$GITHUB_WORKSPACE/evidence/actual.tsv"
+          sort "$GITHUB_WORKSPACE/verification/rc11_manifest.tsv" > "$GITHUB_WORKSPACE/evidence/expected.tsv"
+          diff -u "$GITHUB_WORKSPACE/evidence/expected.tsv" "$GITHUB_WORKSPACE/evidence/actual.tsv"
+          test "$(git write-tree)" = d12b79729ceb7cd74657fbcb9d43aa299999aee6
+          git write-tree > "$GITHUB_WORKSPACE/evidence/candidate-tree.txt"
+          test "$(wc -l < "$GITHUB_WORKSPACE/evidence/actual.tsv")" -eq 236
+          rm -rf .git
+      - name: Check trace, science identity, assets and bilingual content
+        if: matrix.suite == 'scope'
+        run: node verification/rc11_accept.mjs "$RUNNER_TEMP/rc1" evidence
+      - name: Install browser
+        if: matrix.suite != 'scope'
+        run: |
+          suite="${{ matrix.suite }}"
+          pip install playwright==1.65.1 pillow
+          python -m playwright install --with-deps "${suite##*-}"
+      - name: Exercise update and retention on the fixed candidate
+        if: startsWith(matrix.suite, 'update-')
+        run: |
+          set -eu
+          suite="${{ matrix.suite }}"
+          for src in old rc3; do
+            python verification/update_h11.py --old "$RUNNER_TEMP/rc1/$src" --candidate "$RUNNER_TEMP/rc1/candidate" --engine "${suite##*-}" --out "evidence/from-$src"
+            echo "verified update from $src"
+          done
+      - name: Test linked views, cancellation, picker identity, learning and practice
+        if: matrix.suite != 'scope' && !startsWith(matrix.suite, 'update-')
+        shell: bash
+        run: |
+          set -eu
+          IFS=- read -r lang theme engine <<< "${{ matrix.suite }}"
+          fail=0
+          for test in rc2_freshness_locale rc2_picker rc3_learning_practice; do
+            echo "Running $test"
+            if python "verification/$test.py" --product "$RUNNER_TEMP/rc1/candidate" --lang "$lang" --theme "$theme" --engine "$engine" --out "evidence/$test"; then
+              echo "PASS $test"
+            else
+              echo "FAIL $test"
+              fail=1
+            fi
+          done
+          exit "$fail"
+      - name: Record result file hashes
+        if: always()
+        run: |
+          cd evidence
+          find . -type f ! -name hashes.txt -print0 | sort -z | xargs -0 -r sha256sum > hashes.txt
+          sha256sum hashes.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc11-accept-${{ matrix.suite }}
+          path: evidence/
