@@ -4,11 +4,15 @@ import subprocess,sys
 def git(*args):
  return subprocess.check_output(['git',*args]).decode().strip()
 assert git('write-tree')=='d12b79729ceb7cd74657fbcb9d43aa299999aee6'
-assert git('status','--porcelain')==''
+# Reconstructed trees are fully staged in a repository without a HEAD commit.
+assert git('diff','--name-only')==''
+assert git('ls-files','--others')==''
 out=Path(sys.argv[1])
 def change(path,a,b,count=1):
  f=Path(path)
  data=f.read_text()
+ if data.count(a)!=count and path=='ui/annotationEditor.js':
+  print([line.strip()[:200] for line in data.splitlines() if 'originalFieldValue' in line])
  assert data.count(a)==count,(path,a,data.count(a),count)
  f.write_text(data.replace(a,b))
 change('ui/annotationEditorCore.js','originalFieldValue(ref,parent,field){',"originalFieldValue(ref,parent,field,language='ja'){")
