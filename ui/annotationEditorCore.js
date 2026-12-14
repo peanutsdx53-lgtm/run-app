@@ -98,12 +98,12 @@ export function parsePostHocPayload(field,data,parent){
  return fail('この項目を補完できません');
 }
 /** Original is immutable. Never interpret absent GPS input as a negative answer. */
-export function originalFieldValue(ref,parent,field){
+export function originalFieldValue(ref,parent,field,language='ja'){
  if(!parent)return '元記録を読み取れません';
  const gps=ref.sourceType!=='MANUAL';const draft=ref.sourceType==='MANUAL'?(parent.draft||{}):{};
  const gpsv2=ref.sourceType==='GPS_V2';const e=gpsv2?parent.experience:null;
  if(['rofBefore','rofAfter'].includes(field)){
-  const x=gpsv2?e?.[field]:parent[field];return x===null||x===undefined?'未回答':String(x)+' / 10（本人申告）';
+  const x=gpsv2?e?.[field]:parent[field];return x===null||x===undefined?'未回答':String(x)+(gpsv2&&language==='en'?' / 10 (self-reported)':' / 10（本人申告）');
  }
  if(field==='memo'){
   const x=gpsv2?e?.memo:draft.memo;return x?'記録時：'+String(x):'記録時の申告なし';

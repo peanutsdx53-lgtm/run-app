@@ -218,7 +218,7 @@ export function latestCard(record=null,savedRuns=null,{showEmptyAction=true}={})
  // Do not override saved dashboard layout or show this when reads fail.
  const emptyRecordAction=showEmptyAction&&!recent&&savedRuns?.ok===true&&Array.isArray(savedRuns.records)
   ?'<div class="home-latest-action"><a href="#/record-start">走行を記録する <span aria-hidden="true">›</span></a></div>':'';
- return '<section class="hx-card hx-latest'+(emptyRecordAction?' hx-latest--start':'')+'">'+head("最新の走行","run")+body+emptyRecordAction+'<div class="hx-orbit" aria-hidden="true"></div></section>';
+ return '<section class="hx-card hx-latest'+(emptyRecordAction?' hx-latest--start':'')+'">'+head("最新の走行","run",recent?.date?'<time class="hx-run-date">'+escape(recent.date)+'</time>':"")+body+emptyRecordAction+'<div class="hx-orbit" aria-hidden="true"></div></section>';
 }
 export function conditionCard(storage){
  const state=readConditions(storage),entries=state.entries,map=new Map(entries.map(x=>[x.date,x])),today=map.get(todayLocal());

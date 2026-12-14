@@ -44,7 +44,7 @@ export function environmentPage(d={},ui=newEnvironmentUi()){
  <div class="e4-note-group"><div class="e4-top"><h2>環境メモ</h2></div>
  <p data-e4-notice role="status">${safe(ui.notice||(ui.blocked?'以前の選択内容をメモで確認・編集してください。文章は変更していません。':''))}</p>
  <div class="rl-r7-note-selection" data-e4-note-selection ${editor.managed?'':'hidden'}><span class="rl-r7-note-label">選択した条件</span><div data-e4-note-terms class="rl-r7-note-terms">${selectionMarkup(editor)}</div></div>
- <label class="e4-label">気づいたこと<textarea data-draft="environmentNote" data-user-authored rows="4" maxlength="${editor.maxLength}" placeholder="例：向かい風が強かった。日陰は涼しかった。">${safe(editor.value)}</textarea></label></div>
+ <label class="e4-label">気づいたこと<textarea data-draft="environmentNote" data-user-authored rows="4" maxlength="${editor.maxLength}" placeholder="${globalThis.document?.documentElement?.lang==='en'?'For example, a strong headwind. Cooler in the shade.':'例：向かい風が強かった。日陰は涼しかった。'}">${safe(editor.value)}</textarea></label></div>
  </section></div><footer class="e4-bottom rl-record-footer"><a class="e4-done rl-record-return" data-e4-done href="#/record">記録に戻る <span aria-hidden="true">→</span></a></footer></div>`;
 }
 export function paintEnvironment(root,d,ui){

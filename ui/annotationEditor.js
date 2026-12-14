@@ -5,6 +5,32 @@ import {openAnnotationStore,appendAnnotation,findAnnotationByRequestId} from './
 import {readEffectiveAnnotation} from './annotationReadModel.js';
 import {validateAnnotationPayload,digestAnnotationInput} from './annotationSchema.js';
 import {EDIT_FIELDS,SURFACES,GRADE,SURFACE_MODE,FORMAT,esc,parsePostHocPayload,originalFieldValue,postHocValue,makePostHocRequest} from './annotationEditorCore.js';
+// Only parser errors are localized here. User-entered text bypasses this lookup.
+const entryErrors=Object.freeze({
+  "未定義の補完項目です": "This field is unavailable.",
+  "気温は−50〜60℃の数値で入力してください": "Enter a temperature from −50 to 60 °C.",
+  "疲労感は0〜10の整数で入力してください": "Enter a whole number from 0 to 10 for fatigue.",
+  "歩数は0以上の整数、取得方法も選択してください": "Enter a whole number of steps (0 or more) and choose the source.",
+  "上り・下りの割合は0〜100%、合計100%以下です": "Use 0–100% for uphill and downhill. Their total cannot exceed 100%.",
+  "傾斜は0〜100%で入力してください": "Enter a gradient from 0 to 100%.",
+  "区間は1〜5個です": "Use 1 to 5 segments.",
+  "区間ごとに割合と坂の向きを選択してください": "Choose a percentage and slope direction for each segment.",
+  "区間の傾斜は0〜100%で入力してください": "Enter a gradient from 0 to 100% for each segment.",
+  "区間の路面指定が不正です": "Check the surface for this segment.",
+  "区間割合の合計は100%です": "Segment percentages must add up to 100%.",
+  "坂道の入力方式を選択してください": "Choose how to enter slopes.",
+  "路面を1つ選んでください": "Choose one surface.",
+  "路面割合は0〜100%の数値です": "Enter surface percentages from 0 to 100%.",
+  "複数路面は2種類以上、割合合計100%です": "Choose at least two surfaces with percentages adding up to 100%.",
+  "路面の入力方式を選択してください": "Choose how to enter surfaces.",
+  "走り方を選んでください": "Choose a running pattern.",
+  "走った区間は元の総距離・総時間より短い値を入力してください": "Running distance and time must each be less than the original totals.",
+  "この項目を補完できません": "A later report is unavailable for this field."
+});
+function entryMessage(reason){
+ const length=/^内容を1〜(\d+)字で入力してください$/.exec(reason);
+ return length?`Enter between 1 and ${length[1]} characters.`:(entryErrors[reason]||reason);
+}
 const err=(code,reason)=>({ok:false,code,reason});
 export function parseEditorLink(hash){
  if(typeof hash!=='string'||!hash.startsWith('#/annotation?'))return err('BAD_REF','後日補完のリンク形式が正しくありません');
@@ -117,14 +143,44 @@ export async function mountAnnotationEditor(root,hash,services={}){
  editorGuards.delete(root);
  const parsed=parseEditorLink(hash);
  const style='<link rel="stylesheet" href="./ui/annotationEditor.css?v=20261213.publication13">';
- if(!parsed.ok){root.innerHTML=style+'<section class="ax-page"><p role="alert">'+esc(parsed.reason)+'</p><a href="#/history">履歴へ戻る</a></section>';return;}
+ if(!parsed.ok){
+  const en=document.documentElement.lang==='en';
+  root.innerHTML=style+`<section class="ax-page gd-return rl-recover" data-inquiry-localized>
+    <h1>${en?'Edit or add record details':'記録の修正・追記'}</h1>
+    <div role="alert"><strong>${en?'This link cannot open a record.':'このリンクから記録を開けません'}</strong>
+    <p>${en?'Choose the activity in History and open it again. No changes were saved.':'履歴で対象の活動を選び直してください。記録は変更されていません。'}</p></div>
+    <a href="#/history">${en?'Choose from history':'履歴から選び直す'}</a></section>`;return;
+ }
  const ref=parsed.value,record=await (services.resolveParent||resolveRecord)(ref);
  if(!root.isConnected)return;
- if(!record.ok){root.innerHTML=style+'<section class="ax-page"><p role="alert">'+esc(record.reason)+'</p><a href="#/history">履歴へ戻る</a></section>';return;}
+ if(!record.ok){root.innerHTML=style+'<section class="ax-page gd-return"><h1>'+(document.documentElement.lang==='en'?'Edit or add record details':'記録の修正・追記')+'</h1><p role="alert">'+esc(record.reason)+'</p><a href="#/history">履歴へ戻る</a></section>';return;}
  const parent=record.value.record,fields=EDIT_FIELDS.filter(([k])=>!(ref.sourceType==='MANUAL'&&['rofBefore','rofAfter'].includes(k)));
  const originalRoute=ref.sourceType==='MANUAL'?'#/result?record='+encodeURIComponent(ref.recordId):ref.sourceType==='GPS_V2'?'#/result?gps='+encodeURIComponent(ref.recordId):'#/history';
  const state={dirty:false,fieldKey:'',outcome:null,notice:'',error:'',busy:false,pending:null,token:0,rawDraft:{},declaredPhase:'UNSPECIFIED',timeBasis:'UNKNOWN'};
  const english=document.documentElement.lang==='en';
+ // Restrict generated label translations to structured fields. Keep notes verbatim.
+ const reportLabel=(field,text)=>{
+  if(english&&field==='temperatureC')return text.replace('（本人入力）',' (entered by you)');
+  if(english&&['surfaceBundle','gradeBundle','runWalkBundle'].includes(field)){
+   const labels={
+    '単一路面':'Single surface','複数路面の割合':'Surface shares','複数路面':'Mixed surfaces','種類は未入力':'Type not entered',
+    '舗装路':'Paved road','陸上トラック':'Track','トレッドミル':'Treadmill','締まった土道':'Firm dirt','不整地トレイル':'Trail',
+    '天然芝':'Grass','人工芝':'Artificial turf','砂地':'Sand','割合は未入力':'Shares not entered',
+    'ほぼ平坦':'Mostly flat','上り・下りの割合':'Uphill and downhill shares','区間ごとの割合':'Shares by section',
+    '坂あり':'Hilly','上り傾斜':'Uphill grade ','下り傾斜':'Downhill grade ','上り':'Uphill ','下り':'Downhill ',
+    '区間別':'By section','区間の数値は未入力':'Section values not entered','区間':'Section ','傾斜':'Grade ',
+    '連続した走行':'Continuous running','走行と歩行の組み合わせ':'Run / walk','走った区間':'Running part',
+    '走行':'Run ','距離未入力':'No distance','時間未入力':'No time','分':' min','未入力':'Not entered','不明':'Unknown','／':' / ','・':' · '
+   };
+   if(!text.startsWith('記録時')&&!text.includes('GPS')&&text!=='回答なし')
+    return text.replace(new RegExp(Object.keys(labels).join('|'),'g'),key=>labels[key]);
+  }
+  if(field!=='stepsBundle')return text;
+  const sources=english?{DEVICE_MEASURED:'Device measured',ESTIMATED:'Estimated',UNKNOWN:'Unknown'}:
+   {DEVICE_MEASURED:'端末計測',ESTIMATED:'概数',UNKNOWN:'出所不明'};
+  return text.replace(/歩（(DEVICE_MEASURED|ESTIMATED|UNKNOWN|出所不明)）$/,(_,key)=>
+   english?' steps ('+(sources[key]||sources.UNKNOWN)+')':'歩（'+(sources[key]||sources.UNKNOWN)+'）');
+ };
  const distance=Number.isFinite(parent.distanceKm)?parent.distanceKm.toFixed(2):'—';
  const course=ref.sourceType==='MANUAL'&&typeof parent.draft?.courseName==='string'?parent.draft.courseName.trim():typeof parent.courseName==='string'?parent.courseName.trim():'';
  const dateLabel=/^\d{4}-\d{2}-\d{2}$/.test(parent.date||'')?new Date(parent.date+'T00:00:00Z').toLocaleDateString(english?'en-US':'ja-JP',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}):String(parent.date??'—');
@@ -168,21 +224,22 @@ export async function mountAnnotationEditor(root,hash,services={}){
    const event=a.value.latest;
    const phase={BEFORE:'走る前',DURING:'走行中',AFTER:'走った後',UNSPECIFIED:'特定しない'}[event.declaredPhase]||'不明';
    const basis={RECALLED:'後から思い出して申告',AT_ENTRY:'入力時点の感覚',UNKNOWN:'不明'}[event.timeBasis]||'不明';
-   return '<p><strong'+('text' in event.payload?' data-user-authored':'')+'>'+esc(postHocValue(state.fieldKey,event.payload))+'</strong></p><details class="ax-posthoc-meta"><summary>申告時点・出所</summary><p>対象時点：'+esc(phase)+'／申告時点の扱い：'+esc(basis)+'</p><p>入力操作時刻：'+esc(event.enteredAt)+'</p><small>端末の時刻は体験の発生時刻の実測ではありません。</small></details>';
+   return '<p><strong'+('text' in event.payload?' data-user-authored':'')+'>'+esc(reportLabel(state.fieldKey,postHocValue(state.fieldKey,event.payload)))+'</strong></p><details class="ax-posthoc-meta"><summary>申告時点・出所</summary><p>対象時点：'+esc(phase)+'／申告時点の扱い：'+esc(basis)+'</p><p>入力操作時刻：'+esc(event.enteredAt)+'</p><small>端末の時刻は体験の発生時刻の実測ではありません。</small></details>';
   }
   return '<p role="alert">追記の状態を確認できません。</p>';
  }
  function renderContent(){
   if(!state.fieldKey){content.innerHTML='<p class="ax-no-field" role="status">項目を選ぶと、記録時の情報と入力欄が表示されます。</p>';return;}
   const a=state.outcome,editable=a?.ok&&['ACTIVE','RETRACTED','NO_ANSWER'].includes(a.value.status);
-  const orig=originalFieldValue(ref,parent,state.fieldKey).replace(/^記録時：/,'');
+  const orig=reportLabel(state.fieldKey,originalFieldValue(ref,parent,state.fieldKey,english?'en':'ja').replace(/^記録時：/,''));
   const originalText=['bodyObservation','shoeName','memo','environmentNote','courseName'].includes(state.fieldKey)&&orig!=='記録時は未入力'&&orig!=='記録時の申告なし'&&orig!=='GPSで取得・保存した値にはこの申告欄がありません';
   const originalDetails=['rofBefore','rofAfter'].includes(state.fieldKey)&&ref.sourceType==='GPS_V2'?'本人の主観は元GPSの計測値ではありません。':'';
   content.innerHTML=`<div class="ax-compare"><div><small>記録時の情報</small>${orig.length>120?`<details class="ax-h10-original"><summary data-inquiry-localized>${english?'Read original details':'元の内容を確認'}</summary><p ${originalText?'data-user-authored':''}>${esc(orig)}</p></details>`:`<p ${originalText?'data-user-authored':''}>${esc(orig)}</p>`}</div><div><small data-inquiry-localized>${english?'Later report (separate from original)':'後日の申告（原本とは別）'}</small>${a?.ok&&a.value.status==='ACTIVE'?`<details class="ax-h5-previous"><summary data-inquiry-localized>${english?'View saved content and timing':'保存済みの内容・申告時点'}</summary>${statusBlock()}</details>`:statusBlock()}</div></div>
-  <div class="ax-history">${a?.ok&&a.value.previous?.length?`<details><summary>過去の追記・訂正・撤回履歴 ${a.value.previous.length}件</summary><ul>${a.value.previous.map(e=>`<li>${esc(e.enteredAt)} — ${esc(({ADD:'追加',CORRECT:'訂正',RETRACT:'撤回'})[e.operation]||e.operation)}：${esc(postHocValue(state.fieldKey,e.payload))}</li>`).join('')}</ul></details>`:''}</div>
-  ${editable?`<form data-ax-form novalidate><fieldset ${state.busy?'disabled':''}><legend class="ax-h5-legend" data-inquiry-localized>${english?'Edit or add details':'修正・追記する内容'}</legend><div class="ax-editor-fields">${editForm(state.fieldKey,state.rawDraft)}</div><details class="ax-h11-context" data-ax-context ${contextOpen?'open':''}><summary data-inquiry-localized>${contextSummary()}</summary><div class="ax-h6-context">${contextChoices('declaredPhase',english?'When did the experience happen?':'いつの経験ですか？',phaseLabels,state.declaredPhase)}${contextChoices('timeBasis',english?'What is this report based on?':'何に基づく申告ですか？',basisLabels,state.timeBasis)}</div></details><p class="ax-caution" data-inquiry-localized>${english?'Original records are unchanged. Later reports do not affect reference values or comparisons. Entry time is not the time of the experience.':'元の記録は変更せず、参考値・過去比較にも反映しません。入力時刻と体験の発生時刻は異なります。'}</p><p class="ax-h6-dirty" data-ax-dirty role="status" data-inquiry-localized ${state.dirty?'':'hidden'}>${english?'Unsaved changes':'未保存の変更があります'}</p><div class="ax-buttons"><button type="submit" data-ax-save ${state.busy||state.pending?'disabled':''}>${a.value.status==='ACTIVE'?'修正して保存':'追記して保存'}</button></div>${a.value.status==='ACTIVE'?`<details class="ax-h4-retract"><summary data-inquiry-localized>${english?'Withdraw saved report':'保存済みの申告を撤回する'}</summary><button type="button" data-ax-retract ${state.busy||state.pending?'disabled':''}>以前の申告を取り消す</button></details>`:''}</fieldset></form>`:''}
+  <div class="ax-history">${a?.ok&&a.value.previous?.length?`<details><summary>過去の追記・訂正・撤回履歴 ${a.value.previous.length}件</summary><ul>${a.value.previous.map(e=>`<li>${esc(e.enteredAt)} — ${esc(({ADD:'追加',CORRECT:'訂正',RETRACT:'撤回'})[e.operation]||e.operation)}：${esc(reportLabel(state.fieldKey,postHocValue(state.fieldKey,e.payload)))}</li>`).join('')}</ul></details>`:''}</div>
+  ${editable?`<form data-ax-form novalidate><fieldset ${state.busy?'disabled':''}><legend class="ax-h5-legend" data-inquiry-localized>${english?'Edit or add details':'修正・追記する内容'}</legend><div class="ax-editor-fields">${editForm(state.fieldKey,state.rawDraft)}</div>${state.error?`<p tabindex="-1" role="alert" class="ax-error">${esc(state.error)}</p>`:''}<details class="ax-h11-context" data-ax-context ${contextOpen?'open':''}><summary data-inquiry-localized>${contextSummary()}</summary><div class="ax-h6-context">${contextChoices('declaredPhase',english?'When did the experience happen?':'いつの経験ですか？',phaseLabels,state.declaredPhase)}${contextChoices('timeBasis',english?'What is this report based on?':'何に基づく申告ですか？',basisLabels,state.timeBasis)}</div></details><p class="ax-caution" data-inquiry-localized>${english?'Original records are unchanged. Later reports do not affect reference values or comparisons. Entry time is not the time of the experience.':'元の記録は変更せず、参考値・過去比較にも反映しません。入力時刻と体験の発生時刻は異なります。'}</p><p class="ax-h6-dirty" data-ax-dirty role="status" data-inquiry-localized ${state.dirty?'':'hidden'}>${english?'Unsaved changes':'未保存の変更があります'}</p><div class="ax-buttons"><button type="submit" data-ax-save ${state.busy||state.pending?'disabled':''}>${a.value.status==='ACTIVE'?'修正して保存':'追記して保存'}</button></div>${a.value.status==='ACTIVE'?`<details class="ax-h4-retract"><summary data-inquiry-localized>${english?'Withdraw saved report':'保存済みの申告を撤回する'}</summary><button type="button" data-ax-retract ${state.busy||state.pending?'disabled':''}>以前の申告を取り消す</button></details>`:''}</fieldset></form>`:''}
   ${state.pending?'<div class="ax-retry"><p>保存が完了したか確認できません。元の記録は変更されていません。重複を避けるため、この操作の状態を再確認します。</p><button type="button" data-ax-retry>同じ操作を再確認・再試行</button></div>':''}
-  <div data-ax-notice role="status" aria-live="polite">${esc(state.notice)}</div>${state.error?`<p role="alert" class="ax-error">${esc(state.error)}</p>`:''}<p class="ax-footnote">${esc(originalDetails)}</p>`;
+  <div data-ax-notice role="status" aria-live="polite">${esc(state.notice)}</div>${!editable&&state.error?`<p role="alert" class="ax-error">${esc(state.error)}</p>`:''}<p class="ax-footnote">${esc(originalDetails)}</p>`;
+  if(editable&&state.error)content.querySelector('.ax-error')?.focus();
  }
  async function refresh(){
   const token=++state.token;state.outcome=null;state.notice='';state.error='';renderContent();
@@ -237,7 +294,7 @@ export async function mountAnnotationEditor(root,hash,services={}){
   let payload=null;
   if(action!=='RETRACT'){
    const parsedPayload=parsePostHocPayload(state.fieldKey,data,parent);
-   if(!parsedPayload.ok){state.error=parsedPayload.reason;renderContent();return;}
+   if(!parsedPayload.ok){state.error=english?entryMessage(parsedPayload.reason):parsedPayload.reason;renderContent();return;}
    const checked=validateAnnotationPayload(state.fieldKey,parsedPayload.payload,{ref,record:parent});
    if(!checked.ok){state.error=checked.reason;renderContent();return;}
    payload=parsedPayload.payload;

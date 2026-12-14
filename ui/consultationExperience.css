@@ -481,3 +481,27 @@
  :root[data-app-theme] #app .cp-app #consultation-root .cp-preview-panel .cp-active-scope{margin:0 0 var(--cp-item-gap)}
  :root[data-app-theme] #app .cp-app #consultation-root .cp-preview-panel .cp-source-banner{margin:0 0 var(--cp-section-gap)}
 }
+
+/* Local preview only. Keep the sheet origin reachable at native size. */
+@media screen {
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-preview-panel .cp-zoom{
+   width:100%;min-height:44px;white-space:normal;margin:0 0 .75rem;scroll-margin-top:2rem;
+ }
+ #app .cp-app #consultation-root #cp-report.cp-enlarged{
+   width:100%;min-width:0;max-width:100%;align-items:flex-start;overflow-x:auto;
+ }
+ #app .cp-app #consultation-root #cp-report.cp-enlarged .cp-paper-scale{flex-shrink:0}
+ #app .cp-app #cp-report:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
+}
+@media print { #app .cp-app .cp-zoom{display:none!important} }
+
+@media screen {
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit .cp-mode-button{
+   min-height:76px;gap:4px;padding:9px 6px;
+ }
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit .cp-mode-button[aria-pressed=true]{
+   border-width:2px!important;
+ }
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit .cp-mode-button small{font-size:.85rem;line-height:1.4}
+ :root[data-app-theme] #app .cp-app #consultation-root .cp-item-grid>.cp-check{line-height:1.5;gap:10px;min-height:48px}
+}

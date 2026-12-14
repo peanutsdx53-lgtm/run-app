@@ -14,11 +14,31 @@ export function createPracticeIntegration({storage=null,withWriteLock=async()=>(
    const node=document.createElement('div');node.id='practice-surface';node.lang='ja';
    const scope=node.attachShadow({mode:'open'});
    const style=document.createElement('style');style.textContent=PRACTICE_CSS+PRACTICE_HISTORY_CSS+PRACTICE_EN_CSS+PRACTICE_SCREEN_HELP_CSS+PRACTICE_REDESIGN_CSS+PRACTICE_REFINEMENT_CSS+PRACTICE_REVIEW_CSS+PRACTICE_DIRECT_EDIT_CSS+buttonRoleStyles('practice')+PRACTICE_EDITORIAL_CSS+`:host{--rl-view-track:var(--rl-control-track);--rl-view-line:var(--rl-theme-control-border);--rl-view-selection:var(--rl-control-choice-bg);--rl-view-selected-line:var(--rl-theme-selected-border);--rl-view-ink:var(--rl-theme-text);--rl-view-selected-ink:var(--rl-theme-selected-text);--rl-view-focus:var(--rl-theme-focus);}`;
+   style.textContent+=`
+    @media screen {
+     :host main .pr-week #pr-review-jump{margin-top:8px;min-height:44px;width:100%;font-weight:650;background:transparent!important;color:var(--rl-theme-action)!important;border:1px solid var(--rl-theme-control-border)!important;box-shadow:none!important}
+     :host main #reviewPanel h2{scroll-margin-top:16px}
+     :host main #kind{width:100%;min-width:0;min-height:3.2rem;line-height:1.45;padding-block:.5rem}
+     :host main :is(#historyManual,#save,#guideNav,#planNav){min-height:46px;white-space:normal;overflow-wrap:anywhere}
+     :host main :is(#save,#historyManual){margin-block-start:12px}
+     :host main :is(input,select){scroll-margin-block-end:12px}
+    }`;
    const main=document.createElement('main');main.innerHTML=PRACTICE_HTML;scope.append(style,main);
+   const reviewJump=document.createElement('button');
+   reviewJump.type='button';reviewJump.id='pr-review-jump';
+   reviewJump.setAttribute('aria-controls','reviewPanel');
+   scope.querySelector('.pr-week').append(reviewJump);
+   reviewJump.addEventListener('click',()=>{
+    const title=scope.querySelector('#reviewPanel h2');
+    title.tabIndex=-1;title.focus({preventScroll:true});
+    title.scrollIntoView({block:'start',behavior:'instant'});
+   });
    locale=createPracticeLocale(scope,language);
    const controls=initialize(scope,storage,withWriteLock,readHistory,locale);refreshProfile=controls.refreshProfile;clearHistory=controls.clearHistory;openDate=controls.openDate;mounted=node;
   }
   mounted.lang=language==='en'?'en':'ja';locale.setLanguage(language);
+  const jump=mounted.shadowRoot.querySelector('#pr-review-jump');
+  jump.textContent=language==='en'?'Review this week ↓':'週間予定の見直しへ ↓';
   const nextProfile=JSON.stringify([weightKg,ageBand]);
   if(profileSnapshot!==nextProfile){refreshProfile(weightKg,ageBand);profileSnapshot=nextProfile;}
   mounted.dataset.theme=theme==='light'?'light':'dark';mounted.toggleAttribute('data-large',textSize==='large');

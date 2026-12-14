@@ -1,0 +1,105 @@
+name: RunLoad RC12 synchronized product
+on:
+  push:
+    branches: [verification]
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[rc12-sync]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [static, chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify checked-out paths, modes, blobs and pinned tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          git rev-parse HEAD > evidence/head.txt
+          git rev-parse HEAD^{tree} > evidence/full-tree.txt
+          git ls-tree -r HEAD | awk -F '\t' '$2 !~ /^(verification|\.github)\// {split($1,a," "); print a[1]"\t"a[3]"\t"$2}' > evidence/direct.tsv
+          diff -u <(sort verification/rc12_manifest.tsv) <(sort evidence/direct.tsv)
+          test "$(wc -l <evidence/direct.tsv)" = 236
+          git diff --exit-code e5995ddf3548f34d7df9cfc1ab9ffdbd35c17826 HEAD -- verification/ .github/ ':!.github/workflows/rc12-sync.yml' ':!.github/workflows/runload-regression.yml'
+          git diff --name-status e5995ddf3548f34d7df9cfc1ab9ffdbd35c17826 HEAD > evidence/sync.tsv
+          git diff --name-only cef8b826ad3d439352a35d7da3e8a143005f0268 HEAD -- . ':!.github/' ':!verification/' > evidence/product-delta.txt
+          test "$(wc -l <evidence/product-delta.txt)" = 31
+          p="$RUNNER_TEMP/served/run-app"
+          mkdir -p "$p"
+          git archive HEAD -- . ':!verification' ':!.github' | tar -xf - -C "$p"
+          cd "$p"
+          git init -q
+          git add -A
+          tree=$(git write-tree)
+          echo "$tree" | tee "$GITHUB_WORKSPACE/evidence/product-tree.txt"
+          test "$tree" = 39d3a7115562bf72ddc22dab7de5c2f9839f0811
+          rm -rf .git
+      - name: Local dependencies, cache registration and storage contracts
+        if: matrix.suite == 'static'
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/served/run-app"
+          python verification/static_audit.py --root "$p" --out evidence
+          node verification/static_cache.cjs "$p" | tee evidence/cache.json
+          node --experimental-default-type=module verification/rc12_contracts.mjs | tee evidence/contracts.log
+          node --experimental-default-type=module verification/rc12_additional.mjs | tee evidence/additional.log
+      - name: Confirm startup from a fresh profile and installed offline reload
+        if: matrix.suite != 'static'
+        shell: bash
+        run: |
+          set -euo pipefail
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "${{ matrix.suite }}"
+          python - "$RUNNER_TEMP/served" "${{ matrix.suite }}" <<'PY'
+          import sys, functools, json
+          from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+          from threading import Thread
+          from playwright.sync_api import sync_playwright,expect
+          class Quiet(SimpleHTTPRequestHandler):
+              def log_message(self,*args):pass
+          s=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=sys.argv[1]))
+          Thread(target=s.serve_forever,daemon=True).start()
+          with sync_playwright() as pw:
+              browser=getattr(pw,sys.argv[2]).launch()
+              ctx=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+              page=ctx.new_page()
+              errors=[]
+              page.on('pageerror',lambda e:errors.append(str(e)))
+              page.goto(f'http://127.0.0.1:{s.server_port}/run-app/')
+              def ready(phase):
+                  page.wait_for_function("window.appBoot?.isReady===true")
+                  expect(page.locator('[data-onboard-overlay]')).to_be_visible()
+                  assert page.locator('script[src$="app.js?v=20261215.rc12"]').count()==1
+                  page.wait_for_function("!!navigator.serviceWorker.controller")
+                  page.screenshot(path='evidence/'+phase+'.png')
+                  keys=page.evaluate('caches.keys()')
+                  assert any(k.endswith('-20261215.rc12') for k in keys),keys
+                  print('PASS',phase,keys,flush=True)
+              ready('first-install')
+              s.shutdown()
+              s.server_close()
+              ctx.set_offline(True)
+              page.reload(wait_until='load')
+              ready('offline')
+              assert not errors,errors
+              browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: direct-rc12-${{ matrix.suite }}
+          path: evidence/

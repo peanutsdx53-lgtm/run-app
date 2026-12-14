@@ -16,7 +16,7 @@ export function createOperationGuide({app,storage,context}){
  const label=(ja,en)=>[ja,en,ja+'（任意の操作です）。',en+' (optional action).'];
  Object.assign(names,{'review.rest':label('休養日の保存','Save rest day'),'explore.review':label('メモの保存内容を確認','Review note before saving'),'history.result':label('選択記録の結果','Selected run results'),'course.return':label('コース条件を反映','Apply course conditions'),'rof.return':label('疲労感の画面から戻る','Return from fatigue'),'compare.return':label('歩数・走り方から戻る','Return from stride details'),'reflection.return':label('身体・用品の画面から戻る','Return from body details'),'environment.return':label('環境の画面から戻る','Return from environment'),'explore.complete':label('保存後に戻る','Return after saving'),'home.result':label('保存した走行の結果','Saved run results'),'report.article':label('記事を読む','Read an article')});
  const media=(query,fallback)=>{try{const m=typeof matchMedia==='function'?matchMedia(query):null;return typeof m?.addEventListener==='function'||typeof m?.addListener==='function'?m:{matches:fallback};}catch{return {matches:fallback};}};
- const motion=media('(prefers-reduced-motion: reduce)',true),forced=media('(forced-colors: active)',false);
+ const motion=media('(prefers-reduced-motion: reduce)',true),forced=media('(forced-colors: active)',false),ordinaryContrast=media('(prefers-contrast: no-preference)',false);
  const safe=fn=>(...args)=>{if(runtimeFault)return;try{return fn(...args)}catch{runtimeFault=true;stop();}};
  const guardMedia=m=>{try{if(typeof m?.addEventListener==='function')m.addEventListener('change',safe(()=>{stop();afterRender();}));else if(typeof m?.addListener==='function')m.addListener(safe(()=>{stop();afterRender();}));}catch{/* Missing media monitoring: current settings are still read per cue. */}};
  function read(){try{const r=storage.getItem(GUIDE_KEY),v=r===null?null:JSON.parse(r);if(v!==null&&!valid(v))throw Error('invalid');raw=r;state={...state,enabled:v?.enabled??true,history:v?.history??{}};fault=false;return true;}catch{fault=true;return false;}}
@@ -26,13 +26,13 @@ export function createOperationGuide({app,storage,context}){
  function helpOpen(){return !!app.querySelector('#home-screen-guide:not([hidden]),.rv-screen-help[open],.rr-screen-help[open],.rl-screen-help[open],.xv2-saved-details[open]')||!!app.querySelector('#activity-result')?.shadowRoot?.querySelector('.rv4-header-help[open],.rv4-export-menu[open],.rv4-region-evidence[open]');}
  function rect(e,hitOwner=e){if(!e||!e.isConnected||e.closest('[hidden],[inert]')||e.disabled||e.getAttribute('aria-disabled')==='true')return null;const r=e.getBoundingClientRect(),v=window.visualViewport,nav=app.querySelector('.mobile-nav');const l=v?.offsetLeft||0,t=v?.offsetTop||0,right=l+(v?.width||innerWidth),bottom=Math.min(t+(v?.height||innerHeight),nav&&getComputedStyle(nav).position==='fixed'&&nav.getBoundingClientRect().height?nav.getBoundingClientRect().top:innerHeight);const css=getComputedStyle(e);if(css.visibility==='hidden'||css.display==='none'||r.width<=0||r.height<=0||r.left<l||r.right>right||r.top<t||((r.bottom>bottom)&&!(e.matches('.rv-manual .rv-primary')&&bottom-r.top>=Math.min(140,r.height*.35))))return null;const x=r.left+r.width/2,y=Math.min(r.top+r.height/2,bottom-3),hit=document.elementFromPoint?.(x,y);const root=e.getRootNode();if(hit===root.host&&typeof root.elementFromPoint==='function'){const inside=root.elementFromPoint(x,y);if(inside&&inside!==hitOwner&&!hitOwner.contains(inside))return null;}else if(hit&&hit!==hitOwner&&!hitOwner.contains(hit)&&hit!==root.host)return null;return r;}
  const recordKey=href=>{try{const p=new URLSearchParams(String(href||'').split('?')[1]||'');const id=p.get('gps')||p.get('record');return id?(p.has('gps')||p.get('source')==='gps-v2'?'GPS_V2':'MANUAL')+':'+id:null;}catch{return null;}};
- function targets(){const report=new URLSearchParams(location.hash.split('?')[1]||'').get('report')==='1';const root=report?null:app.querySelector('#activity-result')?.shadowRoot;const save=app.querySelector('[data-manual-run-save]');const complete=[...app.querySelectorAll('.xv2-save-complete :is([data-xv2-complete-top],[data-xv2-complete-article])')];return {
+ function targets(){const report=new URLSearchParams(location.hash.split('?')[1]||'').get('report')==='1';const root=report?null:app.querySelector('#activity-result')?.shadowRoot;const save=app.querySelector('[data-manual-run-save]');const complete=[...app.querySelectorAll('.xv2-save-complete :is([data-xv2-complete-top],[data-xv2-complete-article])')];const savedNotes=app.querySelector('.xv2-screen[data-xv2-page="runfile"] [data-xv2-saved] .xv2-saved-details');return {
  'home.manual-entry':app.querySelector('.hx-start-primary[href="#/record"]'),'method.manual':app.querySelector('.rv-method-manual[href="#/record"]'),'record.required':app.querySelector('.rv-manual .rv-primary'),'record.review':app.querySelector('[data-open-record-review]'),'review.jump':rect(save)?null:app.querySelector('[data-review-jump-scope]'),'review.confirm':save,'review.rest':app.querySelector('.rr-page[data-review-source="manual"] [data-rest-day-save]'),'result.explore':root?.querySelector('[data-result-knowledge="explore"]'),
  'explore.article':[...app.querySelectorAll('.xv2-screen[data-xv2-page="index"][data-og-article-chosen="false"] [data-xv2-topic]')].find(e=>e.querySelector('[data-relation-state="pending"]')&&rect(e)), 'explore.note':app.querySelector('.xv2-screen[data-xv2-page="article"][data-og-note-complete="false"] .xv2-reflection [data-v2-open-runfile]'),
  'explore.review':app.querySelector('.xv2-screen[data-xv2-page="runfile"] .rfv2-editor:not(:has([role="note"],[data-rfv2-status]:not(:empty))) [data-rfv2-review]:not(:disabled)'),
  'history.result':app.querySelector('#activity-history')?.shadowRoot?.querySelector('[data-history-detail] [data-open-record]'),
  'course.return':app.querySelector('[data-rv-apply]'),'rof.return':app.querySelector('.rv4-done.rl-record-return'),'compare.return':app.querySelector('[data-g4-apply]'),'reflection.return':app.querySelector('[data-apply]'),'environment.return':app.querySelector('[data-e4-done]'),
- 'explore.complete':complete.length===1?complete[0]:null,'home.result':app.querySelector('.hx-latest a.hx-condition-explore[href^="#/result?record="]'),'report.article':report?app.querySelector('#activity-result [data-unified-reflection] [data-og-report-article]'):null};}
+ 'explore.complete':complete.length===1&&savedNotes&&!savedNotes.open?complete[0]:null,'home.result':app.querySelector('.hx-latest a.hx-condition-explore[href^="#/result?record="]'),'report.article':report?app.querySelector('#activity-result [data-unified-reflection] [data-og-report-article]'):null};}
  function updateNoticeOpen(){const e=document.getElementById('app-update-notice');if(!e||e.hidden)return false;const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0;}
  function snapshot(){const c=context(),t=targets(),focus=app.querySelector('#activity-result')?.shadowRoot?.activeElement||app.querySelector('#activity-history')?.shadowRoot?.activeElement||document.activeElement;return {...c,optionalEngaged,homeEngaged,reportEngaged,completedHints:[...completedHints],historyReady:historyEngaged&&!!t['history.result'],noteReviewReady:!!c.exploreRecordKey&&!!t['explore.review'],exploreComplete:!!t['explore.complete'],resultEngaged,resultVisited:visitedResults.has(recordKey(t['result.explore']?.getAttribute('href'))),articleChoiceNeeded:!!t['explore.article']&&!!c.exploreRecordKey,noteGuideReady:articleEngaged&&!!t['explore.note']&&!!c.exploreRecordKey,error:c.error||!!app.querySelector('.rv-manual [data-og-input-state="invalid"]'),now:Date.now(),storageFault:!!c.storageFault||fault||runtimeFault,background:document.hidden,visibleAnchors:Object.keys(t).filter(k=>rect(t[k])),modal:c.blocked||!!document.querySelector('dialog[open],.fu-doc-backdrop,[data-home-overlay],[data-gps-overlay],.install-backdrop')||scrolling||updateNoticeOpen(),keyboard:!!focus?.matches('input,textarea,select,[contenteditable=true]'),targets:t};}
  const blocked=c=>c.modal||c.blocked||c.editing||c.error||c.saving||c.background||c.storageFault||helpOpen()||c.keyboard||!state.enabled;
@@ -45,7 +45,12 @@ export function createOperationGuide({app,storage,context}){
   if(direction&&!arrow)return false;
   if(direction&&reduced){if(t.level===3)completedHints.add(t.id);return false;}
   const fg=getComputedStyle(target).color.match(/[\d.]+/g)?.map(Number);const lightInk=fg?.length>=3?(.2126*fg[0]+.7152*fg[1]+.0722*fg[2])>160:document.documentElement.getAttribute('data-app-theme')!=='light';
-  const color=forced.matches?'Highlight':lightInk?'#b7edff':'#126bc8',hot=lightInk?'#f0fcff':'#0b5fbd';
+  // D2/D3: role-aware optical accents only on existing eligible targets.
+  // In forced colors, enhanced contrast, or reduced motion use the C9 fallback.
+  const role=({'home.record':'warm','method.manual':'warm','record.review':'review','review.confirm':'save','review.rest':'save','record.required':'warm','review.jump':'save','result.explore':'explore','explore.article':'explore','explore.note':'note','explore.review':'review','history.result':'result'})[t.id];
+  const enhanced=!!role&&!reduced&&ordinaryContrast.matches;
+  const optics=enhanced?({warm:lightInk?['#ffd2a2','#fff8dd','#8fddda']:['#a65a38','#fff5d9','#287b86'],review:lightInk?['#c5b3f5','#fff6e9','#a6e4f5']:['#6651a5','#fff5e9','#28769c'],save:lightInk?['#a1e9c6','#f5ffdf','#8dd8f4']:['#247b67','#f5ffdf','#2f729a'],explore:lightInk?['#a8e2bf','#f1ffd7','#9bd6eb']:['#326e50','#edfbd0','#286d80'],note:lightInk?['#f5d7a3','#fff5d7','#a7d9cd']:['#896529','#fff5d7','#356f68'],result:lightInk?['#a9ccef','#e7f5ff','#a4e5dd']:['#345e91','#e7f5ff','#277a77']})[role]:null;
+  const color=forced.matches?'Highlight':optics?optics[0]:lightInk?'#b7edff':'#126bc8',hot=optics?optics[2]:lightInk?'#f0fcff':'#0b5fbd';
   const w=r.width,h=r.height,radius=Math.max(3,Math.min(w/2,h/2,parseFloat(getComputedStyle(target).borderTopLeftRadius)||10));
   const v=window.visualViewport,nav=app.querySelector('.mobile-nav'),bottom=Math.min((v?.offsetTop||0)+(v?.height||innerHeight),nav&&getComputedStyle(nav).position==='fixed'&&nav.getBoundingClientRect().height?nav.getBoundingClientRect().top:innerHeight);
   // External halo only for the card, within the safe viewport and never over adjacent controls.
@@ -60,30 +65,80 @@ export function createOperationGuide({app,storage,context}){
   if(!direction)svg.append(svgEl('rect',{...base,fill:'none',stroke:color,'stroke-width':reduced?3:p.strong?2:1.5,opacity:reduced?.9:.72}));
   if(!reduced&&kind==='CB'){
    const g=phase('C'),grad=svgEl('linearGradient',{id:'og-c9-beam',x1:'0%',x2:'100%'}),mask=svgEl('mask',{id:'og-c9-ink',maskUnits:'userSpaceOnUse',x:0,y:0,width:w,height:h}),fade=svgEl('linearGradient',{id:'og-c9-fade',x1:'0%',x2:'0%',y1:'0%',y2:'100%'});
-   for(const [o,alpha]of [[0,1],[23,.24],[77,.24],[100,1]])fade.append(svgEl('stop',{offset:o+'%','stop-color':'white','stop-opacity':alpha}));
+   // K: a multi-hue beam restricted to the top/bottom 6 px of the surface.
+   // Center label and controls are never washed out by the new optical layer.
+   const safeEdge=Math.min(12,600/Math.max(1,h));
+   for(const [o,alpha]of (optics?[[0,1],[safeEdge,0],[100-safeEdge,0],[100,1]]:[[0,1],[23,.24],[77,.24],[100,1]]))fade.append(svgEl('stop',{offset:o+'%','stop-color':'white','stop-opacity':alpha}));
    mask.append(svgEl('rect',{x:0,y:0,width:w,height:h,fill:'url(#og-c9-fade)'}));
-   for(const [o,alpha]of [[0,0],[50,p.strong?.85:.56],[100,0]])grad.append(svgEl('stop',{offset:o+'%','stop-color':color,'stop-opacity':alpha}));defs.append(grad,fade,mask);
+   const power=p.strong?.9:.65;
+   for(const [o,alpha,ink]of (optics?[[0,0,optics[0]],[22,power*.64,optics[0]],[43,power,optics[2]],[49,power,optics[1]],[53,power,optics[1]],[62,power*.78,optics[2]],[84,power*.45,optics[0]],[100,0,optics[2]]]:[[0,0,color],[50,p.strong?.85:.56,color],[100,0,color]]))grad.append(svgEl('stop',{offset:o+'%','stop-color':ink,'stop-opacity':alpha}));defs.append(grad,fade,mask);
    const clipGroup=svgEl('g',{'clip-path':'url(#og-c9-clip)',mask:'url(#og-c9-ink)'}),bw=w*(p.strong?.55:.4),beam=svgEl('rect',{x:0,y:0,width:bw,height:h,fill:'url(#og-c9-beam)'});clipGroup.append(beam);g.append(clipGroup);
+   // Q: a bounded faceted sweep at the manual-entry edges. N/R/T-inspired
+   // exploration surfaces keep the central text band clear. These are adapted
+   // edge treatments, not the original unrestricted mockups.
+   const effect=optics?({'method.manual':'Q','result.explore':'N','explore.article':'R','explore.note':'T'})[t.id]:null;
+   if(effect==='Q'){
+    beam.setAttribute('opacity','.5');
+    for(const [offset,ink] of [[0,optics[1]],[bw*.32,optics[2]]]){
+     const facet=svgEl('path',{d:`M ${offset} 0 h ${bw*(offset?.08:.2)} l ${-h*.3} ${h} h ${-bw*(offset?.08:.2)} Z`,fill:ink,opacity:.65});clipGroup.append(facet);
+     animate(facet,[{transform:`translateX(${-bw}px)`},{transform:`translateX(${w+h*.3}px)`}],p.first);
+    }
+   }else if(effect==='N'||effect==='R'||effect==='T'){
+    beam.setAttribute('opacity','0');
+    const wash=svgEl('radialGradient',{id:'og-d23-wash'});
+    for(const [o,a,ink] of [[0,.82,optics[1]],[26,.78,optics[1]],[47,.66,optics[2]],[76,.32,optics[0]],[100,0,optics[0]]])wash.append(svgEl('stop',{offset:o+'%','stop-color':ink,'stop-opacity':a}));defs.append(wash);
+    const light=svgEl('ellipse',{cx:effect==='R'?0:w*.65,cy:h*.5,rx:effect==='T'?w*.8:w*.62,ry:Math.max(h,h*.7),fill:'url(#og-d23-wash)'});clipGroup.append(light);
+    animate(light,effect==='R'?[{opacity:0,transform:`scaleX(.2)`},{opacity:.85,offset:.55,transform:'scaleX(1.5)'},{opacity:0,transform:'scaleX(2)'}]:effect==='T'?[{opacity:0},{opacity:.8,offset:.5},{opacity:0}]:[{opacity:0,transform:`translateX(${w*.3}px)`},{opacity:.85,offset:.5,transform:`translateX(${-w*.35}px)`},{opacity:0,transform:`translateX(${-w*.65}px)`}],p.first);
+   }
    animate(g,[{opacity:1},{opacity:1}],p.first);animate(beam,[{transform:`translateX(${-bw}px)`},{transform:`translateX(${w}px)`}],p.first);
    const trace=phase('B'),line=svgEl('rect',{...base,fill:'none',stroke:hot,'stroke-width':p.strong?4.5:2.8,'stroke-linecap':'round',pathLength:100,'stroke-dasharray':p.strong?'40 60':'29 71'});trace.append(line);
+   // L: one perimeter only, with role-specific chromatic gradients.
+   if(optics){const spectral=svgEl('linearGradient',{id:'og-d1-trace',x1:'0%',y1:'0%',x2:'100%',y2:'100%'});for(const [o,ink]of [[0,optics[0]],[50,optics[1]],[100,optics[2]]])spectral.append(svgEl('stop',{offset:o+'%','stop-color':ink}));defs.append(spectral);line.setAttribute('stroke','url(#og-d1-trace)');svg.setAttribute('data-og-optics',effect?effect+'L':'KL');}
    if(p.strong)line.style.filter=`drop-shadow(0 0 2px ${color})`;
    animate(trace,[{opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.9},{opacity:0}],p.second,p.secondStart);animate(line,[{strokeDashoffset:0},{strokeDashoffset:-100}],p.second,p.secondStart);
   }else if(!reduced&&kind==='AI'){
-   const g=phase('A');for(const [n,o]of [[2,.2],[5,.35],[8,.85]])g.append(svgEl('rect',{...base,fill:'none',stroke:color,'stroke-width':n,opacity:o}));g.style.filter=`drop-shadow(0 0 3px ${color})`;
+   const g=phase('A');for(const [n,o]of [[8,.23],[5,.48],[2,.94]])g.append(svgEl('rect',{...base,fill:'none',stroke:n===2&&optics?optics[1]:color,'stroke-width':n,opacity:o}));g.style.filter=`drop-shadow(0 0 3px ${color})`;
    animate(g,[{opacity:0},{opacity:1,offset:.5},{opacity:0}],p.first);
-   const scan=phase('I'),clipGroup=svgEl('g',{'clip-path':'url(#og-c9-clip)'}),grad=svgEl('linearGradient',{id:'og-c9-edge',x1:'0%',x2:'100%'});for(const [o,alpha]of [[0,0],[50,1],[100,0]])grad.append(svgEl('stop',{offset:o+'%','stop-color':hot,'stop-opacity':alpha}));defs.append(grad);scan.append(clipGroup);
+   const scan=phase('I'),clipGroup=svgEl('g',{'clip-path':'url(#og-c9-clip)'}),grad=svgEl('linearGradient',{id:'og-c9-edge',x1:'0%',x2:'100%'});for(const [o,alpha,ink]of (optics?[[0,0,optics[0]],[24,.74,optics[0]],[50,1,optics[1]],[72,.94,optics[2]],[100,0,optics[2]]]:[[0,0,hot],[50,1,hot],[100,0,hot]]))grad.append(svgEl('stop',{offset:o+'%','stop-color':ink,'stop-opacity':alpha}));defs.append(grad);scan.append(clipGroup);if(optics)svg.setAttribute('data-og-optics','AO');
    for(const [y,reverse]of [[1,false],[h-5,true]]){const bw=w*.45,e=svgEl('rect',{x:0,y,width:bw,height:4,rx:2,fill:'url(#og-c9-edge)'});clipGroup.append(e);animate(e,[{transform:`translateX(${reverse?w:-bw}px)`},{transform:`translateX(${reverse?-bw:w}px)`}],p.second,p.secondStart);}
+   // S candidate: a narrow texture travels with the existing I edge scan.
+   // No additional phase, no decoration over inputs or data, no geometry change.
+   if(optics&&t.id==='record.required'&&w>=120&&h>=48){
+    const bw=w*.45,edgeMask=svgEl('clipPath',{id:'og-d4c-texture'});
+    for(const y of [1,h-5])edgeMask.append(svgEl('rect',{x:2,y,width:w-4,height:4,rx:2}));
+    defs.append(edgeMask);const texture=svgEl('g',{'clip-path':'url(#og-d4c-texture)'});clipGroup.append(texture);
+    for(const [y,reverse]of [[1,false],[h-5,true]]){
+     const strip=svgEl('g',{'data-og-texture':'S',opacity:.8});
+     for(let i=0;i<7;i++){const x=bw*(i+.5)/7;strip.append(svgEl('path',{d:`M ${x-2} ${y+4} l 4 -4`,stroke:optics[i%2?2:1],'stroke-width':1.4,'stroke-linecap':'round',opacity:.35+.55*(1-Math.abs(i-3)/3)}));}
+     texture.append(strip);animate(strip,[{transform:`translateX(${reverse?w:-bw}px)`},{transform:`translateX(${reverse?-bw:w}px)`}],p.second,p.secondStart);
+    }
+    svg.setAttribute('data-og-optics','AOS');
+   }
    animate(scan,[{opacity:1},{opacity:1}],p.second,p.secondStart);
   }else if(!reduced&&direction){
    const ar=arrow.getBoundingClientRect(),cx=ar.left-r.left+ar.width/2,cy=ar.top-r.top+ar.height/2,down=arrow.textContent.trim()==='↓';
-   if(kind==='E'){arrowAnimation=arrow.animate([{transform:'translateX(0)'},{transform:'translateX(4px)',offset:.5},{transform:'translateX(0)'}],{duration:p.first,iterations:1});}
-   else{const g=phase('J');arrowAnimation=arrow.animate([{opacity:0},{opacity:0}],{duration:p.first,iterations:1,fill:'none'});const width=Math.min(6,ar.width/3),height=Math.min(6,ar.height/3);for(let i=0;i<3;i++){const x=(i-1)*width,chevron=svgEl('path',{d:`M ${cx+x-width*.45} ${cy-height} l ${width*.85} ${height} l ${-width*.85} ${height}`,fill:'none',stroke:lightInk?'#eaf8ff':'#126bc8','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round',opacity:.25});if(down)chevron.setAttribute('transform',`rotate(90 ${cx} ${cy})`);g.append(chevron);animate(chevron,[{opacity:.25},{opacity:1,offset:.5},{opacity:.25}],900,i*180);}animate(g,[{opacity:1},{opacity:1}],p.first);}
+   if(kind==='E'){
+    // V candidate: replace only the already-present right-arrow glyph for a
+    // single draw. Keep the label, target geometry, direction, and E fallback.
+    const returnArrow=optionalRoutes.has(t.route)&&arrow.textContent.trim()==='→';
+    if(returnArrow&&ordinaryContrast.matches&&ar.width>=12&&ar.height>=12){
+     const half=Math.min(7,ar.width*.36,ar.height*.36),head=Math.min(4,half*.7),g=phase('E');
+     const line=svgEl('path',{d:`M ${cx-half} ${cy} H ${cx+half} M ${cx+half-head} ${cy-head} L ${cx+half} ${cy} ${cx+half-head} ${cy+head}`,fill:'none',stroke:getComputedStyle(arrow).color,'stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round',pathLength:100,'stroke-dasharray':100,'stroke-dashoffset':100});g.append(line);
+     svg.setAttribute('data-og-optics','V');
+     // Restore native arrow before the phase finishes; stop() cancels both.
+     arrowAnimation=arrow.animate([{opacity:0},{opacity:0,offset:.82},{opacity:1}],{duration:p.first,iterations:1,fill:'none'});
+     animate(line,[{strokeDashoffset:100,opacity:1},{strokeDashoffset:0,opacity:1,offset:.48},{strokeDashoffset:0,opacity:1,offset:.82},{strokeDashoffset:0,opacity:0}],p.first);
+     animate(g,[{opacity:1},{opacity:1}],p.first);
+    }else{arrowAnimation=arrow.animate([{transform:'translateX(0)'},{transform:down?'translateY(4px)':'translateX(4px)',offset:.5},{transform:'translateX(0)'}],{duration:p.first,iterations:1});}
+   }
+   else{const g=phase('J');arrowAnimation=arrow.animate([{opacity:0},{opacity:0}],{duration:p.first,iterations:1,fill:'none'});const count=optics&&t.level===2?2:3,width=Math.min(6,ar.width/3,ar.height/3),height=Math.min(6,ar.height/3,ar.width/3);if(optics)svg.setAttribute('data-og-optics','P');for(let i=0;i<count;i++){const x=(i-(count-1)/2)*width,chevron=svgEl('path',{d:`M ${cx+x-width*.45} ${cy-height} l ${width*.85} ${height} l ${-width*.85} ${height}`,fill:'none',stroke:optics?optics[i===0?0:2]:lightInk?'#eaf8ff':'#126bc8','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round',opacity:.25});if(down)chevron.setAttribute('transform',`rotate(90 ${cx} ${cy})`);g.append(chevron);animate(chevron,[{opacity:.25},{opacity:1,offset:.5},{opacity:.25}],900,i*180);}animate(g,[{opacity:1},{opacity:1}],p.first);}
   }
   document.body.append(svg);overlay=svg;active=t;anchor=target;
   // Recheck the anchor before each painted frame, including layout changes without a scroll event.
   // No record reads, storage writes or new animation allocation in this lightweight geometry check.
+  const shownHash=location.hash;
   const stableBox=(a,b)=>Math.abs(a.left-b.left)<=1&&Math.abs(a.top-b.top)<=1&&Math.abs(a.width-b.width)<=1&&Math.abs(a.height-b.height)<=1;
-  const geometryCheck=safe(()=>{geometryFrame=null;if(active!==t||anchor!==target||overlay!==svg)return;const next=target.getBoundingClientRect();if(!target.isConnected||!stableBox(next,r)){stop();scrolling=true;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{scrolling=false;afterRender();},180);return;}geometryFrame=requestAnimationFrame(geometryCheck);});
+  const geometryCheck=safe(()=>{geometryFrame=null;if(active!==t||anchor!==target||overlay!==svg)return;if(location.hash!==shownHash){stop();return;}const next=target.getBoundingClientRect();if(!target.isConnected||!stableBox(next,r)){stop();scrolling=true;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{scrolling=false;afterRender();},180);return;}geometryFrame=requestAnimationFrame(geometryCheck);});
   geometryFrame=requestAnimationFrame(geometryCheck);
   // Revalidate throughout every cycle, not only its first frame; no data writes.
   const validate=safe(()=>{visibleTimer=null;const d=snapshot(),nr=rect(anchor);if(active!==t||anchor!==d.targets[t.anchor]||!nr||Math.abs(nr.left-r.left)>1||Math.abs(nr.top-r.top)>1||Math.abs(nr.width-r.width)>1||Math.abs(nr.height-r.height)>1||!t.when(d)||!read()||blocked(d)||state.history[t.id]?.dismissed){stop();afterRender();return;}visibleTimer=setTimeout(validate,300);});visibleTimer=setTimeout(validate,300);
@@ -93,7 +148,21 @@ export function createOperationGuide({app,storage,context}){
  function wake(ms){if(wakeTimer!==null)clearTimeout(wakeTimer);wakeTimer=setTimeout(safe(()=>{wakeTimer=null;afterRender();}),Math.max(50,ms));}
 
  function settings(c){const details=app.querySelector('[data-settings-item="guide"]');if(!details||details.querySelector('.og-settings'))return;const box=document.createElement('div');box.className='og-settings';box.dataset.onboardLocalized='';box.innerHTML=`<label class="og-setting-row"><span><strong>${c.english?'Automatic operation hints':'操作ガイド'}</strong><small>${c.english?'Show hints when relevant. Manual help remains available.':'必要な場面で自動案内します。手動のヘルプは引き続き使えます。'}</small></span><input type="checkbox" aria-label="${c.english?'Automatic operation hints':'操作ガイド'}" ${state.enabled&&!fault?'checked':''} ${fault?'disabled':''}></label><button type="button" class="og-reset" ${fault?'disabled':''}>${c.english?'Reset hint preferences':'ガイド個別設定をリセット'}</button><p role="status" class="og-setting-status">${fault?(c.english?'Guide settings cannot be read.':'ガイド設定を確認できません。'):''}</p>`;
- (details.querySelector('.s2-item-content')||details).append(box);const input=box.querySelector('input'),status=box.querySelector('[role=status]');const error=()=>{status.textContent=c.english?'Could not save guide settings. Reload and try again.':'ガイド設定を保存できません。再読み込みして確認してください。';input.checked=state.enabled;stop();};input.addEventListener('change',()=>{if(!persist(transition(state,{type:'toggle',enabled:input.checked})))error();else if(!state.enabled)stop();});box.querySelector('button').addEventListener('click',()=>{if(!persist(transition(state,{type:'reset'})))error();else {visitedResults.clear();status.textContent=c.english?'Hint preferences reset. Your records are unchanged.':'ガイド設定をリセットしました。走行記録は変更していません。';}});const list=document.createElement('button');list.type='button';list.className='og-manual-open';list.textContent=c.english?'View operation guides':'操作ガイド一覧';box.insertBefore(list,box.querySelector('.og-reset'));list.addEventListener('click',()=>openLibrary(list,c));}
+ (details.querySelector('.s2-item-content')||details).append(box);const input=box.querySelector('input'),status=box.querySelector('[role=status]');
+ const motion=app.querySelector('[data-settings-motion]')?.closest('.s2-choice-row');
+ if(motion){
+  const jump=document.createElement('button');
+  jump.type='button';jump.className='s2-inline-btn og-jump';jump.dataset.onboardLocalized='';
+  jump.textContent=c.english?'Operation hint settings ›':'操作ガイドの設定へ ›';
+  jump.addEventListener('click',()=>{
+   if(!details.open)details.querySelector('summary')?.click();
+   const target=input.disabled?list:input;
+   target.focus({preventScroll:true});
+   target.scrollIntoView({block:'center',behavior:'instant'});
+  });
+  motion.after(jump);
+ }
+ const error=()=>{status.textContent=c.english?'Could not save guide settings. Reload and try again.':'ガイド設定を保存できません。再読み込みして確認してください。';input.checked=state.enabled;stop();};input.addEventListener('change',()=>{if(!persist(transition(state,{type:'toggle',enabled:input.checked})))error();else if(!state.enabled)stop();});box.querySelector('button').addEventListener('click',()=>{if(!persist(transition(state,{type:'reset'})))error();else {visitedResults.clear();status.textContent=c.english?'Hint preferences reset. Your records are unchanged.':'ガイド設定をリセットしました。走行記録は変更していません。';}});const list=document.createElement('button');list.type='button';list.className='og-manual-open';list.textContent=c.english?'View operation guides':'操作ガイド一覧';box.insertBefore(list,box.querySelector('.og-reset'));list.addEventListener('click',()=>openLibrary(list,c));}
  function openLibrary(control,c){
   if(typeof HTMLDialogElement==='undefined'||!HTMLDialogElement.prototype.showModal)return;
   stop();const dialog=document.createElement('dialog');dialog.className='og-detail-dialog';dialog.dataset.onboardLocalized='';dialog.setAttribute('aria-label',c.english?'Operation guide list':'操作ガイド一覧');
@@ -107,7 +176,13 @@ export function createOperationGuide({app,storage,context}){
   input.addEventListener('change',()=>{if(!persist(transition(state,{type:'toggle',enabled:input.checked}))){input.checked=state.enabled&&!fault;input.disabled=fault;status.textContent=c.english?'Could not save. Automatic hints stopped.':'保存できません。自動案内を停止しました。';}else status.textContent='';});
  }
  function watch(){const root=app.querySelector('#activity-result')?.shadowRoot||app.querySelector('#activity-history')?.shadowRoot||app.querySelector('#inquiry-root')||app.querySelector('#activity-result');if(root===observedRoot)return;observer?.disconnect();observedRoot=root;if(root){observer=new MutationObserver(()=>afterRender());observer.observe(root,{childList:true,subtree:true});}}
- function sync(){const c0=context();if(route!==c0.route||lastHash!==location.hash){stop();route=c0.route;lastHash=location.hash;completedHints.clear();optionalEngaged=homeEngaged=reportEngaged=historyEngaged=false;visitScreen=null;resultEngaged=false;articleEngaged=false;articleKey=null;userScrollUntil=0;if(route!=='exploration-tree'&&route!=='result')pendingExplore=null;state=transition(state,{type:'visit'});}watch();
+ function sync(){
+  // Skip costly target/geometry reads while the picker owns the interaction.
+  if(route==='exploration-tree'&&lastHash===location.hash&&app.querySelector('[data-xv2-select-run][aria-busy="true"],dialog.rfv2-dialog[open]')){stop();return;}
+  const c0=context();
+  // A new hash can precede replacement of the outgoing DOM during an async read.
+  if(c0.renderedHash!==location.hash){stop();return;}
+  if(route!==c0.route||lastHash!==location.hash){stop();route=c0.route;lastHash=location.hash;completedHints.clear();optionalEngaged=homeEngaged=reportEngaged=historyEngaged=false;visitScreen=null;resultEngaged=false;articleEngaged=false;articleKey=null;userScrollUntil=0;if(route!=='exploration-tree'&&route!=='result')pendingExplore=null;state=transition(state,{type:'visit'});}watch();
   if(route==='exploration-tree'&&pendingExplore&&c0.exploreRecordKey===pendingExplore){if(visitedResults.size>=500)visitedResults.clear();visitedResults.add(pendingExplore);pendingExplore=null;}
   const currentArticle=app.querySelector('.xv2-screen[data-xv2-page="article"] [data-v2-article]')?.dataset.v2Article||null;
   const key=currentArticle?`${c0.exploreRecordKey||''}:${currentArticle}`:null;
@@ -116,7 +191,7 @@ export function createOperationGuide({app,storage,context}){
   if(fault){stop();if(c0.route==='settings'){read();settings(c0);}return;}
   if(!read()){stop();return;}const c=snapshot();
   if(c.blocked){stop();initialChoice(c);return;}if(c.route==='settings'){stop();settings(c);return;}
-  if(blocked(c)){stop();return;}
+  if(blocked(c)||(route==='exploration-tree'&&app.querySelector('[data-xv2-select-run][aria-busy="true"]'))){stop();return;}
   const t=eligible(c,state);
   if(active){if(active!==t||anchor!==c.targets[active.anchor]||!rect(anchor)){stop();}else{if(!finishTimer)wake(30000);return;}}
   if(t){show(t,c);}
@@ -140,7 +215,11 @@ export function createOperationGuide({app,storage,context}){
   if(route==='history'&&path.some(x=>x instanceof Element&&x.matches('[data-detail-back]')))historyEngaged=false;
  };
  app.addEventListener('input',e=>{engage(e);afterRender();},true);app.addEventListener('change',e=>{engage(e);afterRender();},true);
- app.addEventListener('click',e=>{engage(e);const path=e.composedPath();const target=path.find(x=>x instanceof Element&&x.matches('[data-result-knowledge="explore"]'));if(route==='result'&&target&&!e.defaultPrevented&&e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey)pendingExplore=recordKey(target.getAttribute('href'));if(route==='result'&&!target&&path.some(x=>x instanceof Element&&x.id==='activity-result'))resultEngaged=true;if(route==='exploration-tree'&&articleKey&&path.some(x=>x instanceof Element&&x.matches('.xv2-article')))articleEngaged=true;afterRender();},true);
+ app.addEventListener('click',e=>{engage(e);const path=e.composedPath();
+  // Keyboard activation may have no preceding pointerdown. Retire the article
+  // guide before the async run picker transfers focus. Keep normal rechecks.
+  if(route==='exploration-tree'&&path.some(x=>x instanceof Element&&x.hasAttribute('data-xv2-select-run')))stop();
+  const target=path.find(x=>x instanceof Element&&x.matches('[data-result-knowledge="explore"]'));if(route==='result'&&target&&!e.defaultPrevented&&e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey)pendingExplore=recordKey(target.getAttribute('href'));if(route==='result'&&!target&&path.some(x=>x instanceof Element&&x.id==='activity-result'))resultEngaged=true;if(route==='exploration-tree'&&articleKey&&path.some(x=>x instanceof Element&&x.matches('.xv2-article')))articleEngaged=true;afterRender();},true);
  const onGeometry=e=>{stop();if(e?.type==='scroll'&&Date.now()<userScrollUntil){if(route==='result')resultEngaged=true;if(route==='exploration-tree'&&articleKey)articleEngaged=true;}scrolling=true;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{scrolling=false;afterRender();},180);};
  window.addEventListener('scroll',onGeometry,{passive:true});app.addEventListener('scroll',onGeometry,{capture:true,passive:true});window.addEventListener('resize',onGeometry,{passive:true});window.visualViewport?.addEventListener?.('resize',onGeometry,{passive:true});window.visualViewport?.addEventListener?.('scroll',onGeometry,{passive:true});
  window.addEventListener('storage',e=>{if(e.key!==GUIDE_KEY&&e.key!==null)return;stop();read();for(const dialog of app.querySelectorAll('.og-detail-dialog[open]'))dialog.close();for(const input of app.querySelectorAll('.og-setting-row input,[data-og-initial]')){input.checked=state.enabled&&!fault;input.disabled=fault;}afterRender();},{passive:true});
@@ -149,7 +228,7 @@ export function createOperationGuide({app,storage,context}){
  // pwa.js appends/removes its notification directly under body. Observe only that scope.
  try{const noticeObserver=new MutationObserver(safe(records=>{if(records.some(m=>[...m.addedNodes,...m.removedNodes].some(n=>n.nodeType===1&&n.id==='app-update-notice'))){if(updateNoticeOpen())stop();else afterRender();}}));
  noticeObserver.observe(document.body,{childList:true});}catch{runtimeFault=true;stop();return noop;}
- guardMedia(motion);guardMedia(forced);
+ guardMedia(motion);guardMedia(forced);guardMedia(ordinaryContrast);
  app.addEventListener('focusout',()=>afterRender());app.addEventListener('focusin',e=>{if(e.target.matches?.('input,textarea,select,[contenteditable=true]'))stop();});
  return {afterRender,used,stop,quiet};
 }

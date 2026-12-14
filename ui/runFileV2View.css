@@ -704,3 +704,25 @@
 #app .xv2-screen[data-xv2-page=runfile] .rfv2-text-section .rfv2-writing-head{padding-bottom:.16rem;margin-bottom:.12rem;}
 #app .xv2-screen[data-xv2-page=runfile] .rfv2-text-section .rfv2-writing-head h2{margin-bottom:.35rem;}
 }
+
+/* Long run lists keep a single close action visible outside the scrolling list.
+   Scoped to the exploration run picker, not note/edit/delete confirmations. */
+.rfv2-dialog[data-xv2-run-picker][open] {
+ display:flex;flex-direction:column;overflow:hidden;max-height:min(85dvh,46rem);
+}
+.rfv2-dialog[data-xv2-run-picker] .xv2-picker-header {
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+ gap:.35rem .6rem;flex:none;min-width:0;padding:.2rem .2rem .45rem;
+ border-bottom:1px solid var(--rl-theme-divider,#81929b);
+}
+.rfv2-dialog[data-xv2-run-picker] .xv2-picker-header h2 {
+ flex:1 1 7rem;min-width:0;margin:0;
+}
+.rfv2-dialog[data-xv2-run-picker] .xv2-picker-header [data-xv2-dialog-close] {
+ flex:0 0 auto;width:auto;min-height:44px;min-width:44px;margin:0;padding:.35rem .65rem;
+}
+.rfv2-dialog[data-xv2-run-picker] .xv2-dialog-body {
+ flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;
+ grid-auto-rows:max-content;align-content:start;
+ margin:.5rem 0 0;padding:4px;scroll-padding-block:4px;
+}

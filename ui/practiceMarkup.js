@@ -68,6 +68,14 @@ export const PRACTICE_DIRECT_EDIT_CSS=`
 .practice-main-head .practice-screen-help>summary{position:static}
 .practice-main-head .practice-screen-help[open]>.practice-help-copy{position:absolute;right:0;top:100%;width:min(320px,calc(100vw - 40px));max-height:60dvh;overflow:auto;margin-top:6px;z-index:5}
 .practice-main-head [hidden]{display:none!important}
+
+/* Keep the English practice heading intact when enlarged text leaves insufficient inline space. */
+@container (max-width:calc(88px + 8.6rem)){
+ :host([lang="en"]) .practice-main-head{grid-template-columns:44px minmax(0,1fr) 44px;row-gap:.3rem}
+ :host([lang="en"]) .practice-main-head .practice-back{grid-column:1;grid-row:1}
+ :host([lang="en"]) .practice-main-head .practice-screen-help{grid-column:3;grid-row:1}
+ :host([lang="en"]) .practice-main-head h1{grid-column:1/-1;grid-row:2}
+}
 .workspace[data-view]{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:1rem}
 .workspace[data-view] #editPanel,.workspace[data-view] #reviewPanel{display:block!important;min-width:0}
 .pr-purpose{margin-top:0}
@@ -301,6 +309,23 @@ export const PRACTICE_EDITORIAL_CSS=`
  :host([data-theme]) main #historyReview>a{margin-block-start:4px}
  @media (forced-colors:active){
   :host([data-theme]) main :is(#distributionReview,#historyReview,#energyDetails,#planningHelp>details)>summary:focus-visible{outline-color:Highlight}
+ }
+}
+
+/* D4b: distinguish saving a plan from importing a hypothetical layout.
+   No automatic motion and no change to the plan/confirmation logic. */
+@media screen and (forced-colors:none) and (prefers-contrast:no-preference){
+ :host([data-theme=light]) main .pr-save #save:not(:disabled,[aria-disabled=true],[aria-invalid=true],.e4-disabled){
+  --rl-button-variant-fill:#92d0ba;--rl-button-variant-glint:linear-gradient(155deg,#cdeee1,#92d0ba 58%,#6db9a5);--rl-button-variant-edge:#427e70;--rl-button-primary-ink:#173f36;
+ }
+ :host([data-theme=dark]) main .pr-save #save:not(:disabled,[aria-disabled=true],[aria-invalid=true],.e4-disabled){
+  --rl-button-variant-fill:#23594f;--rl-button-variant-glint:linear-gradient(155deg,#1a4944,#23594f 58%,#2c6d60);--rl-button-variant-edge:#79c1ae;--rl-button-primary-ink:#f5fff9;
+ }
+ :host([data-theme=light]) main #example:not(:disabled,[aria-disabled=true],[aria-invalid=true],.e4-disabled){
+  --rl-button-variant-fill:#dce5ed;--rl-button-variant-glint:linear-gradient(155deg,#f6f8fb,#dce5ed 58%,#bccddc);--rl-button-variant-edge:#738da5;--rl-button-primary-ink:#30495d;
+ }
+ :host([data-theme=dark]) main #example:not(:disabled,[aria-disabled=true],[aria-invalid=true],.e4-disabled){
+  --rl-button-variant-fill:#35495b;--rl-button-variant-glint:linear-gradient(155deg,#263747,#35495b 58%,#445b70);--rl-button-variant-edge:#8ba5b9;--rl-button-primary-ink:#f3f9fc;
  }
 }
 `;
