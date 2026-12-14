@@ -74,7 +74,7 @@ try:
    page.screenshot(path=a.out/'500-bottom.png',animations='disabled')
    last=q(card).last;name=last.locator('.xv2-run-course').inner_text();matches=[r for r in baseline if r['courseName']==name];check('last item uniquely identified',len(matches)==1,name)
    last.click();expect(q('.xv2-context-selected .xv2-run-course')).to_have_text(name);expect(q(picker)).to_have_count(0)
-   href=q('.xv2-result-link').get_attribute('href');check('selected result identity exact',href=='#/result?record='+matches[0]['id'],href)
+   href=q('.xv2-result-link:not([data-xv2-record-file])').get_attribute('href');file_href=q('.xv2-result-link[data-xv2-record-file]').get_attribute('href');check('selected result and record-file identity exact',href=='#/result?record='+matches[0]['id'] and file_href==href+'&report=1&from=explore',{'result':href,'file':file_href})
    check('selection did not alter canonical data',page.evaluate(READ)==baseline)
    check('selection restored focus',page.evaluate("document.activeElement?.hasAttribute('data-xv2-select-run')"))
    page.screenshot(path=a.out/'selected.png',animations='disabled')
