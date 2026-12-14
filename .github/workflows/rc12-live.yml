@@ -1,0 +1,97 @@
+name: RunLoad RC12 deployed integrity and browser checks
+on:
+  push:
+    branches: [verification]
+permissions:
+  contents: read
+jobs:
+  bytes:
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[rc12-live]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check all public files against exact tested tree
+        run: |
+          set -e
+          mkdir -p evidence "$RUNNER_TEMP/published"
+          git archive 9c00c25ea5ba819187951911fd1938d326ea6ed1 | tar -xf - -C "$RUNNER_TEMP/published"
+          test "$(git rev-parse 9c00c25ea5ba819187951911fd1938d326ea6ed1^{tree})" = 39d3a7115562bf72ddc22dab7de5c2f9839f0811
+          test "$(git rev-parse origin/main)" = 9c00c25ea5ba819187951911fd1938d326ea6ed1
+          git ls-tree -r HEAD | awk -F '\t' '$2 !~ /^(verification\/|\.github\/)/ {split($1,a," ");print a[1]"\t"a[3]"\t"$2}' | sort > evidence/verification.tsv
+          git ls-tree -r origin/main | awk -F '\t' '{split($1,a," ");print a[1]"\t"a[3]"\t"$2}' | sort > evidence/main.tsv
+          sort verification/rc12_manifest.tsv > evidence/expected.tsv
+          diff -u evidence/expected.tsv evidence/verification.tsv
+          diff -u evidence/expected.tsv evidence/main.tsv
+          git diff --exit-code f8cfb6f199af2504803cce432d590c71d7a01618 HEAD -- . ':!.github/workflows/runload-regression.yml' ':!.github/workflows/rc12-live.yml'
+          echo 'main and verification product: 236/236 exact'
+          python verification/publication10_live_bytes.py --product "$RUNNER_TEMP/published" --manifest verification/rc12_manifest.tsv --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc12-live-bytes
+          path: evidence/
+  guide:
+    needs: bytes
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[rc12-live]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        theme: [light, dark]
+        lang: [ja, en]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+      - name: Actual public application with disposable browser context
+        run: |
+          mkdir -p evidence "$RUNNER_TEMP/published"
+          git archive 9c00c25ea5ba819187951911fd1938d326ea6ed1 | tar -xf - -C "$RUNNER_TEMP/published"
+          python verification/publication13_guide_live.py --product "$RUNNER_TEMP/published" --public-url https://peanutsdx53-lgtm.github.io/run-app/ --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme "${{ matrix.theme }}" --out evidence/guide
+      - name: Verify first visit and offline launch at the public site
+        if: matrix.lang == 'ja' && matrix.theme == 'light'
+        shell: bash
+        run: |
+          python - "${{ matrix.engine }}" <<'PY'
+          from playwright.sync_api import sync_playwright,expect
+          import sys
+          with sync_playwright() as pw:
+              browser=getattr(pw,sys.argv[1]).launch()
+              ctx=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+              p=ctx.new_page()
+              errors=[]
+              p.on('pageerror', lambda e: errors.append(str(e)))
+              p.goto('https://peanutsdx53-lgtm.github.io/run-app/')
+              for mode in ('online','offline'):
+                  if mode=='offline':
+                      ctx.set_offline(True)
+                      p.reload(wait_until='load')
+                  p.wait_for_function('window.appBoot?.isReady===true')
+                  p.wait_for_function('!!navigator.serviceWorker.controller',timeout=90000)
+                  expect(p.locator('[data-onboard-overlay]')).to_be_visible()
+                  assert p.locator('script[src$="app.js?v=20261215.rc12"]').count()==1
+                  keys=p.evaluate('caches.keys()')
+                  assert any(k.endswith('-20261215.rc12') for k in keys)
+                  p.screenshot(path='evidence/'+mode+'.png')
+                  print('PASS deployed',mode,keys,flush=True)
+              assert not errors,errors
+              browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc12-live-${{ matrix.lang }}-${{ matrix.theme }}-${{ matrix.engine }}
+          path: evidence/
