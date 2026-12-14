@@ -1,0 +1,569 @@
+diff --git a/app.js b/app.js
+index cd4638d..b0004f1 100644
+--- a/app.js
++++ b/app.js
+@@ -481,12 +481,71 @@ function recordExtras(){
+       return '<section id="activity-history" aria-label="履歴"></section>';
+     }
+     // Condition inspection lives off the home dashboard, not inside running history.
++    // Drafts live only on the mounted condition screen. Never copy a note to
++    // a new day or a revised source record, even if its date is the same.
++    let displayedCondition=null;
++    function conditionSource(conditions,date){
++      const entry=conditions.entries.find(row=>row.date===date);
++      return entry ? JSON.stringify(entry) : null;
++    }
++    function captureConditionDraft(){
++      if(currentPage()!=="condition" || conditionUi.route!==location.hash)return null;
++      const note=app.querySelector("[data-cj-note]");
++      const copies=[...app.querySelectorAll("[data-cj-unsaved]")];
++      return {note,source:displayedCondition,focused:note===document.activeElement,copies,
++        date:app.querySelector("[data-cj-save-insight]")?.dataset.cjOrigin};
++    }
++    function restoreConditionDraft(draft){
++      const panel=app.querySelector("[data-condition-journey]");
++      if(!panel)return;
++      const note=panel.querySelector("[data-cj-note]");
++      const status=panel.querySelector(".cj-message");
++      if(status && conditionUi.noticeTarget){
++        const button=panel.querySelector(conditionUi.noticeTarget);
++        if(button)button.after(status);
++        if(conditionUi.failed){
++          status.classList.add("cj-warning");
++          status.setAttribute("role","alert");
++        }
++      }
++      if(!draft)return;
++      // Keep recovered, read-only text separate from the next editable form.
++      const anchor=panel.querySelector(".cj-write:not([data-cj-unsaved])") || status;
++      function place(copy){
++        if(anchor)anchor.before(copy);
++        else panel.append(copy);
++      }
++      for(const copy of draft.copies)place(copy);
++      if(!draft.note)return;
++      if(note && displayedCondition && draft.source===displayedCondition){
++        note.value=draft.note.value;
++        note.setSelectionRange(draft.note.selectionStart,draft.note.selectionEnd,draft.note.selectionDirection);
++        note.scrollTop=draft.note.scrollTop;
++        if(draft.focused)note.focus({preventScroll:true});
++      }else if(draft.note.value){
++        const label=document.createElement("label");
++        label.dataset.cjUnsaved="";
++        label.className="cj-write";
++        label.setAttribute("data-inquiry-localized","");
++        label.textContent=draft.date+(settingsUi.display.language==="en"
++          ?" · Unsaved note. Copy it before leaving this screen."
++          :" の未保存の気づきです。画面を離れる前にコピーしてください。");
++        const copy=document.createElement("textarea");
++        copy.readOnly=true;
++        copy.value=draft.note.value;
++        copy.rows=2;
++        label.append(copy);
++        place(label);
++      }
++    }
+     function condition(){
+       if(conditionUi.route!==location.hash){
+         conditionUi.route=location.hash;
+         conditionUi.dailySelected=new URLSearchParams(location.hash.split('?')[1]||'').get('date')||'';
+       }
+       const conditions=homeExperience.readConditions(onboardStorage);
++      const shown=conditionJourney.prepareConditionJourney(conditions,conditionUi).selected;
++      displayedCondition=conditionSource(conditions,shown?.date);
+       const insights=conditionInsights.loadConditionInsights(onboardStorage);
+       return '<section class="cj-screen" aria-label="コンディションの歩み"><header class="cj-page-head"><a href="#/home" class="cj-back" aria-label="ホームに戻る">‹</a><div><h1>コンディションの歩み</h1></div><details class="rl-screen-help"><summary aria-label="コンディションの見方">？</summary><p>保存した睡眠・在床時間と、その日の調子を日付から確認できます。本人の記録であり、睡眠や健康状態を測定・診断するものではありません。</p></details></header>'+conditionJourney.renderConditionJourney(conditions,conditionUi,insights)+'</section>';
+     }
+@@ -526,6 +585,12 @@ function recordExtras(){
+       // interactive figure state when window focus returns.
+       if(currentPage()==='practice')return JSON.stringify(['practice',settingsUi.display.language,settingsUi.display.textSize,settingsUi.display.theme]);
+       if(currentPage()==='learning')return JSON.stringify(['learning',settingsUi.display.language,settingsUi.display.textSize,settingsUi.display.motion,settingsUi.display.theme]);
++      if(currentPage()==="condition"){
++        const life=homeExperience.readConditions(onboardStorage);
++        const notes=conditionInsights.loadConditionInsights(onboardStorage);
++        if(!life.canSave||!notes.ok||!app.querySelector("[data-condition-journey]"))return null;
++        return JSON.stringify([new Date().toDateString(),life,notes,settingsUi.display]);
++      }
+       // Preserve local controls only on a still-mounted result for the same URL and inputs.
+       if(!['consultation','exploration-tree','result'].includes(currentPage()))return null;
+       if(currentPage()==='result'&&!app.querySelector('#activity-result')?.shadowRoot?.querySelector('.rv4-app'))return null;
+@@ -605,6 +670,12 @@ function recordExtras(){
+       measurementExperience.releaseGpsControlSpace(app.querySelector('[data-gps-live-page]'));
+       if(dynamicPlayback){dynamicPlayback.dispose?.();dynamicPlayback=null;}
+       if(stopHomeDrag){stopHomeDrag();stopHomeDrag=null;}
++      const previousDraft=captureConditionDraft();
++      if(!previousDraft){
++        displayedCondition=null;
++        conditionUi.notice="";
++        conditionUi.noticeTarget=null;
++      }
+       const previousConditionStrip=app.querySelector("[data-cj-chart]");
+       if(previousConditionStrip&&conditionUi.scrollLeft!==null)conditionUi.scrollLeft=previousConditionStrip.scrollLeft;
+       // Dispose the old consultation resize listener before replacing its host.
+@@ -850,6 +921,7 @@ function recordExtras(){
+ 
+  }
+  if(page==="condition"){
++   restoreConditionDraft(previousDraft);
+    const strip=app.querySelector("[data-cj-chart]");
+    if(strip)strip.scrollLeft=conditionUi.scrollLeft===null?strip.scrollWidth:conditionUi.scrollLeft;
+  }
+@@ -1032,6 +1104,12 @@ function recordExtras(){
+   }
+   app.addEventListener("focusin",event=>{if(event.target.matches("input,textarea,select"))operationGuide.quiet();});
+   app.addEventListener('focusout',event=>{if(currentPage()==='record'&&state.recordType==='run'&&event.target.matches('.rv-manual [data-draft="distance"],.rv-manual [data-draft="minutes"]')&&!event.relatedTarget?.closest?.('button,a[href]')){recordExperience.paintRequiredFeedback(app,state.recordDraft,{attempted:!!state.guideReviewAttempted,english:settingsUi.display.language==='en'});operationGuide.afterRender();}});
++  app.addEventListener("input",event=>{
++    if(event.target.matches("[data-cj-note]")){
++      conditionUi.notice="";
++      app.querySelector(".cj-screen .cj-message")?.remove();
++    }
++  });
+   app.addEventListener("input",(event)=>{
+     if(event.target.matches('[data-course-search]')){
+       const dialog=event.target.closest('[data-course-dialog][open]');if(dialog)filterCourseDialog(dialog,event.target.value);return;
+@@ -1602,27 +1680,45 @@ function recordExtras(){
+     const conditionControl=event.target.closest("[data-cj-range],[data-cj-day],[data-cj-save-insight],[data-cj-delete-insight],[data-cj-create-intent]");
+     if(conditionControl){
+       const y=window.scrollY;
++      const origin=conditionControl.dataset.cjOrigin;
++      conditionUi.notice="";
++      conditionUi.noticeTarget=null;
++      conditionUi.failed=false;
++      const live=origin===undefined?null:homeExperience.readConditions(onboardStorage);
++      if(origin!==undefined){
++        if(!displayedCondition || conditionSource(live,origin)!==displayedCondition){
++          conditionUi.notice="生活記録が変わったか読み取れません。保存していません。内容を確認してください";
++          conditionUi.failed=true;
++          conditionUi.noticeTarget=conditionControl.hasAttribute("data-cj-save-insight")?"[data-cj-save-insight]":"[data-cj-create-intent]";
++          render();window.scrollTo(0,y);return;
++        }
++      }
+       if(conditionControl.hasAttribute("data-cj-range")){
+         conditionUi.days=Number(conditionControl.dataset.cjRange);conditionUi.selected="";conditionUi.scrollLeft=null;
+       }else if(conditionControl.hasAttribute("data-cj-day")){
+         conditionUi.scrollLeft=app.querySelector("[data-cj-chart]")?.scrollLeft??null;
+         conditionUi.selected=conditionControl.dataset.cjDay;
+       }else if(conditionControl.hasAttribute("data-cj-create-intent")){
+-        const conditions=homeExperience.readConditions(onboardStorage);
+-        const data=conditionJourney.prepareConditionJourney(conditions,{...conditionUi,selected:conditionControl.dataset.cjOrigin});
++        const data=conditionJourney.prepareConditionJourney(live,{...conditionUi,selected:conditionControl.dataset.cjOrigin});
+         const existing=actionIntentStore.loadIntent(onboardStorage);
+         const result=!existing.ok?{ok:false,reason:existing.reason}:existing.intent?{ok:false,reason:"次回確認がすでに保存されています。ホームで確認事項を整理してから登録してください"}:data.selected?.date===conditionControl.dataset.cjOrigin?actionIntentStore.createLifeIntent(onboardStorage,data.selected):{ok:false,reason:"基準記録を確認できません"};
++        conditionUi.noticeTarget="[data-cj-create-intent]";
++        conditionUi.failed=!result.ok;
+         conditionUi.notice=result.ok?"次回の確認事項をホームに保存しました":result.reason;
+       }else if(conditionControl.hasAttribute("data-cj-save-insight")){
+         conditionUi.scrollLeft=app.querySelector("[data-cj-chart]")?.scrollLeft??null;
+         const note=conditionControl.closest(".cj-write")?.querySelector("[data-cj-note]")?.value||"";
+-        const result=conditionInsights.addConditionInsight(onboardStorage,homeExperience.readConditions(onboardStorage),conditionControl.dataset.cjOrigin,note);
++        const result=conditionInsights.addConditionInsight(onboardStorage,live,conditionControl.dataset.cjOrigin,note);
++        conditionUi.noticeTarget="[data-cj-save-insight]";
++        conditionUi.failed=!result.ok;
++        if(result.ok)conditionControl.closest(".cj-write").querySelector("[data-cj-note]").value="";
+         conditionUi.notice=result.ok?"気づきを保存しました":result.reason;
+       }else{
+         const result=conditionInsights.removeConditionInsight(onboardStorage,conditionControl.dataset.cjDeleteInsight);
+         conditionUi.notice=result.ok?"気づきを削除しました":result.reason;
+       }
+       render();window.scrollTo(0,y);
++      if(conditionUi.noticeTarget)app.querySelector(conditionUi.noticeTarget)?.focus({preventScroll:true});
+       // preserve focus on the actual chart control after rebuilding the graph.
+       if(conditionControl.hasAttribute("data-cj-day"))app.querySelector('[data-cj-day="'+conditionUi.selected+'"]')?.focus({preventScroll:true});
+       else if(conditionControl.hasAttribute("data-cj-range"))app.querySelector('[data-cj-range="'+conditionUi.days+'"]')?.focus({preventScroll:true});
+@@ -2233,9 +2329,21 @@ function recordExtras(){
+   async function refreshForeground(){
+     if(currentPage()==='measurement'&&!document.hidden)gpsController?.refreshPendingVisibility();
+     const route=location.hash;
++    // The manual confirmation is a local draft. Replacing its controls on
++    // focus can move the target underneath a pointer before the click arrives.
++    const review=currentPage()==='record-review' && state.recordReviewSource==='manual'
++      ? app.querySelector('[data-record-review][data-review-source="manual"]') : null;
+     await canonical.refresh();
+     gpsV2Cache=await gpsV2.readGpsV2Summaries();
+     if(location.hash!==route)return;
++    if(review && review.isConnected && currentPage()==='record-review' &&
++       state.recordReviewSource==='manual' && focusRenderedRoute===route &&
++       app.querySelector('[data-record-review]')===review){
++      // The stores have refreshed. Keep the original draft, disabled state
++      // and focus intact. Saving still revalidates through its normal lock.
++      operationGuide.afterRender();
++      return;
++    }
+     // Hash traversal/confirmation can temporarily change the URL before the
+     // router has accepted it. A mounted editor owns its draft until the
+     // router, not a foreground refresh, disposes it.
+@@ -2246,6 +2354,10 @@ function recordExtras(){
+       measurementExperience.updateMeasurementDom(live,gpsController.state,gpsController.elapsed());return;
+     }
+     const fresh=focusInputSnapshot();
++    if(currentPage()==="condition" && fresh!==focusRenderedInputs){
++      conditionUi.notice="";
++      conditionUi.noticeTarget=null;
++    }
+     if(fresh!==null&&fresh===focusRenderedInputs&&currentPage()==='learning'&&inquiryIntegration.isMountedLearning(route)){
+       focusRenderedRoute=route;return;
+     }
+diff --git a/index.html b/index.html
+index a3293da..7045bf0 100644
+--- a/index.html
++++ b/index.html
+@@ -26,24 +26,24 @@
+   <meta name="description" content="走行記録を振り返り、自分のペースで探究する">
+   <title>走行記録と振り返り</title>
+   <link rel="stylesheet" href="./styles.css?v=20261205.review1">
+-  <link rel="stylesheet" href="./ui/homeExperience.css?v=20261214.rc3">
+-  <link rel="stylesheet" href="./ui/recordExperience.css?v=20261214.rc3">
++  <link rel="stylesheet" href="./ui/homeExperience.css?v=20261214.rc10">
++  <link rel="stylesheet" href="./ui/recordExperience.css?v=20261214.rc10">
+   <link rel="stylesheet" href="./ui/gaitExperience.css?v=20261205.layout1">
+   <link rel="stylesheet" href="./ui/environmentExperience.css?v=20261205.review3">
+-  <link rel="stylesheet" href="./ui/bodyContextExperience.css?v=20261214.rc3">
+-  <link rel="stylesheet" href="./ui/recordReviewExperience.css?v=20261214.rc3">
+-  <link rel="stylesheet" href="./ui/rofExperience.css?v=20261214.rc3">
+-  <link rel="stylesheet" href="./ui/measurementExperience.css?v=20261214.rc3">
++  <link rel="stylesheet" href="./ui/bodyContextExperience.css?v=20261214.rc10">
++  <link rel="stylesheet" href="./ui/recordReviewExperience.css?v=20261214.rc10">
++  <link rel="stylesheet" href="./ui/rofExperience.css?v=20261214.rc10">
++  <link rel="stylesheet" href="./ui/measurementExperience.css?v=20261214.rc10">
+   <link rel="stylesheet" href="./ui/saveReviewShared.css?v=20261205.layout1">
+   <link rel="stylesheet" href="./ui/gpsDynamicResult.css?v=20261205.review1">
+-  <link rel="stylesheet" href="./ui/settingsExperience.css?v=20261214.rc3">
++  <link rel="stylesheet" href="./ui/settingsExperience.css?v=20261214.rc10">
+   <link rel="stylesheet" href="./ui/dataManagement.css?v=20261205.review1">
+-  <link rel="stylesheet" href="./ui/firstUseExperience.css?v=20261214.rc3">
+-  <link rel="stylesheet" href="./ui/explorationContentView.css?v=20261214.rc3">
+-  <link rel="stylesheet" href="./ui/runFileV2View.css?v=20261214.rc3">
+-  <link rel="stylesheet" href="./ui/learningContentView.css?v=20261214.rc3">
+-  <link rel="stylesheet" href="./ui/conditionJourney.css?v=20261214.rc3">
+-  <link rel="stylesheet" href="./ui/consultationExperience.css?v=20261214.rc3">
++  <link rel="stylesheet" href="./ui/firstUseExperience.css?v=20261214.rc10">
++  <link rel="stylesheet" href="./ui/explorationContentView.css?v=20261214.rc10">
++  <link rel="stylesheet" href="./ui/runFileV2View.css?v=20261214.rc10">
++  <link rel="stylesheet" href="./ui/learningContentView.css?v=20261214.rc10">
++  <link rel="stylesheet" href="./ui/conditionJourney.css?v=20261214.rc10">
++  <link rel="stylesheet" href="./ui/consultationExperience.css?v=20261214.rc10">
+   <link rel="stylesheet" href="./ui/unifiedLearningShell.css?v=20261205.review1">
+   <link rel="stylesheet" href="./ui/screenHelpAndCards.css?v=20261205.layout1">
+   <link rel="stylesheet" href="./ui/historyAndLessonLayout.css?v=20261205.layout1">
+@@ -53,7 +53,7 @@
+   <link rel="stylesheet" href="./ui/recordReturnActions.css?v=20261205.layout1">
+   <link rel="stylesheet" href="./ui/responsiveFeatureLayout.css?v=20261205.layout1">
+   <link rel="stylesheet" href="./ui/mobileInputFocus.css?v=20261205.layout1">
+-  <link rel="stylesheet" href="./ui/desktopContentLayout.css?v=20261214.rc3">
++  <link rel="stylesheet" href="./ui/desktopContentLayout.css?v=20261214.rc10">
+ 
+   <style>
+     .boot-screen{box-sizing:border-box;min-height:100vh;min-height:100dvh;padding:32px 20px calc(32px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;text-align:center;background:radial-gradient(ellipse at 50% 32%,#103951 0%,#061b2a 57%,#061725 100%);color:#f0fbfd;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif}
+@@ -80,11 +80,11 @@
+     @keyframes boot-pulse{from{background:#2c6273;opacity:.6}to{background:#73e2e1;opacity:1}}
+     @media(prefers-reduced-motion:reduce){.boot-dots span{animation:none}.boot-dots span:first-child{background:#73e2e1}}
+   </style>
+-  <link rel="stylesheet" href="./ui/navigationMotion.css?v=20261214.rc3">
+-  <link rel="stylesheet" href="./ui/visualMaterial.css?v=20261214.rc3">
+-  <link rel="stylesheet" href="./ui/homeDashboardPresentation.css?v=20261214.rc3">
+-  <link rel="stylesheet" href="./ui/sharedGlassNavigation.css?v=20261214.rc3">
+-<link rel="stylesheet" href="./ui/operationGuide.css?v=20261214.rc3">
++  <link rel="stylesheet" href="./ui/navigationMotion.css?v=20261214.rc10">
++  <link rel="stylesheet" href="./ui/visualMaterial.css?v=20261214.rc10">
++  <link rel="stylesheet" href="./ui/homeDashboardPresentation.css?v=20261214.rc10">
++  <link rel="stylesheet" href="./ui/sharedGlassNavigation.css?v=20261214.rc10">
++<link rel="stylesheet" href="./ui/operationGuide.css?v=20261214.rc10">
+ </head>
+ <body>
+   <div id="app">
+@@ -117,7 +117,7 @@
+       },true);
+     })();
+   </script>
+-  <script type="module" src="./app.js?v=20261214.rc3"></script>
+-  <script type="module" src="./pwa.js?v=20261214.rc3"></script>
++  <script type="module" src="./app.js?v=20261214.rc10"></script>
++  <script type="module" src="./pwa.js?v=20261214.rc10"></script>
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/sw.js b/sw.js
+index 68b3d44..d17158e 100644
+--- a/sw.js
++++ b/sw.js
+@@ -2,7 +2,7 @@
+ // The cached entry document and registered assets belong to the active release.
+ // Exact registered aliases share one release-local cache entry per resource.
+ // Unregistered query revisions are not mapped to a cached resource.
+-const RELEASE="20261214.rc3";
++const RELEASE="20261214.rc10";
+ const BASE=new URL("./",self.location.href);
+ const CACHE="running-app-ui-shell-"+encodeURIComponent(BASE.pathname)+"-"+RELEASE;
+ const ASSETS=["./ui/sharedGlassNavigation.css","./ui/sharedGlassNavigation.css?v=20261211.home1","./ui/homeDashboardPresentation.css","./ui/homeDashboardPresentation.css?v=20261211.home1","./ui/homeDashboardPresentation.js","./ui/homeDashboardPresentation.js?v=20261211.home1","./assets/editorial/body-study-body-thumb.svg","./assets/editorial/body-study-motion-thumb.svg","./assets/editorial/body-study-phase0.svg","./assets/editorial/body-study-phase1.svg","./assets/editorial/body-study-phase2.svg","./assets/editorial/body-study-phase3.svg","./assets/editorial/body-study-strike0.svg","./assets/editorial/body-study-strike1.svg","./assets/editorial/body-study-strike2.svg","./assets/editorial/effort-talk.svg","./assets/editorial/effort-breath.svg","./assets/editorial/pace-jogging-thumb.webp","./ui/knowledgeNavigation.js","./ui/unifiedLearningShell.css","./ui/screenHelpAndCards.css","./ui/historyAndLessonLayout.css","./ui/screenTypographyAndActions.css","./","./index.html","./styles.css","./app.js","./pwa.js","./assets/bodyRegionVisuals.js","./ui/homeDashboardLayout.js?v=20261211.home1","./ui/homeDashboardDrag.js","./ui/homeExperience.js","./ui/homeExperience.css","./ui/recordExperience.js","./ui/coursePresetStore.js","./ui/recordExperience.css","./ui/gaitExperience.js","./ui/environmentExperience.js","./ui/recordNoteSelections.js","./ui/bodyContextExperience.js","./ui/bodyContextExperience.css","./ui/resultExperience.js","./ui/localInstantDisplay.js","./ui/referenceEvidenceInfo.js","./ui/bodyReferencePresentation.js","./ui/resultInlineStyles.js","./ui/historyExperience.js","./ui/historyInlineStyles.js","./ui/settingsExperience.js","./ui/settingsExperience.css","./ui/dataManagement.js","./ui/portableDataV2.js","./ui/annotationBackup.js","./ui/annotationStore.js","./ui/annotationSchema.js","./ui/annotationReadModel.js","./ui/recordRef.js","./ui/gpsReflectionPreflight.js","./ui/gpsReflectionEventContract.js","./ui/annotationEditor.js","./ui/annotationEditorCore.js","./ui/annotationEditor.css","./ui/explorationLinkPolicy.js","./ui/explorationInquiry.js","./ui/explorationComparisonInquiry.js","./ui/explorationBodyInquiry.js","./ui/explorationConditionInquiry.js","./ui/resultSharingPolicy.js","./ui/dataManagementUi.js","./ui/dataManagement.css","./ui/firstUseExperience.js","./ui/legalDocuments.js","./ui/firstUseExperience.css","./ui/consultationExperience.js","./ui/consultationExperience.css","./ui/explorationReadAdapter.js","./ui/interpretationRules.js","./ui/actionIntentStore.js","./ui/restDayStore.js","./ui/manualRunStore.js","./ui/manualRunLock.js","./ui/manualRunCanonical.js","./ui/runReflection.js","./ui/activityDisplay.js","./ui/regionReferenceComparison.js","./ui/noteRunLink.js","./ui/runQuestionContinuation.js","./ui/conditionJourney.js","./ui/conditionInsights.js","./ui/conditionJourney.css","./ui/mobileInputFocus.css","./ui/buttonContrastSystem.css","./ui/recordReturnActions.css","./ui/screenHelpUnified.css","./ui/recordIcons.js","./ui/recordReviewExperience.js","./ui/recordReviewExperience.css","./ui/rofExperience.js","./ui/rofExperience.css","./ui/gpsPlatform.js","./ui/measurementExperience.js","./ui/gpsLiveMap.js","./ui/gpsMeasurementCore.js","./ui/gpsMeasurementValidation.js","./ui/gpsReplayIndexedDbStore.js","./ui/gpsReplayReference.js","./ui/gpsMeasurementEnergy.js","./ui/gpsEnergyDisplay.js","./ui/gpsDynamicResult.js","./ui/gpsDynamicResult.css","./ui/gpsStorageHealth.js","./ui/measurementExperience.css","./ui/rofJScale.js","./assets/rof/rof-visual-lowest.png","./assets/rof/rof-visual-low.png","./assets/rof/rof-visual-moderate.png","./assets/rof/rof-visual-high.png","./assets/rof/rof-visual-highest.png","./ui/recordDraftReview.js","./core/activity/activityReference.js","./core/activity/running.js","./core/activity/jogging.js","./core/activity/walking.js","./core/runningEvidence/runningEvidenceProductBridge.js","./core/runningEvidence/runningEvidenceEngine.js","./core/runningEvidence/runningEvidenceRegistry.js","./core/internal/mobileWalkJogSpeedModel.js","./core/internal/mobileWalkJogRegistry.js","./manifest.webmanifest","./icons/icon.svg","./icons/icon-192.png","./icons/icon-512.png","./ui/englishUi.js","./ui/actionCopyKeys.js","./ui/englishContextualCopy.js","./ui/englishResultExport.js","./ui/englishRecordHistoryCopy.js","./ui/englishRecordHistoryCopy.js?v=20261202.2.47","./ui/englishResultCopy.js","./ui/englishGpsExplorationCopy.js","./ui/englishSettingsCopy.js","./ui/englishSettingsCopy.js?v=20261202.2.44","./ui/englishGuideCopy.js","./ui/englishGuideCopy.js?v=20261202.2.44","./ui/englishSharingCopy.js","./ui/englishSharingCopy.js?v=20261202.2.28","./ui/responsiveFeatureLayout.css","./ui/responsiveFeatureLayout.css?v=20261202.2.30","./ui/englishConsultationReport.js","./ui/englishErrorsCopy.js","./ui/englishErrorsCopy.js?v=20261202.2.46","./ui/englishLegalDocuments.js","./ui/englishLegalDocuments.js?v=20261203.2","./ui/englishOnboardingCopy.js","./ui/englishOnboardingCopy.js?v=20261203.11","./ui/englishRecordingCopy.js","./ui/englishConditionsCopy.js?v=20261203.11","./ui/englishHomeDataCopy.js","./ui/englishHomeDataCopy.js?v=20261203.11","./ui/englishBackupCopy.js","./ui/englishGpsCopy.js","./ui/englishAnnotationCopy.js","./ui/englishAnnotationCopy.js?v=20261202.2.46","./ui/englishInquiryCopy.js","./ui/englishAppShellCopy.js?v=20261203.11","./manifest.en.webmanifest","./manifest.webmanifest?v=20261202.2.10","./pwa.js?v=20261203.11","./styles.css?v=20261202.2.39","./ui/actionIntentStore.js?v=20261202.2","./ui/annotationEditor.css?v=20261202.2.30","./ui/annotationEditor.js?v=20261202.2.36","./ui/bodyContextExperience.css?v=20261202.2.30","./ui/bodyContextExperience.js?v=20261202.2.33","./ui/conditionInsights.js?v=20261202.2","./ui/conditionJourney.css?v=20261202.2.25","./ui/conditionJourney.js?v=20261203.11","./ui/consultationExperience.css?v=20261202.2.30","./ui/consultationExperience.js?v=20261202.2.37","./ui/coursePresetStore.js?v=20261202.2","./ui/dataManagement.css?v=20261202.2.11","./ui/dataManagementUi.js?v=20261202.2","./ui/englishBackupCopy.js?v=20261202.2.35","./ui/englishGpsExplorationCopy.js?v=20261202.2.43","./ui/environmentExperience.css?v=20261202.2.22","./ui/environmentExperience.js?v=20261203.11","./ui/explorationLinkPolicy.js?v=20261202.2.05","./ui/firstUseExperience.css?v=20261203.11","./ui/firstUseExperience.js?v=20261203.11","./ui/gaitExperience.css?v=20261202.2.06","./ui/gaitExperience.js?v=20261202.2.30","./ui/gpsDynamicResult.css?v=20261202.2.32","./ui/gpsDynamicResult.js?v=20261202.2.30","./ui/gpsMeasurementCore.js?v=20261202.2","./ui/gpsPlatform.js?v=20261202.2.03","./ui/gpsStorageHealth.js?v=20261202.2.02","./ui/homeExperience.css?v=20261203.11","./ui/homeExperience.js?v=20261203.11","./ui/interpretationRules.js?v=20261202.2.30","./ui/legalDocuments.js?v=20261203.2","./ui/manualRunStore.js?v=20261202.2","./ui/measurementExperience.css?v=20261202.2","./ui/mobileInputFocus.css?v=20261202.2.01","./ui/buttonContrastSystem.css?v=20261202.2","./ui/recordReturnActions.css?v=20261202.2.22","./ui/screenHelpUnified.css?v=20261203.11","./ui/portableDataV2.js?v=20261202.2.30","./ui/recordExperience.css?v=20261203.11","./ui/recordExperience.js?v=20261203.11","./ui/recordIcons.js?v=20261202.2.04","./ui/recordReviewExperience.css?v=20261202.2.30","./ui/rofExperience.css?v=20261202.2.21","./ui/rofExperience.js?v=20261202.2.42","./ui/screenHelpAndCards.css?v=20261202.2.07","./ui/screenTypographyAndActions.css?v=20261203.11","./ui/historyAndLessonLayout.css?v=20261202.2.08","./ui/settingsExperience.css?v=20261202.2.30","./ui/settingsExperience.js?v=20261203.11","./ui/unifiedLearningShell.css?v=20261202.2.18","./ui/recordReviewExperience.js?v=20261203.11","./ui/measurementExperience.js?v=20261203.11","./ui/gpsReplayIndexedDbStore.js?v=20261202.2","./ui/saveReviewShared.js","./ui/saveReviewShared.css","./ui/saveReviewShared.js?v=20261202.2.12","./ui/saveReviewShared.css?v=20261202.2.12","./app.js?v=20261203.11","./ui/actionCopyKeys.js?v=20261202.2.19","./ui/resultExperience.js?v=20261203.11","./ui/historyExperience.js?v=20261203.11","./ui/historyGpsAdapter.js","./ui/historyGpsAdapter.js?v=20261202.2.13","./ui/gpsReflectionScreen.js","./ui/gpsPrivatePortableUiFlow.js","./ui/gpsReflectionBackupScope.js","./ui/gpsReflectionBackupSnapshot.js","./ui/gpsReflectionPortableV3.js","./ui/gpsPrivateAtomicRestore.js","./ui/englishUi.js?v=20261203.11","./ui/englishRecordingCopy.js?v=20261203.11","./ui/englishGpsCopy.js?v=20261202.2","./ui/inquiryIntegration.js","./ui/inquiryRelationSession.js","./ui/inquiryNotes.js","./ui/sessionReceiptCleanup.js","./ui/inquiryTopics.js","./ui/explorationCatalog.js","./ui/explorationContentView.js","./ui/explorationContentView.css","./ui/explorationEvidenceView.js","./ui/learningContent.js","./ui/learningContentView.js","./ui/learningContentView.css","./ui/learningContentView.css?v=20261203.11","./ui/learningContentView.css?v=20261204.b06p5c3","./ui/explorationContentView.css?v=20261203.11","./ui/environmentPhotos.js","./assets/environment/01_surface_asphalt.jpg","./assets/environment/02_surface_packed_gravel.jpg","./assets/environment/03_surface_wet_cracks.jpg","./assets/environment/04_weather_sun_and_shade.jpg","./assets/environment/ATTRIBUTION.json","./ui/editorialPhotos.js","./assets/editorial/ATTRIBUTION.json","./assets/editorial/track-day-thumb.webp","./assets/editorial/track-day-article.webp","./assets/editorial/hill-road-thumb.webp","./assets/editorial/hill-road-article.webp","./assets/editorial/water-outdoor-thumb.webp","./assets/editorial/water-outdoor-article.webp","./assets/editorial/track-night-thumb.webp","./assets/editorial/track-night-article.webp","./assets/editorial/sleep-thumb.webp","./assets/editorial/sleep-article.webp","./assets/editorial/existing-surface-thumb.webp","./assets/editorial/existing-weather-thumb.webp","./assets/editorial/banana-article.webp","./assets/editorial/banana-thumb.webp","./ui/englishContextualCopy.js?v=20261203.4","./ui/englishResultCopy.js?v=20261203.4","./ui/historyInlineStyles.js?v=20261203.4","./ui/resultInlineStyles.js?v=20261203.4","./ui/homeDashboardLayout.js"];
+@@ -54,7 +54,7 @@ for(const name of ASSETS.slice()){if(name.endsWith("?v="+RELEASE))for(const prio
+ ASSETS.push(...["./ui/settingsExperience.css","./ui/consultationExperience.js","./ui/englishSharingCopy.js"].map(path=>path+"?v="+RELEASE));
+ // Preserve previous publication aliases for already-open clients.
+ ASSETS.push(...["./ui/conditionJourney.js","./ui/conditionJourney.css","./ui/firstUseExperience.css","./ui/englishHomeDataCopy.js"].map(path=>path+"?v="+RELEASE));
+-for(const name of ASSETS.slice())if(name.endsWith("?v="+RELEASE))for(const prior of ["20261213.publication7","20261213.publication8","20261213.publication9","20261213.publication10","20261213.publication11","20261213.publication12","20261213.publication13","20261213.publication14","20261214.work1","20261214.work2","20261214.work5","20261214.rc1","20261214.rc2"])ASSETS.push(name.replace("?v="+RELEASE,"?v="+prior));
++for(const name of ASSETS.slice())if(name.endsWith("?v="+RELEASE))for(const prior of ["20261213.publication7","20261213.publication8","20261213.publication9","20261213.publication10","20261213.publication11","20261213.publication12","20261213.publication13","20261213.publication14","20261214.work1","20261214.work2","20261214.work5","20261214.rc1","20261214.rc2","20261214.rc3","20261214.rc4","20261214.rc5b","20261214.rc6","20261214.rc7","20261214.rc8","20261214.rc9"])ASSETS.push(name.replace("?v="+RELEASE,"?v="+prior));
+ const assetAliases=new Map();
+ const resourceKeys=new Map();
+ for(const name of ASSETS){
+diff --git a/ui/bodyContextExperience.js b/ui/bodyContextExperience.js
+index 9c2691a..5fa0b1b 100644
+--- a/ui/bodyContextExperience.js
++++ b/ui/bodyContextExperience.js
+@@ -57,6 +57,8 @@ export function renderScreen(d={},ui=makeUi()){
+ 
+  const tabs=VIEWS.map(v=>`<button type="button" data-map-view="${v.key}" aria-pressed="${v.key===ui.view}" class="cx-tab">${v.title}</button>`).join('');
+  const namedPicker=current.paths.map(([id])=>{const r=region(id),on=ui.selected.includes(id);return `<button type="button" data-picker-id="${id}" class="cx-picker-option${on?' is-on':''}" aria-pressed="${on}">${safe(r.name)}<span>${on?'✓':'＋'}</span></button>`;}).join('');
++ const countUnit=globalThis.document?.documentElement?.lang==='en'
++  ? (selected.length===1?'region':'regions') : '部位';
+  const shown=selected;
+ 
+  const chips=shown.map(r=>`<button type="button" class="cx-selected-chip" data-unselect="${r.id}" aria-label="${safe(r.name)}の選択を解除">${safe(r.name)} <span aria-hidden="true">×</span></button>`).join('');
+@@ -67,7 +69,7 @@ export function renderScreen(d={},ui=makeUi()){
+ <div class="cx-stage" data-current-view="${ui.view}"><div class="cx-stage-grain"></div><div class="cx-stage-light"></div><div class="cx-floor cx-floor-one"></div><div class="cx-floor cx-floor-two"></div><span class="cx-stage-caption">${current.title} <span class="cx-stage-separator">/</span> 身体の部位</span><div class="cx-person">${mapSvg(current,ui)}</div>
+ 
+ </div>
+-<div class="cx-toolbar"><div class="cx-chosen-head"><strong>記録する部位</strong><span class="cx-chosen-count">${selected.length}<small> 部位</small></span></div><div class="cx-chosen-row" aria-live="polite">${chips||'<span class="cx-no-selection">未選択</span>'}</div><div class="cx-toolbar-actions"><button type="button" data-picker-toggle aria-expanded="${ui.pickerOpen}" class="cx-picker-trigger">部位名から探す <span>${ui.pickerOpen?'−':'＋'}</span></button>${selected.length?'<button type="button" data-clear-all class="cx-clear">すべて解除</button>':''}</div></div>
++<div class="cx-toolbar"><div class="cx-chosen-head"><strong>記録する部位</strong><span class="cx-chosen-count">${selected.length}<small> ${countUnit}</small></span></div><div class="cx-chosen-row" aria-live="polite">${chips||'<span class="cx-no-selection">未選択</span>'}</div><div class="cx-toolbar-actions"><button type="button" data-picker-toggle aria-expanded="${ui.pickerOpen}" class="cx-picker-trigger">部位名から探す <span>${ui.pickerOpen?'−':'＋'}</span></button>${selected.length?'<button type="button" data-clear-all class="cx-clear">すべて解除</button>':''}</div></div>
+ ${ui.pickerOpen?`<div class="cx-picker" role="group" aria-label="${current.title}の部位名から選ぶ"><div class="cx-picker-title">${current.title}で選べる部位 <span>${current.paths.length}件</span></div><div class="cx-picker-grid">${namedPicker}</div></div>`:''}
+ <p class="cx-r6-notice" data-status role="status">${safe(ui.notice||(ui.blocked?'以前の選択内容をメモで確認・編集してください。文章は変更していません。':''))}</p>
+ <div class="rl-note-parts" ${selected.length?'':'hidden'}><strong data-inquiry-localized>${globalThis.document?.documentElement?.lang==='en'?'Selected on diagram':'図で選択中'}</strong>${shown.map(r=>`<span>${safe(r.name)}</span>`).join('')}</div>
+diff --git a/ui/consultationExperience.css b/ui/consultationExperience.css
+index 710a47c..d40f079 100644
+--- a/ui/consultationExperience.css
++++ b/ui/consultationExperience.css
+@@ -481,3 +481,27 @@
+  :root[data-app-theme] #app .cp-app #consultation-root .cp-preview-panel .cp-active-scope{margin:0 0 var(--cp-item-gap)}
+  :root[data-app-theme] #app .cp-app #consultation-root .cp-preview-panel .cp-source-banner{margin:0 0 var(--cp-section-gap)}
+ }
++
++/* Local preview only. Keep the sheet origin reachable at native size. */
++@media screen {
++ :root[data-app-theme] #app .cp-app #consultation-root .cp-preview-panel .cp-zoom{
++   width:100%;min-height:44px;white-space:normal;margin:0 0 .75rem;scroll-margin-top:2rem;
++ }
++ #app .cp-app #consultation-root #cp-report.cp-enlarged{
++   width:100%;min-width:0;max-width:100%;align-items:flex-start;overflow-x:auto;
++ }
++ #app .cp-app #consultation-root #cp-report.cp-enlarged .cp-paper-scale{flex-shrink:0}
++ #app .cp-app #cp-report:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:2px}
++}
++@media print { #app .cp-app .cp-zoom{display:none!important} }
++
++@media screen {
++ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit .cp-mode-button{
++   min-height:76px;gap:4px;padding:9px 6px;
++ }
++ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit .cp-mode-button[aria-pressed=true]{
++   border-width:2px!important;
++ }
++ :root[data-app-theme] #app .cp-app #consultation-root .cp-edit .cp-mode-button small{font-size:.85rem;line-height:1.4}
++ :root[data-app-theme] #app .cp-app #consultation-root .cp-item-grid>.cp-check{line-height:1.5;gap:10px;min-height:48px}
++}
+diff --git a/ui/consultationExperience.js b/ui/consultationExperience.js
+index 8944104..13cc79a 100644
+--- a/ui/consultationExperience.js
++++ b/ui/consultationExperience.js
+@@ -8,7 +8,7 @@ import {REGIONS} from './bodyContextExperience.js';
+ import {validGpsV2Summary} from './gpsReplayIndexedDbStore.js';
+ import {calculateActivityReference} from '../core/activity/activityReference.js';
+ import {bodyReferenceColor,bodyReferenceRow,calculatedReference,bodyReferenceSilhouetteClipDef} from './bodyReferencePresentation.js';
+-const MARKUP = "<header class=\"cp-head\"><a href=\"#/home\" class=\"cp-back\" aria-label=\"ホームに戻る\">‹</a><div class=\"cp-head-copy\"><h1>相談・共有</h1></div><details class=\"rl-screen-help\"><summary aria-label=\"相談・共有の使い方\">？</summary><p>共有する記録と情報を自分で選び、プレビューを確認してから印刷・PDFで保存します。本人の主観や記述は初期状態では出力されず、共有先に自動送信もしません。</p></details></header>\n<nav aria-label=\"画面切り替え\" class=\"cp-mobile-switch\"><button class=\"active\" aria-pressed=\"true\" data-switch=\"edit\" type=\"button\">編集する</button><button data-switch=\"preview\" aria-pressed=\"false\" type=\"button\">プレビューを見る</button></nav>\n<div class=\"cp-workspace\"><div class=\"cp-edit\">\n<section class=\"cp-panel\"><div class=\"cp-panel-head\"><span class=\"cp-step\">1</span><h2>共有する内容を決める</h2></div><p class=\"cp-description\">選択した記録とチェック済みの共有項目を、出力前に確認してください。</p><div class=\"cp-mode-grid\"><button class=\"cp-mode-button active\" aria-pressed=\"true\" data-mode-button=\"single\" type=\"button\"><span>◉　1回の運動</span><small>1件の活動を詳しく伝える</small></button><button class=\"cp-mode-button\" aria-pressed=\"false\" data-mode-button=\"period\" type=\"button\"><span>▦　一定期間</span><small>記録や状態の推移を伝える</small></button></div><div style=\"margin-top:15px\"><label class=\"cp-label\" for=\"cp-target\">対象の記録</label><select class=\"cp-select\" id=\"cp-target\"></select></div></section>\n<section class=\"cp-panel\"><div class=\"cp-panel-head\"><span class=\"cp-step\">2</span><h2>共有する情報を選択</h2></div><p class=\"cp-description\">共有する情報は必要なものだけ選んでください。本人の主観・自由記述は初期状態で出力しません。</p><div class=\"cp-item-grid\"><label class=\"cp-check\"><input checked=\"\" data-share=\"summary\" type=\"checkbox\"/>運動記録の概要</label><label class=\"cp-check\"><input data-share=\"rof\" type=\"checkbox\"/>運動前後の疲労感</label><label class=\"cp-check\"><input data-share=\"condition\" type=\"checkbox\"/>コンディション</label><label class=\"cp-check\"><input checked=\"\" data-share=\"body\" type=\"checkbox\"/>人体図・12部位参考値と説明</label><label class=\"cp-check\"><input data-share=\"course\" type=\"checkbox\"/>走行条件</label><label class=\"cp-check\"><input data-share=\"notes\" type=\"checkbox\"/>本人の記述（目的・気付き・質問）</label><label class=\"cp-check\" data-period-toggle=\"\" hidden=\"\"><input checked=\"\" data-share=\"trend\" type=\"checkbox\"/>期間中の推移</label></div><div class=\"cp-sensitive\"><strong>疲労感・コンディション・走行条件・本人の記述は、本人が選んだ場合だけ出力します</strong>GPS詳細軌跡・個人プロフィール・個別の任意申告・後日申告・身体の違和感に関する個別メモは、このレポートで選択できません。必要なら共有先を確認し、別の方法で本人が伝えてください。</div></section>\n<section class=\"cp-panel\"><div class=\"cp-panel-head\"><span class=\"cp-step\">3</span><h2>指導者に伝えたいこと</h2></div><div class=\"cp-text-group\"><label><span class=\"cp-label\">今回共有する目的</span><textarea class=\"cp-field\" id=\"cp-purpose\" maxlength=\"1200\" placeholder=\"何を共有したいかを入力\"></textarea></label><label><span class=\"cp-label\">自分で気になっていること</span><textarea class=\"cp-field\" id=\"cp-observation\" maxlength=\"1200\" placeholder=\"気になっていることを入力\"></textarea></label><label><span class=\"cp-label\">指導者に確認・相談したいこと</span><textarea class=\"cp-field\" id=\"cp-question\" maxlength=\"1200\" placeholder=\"確認したいことを入力\"></textarea></label></div><p class=\"cp-note\">本人の記述を選択した場合だけ、入力内容をプレビューと印刷・PDFに含めます。</p></section>\n</div><section class=\"cp-preview-panel\"><div class=\"cp-preview-top\"><div><h2>印刷・PDFプレビュー</h2><p>A4縦　|　選択内容によりページ数が変わります　|　出力前に確認</p></div><div class=\"cp-preview-actions\"><button class=\"cp-button\" id=\"cp-show-full\" type=\"button\">全体を確認</button><button class=\"cp-button primary\" id=\"cp-print\" type=\"button\">印刷画面を開く</button></div></div><div class=\"cp-source-banner\">端末の保存済み記録からレポートを作成します。共有先への自動送信はしません。</div><div class=\"cp-paper-stack\" id=\"cp-report\"><div class=\"cp-paper-scale\"><article aria-label=\"共有レポート1ページ目\" class=\"cp-paper\"><div class=\"cp-report-head\"><div><div class=\"cp-report-kicker\">共有レポート</div><h2>活動記録・相談共有レポート</h2><p class=\"cp-report-sub\">活動記録と相談したい内容</p></div><div class=\"cp-report-mark\"><span class=\"cp-mini-pill\" data-report-mode=\"\">1回の運動</span><div></div><div></div></div></div>\n<section class=\"cp-section\" data-output-section=\"notes\"><div class=\"cp-section-heading\"><b>01</b> 共有・相談の目的</div><div class=\"cp-purpose\" data-report-purpose=\"\">（入力なし）</div></section>\n<section class=\"cp-section\" data-output-section=\"summary\"><div class=\"cp-section-heading\"><b>02</b> <span data-report-overview-label=\"\">運動記録の概要</span></div><div class=\"cp-facts\"><div class=\"cp-fact\"><span class=\"k\" data-metric1-name=\"\">活動種別</span><div class=\"v\" data-metric1-val=\"\">—</div></div><div class=\"cp-fact\"><span class=\"k\" data-metric2-name=\"\">距離</span><div class=\"v\" data-metric2-val=\"\">—</div></div><div class=\"cp-fact\"><span class=\"k\" data-metric3-name=\"\">運動時間</span><div class=\"v\" data-metric3-val=\"\">—</div></div><div class=\"cp-fact\"><span class=\"k\" data-metric4-name=\"\">平均ペース</span><div class=\"v\" data-metric4-val=\"\">—</div></div></div><p class=\"cp-summary-strip\" data-activity-source=\"\">取得方法：手入力</p></section>\n<section class=\"cp-section\" data-output-section=\"rof-condition\"><div class=\"cp-section-heading\"><b>03</b> 疲労感とコンディション</div><div class=\"cp-wellbeing-grid\"><div class=\"cp-wellbeing\" data-output-section=\"rof\"><h4 data-rof-heading=\"\">運動前後の疲労感</h4><div class=\"cp-fatigue\"><div>運動前<div class=\"cp-bubble\">—</div></div><span style=\"font-size:22px\">→</span><div>運動後<div class=\"cp-bubble orange\">—</div></div></div></div><div class=\"cp-wellbeing\" data-output-section=\"condition\"><h4>本人の生活・コンディション記録</h4><p>未記録</p></div></div></section>\n<section class=\"cp-section\" data-output-section=\"notes\"><div class=\"cp-section-heading\"><b>04</b> 本人の気付き・指導者への質問</div><div class=\"cp-narrative\"><h4>本人が気になっていること</h4><p data-report-observation=\"\">（入力なし）</p></div><div class=\"cp-narrative\"><h4>確認・相談したいこと</h4><p data-report-question=\"\">（入力なし）</p></div></section>\n<div class=\"cp-footer\"><span>記録・本人の申告・文献参考値は区別して記載しています。</span><span class=\"number\">1 / 2</span></div></article></div><div class=\"cp-paper-scale\"><article aria-label=\"共有レポート2ページ目\" class=\"cp-paper\"><div class=\"cp-report-head\"><div><div class=\"cp-report-kicker\">参考情報</div><h2>活動の詳細・参考情報</h2><p class=\"cp-report-sub\">運動記録に対応する参考情報</p></div><div class=\"cp-report-mark\"><span class=\"cp-mini-pill\" data-report-mode=\"\">1回の運動</span><div></div></div></div>\n<section class=\"cp-section\" data-output-section=\"body\"><div class=\"cp-section-heading\"><b>05</b> 人体図・12部位の参考値</div><div class=\"cp-science-grid\"><div class=\"cp-body-figures\"></div><div class=\"cp-part-columns\"><table class=\"cp-part-table\"><thead><tr><th>部位</th><th>参考値</th></tr></thead><tbody></tbody></table><table class=\"cp-part-table\"><thead><tr><th>部位</th><th>参考値</th></tr></thead><tbody></tbody></table></div></div><div class=\"cp-science-meaning\"><strong>参考値の読み方</strong><span>各部位自身の基準を100とする文献参考値です。部位同士の大小比較や、実測された身体負荷・傷害リスクを示すものではありません。</span></div><p class=\"cp-txtmeta\" data-reference-color-note></p><div class=\"cp-info-note\"><strong></strong><br/>対象の保存済み記録に対応する参考値を表示します。算出できない部位は「—」と理由を示します。</div></section>\n<section class=\"cp-section cp-period-original\" data-output-section=\"trend\"><div class=\"cp-section-heading\"><b>09</b> 運動記録の推移（期間レポート）</div><div class=\"cp-trend-holder\"></div></section>\n<div class=\"cp-footer\"><span>記録の出所と文献参考値は区別して記載しています。</span><span class=\"number\">2 / 2</span></div></article></div><div class=\"cp-paper-scale\"><article aria-label=\"共有レポート3ページ目\" class=\"cp-paper\"><div class=\"cp-report-head\"><div><div class=\"cp-report-kicker\">算出と共有の条件</div><h2>参考値の読み方・共有条件</h2><p class=\"cp-report-sub\">算出方法・記録の取得元・適用範囲を確認するための補足</p></div><div class=\"cp-report-mark\"><span class=\"cp-mini-pill\" data-report-mode=\"\">1回の運動</span><div></div></div></div><section class=\"cp-section\" data-output-section=\"body\">\n<div class=\"cp-section-heading\"><b>06</b> 算出値・回答値の見方</div>\n<div class=\"cp-explain-lead\"><strong>算出値・回答値の意味を区別して確認できます。</strong><p>運動の計算値、疲労感の回答、生活記録、科学的な文献参考値は、それぞれ意味と利用条件が異なります。</p></div>\n<div class=\"cp-explain-grid\">\n<div class=\"cp-explain-card\"><div class=\"cp-explain-title\"><strong>平均ペース</strong><span>記録から算出</span></div><div class=\"cp-explain-formula\">運動時間 ÷ 距離</div><p>1kmあたりの所要時間です。入力された距離と運動時間に基づく計算であり、身体能力の評価ではありません。</p></div>\n<div class=\"cp-explain-card\"><div class=\"cp-explain-title\"><strong>運動前・運動後の疲労感</strong><span>本人の回答</span></div><div class=\"cp-explain-formula\">回答区分別の主観値</div><p>本人が0〜10で選んだ主観値です。入力操作時刻・本人申告の評価日時があっても実際の前後関係は未検証のため、時間的な変化量は判定しません。身体負荷の実測値でもありません。</p></div>\n<div class=\"cp-explain-card\"><div class=\"cp-explain-title\"><strong>在床時間</strong><span>生活記録から算出</span></div><div class=\"cp-explain-formula\">起床時刻と就床時刻の差</div><p>時刻の入力がある場合に計算します。睡眠を実際に測定した時間とは区別して扱います。</p></div>\n<div class=\"cp-explain-card\"><div class=\"cp-explain-title\"><strong>12部位の文献参考値</strong><span>科学的参考情報</span></div><div class=\"cp-explain-formula\">各部位自身の基準を100とした比較</div><p>単独活動・保存済み記録など、元モデルの条件が成立するときだけ算出できます。部位間の負荷順位や傷害リスクを表しません。</p></div>\n</div>\n<div class=\"cp-method-note\"><strong>算出・表示の条件</strong><p>活動種別が未選択の場合、走歩混合の場合、根拠とする速度範囲から外れる場合は、対応する12部位参考値を作りません。異なる活動の参考値を平均・合算することもありません。</p></div>\n</section><section class=\"cp-section\" data-output-section=\"course\"><div class=\"cp-section-heading\"><b>07</b> 走行条件・補足情報</div><div class=\"cp-conditions\"><div class=\"cp-condition\"><small>走行条件</small><strong>—</strong></div><div class=\"cp-condition\"><small>コース</small><strong>—</strong></div><div class=\"cp-condition\"><small>使用品</small><strong>—</strong></div></div><p class=\"cp-txtmeta\">標高・勾配を取得していない場合は、計測した値として記載しません。</p></section><section class=\"cp-section\"><div class=\"cp-section-heading\"><b data-report-last-index=\"\">08</b> 記録の出所と共有範囲</div><div class=\"cp-privacy\">距離・時間などの入力値と、それを基に計算した値は区別して記載します。欠測をゼロで補わず、取得方法や適用範囲が分からない情報は数値化しません。このレポートにはGPS詳細軌跡・個人プロフィール・身体の違和感に関する個別メモを含めません。共有先への自動送信も行いません。</div></section><div class=\"cp-footer\"><span>各数値は出所と適用条件を区別して共有します。</span><span class=\"number\">3 / 3</span></div></article></div><div class=\"cp-paper-scale cp-period-only\"><article aria-label=\"共有レポート4ページ目\" class=\"cp-paper\"><div class=\"cp-report-head\"><div><div class=\"cp-report-kicker\">期間の履歴</div><h2>期間中の活動の推移</h2><p class=\"cp-report-sub\">期間中の距離の変化</p></div><div class=\"cp-report-mark\"><span class=\"cp-mini-pill\" data-report-mode=\"\">一定期間</span><div></div></div></div><section class=\"cp-section\" data-output-section=\"trend\"><div class=\"cp-section-heading\"><b>09</b> 運動記録の推移（期間レポート）</div><div class=\"cp-trend-holder\"></div></section><div class=\"cp-footer\"><span>記録の出所と文献参考値は区別して記載しています。</span><span class=\"number\">4 / 4</span></div></article></div></div></section></div>\n";
++const MARKUP = "<header class=\"cp-head\"><a href=\"#/home\" class=\"cp-back\" aria-label=\"ホームに戻る\">‹</a><div class=\"cp-head-copy\"><h1>相談・共有</h1></div><details class=\"rl-screen-help\"><summary aria-label=\"相談・共有の使い方\">？</summary><p>共有する記録と情報を自分で選び、プレビューを確認してから印刷・PDFで保存します。本人の主観や記述は初期状態では出力されず、共有先に自動送信もしません。</p></details></header>\n<nav aria-label=\"画面切り替え\" class=\"cp-mobile-switch\"><button class=\"active\" aria-pressed=\"true\" data-switch=\"edit\" type=\"button\">編集する</button><button data-switch=\"preview\" aria-pressed=\"false\" type=\"button\">プレビューを見る</button></nav>\n<div class=\"cp-workspace\"><div class=\"cp-edit\">\n<section class=\"cp-panel\"><div class=\"cp-panel-head\"><span class=\"cp-step\">1</span><h2>共有する内容を決める</h2></div><p class=\"cp-description\">選択した記録とチェック済みの共有項目を、出力前に確認してください。</p><div class=\"cp-mode-grid\"><button class=\"cp-mode-button active\" aria-pressed=\"true\" data-mode-button=\"single\" type=\"button\"><span>1回の運動</span><small>1件の活動を詳しく伝える</small></button><button class=\"cp-mode-button\" aria-pressed=\"false\" data-mode-button=\"period\" type=\"button\"><span>一定期間</span><small>記録や状態の推移を伝える</small></button></div><div style=\"margin-top:15px\"><label class=\"cp-label\" for=\"cp-target\">対象の記録</label><select class=\"cp-select\" id=\"cp-target\"></select></div></section>\n<section class=\"cp-panel\"><div class=\"cp-panel-head\"><span class=\"cp-step\">2</span><h2>共有する情報を選択</h2></div><p class=\"cp-description\">共有する情報は必要なものだけ選んでください。本人の主観・自由記述は初期状態で出力しません。</p><div class=\"cp-item-grid\"><label class=\"cp-check\"><input checked=\"\" data-share=\"summary\" type=\"checkbox\"/>運動記録の概要</label><label class=\"cp-check\"><input data-share=\"rof\" type=\"checkbox\"/>運動前後の疲労感</label><label class=\"cp-check\"><input data-share=\"condition\" type=\"checkbox\"/>コンディション</label><label class=\"cp-check\"><input checked=\"\" data-share=\"body\" type=\"checkbox\"/>人体図・12部位参考値と説明</label><label class=\"cp-check\"><input data-share=\"course\" type=\"checkbox\"/>走行条件</label><label class=\"cp-check\"><input data-share=\"notes\" type=\"checkbox\"/>本人の記述（目的・気付き・質問）</label><label class=\"cp-check\" data-period-toggle=\"\" hidden=\"\"><input checked=\"\" data-share=\"trend\" type=\"checkbox\"/>期間中の推移</label></div><div class=\"cp-sensitive\"><strong>疲労感・コンディション・走行条件・本人の記述は、本人が選んだ場合だけ出力します</strong>GPS詳細軌跡・個人プロフィール・個別の任意申告・後日申告・身体の違和感に関する個別メモは、このレポートで選択できません。必要なら共有先を確認し、別の方法で本人が伝えてください。</div></section>\n<section class=\"cp-panel\"><div class=\"cp-panel-head\"><span class=\"cp-step\">3</span><h2>指導者に伝えたいこと</h2></div><div class=\"cp-text-group\"><label><span class=\"cp-label\">今回共有する目的</span><textarea class=\"cp-field\" id=\"cp-purpose\" maxlength=\"1200\" placeholder=\"何を共有したいかを入力\"></textarea></label><label><span class=\"cp-label\">自分で気になっていること</span><textarea class=\"cp-field\" id=\"cp-observation\" maxlength=\"1200\" placeholder=\"気になっていることを入力\"></textarea></label><label><span class=\"cp-label\">指導者に確認・相談したいこと</span><textarea class=\"cp-field\" id=\"cp-question\" maxlength=\"1200\" placeholder=\"確認したいことを入力\"></textarea></label></div><p class=\"cp-note\">本人の記述を選択した場合だけ、入力内容をプレビューと印刷・PDFに含めます。</p></section>\n</div><section class=\"cp-preview-panel\"><div class=\"cp-preview-top\"><div><h2>印刷・PDFプレビュー</h2><p>A4縦　|　選択内容によりページ数が変わります　|　出力前に確認</p></div><div class=\"cp-preview-actions\"><button class=\"cp-button\" id=\"cp-show-full\" type=\"button\">全体を確認</button><button class=\"cp-button primary\" id=\"cp-print\" type=\"button\">印刷画面を開く</button></div></div><div class=\"cp-source-banner\">端末の保存済み記録からレポートを作成します。共有先への自動送信はしません。</div><div class=\"cp-paper-stack\" id=\"cp-report\"><div class=\"cp-paper-scale\"><article aria-label=\"共有レポート1ページ目\" class=\"cp-paper\"><div class=\"cp-report-head\"><div><div class=\"cp-report-kicker\">共有レポート</div><h2>活動記録・相談共有レポート</h2><p class=\"cp-report-sub\">活動記録と相談したい内容</p></div><div class=\"cp-report-mark\"><span class=\"cp-mini-pill\" data-report-mode=\"\">1回の運動</span><div></div><div></div></div></div>\n<section class=\"cp-section\" data-output-section=\"notes\"><div class=\"cp-section-heading\"><b>01</b> 共有・相談の目的</div><div class=\"cp-purpose\" data-report-purpose=\"\">（入力なし）</div></section>\n<section class=\"cp-section\" data-output-section=\"summary\"><div class=\"cp-section-heading\"><b>02</b> <span data-report-overview-label=\"\">運動記録の概要</span></div><div class=\"cp-facts\"><div class=\"cp-fact\"><span class=\"k\" data-metric1-name=\"\">活動種別</span><div class=\"v\" data-metric1-val=\"\">—</div></div><div class=\"cp-fact\"><span class=\"k\" data-metric2-name=\"\">距離</span><div class=\"v\" data-metric2-val=\"\">—</div></div><div class=\"cp-fact\"><span class=\"k\" data-metric3-name=\"\">運動時間</span><div class=\"v\" data-metric3-val=\"\">—</div></div><div class=\"cp-fact\"><span class=\"k\" data-metric4-name=\"\">平均ペース</span><div class=\"v\" data-metric4-val=\"\">—</div></div></div><p class=\"cp-summary-strip\" data-activity-source=\"\">取得方法：手入力</p></section>\n<section class=\"cp-section\" data-output-section=\"rof-condition\"><div class=\"cp-section-heading\"><b>03</b> 疲労感とコンディション</div><div class=\"cp-wellbeing-grid\"><div class=\"cp-wellbeing\" data-output-section=\"rof\"><h4 data-rof-heading=\"\">運動前後の疲労感</h4><div class=\"cp-fatigue\"><div>運動前<div class=\"cp-bubble\">—</div></div><span style=\"font-size:22px\">→</span><div>運動後<div class=\"cp-bubble orange\">—</div></div></div></div><div class=\"cp-wellbeing\" data-output-section=\"condition\"><h4>本人の生活・コンディション記録</h4><p>未記録</p></div></div></section>\n<section class=\"cp-section\" data-output-section=\"notes\"><div class=\"cp-section-heading\"><b>04</b> 本人の気付き・指導者への質問</div><div class=\"cp-narrative\"><h4>本人が気になっていること</h4><p data-report-observation=\"\">（入力なし）</p></div><div class=\"cp-narrative\"><h4>確認・相談したいこと</h4><p data-report-question=\"\">（入力なし）</p></div></section>\n<div class=\"cp-footer\"><span>記録・本人の申告・文献参考値は区別して記載しています。</span><span class=\"number\">1 / 2</span></div></article></div><div class=\"cp-paper-scale\"><article aria-label=\"共有レポート2ページ目\" class=\"cp-paper\"><div class=\"cp-report-head\"><div><div class=\"cp-report-kicker\">参考情報</div><h2>活動の詳細・参考情報</h2><p class=\"cp-report-sub\">運動記録に対応する参考情報</p></div><div class=\"cp-report-mark\"><span class=\"cp-mini-pill\" data-report-mode=\"\">1回の運動</span><div></div></div></div>\n<section class=\"cp-section\" data-output-section=\"body\"><div class=\"cp-section-heading\"><b>05</b> 人体図・12部位の参考値</div><div class=\"cp-science-grid\"><div class=\"cp-body-figures\"></div><div class=\"cp-part-columns\"><table class=\"cp-part-table\"><thead><tr><th>部位</th><th>参考値</th></tr></thead><tbody></tbody></table><table class=\"cp-part-table\"><thead><tr><th>部位</th><th>参考値</th></tr></thead><tbody></tbody></table></div></div><div class=\"cp-science-meaning\"><strong>参考値の読み方</strong><span>各部位自身の基準を100とする文献参考値です。部位同士の大小比較や、実測された身体負荷・傷害リスクを示すものではありません。</span></div><p class=\"cp-txtmeta\" data-reference-color-note></p><div class=\"cp-info-note\"><strong></strong><br/>対象の保存済み記録に対応する参考値を表示します。算出できない部位は「—」と理由を示します。</div></section>\n<section class=\"cp-section cp-period-original\" data-output-section=\"trend\"><div class=\"cp-section-heading\"><b>09</b> 運動記録の推移（期間レポート）</div><div class=\"cp-trend-holder\"></div></section>\n<div class=\"cp-footer\"><span>記録の出所と文献参考値は区別して記載しています。</span><span class=\"number\">2 / 2</span></div></article></div><div class=\"cp-paper-scale\"><article aria-label=\"共有レポート3ページ目\" class=\"cp-paper\"><div class=\"cp-report-head\"><div><div class=\"cp-report-kicker\">算出と共有の条件</div><h2>参考値の読み方・共有条件</h2><p class=\"cp-report-sub\">算出方法・記録の取得元・適用範囲を確認するための補足</p></div><div class=\"cp-report-mark\"><span class=\"cp-mini-pill\" data-report-mode=\"\">1回の運動</span><div></div></div></div><section class=\"cp-section\" data-output-section=\"body\">\n<div class=\"cp-section-heading\"><b>06</b> 算出値・回答値の見方</div>\n<div class=\"cp-explain-lead\"><strong>算出値・回答値の意味を区別して確認できます。</strong><p>運動の計算値、疲労感の回答、生活記録、科学的な文献参考値は、それぞれ意味と利用条件が異なります。</p></div>\n<div class=\"cp-explain-grid\">\n<div class=\"cp-explain-card\"><div class=\"cp-explain-title\"><strong>平均ペース</strong><span>記録から算出</span></div><div class=\"cp-explain-formula\">運動時間 ÷ 距離</div><p>1kmあたりの所要時間です。入力された距離と運動時間に基づく計算であり、身体能力の評価ではありません。</p></div>\n<div class=\"cp-explain-card\"><div class=\"cp-explain-title\"><strong>運動前・運動後の疲労感</strong><span>本人の回答</span></div><div class=\"cp-explain-formula\">回答区分別の主観値</div><p>本人が0〜10で選んだ主観値です。入力操作時刻・本人申告の評価日時があっても実際の前後関係は未検証のため、時間的な変化量は判定しません。身体負荷の実測値でもありません。</p></div>\n<div class=\"cp-explain-card\"><div class=\"cp-explain-title\"><strong>在床時間</strong><span>生活記録から算出</span></div><div class=\"cp-explain-formula\">起床時刻と就床時刻の差</div><p>時刻の入力がある場合に計算します。睡眠を実際に測定した時間とは区別して扱います。</p></div>\n<div class=\"cp-explain-card\"><div class=\"cp-explain-title\"><strong>12部位の文献参考値</strong><span>科学的参考情報</span></div><div class=\"cp-explain-formula\">各部位自身の基準を100とした比較</div><p>単独活動・保存済み記録など、元モデルの条件が成立するときだけ算出できます。部位間の負荷順位や傷害リスクを表しません。</p></div>\n</div>\n<div class=\"cp-method-note\"><strong>算出・表示の条件</strong><p>活動種別が未選択の場合、走歩混合の場合、根拠とする速度範囲から外れる場合は、対応する12部位参考値を作りません。異なる活動の参考値を平均・合算することもありません。</p></div>\n</section><section class=\"cp-section\" data-output-section=\"course\"><div class=\"cp-section-heading\"><b>07</b> 走行条件・補足情報</div><div class=\"cp-conditions\"><div class=\"cp-condition\"><small>走行条件</small><strong>—</strong></div><div class=\"cp-condition\"><small>コース</small><strong>—</strong></div><div class=\"cp-condition\"><small>使用品</small><strong>—</strong></div></div><p class=\"cp-txtmeta\">標高・勾配を取得していない場合は、計測した値として記載しません。</p></section><section class=\"cp-section\"><div class=\"cp-section-heading\"><b data-report-last-index=\"\">08</b> 記録の出所と共有範囲</div><div class=\"cp-privacy\">距離・時間などの入力値と、それを基に計算した値は区別して記載します。欠測をゼロで補わず、取得方法や適用範囲が分からない情報は数値化しません。このレポートにはGPS詳細軌跡・個人プロフィール・身体の違和感に関する個別メモを含めません。共有先への自動送信も行いません。</div></section><div class=\"cp-footer\"><span>各数値は出所と適用条件を区別して共有します。</span><span class=\"number\">3 / 3</span></div></article></div><div class=\"cp-paper-scale cp-period-only\"><article aria-label=\"共有レポート4ページ目\" class=\"cp-paper\"><div class=\"cp-report-head\"><div><div class=\"cp-report-kicker\">期間の履歴</div><h2>期間中の活動の推移</h2><p class=\"cp-report-sub\">期間中の距離の変化</p></div><div class=\"cp-report-mark\"><span class=\"cp-mini-pill\" data-report-mode=\"\">一定期間</span><div></div></div></div><section class=\"cp-section\" data-output-section=\"trend\"><div class=\"cp-section-heading\"><b>09</b> 運動記録の推移（期間レポート）</div><div class=\"cp-trend-holder\"></div></section><div class=\"cp-footer\"><span>記録の出所と文献参考値は区別して記載しています。</span><span class=\"number\">4 / 4</span></div></article></div></div></section></div>\n";
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const isValid=r=>r&&typeof r.id==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&Number.isFinite(r.distanceKm)&&r.distanceKm>0;
+ const secs=r=>r.source==='manual'?r.durationSeconds:r.activeSeconds;
+@@ -126,6 +126,31 @@ export function mountConsultation(host,source,entry={}){
+  const standardRecords=source.records,v2Records=source.v2Records||[],conditions=source.conditions;
+  const panel=host.querySelector('.cp-preview-panel'),app=host.closest('.cp-app');
+  const target=host.querySelector('#cp-target'),noteFields=['purpose','observation','question'];
++ // Change only the on-screen paper scale. The report, PDF inputs and
++ // print rules are shared by both views. No new copy of personal data.
++ const stack=host.querySelector('#cp-report');
++ const zoom=host.ownerDocument.createElement('button');
++ zoom.type='button';
++ zoom.className='cp-button cp-zoom';
++ zoom.dataset.inquiryLocalized='';
++ zoom.setAttribute('aria-controls','cp-report');
++ stack.before(zoom);
++ let enlarged=false;
++ const describeScale=()=>{
++  const en=host.ownerDocument.documentElement.lang==='en';
++  zoom.textContent=en?(enlarged?'Fit full pages':'Enlarge preview'):(enlarged?'用紙全体に戻す':'プレビューを拡大');
++  stack.classList.toggle('cp-enlarged',enlarged);
++  if(enlarged){
++   stack.tabIndex=0;
++   stack.setAttribute('role','region');
++   stack.setAttribute('aria-label',en?'Enlarged preview. Scroll horizontally to read.':'拡大プレビュー。左右にスクロールできます。');
++  }else{
++   stack.removeAttribute('tabindex');
++   stack.removeAttribute('role');
++   stack.removeAttribute('aria-label');
++   stack.scrollLeft=0;
++  }
++ };
+  let choiceLabels=new Map();
+  const state={mode:'single',periodDays:30,includeGpsV2:false,chosen:consultationInitialRecord(standardRecords,entry)};
+  const addScope=(after,key)=>{const p=host.ownerDocument.createElement('p');p.className='cp-active-scope';p.dataset.cpScope=key;after.insertAdjacentElement('afterend',p);};
+@@ -204,6 +229,9 @@ export function mountConsultation(host,source,entry={}){
+   const showSheets=[first,body,any,trend];
+   host.querySelector('#cp-print').disabled=!any;
+   host.querySelector('#cp-show-full').disabled=!any;
++  zoom.disabled=!any;
++  if(!any)enlarged=false;
++  describeScale();
+   sheets.forEach((e,i)=>{e.style.display=showSheets[i]?'':'none';});
+   const countSheets=showSheets.filter(Boolean).length;let pageNumber=0;
+   sheets.forEach((e,i)=>{if(showSheets[i]){pageNumber++;e.querySelector('.cp-footer .number').textContent=pageNumber+' / '+countSheets;}});
+@@ -227,7 +255,7 @@ export function mountConsultation(host,source,entry={}){
+  };
+  const updateScale=()=>{
+   const width=panel.clientWidth-(((document.querySelector('.main-frame')?.clientWidth||window.innerWidth)<=800)?22:35);
+-  const s=Math.max(.30,Math.min(.88,width/794));host.style.setProperty('--paper-scale',s.toFixed(4));
++  const s=enlarged?1:Math.max(.30,Math.min(.88,width/794));host.style.setProperty('--paper-scale',s.toFixed(4));
+   // The screen preview must not cut off user-entered consultation text.
+   // Keep the existing scale and printed A4 rules; expand only overlong preview sheets.
+   const sheets=[...host.querySelectorAll('.cp-paper-scale')]
+@@ -284,7 +312,20 @@ export function mountConsultation(host,source,entry={}){
+   if(view==='preview')requestAnimationFrame(()=>{if(host.isConnected&&app.dataset.mobileView===view)updateScale();});
+   window.scrollTo(0,0);
+  }));
+- host.querySelector('#cp-show-full').addEventListener('click',()=>{if(((document.querySelector('.main-frame')?.clientWidth||window.innerWidth)<=800))selectMobileView('preview');host.querySelector('#cp-report')?.scrollIntoView({block:'start',behavior:'smooth'});draw();});
++ zoom.addEventListener('click',()=>{
++  enlarged=!enlarged;
++  describeScale();
++  updateScale();
++ });
++ host.querySelector('#cp-show-full').addEventListener('click',()=>{if(((document.querySelector('.main-frame')?.clientWidth||window.innerWidth)<=800))selectMobileView('preview');draw();
++  requestAnimationFrame(()=>{
++   if(!zoom.isConnected)return;
++   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
++    document.documentElement.classList.contains('rl-reduce-motion');
++   zoom.scrollIntoView({block:'start',behavior:reduce?'instant':'smooth'});
++   zoom.focus({preventScroll:true});
++  });
++ });
+  invalidatePdf=mountConsultationPdf(host,draw,hostSignal(host));
+  window.addEventListener('resize',updateScale,{signal:hostSignal(host)});
+  selectMobileView('edit');app.dataset.modePreview='single';options();draw();
+diff --git a/ui/englishContextualCopy.js b/ui/englishContextualCopy.js
+index 3ad623e..6a45afb 100644
+--- a/ui/englishContextualCopy.js
++++ b/ui/englishContextualCopy.js
+@@ -219,6 +219,32 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
+ 
+ 
+  // translate only generated condition-history labels, never the user's notes.
++ if(inView('.cj-panel') && !inView('[data-user-authored]') && !attribute){
++  const messages={
++   '気づきを1〜160文字で入力してください':'Enter an observation of 1 to 160 characters.',
++   '保存領域を利用できません':'Storage is unavailable.',
++   'ほかの画面で記録が変更されています':'Records changed in another window.',
++   '気づきの保存を確認できませんでした':'Could not verify the save. Check your observations before retrying.',
++   '気づきを保存できませんでした。元の記録は変更していません':'Could not save the observation. The original record is unchanged.',
++   '気づきの保存上限に達しました。既存の記録を確認してください':'Observation limit reached. Review your saved observations.',
++   '気づきの保存データを読み取れません。元のデータは変更しません':'Cannot read saved observations. Original data is unchanged.',
++   '生活記録が変わったか読み取れません。保存していません。内容を確認してください':'The daily record changed or is unavailable. Nothing was saved. Check the record.',
++   '元の生活記録を読み取れません':'Cannot read the original daily record.',
++   'この日付には有効な生活記録がありません':'No valid daily record for this date.',
++   '元の記録は後から変更されています':'The original record has changed.',
++   '元の記録は削除されています':'The original record was deleted.',
++   '元の記録を照合できません':'Cannot verify the original record.',
++   '削除する気づきが見つかりません':'The observation to delete was not found.',
++   '記録日が正しくありません':'Invalid record date.',
++   '基準記録を確認できません':'Cannot verify the reference record.',
++   'ほかの画面で内容が変更されています':'Data changed in another window.',
++   '保存を確認できませんでした':'Could not verify the save.',
++   '書き込めませんでした。以前の保存内容は変更していません':'Could not save. Previously saved data is unchanged.',
++   '確認事項の保存データが不正です。元のデータを変更しません':'Invalid follow-up data. Original data is unchanged.',
++   '確認事項を安全に読み取れません。元のデータを変更しません':'Cannot read the follow-up safely. Original data is unchanged.'
++  };
++  if(Object.hasOwn(messages,s))return messages[s];
++ }
+  if(inView('.cj-panel')&&!inView('[data-user-authored]')){
+   const moods={'とても良い':'Very Good','良い':'Good','ふつう':'Normal','疲れ気味':'Somewhat Tired','良くない':'Not Good','未入力':'Not Entered'};
+   const sources={'本人申告の睡眠時間':'Self-Reported Sleep Duration','申告した睡眠時間':'Self-Reported Sleep Duration','就床から起床までの経過時間':'Elapsed Time in Bed','就寝から起床までの経過時間':'Elapsed Time in Bed'};
+diff --git a/ui/englishSharingCopy.js b/ui/englishSharingCopy.js
+index 6c3cd57..543e451 100644
+--- a/ui/englishSharingCopy.js
++++ b/ui/englishSharingCopy.js
+@@ -10,9 +10,9 @@ export const ENGLISH_SHARING_COPY=Object.freeze({
+  "共有する内容を決める": "Choose What to Share",
+  "対象を選択すると、標準の共有項目を自動選択します。": "Choosing a target selects the default sharing fields.",
+  "選択した記録とチェック済みの共有項目を、出力前に確認してください。": "Review the selected record and checked fields before printing.",
+- "◉　1回の運動": "◉  Single Activity",
++ "1回の運動": "Single Activity",
+  "1件の活動を詳しく伝える": "Describe One Activity in Detail",
+- "▦　一定期間": "▦  Date Range",
++ "一定期間": "Date Range",
+  "記録や状態の推移を伝える": "Describe Changes Across Records",
+  "共有する情報を選択": "Select Information to Share",
+  "共有する情報は必要なものだけ選んでください。本人の主観・自由記述は初期状態で出力しません。": "Include only what is needed. Subjective responses and free‑text comments are excluded by default.",
+diff --git a/ui/learningContentView.css b/ui/learningContentView.css
+index 3ec7163..2b36dcf 100644
+--- a/ui/learningContentView.css
++++ b/ui/learningContentView.css
+@@ -382,14 +382,14 @@
+ .lc-root.atlas-detail.lc-editorial-help[data-context-help="activity-types"] .lc-reading-intro .lc-reading-goal{
+  margin-block:.5rem 0;
+ }
+-.lc-root.atlas-detail.lc-editorial-help[data-context-help="activity-types"] .lc-article details>summary{
++.lc-root.atlas-detail.lc-editorial-help:is([data-context-help="activity-types"],[data-context-help="pace-basics"],[data-context-help="slope-body"],[data-context-help="speed-motion"]) .lc-article details>summary{
+  list-style:none;
+  position:relative;
+  display:block;
+  padding-inline-start:1.45em;
+ }
+-.lc-root.atlas-detail.lc-editorial-help[data-context-help="activity-types"] .lc-article details>summary::-webkit-details-marker{display:none}
+-.lc-root.atlas-detail.lc-editorial-help[data-context-help="activity-types"] .lc-article details>summary::before{
++.lc-root.atlas-detail.lc-editorial-help:is([data-context-help="activity-types"],[data-context-help="pace-basics"],[data-context-help="slope-body"],[data-context-help="speed-motion"]) .lc-article details>summary::-webkit-details-marker{display:none}
++.lc-root.atlas-detail.lc-editorial-help:is([data-context-help="activity-types"],[data-context-help="pace-basics"],[data-context-help="slope-body"],[data-context-help="speed-motion"]) .lc-article details>summary::before{
+  content:"";
+  position:absolute;
+  inset-inline-start:.18em;
+@@ -400,6 +400,17 @@
+  transform:translateY(-65%) rotate(-45deg);
+  pointer-events:none;
+ }
+-.lc-root.atlas-detail.lc-editorial-help[data-context-help="activity-types"] .lc-article details[open]>summary::before{
++.lc-root.atlas-detail.lc-editorial-help:is([data-context-help="activity-types"],[data-context-help="pace-basics"],[data-context-help="slope-body"],[data-context-help="speed-motion"]) .lc-article details[open]>summary::before{
+  transform:translateY(-70%) rotate(45deg);
+ }
++
++/* One comparison list inside the example. Keep both terms at small widths. */
++.lc-root.atlas-detail.lc-editorial-help[data-context-help="activity-types"] .lc-visual-grid{gap:0}
++.lc-root.atlas-detail.lc-editorial-help[data-context-help="activity-types"] .lc-visual-cell{
++ display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.2rem .7rem;
++ padding:.75rem .15rem;border:0;border-bottom:1px solid var(--atlas-line);border-radius:0;background:none;
++}
++.lc-root.atlas-detail.lc-editorial-help[data-context-help="activity-types"] .lc-visual-cell strong{font-size:1.0625rem}
++@container lc-activity (max-width:28rem){
++ .lc-root.atlas-detail.lc-editorial-help[data-context-help="slope-body"] .atlas-chart-pickers{grid-template-columns:minmax(0,1fr)}
++}
+diff --git a/ui/visualMaterial.css b/ui/visualMaterial.css
+index 2d11100..0c9456a 100644
+--- a/ui/visualMaterial.css
++++ b/ui/visualMaterial.css
+@@ -1152,3 +1152,24 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
+   :lang(en) .gait-v4 .g4-choice{grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr))!important}
+  }
+ }
++
++/* Paused measurement only. Leave shared button colors and focus intact. */
++@media screen and (forced-colors:none) {
++ :root[data-app-theme] #app [data-gps-publication]>.gps-publication-card:not(.gps-recovery){
++  padding:clamp(18px,5vw,26px);gap:16px;background:var(--rl-pearl)!important;
++ }
++ :root[data-app-theme] #app [data-gps-publication] #gps-publication-title{
++  padding-inline-start:.65em;border-inline-start:4px solid var(--rl-vein);text-wrap:balance;
++ }
++ :root[data-app-theme] #app [data-gps-publication] .gps-publication-note{font-size:1rem;line-height:1.55}
++ :root[data-app-theme] #app .gd-return:not(.ax-page) .gd-empty[role=status]{
++  background:transparent!important;border:0!important;padding:0!important;margin:.65rem 0 1rem;
++ }
++ :root[data-app-theme] #app .gd-return:not(.ax-page) .gd-empty[role=status]+a[href="#/history"]:not(:active){
++  min-height:50px;font-weight:750;border-inline-start-width:5px!important;
++  background:linear-gradient(110deg,#123545,#1d424e)!important;
++ }
++ :root[data-app-theme=light] #app .gd-return:not(.ax-page) .gd-empty[role=status]+a[href="#/history"]:not(:active){
++  background:linear-gradient(110deg,#e7f8f6,#d0ede6)!important;
++ }
++}
