@@ -1,0 +1,68 @@
+name: RunLoad RC1 independent integration
+on:
+  push:
+    branches: [verification]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  independent:
+    if: github.ref_name == 'verification' && contains(github.event.head_commit.message, '[rc1-independent]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [ja-light-chromium, ja-light-webkit, en-dark-chromium, en-dark-webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconstruct and verify fixed RC1 from publication14
+        shell: bash
+        run: |
+          set -e
+          mkdir -p evidence "$RUNNER_TEMP/rc1"/{old,candidate}
+          git rev-parse HEAD > evidence/verification-commit.txt
+          git rev-parse cef8b826ad3d439352a35d7da3e8a143005f0268 > evidence/base-commit.txt
+          test "$(git rev-parse cef8b826ad3d439352a35d7da3e8a143005f0268^{tree})" = 6033f1cbafca15efa99a825e9d63ef5ebc78d52c
+          for d in old candidate; do
+            git archive cef8b826ad3d439352a35d7da3e8a143005f0268 | tar -xf - -C "$RUNNER_TEMP/rc1/$d"
+          done
+          gzip -dc verification/rc1.patch.gz > "$RUNNER_TEMP/rc1.diff"
+          cd "$RUNNER_TEMP/rc1/candidate"
+          git apply --check --whitespace=nowarn "$RUNNER_TEMP/rc1.diff"
+          git apply --whitespace=nowarn "$RUNNER_TEMP/rc1.diff"
+          git init -q
+          git add -A
+          git ls-files -s | awk -F '\t' '{split($1,a," ");print a[1]"\t"a[2]"\t"$2}' | sort > "$GITHUB_WORKSPACE/evidence/actual.tsv"
+          sort "$GITHUB_WORKSPACE/verification/rc1_manifest.tsv" > "$GITHUB_WORKSPACE/evidence/expected.tsv"
+          diff -u "$GITHUB_WORKSPACE/evidence/expected.tsv" "$GITHUB_WORKSPACE/evidence/actual.tsv"
+          test "$(git write-tree)" = 5f51ca836b66c9211b8e7e3ef443f0b5066db713
+          git write-tree > "$GITHUB_WORKSPACE/evidence/candidate-tree.txt"
+          test "$(wc -l < "$GITHUB_WORKSPACE/evidence/actual.tsv")" -eq 236
+          rm -rf .git
+      - name: Install browser
+        run: |
+          suite="${{ matrix.suite }}"
+          pip install playwright==1.65.1
+          python -m playwright install --with-deps "${suite##*-}"
+      - name: Real two-tab result freshness and view preservation
+        shell: bash
+        run: |
+          set -e
+          suite="${{ matrix.suite }}"
+          IFS=- read -r lang theme engine <<< "$suite"
+          python verification/rc1_independent_freshness.py --product "$RUNNER_TEMP/rc1/candidate" --lang "$lang" --theme "$theme" --engine "$engine" --out evidence/freshness
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc1-independent-${{ matrix.suite }}
+          path: evidence/
