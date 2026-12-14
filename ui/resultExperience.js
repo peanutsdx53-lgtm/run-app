@@ -466,7 +466,7 @@ export function mountResult(host,inputDraft={},options={}){
   const label=fromGps?'GPS記録':fromSaved?'保存した手入力記録':hasInput?'保存前の入力':'記録なし';
   const unavailableHint=reference?.reason==='MIXED_GAIT_NOT_QUANTIFIED'?'（走歩混在）':reference?.reason==='GAIT_NOT_SELECTED'?'（活動種別未設定）':reference?.state==='NO_AUTHORIZED_SPEED_REFERENCE'?'（文献条件外）':'';
   const status=fromGps||fromSaved?(reference?.count!==undefined?'参考値 '+reference.count+'/12部位'+(reference.count===0?unavailableHint:''):'参考値なし'+unavailableHint):'';
-  if(!hasInput)return '<div class="rv4-notice" role="status"><span>記録なし</span><span>走行記録を保存すると結果を確認できます。</span></div>';
+  if(!hasInput)return '<div class="rv4-notice" role="status"><span>記録なし</span><span>走行記録を保存すると結果を確認できます。</span></div><div class="rv4-empty-path"><a href="#/record">'+(document.documentElement.lang==='en'?'Enter a record manually':'手入力で記録')+'</a><a href="#/history">'+(document.documentElement.lang==='en'?'History':'履歴')+'</a></div>';
   return '<div class="rv4-notice rv4-result-status" role="status" data-result-source="'+(fromGps?'GPS_V2':fromSaved?'MANUAL':'DRAFT')+'"><span>'+label+'</span>'+(fromGps?'<small class="rv4-result-detail-state">'+(gps.detailSaved?'GPSコース詳細を保存済み':'GPS概要のみ（位置情報なし）')+'</small>':'')+(status?'<strong>'+status+'</strong>':'')+'</div>';
  };
  const referenceSummary=label=>'<summary><span class="rv4-method-label">'+clean(label)+'</span></summary>';
@@ -512,7 +512,7 @@ export function mountResult(host,inputDraft={},options={}){
     if(control)draftState.set(selector,control.value);
    }
   }
-  app.innerHTML='<div class="rv4-frame"><header class="rv4-header"><div class="rv4-header-left"><h1>結果</h1></div>'+resultActions()+reflectionPath()+'</header>'+hero()+(hasInput?'':resultNotice())+missingActivityPanel()+nav()+'<div class="rv4-grid" data-tab-state="'+tab+'">'+body()+'<div class="rv4-side">'+fatigue()+radar()+'</div></div>'+(options.getPostHocHtml?'<section class="rv4-posthoc-summary" data-posthoc-summary aria-label="記録時と後日申告の区別">'+options.getPostHocHtml()+'</section>':'')+reflectionInvite()+'</div>';
+  app.innerHTML='<div class="rv4-frame"><header class="rv4-header"><div class="rv4-header-left"><h1>結果</h1></div>'+resultActions()+reflectionPath()+'</header>'+hero()+(hasInput?'':resultNotice())+missingActivityPanel()+nav()+'<div class="rv4-grid" data-tab-state="'+tab+'">'+body()+'<div class="rv4-side">'+fatigue()+radar()+'</div></div>'+(options.getPostHocHtml?'<section class="rv4-posthoc-summary" data-posthoc-summary aria-label="'+clean(options.postHocLabel||'記録時と後日申告の区別')+'">'+options.getPostHocHtml()+'</section>':'')+reflectionInvite()+'</div>';
   app.querySelector('[data-result-knowledge="explore"]')?.addEventListener('click',event=>{
    if(!options.onExplore||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
    event.preventDefault();
@@ -651,6 +651,10 @@ export function mountResult(host,inputDraft={},options={}){
       root.querySelector('[data-reference-compare-region]')?.focus({preventScroll:true});
     }
   });
+  const exportMenu=root.querySelector('.rv4-export-menu');
+  exportMenu?.addEventListener('keydown',event=>{
+   if(event.key==='Escape'&&exportMenu.open){event.preventDefault();exportMenu.open=false;exportMenu.querySelector('summary')?.focus();}
+  });
   root.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
    const changed=tab!==b.dataset.tab,rail=root.querySelector('.rv4-mobile-tabs');
    const pinned=changed&&rail&&getComputedStyle(rail).position==='sticky'&&root.querySelector('.rv4-hero')?.getBoundingClientRect().bottom<0;
@@ -725,6 +729,12 @@ export function mountResult(host,inputDraft={},options={}){
   }catch{exportNotice(failText,true);}
  }
  if(!root.querySelector('.rv4-app'))root.innerHTML='<style data-result-inline-styles>'+RESULT_STYLES+RESULT_GAIT_STYLES+RESULT_VISUAL_STYLES+RESULT_ANATOMY_RELIEF_STYLES+RESULT_GPS_GATE_STYLES+RESULT_REFLECTION_STYLES+RESULT_ROF_LAYOUT_STYLES+RESULT_QUESTION_STYLES+RESULT_CONTROL_LAYOUT_STYLES+RESULT_HEADER_AND_PROVENANCE_STYLES+PRIVATE_PRINT_STYLES+RESULT_ACTIONS_V2_STYLES+RESULT_BUTTON_CONTRAST_STYLES+RESULT_BODY_LAYOUT_STYLES+RESULT_REFLECTION_ENTRY_STYLES+KNOWLEDGE_STYLES+RESULT_HELP_RIGHT_STYLES+RESULT_READABILITY_STYLES+RESULT_LIGHT_STYLES+String.raw`
+@media screen and (forced-colors:none) and (prefers-contrast:no-preference){
+ :host([data-result-theme="light"]) .rv4-app .rv4-next-link[data-result-knowledge="explore"]:not(:disabled,[aria-disabled=true],[aria-invalid=true],.e4-disabled){background:linear-gradient(155deg,#eaf4e6,#c3ddbf 58%,#98beaa)!important;color:#183d30!important;-webkit-text-fill-color:currentColor!important;border-color:#507c66!important;box-shadow:0 3px 9px #142c3a26,inset 0 1px 0 #ffffff44!important;}
+ :host([data-result-theme="light"]) .rv4-app .rv4-next-link[data-result-knowledge="explore"]:not(:disabled,[aria-disabled=true],[aria-invalid=true],.e4-disabled) :is(strong,small,svg,span){color:inherit!important;-webkit-text-fill-color:currentColor!important;}
+ :host([data-result-theme="dark"]) .rv4-app .rv4-next-link[data-result-knowledge="explore"]:not(:disabled,[aria-disabled=true],[aria-invalid=true],.e4-disabled){background:linear-gradient(155deg,#233f3c,#345b50 58%,#3f6c5a)!important;color:#f6fff8!important;-webkit-text-fill-color:currentColor!important;border-color:#8cb6a0!important;box-shadow:0 3px 9px #142c3a26,inset 0 1px 0 #ffffff44!important;}
+ :host([data-result-theme="dark"]) .rv4-app .rv4-next-link[data-result-knowledge="explore"]:not(:disabled,[aria-disabled=true],[aria-invalid=true],.e4-disabled) :is(strong,small,svg,span){color:inherit!important;-webkit-text-fill-color:currentColor!important;}
+}
  .rv4-header>.rv4-header-help>p{font-size:.875rem!important;line-height:1.55!important;max-height:min(55vh,25rem);overflow-y:auto;overscroll-behavior:contain;overflow-wrap:break-word}
  :host([data-result-theme="light"]) .rv4-app .rv4-header>.rv4-header-help>summary{background:var(--rl-theme-surface)!important;color:var(--rl-theme-action)!important;-webkit-text-fill-color:currentColor!important;border-color:var(--rl-theme-control-border)!important}
  :host([data-result-theme="light"]) .rv4-app .rv4-header>.rv4-header-help[open]>summary{background:var(--rl-theme-selected)!important;border-color:var(--rl-theme-selected-border)!important}
@@ -959,7 +969,36 @@ export function mountResult(host,inputDraft={},options={}){
   border:1px solid CanvasText;border-radius:12px;
  }
 }
-`+buttonRoleStyles('result')+'</style><div class="rv4-app"></div>';
+`+buttonRoleStyles('result')+String.raw`
+/* The header and tabs must be ordered at the same stacking level. */
+@media screen {
+ :host .rv4-app .rv4-hero .rv4-measures{border-radius:12px;padding:7px 9px;background:linear-gradient(112deg,var(--result-blue-wash),transparent 80%);box-shadow:inset 0 1px var(--result-material-rim)}
+ :host .rv4-app .rv4-hero .rv4-distance{min-width:0}
+ :host .rv4-app .rv4-region-compare-stats strong{font-variant-numeric:tabular-nums}
+ :host .rv4-app .rv4-comparison-table tbody td{font-variant-numeric:tabular-nums;line-height:1.45}
+ :host .rv4-app .rv4-comparison-caution{border-inline-start:3px solid var(--result-material-edge);padding-inline-start:.75em}
+ :host .rv4-app .rv4-empty-path{display:flex;flex-wrap:wrap;gap:10px;margin-block:12px}
+ :host .rv4-app .rv4-empty-path a{display:flex;flex:1 1 auto;min-height:46px;align-items:center;justify-content:center;color:var(--rl-theme-action);background:var(--rl-theme-surface);border:1px solid var(--rl-theme-control-border);border-radius:14px;font-weight:bold}
+ :host .rv4-app .rv4-header:has(details[open]){position:relative;z-index:25;isolation:isolate}
+ :host .rv4-app .rv4-export-menu[open]{z-index:70}
+ :host .rv4-app .rv4-export-options{max-height:58dvh;overflow:auto;overscroll-behavior:contain;padding:14px;box-sizing:border-box}
+ :host .rv4-app .rv4-export-privacy label{min-height:44px;align-items:center;display:flex;gap:10px;cursor:pointer;line-height:1.5;font-size:.875rem}
+ :host .rv4-app .rv4-export-privacy input{width:20px;height:20px;flex:none}
+ :host .rv4-app .rv4-export-privacy label:focus-within{outline:2px solid currentColor;outline-offset:1px}
+ :host .rv4-app .rv4-body .rv4-reference-scale-section .rv4-scale-note{font-size:.875rem;line-height:1.55}
+}
+@media screen and (forced-colors:none) and (prefers-contrast:no-preference){
+ @layer rl-control-contract {
+ :host([data-result-theme=light]){--rl-reading-ink:#183d30}
+ :host([data-result-theme=dark]){--rl-reading-ink:#f6fff8}
+ :host .rv4-app .rv4-next-phase a.rv4-next-link[data-result-knowledge=explore],
+ :host .rv4-app .rv4-next-phase a.rv4-next-link[data-result-knowledge=explore] :is(strong,small,span,svg){
+  --rl-theme-action:var(--rl-reading-ink);color:var(--rl-reading-ink)!important;-webkit-text-fill-color:var(--rl-reading-ink)!important;
+ }
+ :host .rv4-app .rv4-next-phase [data-result-knowledge=explore] small{font-size:.875rem!important;line-height:1.5!important}
+ }
+}
+`+'</style><div class="rv4-app"></div>';
  // Keep the visible label in sync when the user changes document font scale
  // while the result is open. Disconnect a previous observer on remount.
  host._resultFontObserver?.disconnect();

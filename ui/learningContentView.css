@@ -372,3 +372,45 @@
 .lc-root .rl-tracked-phase .rl-tracked-overlay{position:absolute;inset:0;width:100%;height:100%;background:transparent;pointer-events:none;max-height:none}
 
 :root[data-app-theme="dark"] .lc-root.atlas-detail .lc-interaction svg circle.q23-sole-mark,:root[data-app-theme="dark"] .lc-root.atlas-detail .lc-worked-svg circle.q23-sole-mark{stroke:#fff;stroke-width:2}
+
+/* I10-06: Activity types reference help. Preserve native details semantics,
+ * content, existing surfaces and all illustration controls. Use the article's
+ * grid gap once instead of adding a second gap around the experiment. */
+.lc-root.atlas-detail.lc-editorial-help[data-context-help="activity-types"] .lc-article>details.lc-experiment{
+ margin-block:0;
+}
+.lc-root.atlas-detail.lc-editorial-help[data-context-help="activity-types"] .lc-reading-intro .lc-reading-goal{
+ margin-block:.5rem 0;
+}
+.lc-root.atlas-detail.lc-editorial-help:is([data-context-help="activity-types"],[data-context-help="pace-basics"],[data-context-help="slope-body"],[data-context-help="speed-motion"]) .lc-article details>summary{
+ list-style:none;
+ position:relative;
+ display:block;
+ padding-inline-start:1.45em;
+}
+.lc-root.atlas-detail.lc-editorial-help:is([data-context-help="activity-types"],[data-context-help="pace-basics"],[data-context-help="slope-body"],[data-context-help="speed-motion"]) .lc-article details>summary::-webkit-details-marker{display:none}
+.lc-root.atlas-detail.lc-editorial-help:is([data-context-help="activity-types"],[data-context-help="pace-basics"],[data-context-help="slope-body"],[data-context-help="speed-motion"]) .lc-article details>summary::before{
+ content:"";
+ position:absolute;
+ inset-inline-start:.18em;
+ top:50%;
+ width:.46em;height:.46em;
+ border-inline-end:2px solid currentColor;
+ border-block-end:2px solid currentColor;
+ transform:translateY(-65%) rotate(-45deg);
+ pointer-events:none;
+}
+.lc-root.atlas-detail.lc-editorial-help:is([data-context-help="activity-types"],[data-context-help="pace-basics"],[data-context-help="slope-body"],[data-context-help="speed-motion"]) .lc-article details[open]>summary::before{
+ transform:translateY(-70%) rotate(45deg);
+}
+
+/* One comparison list inside the example. Keep both terms at small widths. */
+.lc-root.atlas-detail.lc-editorial-help[data-context-help="activity-types"] .lc-visual-grid{gap:0}
+.lc-root.atlas-detail.lc-editorial-help[data-context-help="activity-types"] .lc-visual-cell{
+ display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.2rem .7rem;
+ padding:.75rem .15rem;border:0;border-bottom:1px solid var(--atlas-line);border-radius:0;background:none;
+}
+.lc-root.atlas-detail.lc-editorial-help[data-context-help="activity-types"] .lc-visual-cell strong{font-size:1.0625rem}
+@container lc-activity (max-width:28rem){
+ .lc-root.atlas-detail.lc-editorial-help[data-context-help="slope-body"] .atlas-chart-pickers{grid-template-columns:minmax(0,1fr)}
+}

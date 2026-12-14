@@ -219,6 +219,32 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
 
 
  // translate only generated condition-history labels, never the user's notes.
+ if(inView('.cj-panel') && !inView('[data-user-authored]') && !attribute){
+  const messages={
+   '気づきを1〜160文字で入力してください':'Enter an observation of 1 to 160 characters.',
+   '保存領域を利用できません':'Storage is unavailable.',
+   'ほかの画面で記録が変更されています':'Records changed in another window.',
+   '気づきの保存を確認できませんでした':'Could not verify the save. Check your observations before retrying.',
+   '気づきを保存できませんでした。元の記録は変更していません':'Could not save the observation. The original record is unchanged.',
+   '気づきの保存上限に達しました。既存の記録を確認してください':'Observation limit reached. Review your saved observations.',
+   '気づきの保存データを読み取れません。元のデータは変更しません':'Cannot read saved observations. Original data is unchanged.',
+   '生活記録が変わったか読み取れません。保存していません。内容を確認してください':'The daily record changed or is unavailable. Nothing was saved. Check the record.',
+   '元の生活記録を読み取れません':'Cannot read the original daily record.',
+   'この日付には有効な生活記録がありません':'No valid daily record for this date.',
+   '元の記録は後から変更されています':'The original record has changed.',
+   '元の記録は削除されています':'The original record was deleted.',
+   '元の記録を照合できません':'Cannot verify the original record.',
+   '削除する気づきが見つかりません':'The observation to delete was not found.',
+   '記録日が正しくありません':'Invalid record date.',
+   '基準記録を確認できません':'Cannot verify the reference record.',
+   'ほかの画面で内容が変更されています':'Data changed in another window.',
+   '保存を確認できませんでした':'Could not verify the save.',
+   '書き込めませんでした。以前の保存内容は変更していません':'Could not save. Previously saved data is unchanged.',
+   '確認事項の保存データが不正です。元のデータを変更しません':'Invalid follow-up data. Original data is unchanged.',
+   '確認事項を安全に読み取れません。元のデータを変更しません':'Cannot read the follow-up safely. Original data is unchanged.'
+  };
+  if(Object.hasOwn(messages,s))return messages[s];
+ }
  if(inView('.cj-panel')&&!inView('[data-user-authored]')){
   const moods={'とても良い':'Very Good','良い':'Good','ふつう':'Normal','疲れ気味':'Somewhat Tired','良くない':'Not Good','未入力':'Not Entered'};
   const sources={'本人申告の睡眠時間':'Self-Reported Sleep Duration','申告した睡眠時間':'Self-Reported Sleep Duration','就床から起床までの経過時間':'Elapsed Time in Bed','就寝から起床までの経過時間':'Elapsed Time in Bed'};
@@ -355,7 +381,7 @@ export function translateContextualText(text,{element=null,attribute=null}={}){
   }
 
   if(is('.g4-step-input b')&&s==='歩')return 'steps';
-  const stepsLabels={'端末計測':'Measured by Device','概数入力':'Estimated Count','連続走行':'Continuous Running',
+  const stepsLabels={'端末計測':'Device count','概数入力':'Estimate','連続走行':'Run only',
    '走行＋歩行':'Run + Walk','不明・未設定':'Unknown / Unspecified'};
   if(is('[data-g4-source],[data-g4-format],[data-g4-summary-format]')&&Object.hasOwn(stepsLabels,s))
    return stepsLabels[s];

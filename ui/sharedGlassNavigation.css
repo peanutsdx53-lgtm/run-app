@@ -53,3 +53,10 @@
   visibility:hidden!important;pointer-events:none!important;
  }
 }
+
+/* D4b: W1 surface finish. Preserve selected ink, sliding geometry, hit
+   targets, fallback and reduced transparency. No added animation. */
+@media screen and (max-width:800px) and (forced-colors:none) and (prefers-contrast:no-preference) and (prefers-reduced-transparency:no-preference){
+ :root[data-app-theme=dark][data-h9full] #app .app-shell>.mobile-nav[data-slide-navigation]:not([hidden]){box-shadow:0 7px 22px #061a306b,inset 0 1px 2px #d7faff9c,inset 0 -2px 9px #8edcee24!important;}
+ :root[data-app-theme=light][data-h9full] #app .app-shell>.mobile-nav[data-slide-navigation]:not([hidden]){box-shadow:0 7px 22px #244b6b35,inset 0 1px 2px #ffffff,inset 0 -2px 10px #9bd0e444!important;}
+}

@@ -274,6 +274,7 @@ export function bindSlideNavigation(group,{selector,scopeKey='primary',allow=()=
     if(!scrollFeedback||!group.parentElement?.style)return;
     const box=group.getBoundingClientRect();
     const space=box.height>0?Math.max(0,innerHeight-box.top):0;
+    if(group.matches('.mobile-nav'))group.ownerDocument.documentElement.style.setProperty('--rl-rail-room',space>0?Math.ceil(space+16)+'px':'0px');
     group.parentElement.style.setProperty('--rl-nav-clearance',`${space}px`);
   };
   if(scrollFeedback){

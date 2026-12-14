@@ -48,7 +48,7 @@ export function localizeConsultationAfterDraw(host,{mode,group,single,scienceRun
  setText(host,'[data-metric4-name]',period?'Selected Period':'Average Pace');
  if(single)setText(host,'[data-metric1-val]',activity(single));
  if(period){
-  setText(host,'[data-metric1-val]',total+' activities');
+  setText(host,'[data-metric1-val]',total===1?'1 activity':total+' activities');
   setText(host,'[data-metric4-val]',periodDays+' days');
  }
  setText(host,'[data-report-overview-label]',period?'Activities in the Selected Period':'Activity Summary');
@@ -75,7 +75,7 @@ export function localizeConsultationAfterDraw(host,{mode,group,single,scienceRun
  // match Japanese UI text. A missing value may be shown as Not Recorded.
  if(flags[1]&&!memo?.courseName)flags[1].textContent='Not Recorded';
  if(flags[2]&&!memo?.shoeName)flags[2].textContent='Not Recorded';
- setText(host,'.cp-preview-top p','A4 Portrait · '+(period?4:3)+' page(s) before content-dependent overflow');
+ setText(host,'.cp-preview-top>div:first-child>p','A4 Portrait · '+(period?4:3)+' page(s) before content-dependent overflow');
  for(const kind of ['purpose','observation','question']){
   const field=host.querySelector('#cp-'+kind),target=host.querySelector('[data-report-'+kind+']');
   if(target&&!field?.value.trim())target.textContent='(Not Entered)';

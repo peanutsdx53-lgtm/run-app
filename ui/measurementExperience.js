@@ -71,8 +71,11 @@ export function updateGpsGoalControls(root,s){
  if(hint){hint.hidden=valid;const copy=goalHint(s);if(hint.dataset.copy!==copy){hint.dataset.copy=copy;hint.textContent=copy;}}
  if(start){start.disabled=!valid;if(valid)start.removeAttribute('aria-describedby');else start.setAttribute('aria-describedby','gps-goal-hint');const copy=valid?'測定開始':'目標を入力してください';if(start.dataset.copy!==copy){start.dataset.copy=copy;start.textContent=copy;}}
 }
-export function gpsPublicationPage({pendingSave=false}={}){
- return '<div class="gps-v2 gps-publication" data-gps-publication><header class="gps-v2-header"><a class="gps-v2-back" href="#/record-start" aria-label="記録方法へ戻る">‹</a><div><h1>GPSで走行を記録</h1></div></header><section class="gps-publication-card" aria-labelledby="gps-publication-title"><h2 id="gps-publication-title">GPS測定は今回の公開版では利用できません</h2><p>今回の公開版では、GPSによる新規測定を停止しています。</p><p>走行記録は手入力をご利用ください。</p><p class="gps-publication-note">保存済みの記録は引き続き履歴から確認できます。</p><a href="#/record" class="gps-v2-button gps-v2-primary gps-publication-action">手入力で記録する</a></section>'+(pendingSave?'<section class="gps-publication-card gps-recovery" data-gps-recovery><strong>前回のGPS保存結果が未確認です</strong><button type="button" class="gps-v2-button gps-v2-secondary" data-gps-action="recover">前回の保存結果を確認</button></section>':'')+'</div>';
+export function gpsPublicationPage({pendingSave=false,page='measurement',language='ja'}={}){
+ const en=language==='en';
+ const title=page==='gps-review'?(en?'Review a GPS recording':'GPS記録の確認'):
+  page==='gps-rof'?(en?'Fatigue for a GPS recording':'GPS記録の疲労感'):(en?'Record with GPS':'GPSで走行を記録');
+ return '<div class="gps-v2 gps-publication" data-gps-publication><header class="gps-v2-header"><a class="gps-v2-back" href="#/record-start" aria-label="記録方法へ戻る">‹</a><div><h1>'+title+'</h1></div></header><section class="gps-publication-card" aria-labelledby="gps-publication-title"><h2 id="gps-publication-title">GPS測定は今回の公開版では利用できません</h2><p>走行記録は手入力をご利用ください。</p><p class="gps-publication-note">保存済みの記録は引き続き履歴から確認できます。</p><a href="#/record" class="gps-v2-button gps-v2-primary gps-publication-action">手入力で記録する</a><a class="rl-quiet-return" href="#/history">'+(en?'View saved history':'保存済みの履歴を見る')+'</a></section>'+(pendingSave?'<section class="gps-publication-card gps-recovery" data-gps-recovery><strong>前回のGPS保存結果が未確認です</strong><button type="button" class="gps-v2-button gps-v2-secondary" data-gps-action="recover">前回の保存結果を確認</button></section>':'')+'</div>';
 }
 export function measurementPage(s,elapsedMs=0,experience={},reviewUi={}){
  const ready=s.phase==='ready',active=s.phase==='running',paused=s.phase==='paused',finished=s.phase==='finished',pending=s.permissionPending===true,working=active||paused||pending,preparing=ready&&!pending;

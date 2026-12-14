@@ -45,7 +45,10 @@ const icon=(type)=>({note:'✎',shoe:'◇',memo:'▤'}[type]||'•');
 const fields=[['bodyObservation','身体の自覚情報','note',500,'例：右ふくらはぎに張りを感じた'],['shoeName','使用したシューズ','shoe',100,'今回のシューズ名を入力'],['memo','走行・休養時のメモ','memo',500,'自由に記録できます']];
 export function bodyNoteEditor(d,ui){return noteEditorModel(d.bodyObservation,syncBodySelection(d,ui));}
 export function editBodyNoteText(d,ui,value){const r=editNoteEditorText(d.bodyObservation,syncBodySelection(d,ui),value);if(r.ok)d.bodyObservation=r.value;else ui.notice='メモが500文字を超えるため変更できません。文章は変更していません。';return r.ok;}
-function fieldCard(d,[key,label,symbol,max,placeholder],editor=null){const single=key==='shoeName';return `<section class="cx-field-card"><div class="cx-field-title"><span class="cx-field-icon">${icon(symbol)}</span><label for="cx-${key}">${label}</label></div>${editor?`<div class="rl-r7-note-selection" data-cx-note-selection ${editor.managed?'':'hidden'}><span class="rl-r7-note-label">選択部位も記録します</span></div>`:''}${single?`<input id="cx-${key}" type="text" maxlength="${max}" data-draft="${key}" placeholder="${placeholder}" value="${safe(d[key])}">`:`<textarea data-user-authored id="cx-${key}" maxlength="${editor?.maxLength??max}" data-draft="${key}" placeholder="${placeholder}" rows="${key==='memo'?3:3}">${safe(editor?.value??d[key])}</textarea>`}<div class="cx-counter" data-counter="${key}">${String(editor?.value??d[key]??'').length}/${editor?.maxLength??max}</div></section>`;}
+function fieldCard(d,[key,label,symbol,max,placeholder],editor=null){const single=key==='shoeName';
+ if(globalThis.document?.documentElement?.lang==='en')
+  placeholder=({shoeName:'Enter the shoes worn',memo:'Add a note if you like',bodyObservation:'For example, my right calf felt tight.'})[key]||placeholder;
+ return `<section class="cx-field-card"><div class="cx-field-title"><span class="cx-field-icon">${icon(symbol)}</span><label for="cx-${key}">${label}</label></div>${editor?`<div class="rl-r7-note-selection" data-cx-note-selection ${editor.managed?'':'hidden'}><span class="rl-r7-note-label">選択部位も記録します</span></div>`:''}${single?`<input id="cx-${key}" type="text" maxlength="${max}" data-draft="${key}" placeholder="${placeholder}" value="${safe(d[key])}">`:`<textarea data-user-authored id="cx-${key}" maxlength="${editor?.maxLength??max}" data-draft="${key}" placeholder="${placeholder}" rows="${key==='memo'?3:3}">${safe(editor?.value??d[key])}</textarea>`}<div class="cx-counter" data-counter="${key}">${String(editor?.value??d[key]??'').length}/${editor?.maxLength??max}</div></section>`;}
 export function renderScreen(d={},ui=makeUi()){
  syncBodySelection(d,ui);
  const current=VIEWS.find(v=>v.key===ui.view)||VIEWS[0];
@@ -54,6 +57,8 @@ export function renderScreen(d={},ui=makeUi()){
 
  const tabs=VIEWS.map(v=>`<button type="button" data-map-view="${v.key}" aria-pressed="${v.key===ui.view}" class="cx-tab">${v.title}</button>`).join('');
  const namedPicker=current.paths.map(([id])=>{const r=region(id),on=ui.selected.includes(id);return `<button type="button" data-picker-id="${id}" class="cx-picker-option${on?' is-on':''}" aria-pressed="${on}">${safe(r.name)}<span>${on?'✓':'＋'}</span></button>`;}).join('');
+ const countUnit=globalThis.document?.documentElement?.lang==='en'
+  ? (selected.length===1?'region':'regions') : '部位';
  const shown=selected;
 
  const chips=shown.map(r=>`<button type="button" class="cx-selected-chip" data-unselect="${r.id}" aria-label="${safe(r.name)}の選択を解除">${safe(r.name)} <span aria-hidden="true">×</span></button>`).join('');
@@ -64,9 +69,10 @@ export function renderScreen(d={},ui=makeUi()){
 <div class="cx-stage" data-current-view="${ui.view}"><div class="cx-stage-grain"></div><div class="cx-stage-light"></div><div class="cx-floor cx-floor-one"></div><div class="cx-floor cx-floor-two"></div><span class="cx-stage-caption">${current.title} <span class="cx-stage-separator">/</span> 身体の部位</span><div class="cx-person">${mapSvg(current,ui)}</div>
 
 </div>
-<div class="cx-toolbar"><div class="cx-chosen-head"><strong>記録する部位</strong><span class="cx-chosen-count">${selected.length}<small> 部位</small></span></div><div class="cx-chosen-row" aria-live="polite">${chips||'<span class="cx-no-selection">未選択</span>'}</div><div class="cx-toolbar-actions"><button type="button" data-picker-toggle aria-expanded="${ui.pickerOpen}" class="cx-picker-trigger">部位名から探す <span>${ui.pickerOpen?'−':'＋'}</span></button>${selected.length?'<button type="button" data-clear-all class="cx-clear">すべて解除</button>':''}</div></div>
+<div class="cx-toolbar"><div class="cx-chosen-head"><strong>記録する部位</strong><span class="cx-chosen-count">${selected.length}<small> ${countUnit}</small></span></div><div class="cx-chosen-row" aria-live="polite">${chips||'<span class="cx-no-selection">未選択</span>'}</div><div class="cx-toolbar-actions"><button type="button" data-picker-toggle aria-expanded="${ui.pickerOpen}" class="cx-picker-trigger">部位名から探す <span>${ui.pickerOpen?'−':'＋'}</span></button>${selected.length?'<button type="button" data-clear-all class="cx-clear">すべて解除</button>':''}</div></div>
 ${ui.pickerOpen?`<div class="cx-picker" role="group" aria-label="${current.title}の部位名から選ぶ"><div class="cx-picker-title">${current.title}で選べる部位 <span>${current.paths.length}件</span></div><div class="cx-picker-grid">${namedPicker}</div></div>`:''}
 <p class="cx-r6-notice" data-status role="status">${safe(ui.notice||(ui.blocked?'以前の選択内容をメモで確認・編集してください。文章は変更していません。':''))}</p>
+<div class="rl-note-parts" ${selected.length?'':'hidden'}><strong data-inquiry-localized>${globalThis.document?.documentElement?.lang==='en'?'Selected on diagram':'図で選択中'}</strong>${shown.map(r=>`<span>${safe(r.name)}</span>`).join('')}</div>
 ${fieldCard(d,fields[0],bodyNoteEditor(d,ui))}
 </section>
 <section class="cx-notes-column" aria-label="自覚情報と使用品の入力"><div class="cx-notes-heading"><h2>使用品・メモ</h2></div>${fields.slice(1).map(f=>fieldCard(d,f)).join('')}
@@ -96,7 +102,7 @@ export function paintBodyNoteSelection(root,d,ui){
  const note=page.querySelector('#cx-bodyObservation'),managed=page.querySelector('[data-cx-note-selection]');if(note){if(note.value!==editor.value)note.value=editor.value;note.maxLength=editor.maxLength;}if(managed)managed.hidden=!editor.managed;
  const counter=page.querySelector('[data-counter="bodyObservation"]');if(counter)counter.textContent=`${editor.value.length}/${editor.maxLength}`;
  const tmp=document.createElement('template');tmp.innerHTML=renderScreen(d,ui);
- for(const selector of ['.cx-toolbar','.cx-picker','.cx-r6-notice']){const before=page.querySelector(selector),after=tmp.content.querySelector(selector);if(before&&after)before.replaceWith(after);}
+ for(const selector of ['.cx-toolbar','.cx-picker','.cx-r6-notice','.rl-note-parts']){const before=page.querySelector(selector),after=tmp.content.querySelector(selector);if(before&&after)before.replaceWith(after);}
  for(const el of page.querySelectorAll('[data-region-focus]'))el.setAttribute('aria-pressed',String(ui.selected.includes(el.dataset.regionFocus)));
  for(const el of page.querySelectorAll('[data-cx-visual]'))el.classList.toggle('cx-selected',ui.selected.includes(el.dataset.cxVisual));
 }
