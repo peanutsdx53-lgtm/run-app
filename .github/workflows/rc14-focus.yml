@@ -1,0 +1,45 @@
+name: RC14 targeted screen evidence
+on:
+  push:
+    branches: [rc14-screen-review]
+    paths: ['.github/workflows/rc14-focus.yml']
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [ja, en]
+        theme: [light, dark]
+        engine: [webkit, chromium]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fixed RC14
+        run: |
+          set -euo pipefail
+          sha=6cbbe592d4b2ff30aaeeb9f4afa2fe446dcc2b86
+          test "$(git rev-parse "$sha^{tree}")" = 5fd740af0a8adc1ac995c452a93a8d347c2e6685
+          mkdir -p "$RUNNER_TEMP/product" evidence
+          git archive "$sha" | tar -xf - -C "$RUNNER_TEMP/product"
+      - name: Browser environment
+        run: |
+          pip install playwright==1.65.1 pillow
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Capture original and temporary select rendering probe
+        run: |
+          python verification/rc14_focus.py --product "$RUNNER_TEMP/product" --out evidence --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme "${{ matrix.theme }}" --motion reduce
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc14-focus-${{ matrix.engine }}-${{ matrix.lang }}-${{ matrix.theme }}
+          path: evidence/
