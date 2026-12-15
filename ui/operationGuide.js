@@ -19,7 +19,7 @@ Object.assign(names,{
  'environment.return':['環境の画面から戻る','Return from environment','走ったときの環境を確認したら「記録に戻る」を選びます。','Check the conditions during your run, then return to your entry.'],
  'explore.review':['メモの保存内容を確認','Review a note','メモを入力して「保存内容を確認」を選びます。保存する前に、選んだ走行とメモの内容を確認できます。','Enter a note and select “Review before saving”. Check the selected run and your note before saving.'],
  'history.result':['履歴から結果を開く','Open results from history','履歴で見たい走行を選び、「結果を開く」を押します。','In History, select a run and choose “Open results”.'],
- 'explore.complete':['メモの保存後に戻る','Return after saving a note','「記事一覧に戻る」を選びます。記事からメモを開いた場合は「記事に戻る」も選べます。','Select “Back to Articles”. If you started from an article, you can also select “Back to article”.'],
+ 'explore.complete':['メモの保存後に戻る','Return after saving a note','「記事一覧に戻る」を選びます。記事からメモを開いた場合は「記事に戻る」も選べます。','Select “Back to Article List”. If you opened the note from an article, you can also select “Return to Article” to continue reading.'],
  'home.result':['ホームから結果を開く','Open results from Home','ホームに表示された走行の日付を確認し、「保存した走行の結果を見る」を選びます。','Check the run date on Home, then open the saved run’s results.'],
  'report.article':['記録ファイルから記事を開く','Open articles from a record file','記録ファイルで「関連記事を読む」を選びます。記事を読むだけでも構いません。','Select “Read Related Articles” in the record file. Adding a note is optional.']
 });

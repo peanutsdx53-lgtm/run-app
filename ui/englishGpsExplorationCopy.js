@@ -10,7 +10,7 @@ export const ENGLISH_GPS_EXPLORATION_COPY=Object.freeze({
  "テーマ：": "Topic:",
  "保存したメモは「記事メモ」から読み返せます。": "Revisit saved notes in Article Notes.",
  "メモ（500文字まで）": "Note (Up to 500 Characters)",
- "記事一覧に戻る": "Back to Articles",
+ "記事一覧に戻る": "Back to Article List",
  "記録を選択してください": "Select a Record",
  "共有する記録と情報はここで確認・選択してください。記事メモは自動で転記しません。": "Review and select records and information to share here. Article notes are not copied automatically.",
 

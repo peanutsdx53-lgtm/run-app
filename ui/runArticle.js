@@ -106,7 +106,7 @@ const journalIcon=kind=>`<svg class="ra-journal-icon" aria-hidden="true" focusab
 export function unifiedReflectionMarkup(m,annotationHref='',origin='',returnHref=''){
  const t=(a,b)=>tx(m.language,a,b),href='#/result?'+(m.manual?'record=':'gps=')+encodeURIComponent(m.id),noteHref='#/exploration-tree?'+(m.manual?'record=':'source=gps-v2&record=')+encodeURIComponent(m.id);
  const back=origin==='explore'?noteHref:(returnHref===href||returnHref.startsWith(href+'&'))?returnHref:href;
- const backLabel=origin==='explore'?t('記事一覧に戻る','Back to Articles'):t('走行結果へ戻る','Return to results');
+ const backLabel=origin==='explore'?t('記事一覧に戻る','Back to Article List'):t('走行結果へ戻る','Return to results');
  const conditionRows=[...m.conditions.map(([k,v])=>({k,v,kind:k===t('路面','Surface')?'surface':k===t('気温','Temperature')?'temperature':k===t('上り割合','Uphill share')?'up':k===t('平坦割合','Flat share')?'flat':k===t('下り割合','Downhill share')?'down':'slope'})),...(m.environment||[]).map((v,i)=>({k:t('天候・環境','Weather and conditions')+(m.environment.length>1?' '+(i+1):''),v,kind:'weather'})),...(m.shoe?[{k:t('シューズ','Shoes'),v:m.shoe,kind:'shoe',user:true}]:[])];
  const surfaceIcons=[[t('競技場走路','Track'),'track'],[t('トレッドミル','Treadmill'),'treadmill'],[t('土','Soil'),'ground'],[t('トレイル','Trail'),'trail'],[t('天然芝','Natural grass'),'grass'],[t('人工芝','Artificial turf'),'grass'],[t('砂','Sand'),'ground']];
  const weatherIcons=[[t('天候：晴れ','Weather: Sunny'),'sun'],[t('天候：くもり','Weather: Cloudy'),'cloud'],[t('天候：雨','Weather: Rain'),'rain'],[t('天候：雪','Weather: Snow'),'snow'],[t('風が強い','Strong wind'),'wind'],[t('湿度が高い','High humidity'),'humidity']];
