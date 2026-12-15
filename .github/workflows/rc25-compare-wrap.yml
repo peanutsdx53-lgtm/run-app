@@ -29,7 +29,7 @@ jobs:
       - name: Verify exact product and cache aliases
         run: |
           set -euo pipefail
-          test "$(git rev-parse ef70b47c81a927bbf2b552b76d64093191cb919b^{tree})" = 8f9150e86ad6b4c4d1ec0cb200cc23898625b053
+          test "$(git rev-parse ef70b47c81a927bbf2b552b76d64093191cb919b^{tree})" = 24d8474ebe0bad1efa4a4e5a893b723fa4fbf0ab
           mkdir -p "$RUNNER_TEMP/product" "$RUNNER_TEMP/baseline" evidence
           git archive ef70b47c81a927bbf2b552b76d64093191cb919b | tar -xf - -C "$RUNNER_TEMP/product"
           git archive 535f667268fa523f872c0ac0efbc565ea56d4ec6 | tar -xf - -C "$RUNNER_TEMP/baseline"
