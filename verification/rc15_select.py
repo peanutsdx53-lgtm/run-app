@@ -50,9 +50,9 @@ with sync_playwright() as pw:
    d=el.evaluate("e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return {value:e.value,label:e.selectedOptions[0]?.textContent,scheme:s.colorScheme,appearance:s.appearance,color:s.color,fill:s.webkitTextFillColor,background:s.backgroundColor,w:r.width,h:r.height}}")
    data=el.screenshot(path=out/(prefix+'-'+n+'.png'))
    d.update(contrast(data))
-   check(n+' native scheme and geometry',d['scheme']==a.theme and d['appearance'] not in ('none','') and d['w']>=44 and d['h']>=44,d)
+   check(n+' native scheme and geometry',(forced=='active' or d['scheme']==a.theme) and d['appearance'] not in ('none','') and d['w']>=44 and d['h']>=44,d)
    # Use image inspection for final visual judgement; fail obvious white-on-white.
-   if forced=='none':check(n+' rendered pixel contrast screening',d['max_substantial_pixel_ratio']>=4.5,d)
+   check(n+' rendered pixel contrast screening',d['max_substantial_pixel_ratio']>=4.5,d)
    return d
   try:
    page.goto(base);page.wait_for_function("window.appBoot?.isReady===true")
