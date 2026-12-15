@@ -284,26 +284,26 @@ export function buttonRoleStyles(scope){
   @media(hover:hover){:root[data-app-theme] #app .xv2-field-controls>button[data-xv2-field-scroll]:hover{background:var(--rl-theme-surface)!important}}
   /* The exploration categories are a non-wrapping chip rail, not ordinary
      multiline choice buttons. Keep this exception inside the control layer. */
-  :root[data-app-theme] #app .xv2-screen[data-xv2-page=index] .xv2-fields>button[data-xv2-field]{
+  :root[data-app-theme] #app .xv2-screen[data-xv2-page=index] .xv2-fields>button:is([data-xv2-field],[data-xv2-related-only]){
    max-width:none!important;min-height:44px!important;padding:.45rem .75rem!important;
    border-radius:999px!important;white-space:nowrap!important;overflow-wrap:normal!important;
    word-break:normal!important;text-wrap:nowrap!important;font-weight:700!important;
   }
 
 @media screen and (forced-colors:none){
- :root[data-app-theme] #app .xv2-screen[data-xv2-page=index] .xv2-fields>button[data-xv2-field][aria-pressed=true]:not(:disabled,[aria-disabled=true]){
+ :root[data-app-theme] #app .xv2-screen[data-xv2-page=index] .xv2-fields>button:is([data-xv2-field],[data-xv2-related-only])[aria-pressed=true]:not(:disabled,[aria-disabled=true]){
   background:var(--rl-inverse-fill,var(--rl-control-choice-bg))!important;
   color:var(--rl-inverse-ink,var(--rl-theme-selected-text))!important;
   -webkit-text-fill-color:currentColor!important;
   border-color:var(--rl-inverse-edge,var(--rl-theme-selected-border))!important;
   outline:none!important;box-shadow:var(--rl-material-selection-shadow,none)!important;
  }
- :root[data-app-theme] #app .xv2-screen[data-xv2-page=index] .xv2-fields>button[data-xv2-field][aria-pressed=true]:focus-visible{
+ :root[data-app-theme] #app .xv2-screen[data-xv2-page=index] .xv2-fields>button:is([data-xv2-field],[data-xv2-related-only])[aria-pressed=true]:focus-visible{
   outline:3px solid var(--rl-inverse-focus-selected,var(--rl-theme-focus))!important;outline-offset:-4px!important;
  }
 }
 @media(prefers-contrast:more){
- :root[data-app-theme] #app .xv2-screen[data-xv2-page=index] .xv2-fields>button[data-xv2-field][aria-pressed=true]{outline:2px solid currentColor!important;outline-offset:-4px!important;box-shadow:none!important}
+ :root[data-app-theme] #app .xv2-screen[data-xv2-page=index] .xv2-fields>button:is([data-xv2-field],[data-xv2-related-only])[aria-pressed=true]{outline:2px solid currentColor!important;outline-offset:-4px!important;box-shadow:none!important}
 }
   /* Course list actions: preserve explicit danger confirmation; make the
      initial delete request subordinate to applying the saved course. */

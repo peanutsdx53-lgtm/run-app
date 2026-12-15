@@ -1,6 +1,6 @@
-import {createOperationGuide,dailyGuideState} from "./ui/operationGuide.js?v=20261215.rc13";
+import {createOperationGuide,dailyGuideState} from "./ui/operationGuide.js?v=20261215.rc14";
 import {decorateHome,captureHomeRows,animateHomeRows} from "./ui/homeDashboardPresentation.js?v=20261211.home1";
-import {installButtonDesign} from './ui/buttonDesignSystem.js?v=20261215.rc13';
+import {installButtonDesign} from './ui/buttonDesignSystem.js?v=20261215.rc14';
 import {bindSlideNavigation,disposeSlideNavigation,disposeViewSwitch,markRouteArrival} from "./ui/navigationMotion.js";
 import {mountUnifiedReflection} from './ui/runArticle.js';
 import {createPracticeIntegration} from './ui/practiceExperience.js';
@@ -76,7 +76,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261213.publication
     import("./ui/gpsReplayIndexedDbStore.js?v=20261202.2"),
     import("./ui/gpsDynamicResult.js?v=20261202.2.30"),
     import("./ui/gpsStorageHealth.js?v=20261202.2.02"),
-    import("./ui/resultExperience.js?v=20261215.rc13"),
+    import("./ui/resultExperience.js?v=20261215.rc14"),
     import("./ui/runQuestionContinuation.js"),
     import("./ui/historyExperience.js?v=20261213.publication13"),
     import("./ui/settingsExperience.js?v=20261213.publication13"),
