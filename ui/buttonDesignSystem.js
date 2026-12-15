@@ -120,6 +120,7 @@ export const BUTTON_ROLES = Object.freeze({
    '.cp-app .cp-mode-button','.record-v3 .rv-surface-tile','.record-v3 .rv-slope-tile',
    '.environment-v4 .e4-chip','.fu-language-option'],
   compact: [
+   ".xv2-context-selection button",
    ".gps-reflect [data-gps-n-select]",
    ".rv4-page [data-rof-v4-clear]",
    ".home-v3 .hc-mini-link",
@@ -169,7 +170,7 @@ export const COMPONENT_ROLES=Object.freeze({
   articleCard:['.atlas-entry-row'],
   articleRow:['.xv2-item','[data-v2-supplement]','[data-xv2-lesson]','.atlas-row:not(.atlas-entry-row):not(.rr-link)'],
   science:['.rv4-anchor','.lc-bar-row','.cx-region-hit'],
-  auxiliaryLink:['.rr-page .rr-date-edit','.rr-page .rr-jump-scope','.gps-v2 .r9-choice-group .activity-knowledge-link','.rv-manual .activity-knowledge-link','.rv-course .rv-library-manage-link button','.xv2-context-selection button'],
+  auxiliaryLink:['.rr-page .rr-date-edit','.rr-page .rr-jump-scope','.gps-v2 .r9-choice-group .activity-knowledge-link','.rv-manual .activity-knowledge-link','.rv-course .rv-library-manage-link button'],
   featureLink:['.home-v3 .hx-condition .hx-condition-explore'],
   disclosure:['summary'],
   input:['select'],

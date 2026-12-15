@@ -450,7 +450,7 @@ export function mountResult(host,inputDraft={},options={}){
    return `<nav class="rv4-next-phase" aria-label="${en?'Related actions':'次にできること'}">
     <a class="rv4-next-link" href="${clean(explore)}" data-result-knowledge="explore">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14"/></svg>
-     <span><strong>${en?'Explore related articles':'探究で関連記事を読む'}</strong><small>${en?'Learn about your run and note what you notice.':'走行について知り、気づきをメモに残せます。'}</small></span><span aria-hidden="true">›</span>
+     <span><strong>${en?'Read articles about this run':'この走行の関連記事を読む'}</strong><small>${en?'Save observations or questions for each article.':'記事ごとに気づきや疑問をメモできます。'}</small></span><span aria-hidden="true">›</span>
     </a>
     <a class="rv4-next-link" data-result-reflection-entry href="#/result?${recordQuery}&amp;report=1">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3zM3 6V4h8l2 2h8v2"/></svg>

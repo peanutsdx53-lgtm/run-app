@@ -951,7 +951,7 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
  :root[data-app-theme] #app :is(.cx-field-card,.g4-panel-top,.e4-note-group,.ax-card,.s2-panel,.ra-file-sheet,.fu-panel,.lc-panel,.cj-panel){
   box-shadow:inset 0 1px var(--rl-shine),0 5px 14px var(--rl-shadow)!important
  }
- :root[data-app-theme] #app :is(.ra-tabs,.rv4-tabs,.xv2-context-selection,.s2-choice-row){
+ :root[data-app-theme] #app :is(.ra-tabs,.rv4-tabs,.s2-choice-row){
   border-radius:16px;box-shadow:inset 0 2px 4px var(--rl-shadow),0 1px var(--rl-shine)
  }
  @layer rl-control-contract {
@@ -1075,14 +1075,27 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
  #app .rr-summary .rr-summary-jump{display:flex;justify-content:flex-start;background:var(--rl-pearl);border-radius:12px;padding-inline:.56em;margin-block:.45em}
  #app .rr-save-target{scroll-margin-block:14vh;border-top:3px solid var(--rl-vein)}
  #app .xv2-context.xv2-context-selected{padding:10px 12px;gap:4px;border-inline-start:3px solid var(--rl-vein)}
- #app .xv2-context-selected .xv2-context-copy{gap:5px}
+ /* Keep navigation separate from note disclosure, even at phone widths. */
  #app .xv2-context-selected .xv2-run-card{padding-block:2px;gap:4px}
- @media(min-width:365px) and (max-width:700px){
-  #app .xv2-context-selected .xv2-context-copy{display:flex;flex-wrap:wrap;align-items:stretch}
-  #app .xv2-context-selected .xv2-run-summary{flex:1 0 100%;min-width:0}
-  #app .xv2-context-selected .xv2-context-links{flex:2 1 12rem;min-width:0;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:0!important}
-  #app .xv2-context-selected [data-xv2-runfile-list]{flex:1 1 6rem;width:auto;min-height:44px;min-width:0}
+ #app .xv2-context-selected .xv2-context-selection{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:100%;margin-inline-start:auto
  }
+ #app .xv2-context-selected .xv2-context-selection button{
+  display:grid;place-items:center;min-width:3.75rem;padding:6px .7rem;text-align:center
+ }
+ #app .main-content .xv2-screen[data-xv2-page=index] .xv2-context-selected{padding-block:12px;row-gap:4px}
+ #app .xv2-context-selected .xv2-context-copy{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ #app .xv2-context-selected .xv2-context-copy .xv2-run-summary{margin:0}
+ #app .xv2-context-selected .xv2-context-copy .xv2-context-links{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr));gap:10px;margin:0
+ }
+ #app .xv2-context-selected .xv2-context-copy .xv2-context-links a{padding:8px 4px;text-wrap:balance}
+ #app .xv2-context-selected .xv2-context-copy .xv2-context-links a::after{display:none}
+ #app .xv2-context-selected .xv2-context-copy [data-xv2-runfile-list]{
+  margin:0;min-height:44px;width:100%;padding:10px 14px;border:1px solid var(--inquiry-summary-rule);
+  border-radius:12px!important;background:var(--inquiry-summary-action)!important
+ }
+ #app .xv2-context-selected .xv2-context-copy [data-xv2-runfile-list][aria-expanded=true]{border-color:currentColor}
  @layer rl-control-contract{
   :root[data-app-theme] #app .rl-paths a.btn.rl-route:not(:active),:root[data-app-theme] #app .cj-daily-history+[data-cj-jump]:not(:active){background:var(--rl-pearl)!important;color:var(--rl-theme-text)!important;box-shadow:var(--rl-lift)!important;border-inline-start:4px solid var(--rl-vein)!important;height:auto!important}
  }
@@ -1104,13 +1117,6 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
  #app .rl-paths a.rl-route small{white-space:normal}
  #app .xv2-context-selected .xv2-context-copy .xv2-context-links a{min-width:0;overflow-wrap:anywhere;white-space:normal;min-height:44px}
 }
-@media screen and (min-width:365px) and (max-width:700px){
- :root:lang(ja) #app .xv2-context-selected .xv2-context-copy .xv2-context-links{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)!important}
- :root:lang(ja) #app .xv2-context-selected .xv2-context-copy .xv2-context-links a{padding-inline:4px;line-height:1.4;text-wrap:balance}
- :root:lang(ja) #app .xv2-context-selected .xv2-context-copy .xv2-context-links a::after{display:none}
- :root:lang(ja) #app .xv2-context-selected .xv2-context-copy [data-xv2-runfile-list]{flex-grow:.65;margin-block:0}
-}
-
 /* Separate the reusable course name and the choices for this activity. */
 @media screen{
  :root[data-app-theme] #app .rv-course:not(.rv-optional-course) .rv-course-setup .rv-course-name-inline{margin-top:.55rem;border-top:1px solid var(--rl-theme-control-border);padding-top:.75rem}

@@ -9,14 +9,63 @@
 #app .og-setting-status:empty{display:none;}
 #app .rv-manual .rv-secondary .rv-section-title{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:3px;}
 #app .rv-manual .rv-secondary .rv-section-title>.og-optional-label{flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:break-word;margin-inline-start:auto;}
-#app .og-detail-dialog{box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:clamp(12px,4vw,24px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--rl-theme-control-border,#71839a);border-radius:18px;background:var(--rl-theme-surface,#173347);color:var(--rl-theme-text,#fff);font-size:1rem;line-height:1.55;overflow-wrap:break-word;}
-#app .og-detail-dialog::backdrop{background:#0005;}
-#app .og-detail-dialog header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;}
-#app .og-detail-dialog h2{font-size:1.15em;line-height:1.3;margin:0;min-width:0;}
-#app .og-detail-dialog .og-dismiss{width:100%;}
-#app :is(.og-detail-close,.og-dismiss):focus-visible{outline:2px solid var(--rl-theme-action,#6995c2);outline-offset:2px;}
-
-#app .og-detail-close{min-width:44px;min-height:44px;padding:6px 12px;border:1px solid var(--rl-theme-control-border);border-radius:10px;background:var(--rl-theme-surface);color:var(--rl-theme-text);font:inherit;cursor:pointer;}
+/* Keep the guide controls inside the unobscured screen, including installed iOS. */
+#app .og-detail-dialog{
+ --og-top:max(min(84px,10vh),calc(env(safe-area-inset-top,0px) + 24px));
+ --og-bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
+ --og-side:max(12px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+ --og-gap:clamp(14px,4vw,22px);
+ --og-line:color-mix(in srgb,var(--rl-theme-control-border) 56%,transparent);
+ --og-tint:color-mix(in srgb,var(--rl-theme-focus) 8%,transparent);
+ box-sizing:border-box;position:fixed;inset:var(--og-top) 0 var(--og-bottom);margin:auto;
+ width:min(560px,calc(100vw - 2 * var(--og-side)));max-width:none;
+ max-height:calc(100vh - var(--og-top) - var(--og-bottom));
+ max-height:calc(100dvh - var(--og-top) - var(--og-bottom));
+ padding:0;overflow:hidden;overscroll-behavior:contain;
+ border:1px solid var(--rl-theme-control-border);border-radius:20px;
+ background:var(--rl-theme-surface);color:var(--rl-theme-text);box-shadow:0 12px 40px #0004;
+ font-size:1rem;line-height:1.55;overflow-wrap:anywhere;
+}
+#app .og-detail-dialog[open]{display:flex;flex-direction:column}
+#app .og-detail-dialog::backdrop{background:rgba(4,13,23,.64)}
+#app .og-library-head{
+ flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
+ padding:12px var(--og-gap);border-bottom:1px solid var(--og-line)
+}
+#app .og-detail-dialog .og-library-title{margin:0;font-size:1.16em;line-height:1.4;color:inherit;min-width:0}
+#app .og-library-scroll{overflow:auto;min-height:0;overscroll-behavior:contain;scroll-padding:8px}
+#app .og-detail-dialog button{
+ min-height:44px;min-width:44px;max-width:100%;box-sizing:border-box;cursor:pointer;
+ white-space:normal;overflow-wrap:anywhere;font:inherit;font-size:.94em;font-weight:600;
+ background:transparent;color:inherit;border:1px solid var(--rl-theme-control-border);border-radius:11px;padding:8px 12px
+}
+#app .og-detail-dialog .og-detail-close{flex:none;background:var(--og-tint)}
+#app .og-detail-dialog .og-group-title{
+ margin:0;padding:12px var(--og-gap);font-size:.88em;letter-spacing:.03em;color:var(--rl-theme-focus);background:var(--og-tint)
+}
+#app .og-detail-dialog :is(.og-topic,.og-topic-back){
+ display:flex;align-items:center;gap:12px;text-align:start;border:0;border-radius:0
+}
+#app .og-detail-dialog .og-topic{
+ width:100%;justify-content:space-between;min-height:52px;padding:13px var(--og-gap);font-size:1em
+}
+#app .og-topic+.og-topic{border-top:1px solid var(--og-line)}
+#app .og-detail-dialog .og-topic-back{padding-inline:4px;color:var(--rl-theme-focus)}
+#app .og-topic::after,#app .og-topic-back::before{
+ content:"";flex:none;width:.45em;height:.45em;border:solid currentColor;border-width:0 2px 2px 0;
+ transform:rotate(-45deg);margin-inline-end:4px;color:var(--rl-theme-focus)
+}
+#app .og-topic-back::before{transform:rotate(135deg);margin:0}
+#app .og-guide-copy{padding:calc(var(--og-gap) + 4px) var(--og-gap)}
+#app .og-guide-copy .og-instruction{margin:12px 0 0;font-size:1em;line-height:1.8;color:inherit}
+#app .og-guide-options{padding:var(--og-gap);border-top:1px solid var(--og-line);background:var(--og-tint)}
+#app .og-guide-options .og-dismiss{width:100%;text-align:center;background:var(--rl-theme-surface)}
+#app .og-guide-options .og-dismiss:disabled{opacity:.65;cursor:default}
+#app .og-library-status{margin:10px 0 0;font-size:.9em}
+#app .og-library-status:empty{display:none}
+#app .og-detail-dialog button:active{background:var(--og-tint)}
+#app .og-detail-dialog button:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:-3px}
+@media(hover:hover){#app .og-detail-dialog button:enabled:hover{background:var(--og-tint)}}
 #app .og-help-topics{margin-block:12px;}
 #app .og-help-topics details{border-bottom:1px solid var(--rl-theme-control-border);}
 #app .og-help-topics summary{min-height:44px;padding:10px 0;box-sizing:border-box;font-weight:650;cursor:pointer;overflow-wrap:break-word;}
@@ -42,10 +91,6 @@
 #app .rr-save{display:flex;align-items:center;justify-content:center;gap:.45em;}
 #app .rr-save>span{min-width:0;overflow-wrap:break-word;}
 #app .og-save-icon{width:1.1em;height:1.1em;flex:none;}
-#app .og-topic,#app .og-topic-back{display:block;width:100%;text-align:start;min-height:44px;border:0;border-bottom:1px solid var(--rl-theme-control-border);background:transparent;color:inherit;font:inherit;font-weight:600;white-space:normal;overflow-wrap:anywhere;padding:10px 4px;}
-#app .og-topic-back{font-weight:500;}
-#app .og-topic:focus-visible,#app .og-topic-back:focus-visible{outline:2px solid var(--rl-theme-focus,var(--rl-theme-action));outline-offset:-2px;}
-#app .og-detail-dialog h3{font-size:1em;margin:12px 0 4px;}
 /* C7 motion layers are aria-hidden and pointer-transparent; they do not alter target geometry. */
 .og-motion-layer{pointer-events:none!important;user-select:none;}
 @media print{.og-motion-layer{display:none!important;}}

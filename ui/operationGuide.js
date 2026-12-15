@@ -2,9 +2,27 @@ import {initial,eligible,transition,tips,preferenceIds,dailyGuideState,motionPro
 export {dailyGuideState};
 export const GUIDE_KEY='running-app-operation-guide-v1';
 const ids=tips.map(t=>t.id);
-const names={ 'home.record':['記録の入口','Start a record','ホームの「手入力で記録」から始められます。','Use Enter a Record Manually on Home.'], 'record.required':['基本情報','Required fields','日付・距離・時間・活動種目を入力します。追加情報は任意です。','Enter date, distance, time and activity type. Extra details are optional.'], 'record.review':['入力内容の確認','Review entry','入力内容を確認し、必要なら修正できます。','Review the entry and edit it if necessary.'], 'review.confirm':['保存前の確認','Before saving','保存前の内容を確認し、保存するか自分で決めます。','Review the save details and choose whether to save.'] }; 
-Object.assign(names,{'method.manual':['手入力','Manual entry','手入力で走行を記録できます。','Enter a run manually.'],'review.jump':['保存内容','Save details','保存前の内容を確認できます。','Review what will be saved.'],'result.explore':['探究','Explore','関心に応じて関連記事を読めます。','Read related articles if you wish.'],'result.file':['記録ファイル','Record file','走行の記録とメモを確認できます。','View activity records and notes.'],'explore.file':['記録ファイル','Record file','選んだ走行の記録を確認できます。','View the selected run record.']});
-Object.assign(names,{'explore.article':['関連記事','Related articles','関心のある記事を選べます。','Choose an article that interests you.'],'explore.note':['探究メモ','Exploration note','記事から得た気づきや疑問を任意で残せます。','Optionally note your observations or questions.']});
+const names={ 'home.record':['記録の入口','Start a record','ホームで「手入力で記録」を選びます。','On Home, choose the manual entry option.'], 'record.required':['基本情報','Required fields','日付・距離・時間・活動種目を入力します。追加情報は任意です。','Enter date, distance, time and activity type. Extra details are optional.'], 'record.review':['入力内容の確認','Review entry','「入力内容を確認」を選びます。修正が必要な場合は、保存前に入力画面へ戻れます。','Review the entry and edit it if necessary.'], 'review.confirm':['保存前の確認','Before saving','日付や距離、時間を確認します。内容が正しければ「走行記録を保存する」を選びます。','Review the save details and choose whether to save.'] };
+Object.assign(names,{'method.manual':['手入力','Manual entry','記録方法の選択画面で「手入力で記録」を選び、走行距離や時間を入力します。','Choose manual entry, then enter the distance and time for your run.'],
+ 'review.jump':['保存内容','Save details','「保存前の内容を見る」を選ぶと、保存する情報の確認欄へ移動します。','Review what will be saved.'],
+ 'result.explore':['走行の関連記事を開く','Open related articles','結果画面で「この走行の関連記事を読む」を選びます。','Select “Read articles about this run” on the results screen.'],
+ 'result.file':['記録ファイル','Record file','走行の記録とメモを確認できます。','View activity records and notes.'],
+ 'explore.file':['記録ファイル','Record file','選んだ走行の記録を確認できます。','View the selected run record.']});
+Object.assign(names,{'explore.article':['関連記事','Related articles','走行を選ぶと、関連する記事に印が付きます。「記録に関連」を押すと、該当する記事に絞り込めます。','Choose a run to mark related articles. Select “Related to run” to show only those articles.'],
+ 'explore.note':['探究メモ','Exploration note','走行を選んで記事を開き、「探究メモを書く」を押すと、気づきや疑問を残せます。','Choose a run, open an article and select “Write an exploration note” to save observations or questions.']});
+Object.assign(names,{
+ 'review.rest':['休養日の保存','Save a rest day','手入力で「休養」を選び、日付を確認します。「入力内容を確認」に進み、「休養日を保存する」を選びます。','Choose Rest in manual entry, check the date, then review the entry and save the rest day.'],
+ 'course.return':['コース条件を反映','Apply course conditions','コース名や坂道、路面を確認し、「条件を反映して記録に戻る」を選びます。今回の走行に条件が反映されます。','Check the course name, slope and surface. Select “Apply Conditions & Return” to use these details for this run.'],
+ 'rof.return':['疲労感の画面から戻る','Return from fatigue','疲労感を確認したら「記録に戻る」を選びます。','After reviewing fatigue, use the return button to go back to your entry.'],
+ 'compare.return':['歩数・走り方から戻る','Return from stride details','歩数や走り方を確認したら「記録に戻る」を選びます。','Check your step count and stride details, then return to your entry.'],
+ 'reflection.return':['身体・用品の画面から戻る','Return from body and gear','身体や用品の情報を確認したら「記録に戻る」を選びます。','Check the body and gear details, then return to your entry.'],
+ 'environment.return':['環境の画面から戻る','Return from environment','走ったときの環境を確認したら「記録に戻る」を選びます。','Check the conditions during your run, then return to your entry.'],
+ 'explore.review':['メモの保存内容を確認','Review a note','メモを入力して「保存内容を確認」を選びます。保存する前に、選んだ走行とメモの内容を確認できます。','Enter a note and select “Review before saving”. Check the selected run and your note before saving.'],
+ 'history.result':['履歴から結果を開く','Open results from history','履歴で見たい走行を選び、「結果を開く」を押します。','In History, select a run and choose “Open results”.'],
+ 'explore.complete':['メモの保存後に戻る','Return after saving a note','「探究トップへ戻る」で記事一覧に戻れます。記事からメモを開いた場合は「記事に戻る」も選べます。','Use “Back to Explore” for the list. If you started from an article, you can also select “Back to article”.'],
+ 'home.result':['ホームから結果を開く','Open results from Home','ホームに表示された走行の日付を確認し、「保存した走行の結果を見る」を選びます。','Check the run date on Home, then open the saved run’s results.'],
+ 'report.article':['記録ファイルから記事を開く','Open articles from a record file','記録ファイルで「記事を読んでメモを残す」を選びます。記事を読むだけでも構いません。','Select “Read an article and add a note” in the record file. Adding a note is optional.']
+});
 const valid=x=>x&&x.version===1&&typeof x.enabled==='boolean'&&x.history&&typeof x.history==='object'&&!Array.isArray(x.history)&&Object.entries(x.history).every(([id,h])=>preferenceIds.includes(id)&&h&&Number.isInteger(h.count)&&h.count>=0&&h.count<=2&&typeof h.used==='boolean'&&typeof h.dismissed==='boolean');
 export function createOperationGuide({app,storage,context}){
  const noop={afterRender(){},used(){},stop(){},quiet(){}};
@@ -13,8 +31,6 @@ export function createOperationGuide({app,storage,context}){
  let raw, fault=false, state=initial(), route='', active=null, anchor=null, pending=false, overlay=null, visibleTimer=null, finishTimer=null, scrollTimer=null, scrolling=false, resultEngaged=false, visitedResults=new Set(),pendingExplore=null,articleEngaged=false,articleKey=null,wakeTimer=null,lastHash='', userScrollUntil=0, observer=null, observedRoot=null;
  let runtimeFault=false, optionalEngaged=false,homeEngaged=false,reportEngaged=false,historyEngaged=false,completedHints=new Set(),arrowAnimation=null,visitScreen=null,geometryFrame=null;
  const optionalRoutes=new Set(['record-course','record-rof','record-compare','record-reflection','record-environment']);
- const label=(ja,en)=>[ja,en,ja+'（任意の操作です）。',en+' (optional action).'];
- Object.assign(names,{'review.rest':label('休養日の保存','Save rest day'),'explore.review':label('メモの保存内容を確認','Review note before saving'),'history.result':label('選択記録の結果','Selected run results'),'course.return':label('コース条件を反映','Apply course conditions'),'rof.return':label('疲労感の画面から戻る','Return from fatigue'),'compare.return':label('歩数・走り方から戻る','Return from stride details'),'reflection.return':label('身体・用品の画面から戻る','Return from body details'),'environment.return':label('環境の画面から戻る','Return from environment'),'explore.complete':label('保存後に戻る','Return after saving'),'home.result':label('保存した走行の結果','Saved run results'),'report.article':label('記事を読む','Read an article')});
  const media=(query,fallback)=>{try{const m=typeof matchMedia==='function'?matchMedia(query):null;return typeof m?.addEventListener==='function'||typeof m?.addListener==='function'?m:{matches:fallback};}catch{return {matches:fallback};}};
  const motion=media('(prefers-reduced-motion: reduce)',true),forced=media('(forced-colors: active)',false),ordinaryContrast=media('(prefers-contrast: no-preference)',false);
  const safe=fn=>(...args)=>{if(runtimeFault)return;try{return fn(...args)}catch{runtimeFault=true;stop();}};
@@ -165,10 +181,91 @@ export function createOperationGuide({app,storage,context}){
  const error=()=>{status.textContent=c.english?'Could not save guide settings. Reload and try again.':'ガイド設定を保存できません。再読み込みして確認してください。';input.checked=state.enabled;stop();};input.addEventListener('change',()=>{if(!persist(transition(state,{type:'toggle',enabled:input.checked})))error();else if(!state.enabled)stop();});box.querySelector('button').addEventListener('click',()=>{if(!persist(transition(state,{type:'reset'})))error();else {visitedResults.clear();status.textContent=c.english?'Hint preferences reset. Your records are unchanged.':'ガイド設定をリセットしました。走行記録は変更していません。';}});const list=document.createElement('button');list.type='button';list.className='og-manual-open';list.textContent=c.english?'View operation guides':'操作ガイド一覧';box.insertBefore(list,box.querySelector('.og-reset'));list.addEventListener('click',()=>openLibrary(list,c));}
  function openLibrary(control,c){
   if(typeof HTMLDialogElement==='undefined'||!HTMLDialogElement.prototype.showModal)return;
-  stop();const dialog=document.createElement('dialog');dialog.className='og-detail-dialog';dialog.dataset.onboardLocalized='';dialog.setAttribute('aria-label',c.english?'Operation guide list':'操作ガイド一覧');
-  const header=document.createElement('header'),title=document.createElement('h2'),close=document.createElement('button'),body=document.createElement('div'),status=document.createElement('p');title.textContent=c.english?'Operation guides':'操作ガイド一覧';close.type='button';close.className='og-detail-close';close.textContent=c.english?'Close':'閉じる';status.setAttribute('role','status');header.append(title,close);dialog.append(header,body,status);
-  const list=()=>{body.replaceChildren();for(const id of ids){const b=document.createElement('button');b.type='button';b.className='og-topic';b.textContent=names[id][c.english?1:0];b.addEventListener('click',()=>detail(id,b.textContent));body.append(b);}};
-  const detail=(id,label)=>{body.replaceChildren();const back=document.createElement('button'),h=document.createElement('h3'),p=document.createElement('p'),toggle=document.createElement('button');back.type=toggle.type='button';back.className='og-topic-back';toggle.className='og-dismiss';back.textContent=c.english?'‹ All guides':'‹ 一覧へ';h.textContent=label;p.textContent=names[id][c.english?3:2];const refresh=()=>{const disabled=!!state.history[id]?.dismissed;toggle.textContent=disabled?(c.english?'Allow automatic hint again':'自動案内を再許可'):(c.english?'Disable this automatic hint':'この自動案内を停止');toggle.disabled=fault;};refresh();toggle.addEventListener('click',()=>{if(persist(transition(state,{type:state.history[id]?.dismissed?'allow':'dismiss',id}))) {refresh();status.textContent=c.english?'Guide preference updated.':'案内設定を更新しました。';}else{stop();refresh();status.textContent=c.english?'Could not save. Automatic hints stopped.':'保存できません。自動案内を停止しました。';}});back.addEventListener('click',()=>{list();[...body.querySelectorAll('.og-topic')].find(x=>x.textContent===label)?.focus({preventScroll:true});});body.append(back,h,p,toggle);back.focus({preventScroll:true});dialog.scrollTop=0;};list();app.append(dialog);close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{dialog.remove();if(control.isConnected)control.focus({preventScroll:true});},{once:true});try{dialog.showModal();close.focus({preventScroll:true});}catch{dialog.remove();}
+  stop();
+  const t=(ja,en)=>c.english?en:ja;
+  const node=(tag,cls,text='')=>{
+   const el=document.createElement(tag);
+   el.className=cls;
+   el.textContent=text;
+   if(tag==='button')el.type='button';
+   return el;
+  };
+  const dialog=node('dialog','og-detail-dialog'),header=node('header','og-library-head');
+  const title=node('h2','og-library-title',t('操作ガイド一覧','Operation guides'));
+  const close=node('button','og-detail-close',t('閉じる','Close'));
+  const body=node('div','og-library-scroll'),status=node('p','og-library-status');
+  dialog.dataset.onboardLocalized='';
+  status.setAttribute('role','status');
+  dialog.append(header,body);
+  // Keep the original buttons, including their identity and scroll position.
+  const topics=node('div','og-library-topics');
+  const groups=[
+   [t('記録と保存','Recording and saving'),id=>/^(home\.record|method\.|record\.|review\.)/.test(id)],
+   [t('追加情報の入力','Optional details'),id=>id.endsWith('.return')],
+   [t('結果・記事・メモ','Results, articles and notes'),()=>true]
+  ];
+  const sections=groups.map(([label])=>{
+   const section=node('section','og-library-group');
+   section.append(node('h3','og-group-title',label));
+   topics.append(section);
+   return section;
+  });
+  for(const id of ids){
+   const label=names[id][c.english?1:0],button=node('button','og-topic',label);
+   button.addEventListener('click',()=>detail(id,button));
+   sections[groups.findIndex(([,matches])=>matches(id))].append(button);
+  }
+  function list(button,offset=0){
+   dialog.setAttribute('aria-label',title.textContent);
+   header.replaceChildren(title,close);
+   body.replaceChildren(topics);
+   body.scrollTop=offset;
+   if(button){
+    button.focus({preventScroll:true});
+    const box=button.getBoundingClientRect(),view=body.getBoundingClientRect();
+    if(box.top<view.top||box.bottom>view.bottom)button.scrollIntoView({block:'nearest'});
+   }
+  }
+  function detail(id,button){
+   const offset=body.scrollTop;
+   const back=node('button','og-topic-back',t('一覧に戻る','All guides'));
+   const heading=node('h2','og-library-title',button.textContent);
+   const text=node('p','og-instruction',names[id][c.english?3:2]);
+   const article=node('article','og-guide-copy'),options=node('div','og-guide-options');
+   const toggle=node('button','og-dismiss');
+   const refresh=()=>{
+    const disabled=!!state.history[id]?.dismissed;
+    toggle.textContent=disabled?t('この自動案内を再許可','Allow automatic hint again'):t('この自動案内を停止','Disable this automatic hint');
+    toggle.disabled=fault;
+   };
+   refresh();
+   status.textContent='';
+   toggle.addEventListener('click',()=>{
+    if(persist(transition(state,{type:state.history[id]?.dismissed?'allow':'dismiss',id}))){
+     status.textContent=t('案内設定を更新しました。','Guide preference updated.');
+    }else{
+     stop();status.textContent=t('保存できません。自動案内を停止しました。','Could not save. Automatic hints stopped.');
+    }
+    refresh();
+    status.scrollIntoView({block:'nearest'});
+   });
+   back.addEventListener('click',()=>list(button,offset));
+   dialog.setAttribute('aria-label',heading.textContent);
+   header.replaceChildren(back,close);
+   article.append(heading,text);
+   options.append(toggle,status);
+   body.replaceChildren(article,options);
+   body.scrollTop=0;
+   heading.tabIndex=-1;
+   heading.focus({preventScroll:true});
+  }
+  list();app.append(dialog);
+  close.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('close',()=>{
+   dialog.remove();
+   if(control.isConnected)control.focus({preventScroll:true});
+  },{once:true});
+  try{dialog.showModal();close.focus({preventScroll:true});}catch{dialog.remove();}
  }
  // Final optional profile screen only, independent of legal consent and profile values.
  function initialChoice(c){const form=app.querySelector('[data-onboard-profile-footer]')&&app.querySelector('.fu-profile-form');if(!form||form.querySelector('.og-initial-choice'))return;
