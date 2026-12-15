@@ -1,0 +1,28 @@
+name: Export fixed RC14 product for independent screen review
+on:
+  push:
+    branches: [rc14-screen-review]
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Export and verify exact product
+        run: |
+          set -euo pipefail
+          sha=6cbbe592d4b2ff30aaeeb9f4afa2fe446dcc2b86
+          test "$(git rev-parse "$sha^{tree}")" = 5fd740af0a8adc1ac995c452a93a8d347c2e6685
+          mkdir -p evidence
+          git archive --format=zip -o evidence/RC14-product.zip "$sha"
+          git ls-tree -r "$sha" > evidence/git-manifest.txt
+          sha256sum evidence/RC14-product.zip > evidence/SHA256SUMS
+          test "$(wc -l < evidence/git-manifest.txt)" -eq 236
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc14-fixed-product
+          path: evidence/
