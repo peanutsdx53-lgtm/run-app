@@ -29,7 +29,8 @@ with sync_playwright() as pw:
   def go(r):page.evaluate("r=>location.hash='#/'+r",r);page.wait_for_timeout(350)
   def raw():return page.evaluate("async()=>{const m=await import('./ui/manualRunCanonical.js');const r=await m.readCanonical();if(!r.ok)throw Error('read failed');return r.raw}")
   def shot(n,sel=None):
-   if sel:loc(sel).scroll_into_view_if_needed()
+   if sel:
+    page.wait_for_timeout(300);loc(sel).evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})");page.wait_for_timeout(150)
    page.screenshot(path=out/(prefix+'-'+n+'.png'))
   def save_run(date,memo=None):
    go('record');loc('[data-draft=date]').fill(date);loc('[data-draft=distance]').fill('6.00');loc('[data-draft=minutes]').fill('33');click('[data-manual-gait=RUNNING]')
@@ -38,7 +39,7 @@ with sync_playwright() as pw:
    click('[data-open-record-review]');click('[data-manual-run-save]');page.wait_for_function("location.hash.startsWith('#/result?record=')");q('.rv4-hero').wait_for(state='visible')
    return page.evaluate("new URLSearchParams(location.hash.split('?')[1]).get('record')")
   def open_field(rid,field='memo'):
-   go('annotation?source=manual&record='+rid);click('[data-ax-field='+field+']');q('.ax-compare').wait_for(state='visible')
+   go('annotation?source=manual&record='+rid);click('[data-ax-field='+field+']');q('.ax-compare').wait_for(state='visible');q('[data-ax-form]').wait_for(state='visible');page.wait_for_timeout(250)
   en=a.lang=='en'
   try:
    page.goto(serve(a.product));page.wait_for_function("window.appBoot?.isReady===true")
@@ -50,7 +51,7 @@ with sync_playwright() as pw:
    open_field(empty)
    expect(q('.ax-compare > div:first-child p')).to_have_text('No report at the time of recording.' if en else literal)
    check('empty is system label',q('.ax-compare > div:first-child [data-user-authored]').count()==0);shot('empty-memo','.ax-compare')
-   click('[data-ax-back-items]');click('[data-ax-field=shoeName]')
+   click('[data-ax-back-items]');click('[data-ax-field=shoeName]');q('[data-ax-form]').wait_for(state='visible');page.wait_for_timeout(250)
    expect(q('.ax-compare > div:first-child p')).to_have_text('Not entered at the time of recording.' if en else '記録時は未入力');shot('empty-shoe','.ax-compare')
    open_field(authored)
    expect(q('.ax-compare > div:first-child p[data-user-authored]')).to_have_text(literal);shot('literal-memo','.ax-compare')
