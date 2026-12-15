@@ -1179,3 +1179,14 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
   background:linear-gradient(110deg,#e7f8f6,#d0ede6)!important;
  }
 }
+
+/* RC19 F-02: English examples need more room than five equal columns.
+ * Keep the original order and the independent continuous numeric ruler. */
+@container rof-scale (17rem < width <= 32rem){
+ :root[lang="en"] #app .main-content :is(.rv4-manual,.rv4-gps) .rv4-anchor-row{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+ :root[lang="en"] #app .main-content :is(.rv4-manual,.rv4-gps) .rv4-anchor{grid-column:span 2}
+ :root[lang="en"] #app .main-content :is(.rv4-manual,.rv4-gps) .rv4-anchor:nth-child(4){grid-column:2 / span 2}
+ :root[lang="en"] #app .main-content :is(.rv4-manual,.rv4-gps) .rv4-anchor:last-child{grid-column:4 / span 2;width:100%;justify-self:stretch}
+}
+:root[lang="en"] #app .main-content :is(.rv4-manual,.rv4-gps) .rv4-anchor>strong,
+:root[lang="en"] #app .main-content :is(.rv4-manual,.rv4-gps) .rv4-anchor>small{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
