@@ -734,3 +734,9 @@
 /* RC15 F-01: native article picker must follow the active app theme. */
 :root[data-app-theme="dark"] .xv2-screen select[data-xv2-runfile-topic]{color-scheme:dark;}
 :root[data-app-theme="light"] .xv2-screen select[data-xv2-runfile-topic]{color-scheme:light;}
+
+/* RC22 F-04: a read-only summary of active non-default chip conditions.
+ * Hidden in the default state; no extra filter controls, no scroll-dependent reflow. */
+#app .xv2-screen[data-xv2-page=index] .xv2-filter-status{grid-column:1/-1;min-width:0;max-width:100%;margin:.18rem 0 .08rem;padding:.3rem .15rem 0;border-top:1px solid var(--rl-theme-divider);color:var(--inquiry-filter-ink);font-size:.82rem;font-weight:650;line-height:1.45;overflow-wrap:anywhere;white-space:normal;}
+#app .xv2-screen[data-xv2-page=index] .xv2-filter-status[hidden]{display:none!important}
+@media(forced-colors:active){#app .xv2-screen[data-xv2-page=index] .xv2-filter-status{color:CanvasText;border-color:CanvasText}}
