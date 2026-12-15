@@ -44,7 +44,10 @@ with sync_playwright() as pw:
   try:
    wait(180);page.evaluate('document.fonts.ready')
    d=page.evaluate("""()=>{const roots=[document];for(let r of roots)for(let e of r.querySelectorAll('*'))if(e.shadowRoot)roots.push(e.shadowRoot);const all=s=>roots.flatMap(r=>[...r.querySelectorAll(s)]),vis=e=>e.getClientRects().length&&getComputedStyle(e).visibility!='hidden',box=e=>{let r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)};let h=document.documentElement;return {route:location.hash,lang:h.lang,theme:h.dataset.appTheme,dim:[innerWidth,innerHeight,devicePixelRatio,h.scrollWidth,h.scrollHeight,scrollY],root:getComputedStyle(h).fontSize,font:getComputedStyle(document.body).fontFamily,sw:navigator.serviceWorker?.controller?.scriptURL,titles:all('h1,h2,h3').filter(vis).map(e=>e.innerText.slice(0,100)),og:all('[data-og-id]').map(e=>e.dataset.ogId),controls:all('button,a[href],input,select,textarea,summary').filter(vis).map(e=>({tag:e.localName,text:(e.innerText||e.ariaLabel||e.placeholder||'').trim().slice(0,120),box:box(e),pressed:e.getAttribute('aria-pressed'),disabled:!!e.disabled,clipping:e.scrollWidth-e.clientWidth}))}}""")
-   d.update(id=n,errors=errors[:],action_issues=len(issues));states.append(d)
+   d.update(id=n,errors=errors[:],action_issues=len(issues));
+   if n in ('A05','A06','A09','A10','A15'):
+    d['selectStyles']=page.evaluate("""()=>[...document.querySelectorAll('.ax-field select')].map(e=>{const s=getComputedStyle(e);return {name:e.name,value:e.value,selected:e.selectedOptions[0]?.textContent,color:s.color,background:s.backgroundColor,fill:s.webkitTextFillColor,colorScheme:s.colorScheme,appearance:s.appearance}})""")
+   states.append(d)
    page.screenshot(path=a.out/(n+'.png'),animations='disabled' if a.motion=='reduce' else 'allow',timeout=10000)
    if a.motion!='reduce' and d['og']:
     for i in range(1,5):
@@ -108,7 +111,7 @@ with sync_playwright() as pw:
    if q('[data-detail-back]:visible').count():cs('detail-back','Y04')
    cs('calendar-toggle','Y05');c('calendar-toggle');cs('history-advanced','Y06');c('history-advanced');fill('[id=hx-search]','zzz');shot('Y07');fill('[id=hx-search]','');c('history-scope=all');shot('Y08');cs('select-id','Y09');go('history');
    if q('[data-detail-back]:visible').count():c('detail-back')
-   c('history-scope=all');cs('.h10-run','Y10')
+   cs('.h10-run','Y10')
   attempt('history',history)
   def annotation():
    at('annotation?source=manual&record='+rid,'A01')
@@ -120,13 +123,14 @@ with sync_playwright() as pw:
   def explore():
    r='exploration-tree?source=manual&record='+rid;at(r,'X02');cs('xv2-select-run','X03');go('home');go(r);cs('xv2-related-only','X04')
    cs('xv2-field=A','X16');fill('[data-xv2-search]','zz__no_article__zz');shot('X17');c('xv2-reset');shot('X18');cs('xv2-topic','X05');cs('v2-supplement','X06');c('xv2-back');cs('v2-open-runfile','X07');fill('[data-rfv2-text]','前半にペースを上げた。次回はどうか。');shot('X08');cs('rfv2-review','X09');cs('rfv2-save','X10');cs('xv2-complete-top','X11');cs('xv2-runfile-list','X12');cs('xv2-clear-run','X13')
-   go(r);c('xv2-runfile-list');assert fill('[data-xv2-runfile-topic]','distance-time-pace');assert fill('[data-rfv2-text]','次回は？');assert c('rfv2-review') and c('rfv2-save');loc('xv2-complete-top').wait_for(state='visible',timeout=12000);shot('X14')
-   if not q('.xv2-saved-details[open]').count():c('.xv2-saved-details summary')
-   cs('xv2-note-delete','X15')
+   go('home');go(r);loc('xv2-runfile-list').wait_for(state='visible',timeout=12000);assert c('xv2-runfile-list');q('[data-xv2-runfile-topic]').wait_for(state='visible');q('[data-xv2-runfile-topic]').select_option(index=1);q('[data-rfv2-text]').wait_for(state='visible',timeout=12000);assert fill('[data-rfv2-text]','次回は？');assert c('rfv2-review') and c('rfv2-save');loc('xv2-complete-top').wait_for(state='visible',timeout=12000);assert q('[data-xv2-complete-article]').count()==0;shot('X14')
+   assert c('xv2-complete-top');loc('xv2-runfile-list').wait_for(state='visible');assert c('xv2-runfile-list');q('.xv2-saved-details summary').wait_for(state='visible');
+   if not q('.xv2-saved-details[open]').count():assert c('.xv2-saved-details summary')
+   assert c('xv2-note-delete');q('[data-xv2-delete-confirm]').wait_for(state='visible');shot('X15')
   attempt('explore',explore)
   def rest():
    for i,k in enumerate(['','?lesson=activity-types','?lesson=pace-basics','?lesson=slope-body','?lesson=speed-motion']):at('learning'+k,'T0'+str(i+1))
-   go('learning?lesson=slope-body');cs('main details summary','T06')
+   go('learning?lesson=slope-body');assert c('.lc-article details summary');assert q('.lc-article details[open]').count();shot('T06')
    at('practice','P01');fill('[id=kind]','run');shot('P02');fill('[id=kind]','rest');shot('P03');cs('#save','P04');cs('#guideNav','P05');cs('[data-guide]','P06')
    at('consultation','Q02');cs('mode-button=period','Q03');c('share=notes');cs('switch=preview','Q04');cs('#cp-show-full','Q05')
    basic('2026-12-10');at('record-rof','F05');c('rof-v4-phase=before');assert fill('[data-rof-v4-range]',0);shot('F06');c('rof-v4-phase=after');assert fill('[data-rof-v4-range]',5);shot('F07');cs('rof-v4-clear','F08');assert fill('[data-rof-v4-range]',5);c('.rv4-done');go('record-course');course();c('rv-apply');go('record');save();shot('R14');cs('tab=fatigue','R15')
