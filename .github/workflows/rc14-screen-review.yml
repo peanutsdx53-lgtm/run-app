@@ -1,28 +1,49 @@
-name: Export fixed RC14 product for independent screen review
+name: RC14 independent screen observation
 on:
   push:
     branches: [rc14-screen-review]
+    paths:
+      - '.github/workflows/rc14-screen-review.yml'
+      - 'verification/rc14_review.py'
 permissions:
   contents: read
 jobs:
-  archive:
+  capture:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [ja, en]
+        theme: [light, dark]
+        motion: [reduce, system]
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Export and verify exact product
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify and extract fixed RC14 product
         run: |
           set -euo pipefail
           sha=6cbbe592d4b2ff30aaeeb9f4afa2fe446dcc2b86
           test "$(git rev-parse "$sha^{tree}")" = 5fd740af0a8adc1ac995c452a93a8d347c2e6685
-          mkdir -p evidence
-          git archive --format=zip -o evidence/RC14-product.zip "$sha"
+          mkdir -p "$RUNNER_TEMP/product" evidence
+          git archive "$sha" | tar -xf - -C "$RUNNER_TEMP/product"
           git ls-tree -r "$sha" > evidence/git-manifest.txt
-          sha256sum evidence/RC14-product.zip > evidence/SHA256SUMS
           test "$(wc -l < evidence/git-manifest.txt)" -eq 236
+      - name: Browser environment
+        run: |
+          pip install playwright==1.65.1 pillow
+          python -m playwright install --with-deps webkit
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Capture actual RC14 screens
+        run: |
+          python verification/rc14_review.py --product "$RUNNER_TEMP/product" --out evidence --engine webkit --lang "${{ matrix.lang }}" --theme "${{ matrix.theme }}" --motion "${{ matrix.motion }}"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: rc14-fixed-product
+          name: rc14-review-${{ matrix.lang }}-${{ matrix.theme }}-${{ matrix.motion }}
           path: evidence/
