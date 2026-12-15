@@ -1,0 +1,24 @@
+name: Code cleanup verification
+on:
+  push:
+    branches: [verify/code-cleanup]
+permissions:
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare fixed versions
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/cleanup-before" 3c871ef45884ba246b5278f06f4f6a4c4ab8cdc1
+          git worktree add --detach "$RUNNER_TEMP/cleanup-after" 5061392778b1f8c91985c4df2f5a37afb5832cc8
+          npm install --prefix "$RUNNER_TEMP/cleanup-tools" --no-audit --no-fund acorn@8.15.0 playwright@1.56.1
+      - name: Verify changed files and service worker update
+        run: node --experimental-default-type=module verification/cleanup-check.mjs "$RUNNER_TEMP/cleanup-before" "$RUNNER_TEMP/cleanup-after" "$RUNNER_TEMP/cleanup-tools"
