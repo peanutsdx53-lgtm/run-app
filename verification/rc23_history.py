@@ -39,7 +39,7 @@ with sync_playwright() as pw:
    def loc(s):return q(s).filter(visible=True).first
    def click(s):el=loc(s);el.wait_for(state='visible');el.click()
    def go(r):page.evaluate("r=>location.hash='#/'+r",r);page.wait_for_timeout(350)
-   def raw():return page.evaluate("async()=>{const m=await import('./ui/manualRunCanonical.js');const r=await m.readCanonical();if(!r.ok)throw Error('read failed');return r.read.records}")
+   def raw():return page.evaluate("async()=>{const m=await import('./ui/manualRunCanonical.js');const d=await import('./ui/restDayStore.js');const r=await m.readCanonical(),rests=d.readRestDays(localStorage);if(!r.ok||!rests.ok)throw Error('read failed');return [...r.read.records,...rests.records]}")
    def history():
     go('history');q('#activity-history .h4-stage').wait_for(state='visible')
    def shot(n,s=None):
@@ -58,9 +58,10 @@ with sync_playwright() as pw:
      data=g.screenshot(path=out/(prefix+'-'+version+'-'+name+'-group'+str(i)+'.png'))
      im=Image.open(io.BytesIO(data)).convert('RGB');w,h=im.size
      # Actual painted bottom border, away from rounded corners, and near interior.
-     bottom=[im.getpixel((x,h-1)) for x in range(w//4,3*w//4)]
      edge=rgb(d['border']);fill=rgb(d['bg'])
-     painted=sum(max(abs(p[j]-edge[j]) for j in range(3))<=24 for p in bottom)/max(1,len(bottom))
+     # Screenshot clip can include one extra raster row outside a fractional CSS bound.
+     candidates=[[im.getpixel((x,h-i)) for x in range(w//4,3*w//4)] for i in (1,2,3)]
+     painted=max(sum(max(abs(p[j]-edge[j]) for j in range(3))<=24 for p in bottom)/max(1,len(bottom)) for bottom in candidates)
      v['observations'][-1]['bottom_edge_fraction']=painted
      if version=='candidate':
       check(name+' group '+str(i)+' four corners',all(x=='14px' for x in d['radii']) and d['borderWidth']=='1px',d)
@@ -77,8 +78,8 @@ with sync_playwright() as pw:
     first=save('2026-12-14',5,30);history();expect(q('#activity-history [data-select-id]')).to_have_count(1);inspect('single')
     second=save('2026-12-14',6,42);third=save('2026-12-15',5.5,42)
     go('record');click('[data-record-type=rest]');loc('[data-draft=date]').fill('2026-12-15');click('[data-open-record-review]');click('[data-rest-day-save]');page.wait_for_timeout(650)
-    original=raw();check(version+' four saved records',len(original)==4 and len({r['id'] for r in original})==4,original)
-    history();expect(q('#activity-history [data-select-id]')).to_have_count(4);expect(q('#activity-history .h4-day-rows')).to_have_count(2)
+    original=raw();check(version+' four saved records',len(original)==4 and len({r['id'] for r in original})==4,[(r['id'],r['type']) for r in original])
+    history();q('#activity-history [data-history-detail]').wait_for(state='visible');click('#activity-history [data-detail-back]');click('#activity-history [data-reset-filters]');expect(q('#activity-history [data-select-id]')).to_have_count(4);expect(q('#activity-history .h4-day-rows')).to_have_count(2)
     expect(q('#activity-history [data-h6-distance]')).to_contain_text('16.5');expect(q('#activity-history [data-h6-duration]')).to_contain_text('01:54:00')
     inspect('multiple')
     loc('#activity-history [data-select-id="'+first+'"]').tap();q('#activity-history [data-history-detail]').wait_for(state='visible')
