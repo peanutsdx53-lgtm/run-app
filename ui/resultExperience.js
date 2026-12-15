@@ -391,6 +391,9 @@ export function mountResult(host,inputDraft={},options={}){
    return '<option value="'+clean(r.id)+'"'+(compareId===r.id?' selected':'')+'>'+clean(caption+difference)+'</option>';
   }).join('');
   const selector=fromSaved&&choices.length?'<label class="rv4-compare-label" for="rv4-compare-select">'+(english?'Compare with a record':'比較する記録')+'</label><select id="rv4-compare-select" data-compare-select><option value="">'+(english?'Choose a record':'記録を選ぶ')+'</option>'+optionsHtml+'</select>':'';
+  // The OS select may visually elide its long option labels. Preserve the native
+  // options and render the chosen record's complete identification as wrapping text.
+  const selectedCaption=fromSaved&&other?'<div class="rv4-compare-caption" data-compare-caption data-inquiry-localized lang="'+(english?'en':'ja')+'"><small>'+(english?'Comparison record details':'比較相手の詳細')+'</small><strong>'+clean(other.date)+(selectedSequence?' · '+(english?'Record ':'記録')+clean(selectedSequence):'')+'</strong><div class="rv4-compare-caption-facts">'+comparisonRecordDetails(other,english?(englishActivities[gaitOf(other)]||'Activity Type Unknown'):activityName(other)).split(' ・ ').map(part=>'<span>'+clean(part)+'</span>').join('')+'</div>'+(gaitOf(other)!==gaitOf(options.record)?'<p class="rv4-compare-caption-warning">'+(english?'Different Activity Type':'活動種別が異なる')+'</p>':'')+'</div>':'';
   // Reference values are re-evaluated from both saved records using the current model.
   // This is not a stored historical output snapshot from the original run date.
   const regionCmp=fromSaved&&other?compareBodyReferenceRows(
@@ -439,7 +442,7 @@ export function mountResult(host,inputDraft={},options={}){
    notes.map(n=>'<option value="'+clean(n.id)+'">'+clean(n.text.slice(0,90))+'</option>').join('')+'</select></label>'+
    '<label>今回考えたこと（1〜500文字）<textarea data-run-question-text maxlength="500" rows="3" placeholder="前回の問いを見て、今回どう感じたかを書きます"></textarea></label>'+
    '<button type="button" data-run-question-save>本人が選んで保存する</button><p role="status" class="rv4-question-notice"></p><small>元の問いや走行記録は変更しません。科学的な因果や改善を判定する機能ではありません。</small></details>':'';
-  return '<section class="rv4-card rv4-history" data-pane="radar"><div class="rv4-card-heading"><span class="rv4-icon">'+icon('radar')+'</span><div><h2>過去と比較</h2></div></div>'+selector+provenance+compareTable+regionCmpView+compareMemos+(fromGps?'<a class="rv4-history-back" href="#/history">保存履歴でほかの記録を確認する</a><details class="rv4-gps-compare-method"><summary>GPS比較の条件と限界</summary><p>保存方法・活動条件・計算基準を確認できない参考値は同列に並べません。</p></details>':'')+questionPanel+
+  return '<section class="rv4-card rv4-history" data-pane="radar"><div class="rv4-card-heading"><span class="rv4-icon">'+icon('radar')+'</span><div><h2>過去と比較</h2></div></div>'+selector+selectedCaption+provenance+compareTable+regionCmpView+compareMemos+(fromGps?'<a class="rv4-history-back" href="#/history">保存履歴でほかの記録を確認する</a><details class="rv4-gps-compare-method"><summary>GPS比較の条件と限界</summary><p>保存方法・活動条件・計算基準を確認できない参考値は同列に並べません。</p></details>':'')+questionPanel+
    '</section>';
  };
   const reflectionInvite=()=>{
@@ -942,7 +945,14 @@ export function mountResult(host,inputDraft={},options={}){
  }
  :host .rv4-app :is(.rv4-native-region-selection select,.rv4-region-compare-picker select,[data-compare-select]){border-color:var(--result-material-edge);border-radius:10px;box-shadow:inset 0 1px 0 var(--result-material-rim),0 2px 4px color-mix(in srgb,var(--rl-v4-ink) 6%,transparent);min-height:44px;padding-inline:10px 20px;appearance:auto;-webkit-appearance:auto;background-color:var(--rl-v4-surface);background-image:none}
  :host .rv4-app .rv4-region-compare{padding:10px 10px 4px;border:1px solid var(--result-material-edge);border-radius:18px;background:radial-gradient(ellipse at 95% 0%,var(--result-blue-wash),transparent 72%),var(--result-satin);box-shadow:var(--result-shadow);margin-top:8px}
- :host .rv4-app .rv4-history select[data-compare-select]{margin-bottom:5px}
+ :host .rv4-app .rv4-history select[data-compare-select]{margin-bottom:5px;max-width:100%;min-width:0;box-sizing:border-box}
+ /* RC24 F-05: native selection remains available; full identification never relies on its single line. */
+ :host .rv4-app .rv4-compare-caption{display:grid;gap:4px;min-width:0;max-width:100%;box-sizing:border-box;margin:2px 0 12px;padding:8px 10px;border-inline-start:2px solid var(--result-material-edge);color:var(--rl-theme-text);line-height:1.5;overflow-wrap:anywhere}
+ :host .rv4-app .rv4-compare-caption>small{font-size:.8125rem;color:var(--rl-theme-muted)}
+ :host .rv4-app .rv4-compare-caption>strong{font-size:1rem;line-height:1.45;overflow-wrap:anywhere;min-width:0}
+ :host .rv4-app .rv4-compare-caption-facts{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px;font-size:.875rem;min-width:0}
+ :host .rv4-app .rv4-compare-caption-facts>span{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ :host .rv4-app .rv4-compare-caption-warning{margin:0;font-size:.875rem;font-weight:650;color:var(--rl-theme-warning-text);overflow-wrap:anywhere}
  :host .rv4-app .rv4-region-compare-heading{margin-bottom:7px}
  :host .rv4-app .rv4-region-compare-picker{gap:5px;margin-bottom:7px}
  :host .rv4-app .rv4-region-compare-method{margin-top:5px;padding-top:5px}
