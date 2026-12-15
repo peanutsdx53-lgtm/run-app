@@ -115,7 +115,7 @@ export const ENGLISH_RESULT_COPY=Object.freeze({
  "比較の見方": "Understanding Comparisons",
  "結果の見方を開く": "Open Results Guide",
  "結果からの次の操作": "What You Can Do Next",
- "探究で詳しく見る": "Explore This in More Detail",
+ "関連記事を読む": "Read Related Articles",
  "保存した手入力記録": "Saved Manual Activity",
  "保存前の入力": "Unsaved Entry",
  "参考値なし": "No Applicable Reference Value",

@@ -140,7 +140,6 @@ export const ENGLISH_UI_TEXT=Object.freeze({
  "使用中": "In use",
  "利用可能": "Available",
  "回答しない": "Prefer not to answer",
- "身体への理解・探究": "Understand and explore my body",
  "表示名": "Display name",
  "身長": "Height",
  "体重": "Weight",
@@ -193,7 +192,7 @@ export const ENGLISH_UI_TEXT=Object.freeze({
  "ホーム画面に追加する": "Add to Home Screen",
  "インストールする": "Install",
  "履歴を見る": "View History",
- "探究を見る": "Explore",
+ "記事を見る": "View Articles",
  "学ぶ": "Learn",
  "学習を始める": "Start Learning",
  "一般知識": "General Knowledge",
@@ -233,7 +232,8 @@ export const ENGLISH_UI_TEXT=Object.freeze({
  "欠測": "Missing Data",
  "後日申告": "Later Self-report",
  "文献参考値": "Research References",
- "探究": "Explore",
+ "記事": "Articles",
+ "記事とメモ": "Articles & Notes",
  "本人が入力した情報": "User-Entered Information",
  "選んでください": "Please Select",
  "理由を確認": "Review Reason",
@@ -257,7 +257,7 @@ export const ENGLISH_UI_TEXT=Object.freeze({
  "脚の関節": "Leg Joints",
  "測定方法": "Measurement Methods",
  "練習": "Exercise",
- "探究へ": "Go to Explore",
+ "記事へ": "Go to Articles",
  "接地": "Foot Strike",
  "支持期": "Stance",
  "離地": "Toe-Off",
@@ -472,7 +472,7 @@ export function startEnglishUi(doc,{language='ja'}={}){
   visit(root);
   const title=doc.querySelector('title');if(title&&title.textContent!=='Running Records & Reflection')title.textContent='Running Records & Reflection';
   const meta=doc.querySelector('meta[name="description"]');
-  if(meta)meta.content='Review activity records and reflect on your running experience. Not a medical diagnosis.';
+  if(meta)meta.content='Review your runs, read related articles and jot down observations or questions. Not a medical diagnosis.';
  }
  function observe(root){if(seen.has(root))return;seen.add(root);watch.observe(root,{childList:true,characterData:true,subtree:true});}
  observe(doc.documentElement);
@@ -483,7 +483,7 @@ export function startEnglishUi(doc,{language='ja'}={}){
   if(manifest)manifest.setAttribute('href',selected==='en'?'./manifest.en.webmanifest':'./manifest.webmanifest?v=20261202.2.10');
   const apple=doc.querySelector('meta[name="apple-mobile-web-app-title"]');
   if(apple)apple.setAttribute('content',selected==='en'?'Running Records':'走行記録');
-  if(selected==='en')schedule();else{doc.title='走行記録と振り返り';const m=doc.querySelector('meta[name="description"]');if(m)m.content='走行記録を振り返り、自分のペースで探究する';}
+  if(selected==='en')schedule();else{doc.title='走行記録と振り返り';const m=doc.querySelector('meta[name="description"]');if(m)m.content='走行記録を振り返り、関連記事を読んだり、気づきや疑問をメモしたりできます。';}
  }
  setLanguage(selected);
  return {setLanguage,refresh:schedule,get language(){return selected},disconnect(){watch.disconnect();doc.defaultView?.removeEventListener('hashchange',onHash);}};

@@ -305,7 +305,7 @@ export function reflectionCard(savedRuns,noteState,language='ja',{gpsRows=[],gps
  const manualOk=savedRuns?.ok===true&&Array.isArray(savedRuns.records),notesOk=noteState?.canSave===true&&Array.isArray(noteState.notes),partial=!manualOk||!gpsOk||!notesOk;
  const runs=[...(manualOk?savedRuns.records.filter(r=>findLinkableRun(savedRuns,r?.id)).map(r=>({...r,sourceType:'MANUAL'})):[]),...(gpsOk?gpsRows.filter(r=>r.sourceType==='GPS_V2'&&/^gps-v2-[a-z0-9-]{8,64}$/.test(r.id)):[])].sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||'').localeCompare(a.createdAt||'')||a.id.localeCompare(b.id));
  const linked=r=>notesOk&&r.sourceType==='MANUAL'?noteState.notes.filter(n=>n.recordId===r.id&&typeof n.text==='string'&&n.text.trim()):[];
- const countText=r=>r.sourceType==='GPS_V2'?t('GPSのメモは開いて確認','GPS · open to read notes'):notesOk?t('探究メモ '+linked(r).length+'件',linked(r).length+' exploration notes'):t('探究メモ確認不可','Exploration notes unavailable');
+ const countText=r=>r.sourceType==='GPS_V2'?t('GPSのメモは開いて確認','GPS · open to read notes'):notesOk?t('記事メモ '+linked(r).length+'件',linked(r).length+(linked(r).length===1?' article note':' article notes')):t('記事メモを確認できません','Article notes unavailable');
  const href=r=>'#/result?'+(r.sourceType==='GPS_V2'?'gps=':'record=')+encodeURIComponent(r.id)+'&amp;report=1';
  const fmt=r=>language==='en'?r.date:`${Number(r.date.slice(0,4))===new Date().getFullYear()?'':r.date.slice(0,4)+'年'}${Number(r.date.slice(5,7))}月${Number(r.date.slice(8,10))}日`;
  const error=partial?`<p role="status">${t('一部の記録・メモを確認できません。','Some records or notes are unavailable.')}</p>`:'';

@@ -1,6 +1,6 @@
-import {createOperationGuide,dailyGuideState} from "./ui/operationGuide.js?v=20261215.rc26";
+import {createOperationGuide,dailyGuideState} from "./ui/operationGuide.js?v=20261215.rc27";
 import {decorateHome,captureHomeRows,animateHomeRows} from "./ui/homeDashboardPresentation.js?v=20261211.home1";
-import {installButtonDesign} from './ui/buttonDesignSystem.js?v=20261215.rc26';
+import {installButtonDesign} from './ui/buttonDesignSystem.js?v=20261215.rc27';
 import {bindSlideNavigation,disposeSlideNavigation,disposeViewSwitch,markRouteArrival} from "./ui/navigationMotion.js";
 import {mountUnifiedReflection} from './ui/runArticle.js';
 import {createPracticeIntegration} from './ui/practiceExperience.js';
@@ -59,13 +59,13 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261213.publication
     import("./ui/homeDashboardLayout.js?v=20261211.home1"),
     import("./ui/homeDashboardDrag.js?v=20261211.home1"),
     import("./ui/homeExperience.js?v=20261213.publication13"),
-    import("./ui/rofExperience.js?v=20261215.rc26"),
+    import("./ui/rofExperience.js?v=20261215.rc27"),
     import("./ui/recordDraftReview.js"),
     import("./ui/recordReviewExperience.js?v=20261213.publication13"),
     import("./ui/manualRunStore.js?v=20261202.2"),
     import("./ui/manualRunLock.js"),
     import("./ui/manualRunCanonical.js"),
-    import("./ui/recordExperience.js?v=20261215.rc26"),
+    import("./ui/recordExperience.js?v=20261215.rc27"),
     import("./ui/coursePresetStore.js?v=20261202.2"),
     import("./ui/gaitExperience.js?v=20261213.publication13"),
     import("./ui/environmentExperience.js?v=20261213.publication13"),
@@ -76,14 +76,14 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261213.publication
     import("./ui/gpsReplayIndexedDbStore.js?v=20261202.2"),
     import("./ui/gpsDynamicResult.js?v=20261202.2.30"),
     import("./ui/gpsStorageHealth.js?v=20261202.2.02"),
-    import("./ui/resultExperience.js?v=20261215.rc26"),
+    import("./ui/resultExperience.js?v=20261215.rc27"),
     import("./ui/runQuestionContinuation.js"),
-    import("./ui/historyExperience.js?v=20261215.rc26"),
+    import("./ui/historyExperience.js?v=20261215.rc27"),
     import("./ui/settingsExperience.js?v=20261213.publication13"),
     import("./ui/portableDataV2.js?v=20261202.2.30"),
     import("./ui/recordRef.js"),
     import("./ui/explorationLinkPolicy.js?v=20261202.2.05"),
-    import("./ui/annotationEditor.js?v=20261215.rc26"),
+    import("./ui/annotationEditor.js?v=20261215.rc27"),
     import("./ui/dataManagementUi.js?v=20261202.2"),
     import("./ui/firstUseExperience.js?v=20261213.publication13"),
     import("./ui/legalDocuments.js?v=20261203.2"),
@@ -343,9 +343,9 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261213.publication
   const hasPriorLegalRecord=(()=>{try{return !!onboardStorage?.getItem(legalDocuments.LEGAL_CONSENT_KEY)}catch{return false}})();
   const needsLegalReconfirmation=!!introStored?.completed&&hasPriorLegalRecord&&!legalDocuments.readLegalConsent(onboardStorage);
   const onboardingState={open:!introStored?.completed||needsLegalReconfirmation,step:needsLegalReconfirmation?1:0,reconsentOnly:needsLegalReconfirmation,replay:false,language:settingsUi.display.language,termsAccepted:false,privacyConfirmed:false,error:"",nickname:settingsUi.profile.nickname,purpose:settingsUi.profile.purpose,heightCm:String(settingsUi.profile.heightCm??""),weightKg:String(settingsUi.profile.weightKg??""),ageBand:settingsUi.profile.ageBand};
-  const pageLabels={practice:"実践",condition:"コンディションの歩み",home:"ホーム",record:"記録","record-start":"記録を始める","record-review":"記録内容の確認","record-course":"コース・走行条件","record-rof":"運動前後の疲労感","record-more":"追加情報","record-compare":"歩数・走り方","record-reflection":"身体・使用品・メモ","record-environment":"環境",result:"結果","dynamic-result":"動的結果",history:"履歴",annotation:"記録の修正・追記","exploration-tree":"探究",learning:"補足説明",settings:"設定",measurement:"測定","gps-review":"GPS記録内容の確認","gps-rof":"GPSの疲労感",course:"コース設計",consultation:"相談・共有","body-part-detail":"部位詳細"};
-  const desktopNav=[["home","ホーム"],["record","記録"],["result","結果"],["history","履歴"],["exploration-tree","探究"],["practice","実践"],["settings","設定"]];
-  const mobileNav=[["home","ホーム"],["record-start","記録"],["history","履歴"],["exploration-tree","探究"],["settings","設定"]];
+  const pageLabels={practice:"実践",condition:"コンディションの歩み",home:"ホーム",record:"記録","record-start":"記録を始める","record-review":"記録内容の確認","record-course":"コース・走行条件","record-rof":"運動前後の疲労感","record-more":"追加情報","record-compare":"歩数・走り方","record-reflection":"身体・使用品・メモ","record-environment":"環境",result:"結果","dynamic-result":"動的結果",history:"履歴",annotation:"記録の修正・追記","exploration-tree":"記事とメモ",learning:"補足説明",settings:"設定",measurement:"測定","gps-review":"GPS記録内容の確認","gps-rof":"GPSの疲労感",course:"コース設計",consultation:"相談・共有","body-part-detail":"部位詳細"};
+  const desktopNav=[["home","ホーム"],["record","記録"],["result","結果"],["history","履歴"],["exploration-tree","記事"],["practice","実践"],["settings","設定"]];
+  const mobileNav=[["home","ホーム"],["record-start","記録"],["history","履歴"],["exploration-tree","記事"],["settings","設定"]];
   const currentPage=()=>{const raw=location.hash.replace(/^#\/?/,"");const path=raw.split("?")[0];return path==="history"&&raw.includes("life=1")?"condition":pageLabels[path]?path:"home"};
   const navIcon=function navIcon(name){
   const shapes={
@@ -686,7 +686,7 @@ function recordExtras(){
   // Never retain an opened GPS private text panel after leaving that exact run.
   if(page!=='result'||!location.hash.includes('?gps=')||new URLSearchParams(location.hash.split('?')[1]||'').get('gps')!==gpsNotesUi.recordId)
    Object.assign(gpsNotesUi,{recordId:null,loaded:null,selectedId:null,draft:null,busy:false,notice:''});
- const content={practice:()=>`<section id="practice-root" aria-label="${settingsUi.display.language==='en'?'Practice':'実践'}"></section>`,home,condition,record,"record-review":recordReview,result:()=>'<section id="activity-result" aria-label="'+(new URLSearchParams(location.hash.split('?')[1]||'').get('report')==='1'?(settingsUi.display.language==='en'?'Record File':'記録ファイル'):(settingsUi.display.language==='en'?'Activity results':'走行結果'))+'"></section>',"dynamic-result":()=>`<section data-gps-dynamic aria-label="GPS動的結果"><p class="gd-empty" role="status">${settingsUi.display.language==='en'?'Loading dynamic results…':'動的結果を読み込んでいます…'}</p></section>`,annotation:()=>'<section id="annotation-editor-root" aria-label="記録の修正・追記"></section>',history,"exploration-tree":()=>'<section id="inquiry-root" class="inquiry-page" aria-label="探究"></section>',learning:()=>`<section id="learning-root" aria-label="${settingsUi.display.language==='en'?'Reference help':'補足説明'}"></section>`,settings,"record-start":recordStart,"record-course":recordCourse,course:()=>recordCourse(true),"record-rof":recordRof,"record-more":recordMore,"record-compare":recordCompare,"record-reflection":recordReflection,"record-environment":recordEnvironment}[page]?.()||secondary(page);
+ const content={practice:()=>`<section id="practice-root" aria-label="${settingsUi.display.language==='en'?'Practice':'実践'}"></section>`,home,condition,record,"record-review":recordReview,result:()=>'<section id="activity-result" aria-label="'+(new URLSearchParams(location.hash.split('?')[1]||'').get('report')==='1'?(settingsUi.display.language==='en'?'Record File':'記録ファイル'):(settingsUi.display.language==='en'?'Activity results':'走行結果'))+'"></section>',"dynamic-result":()=>`<section data-gps-dynamic aria-label="GPS動的結果"><p class="gd-empty" role="status">${settingsUi.display.language==='en'?'Loading dynamic results…':'動的結果を読み込んでいます…'}</p></section>`,annotation:()=>'<section id="annotation-editor-root" aria-label="記録の修正・追記"></section>',history,"exploration-tree":()=>'<section id="inquiry-root" class="inquiry-page" aria-label="記事とメモ"></section>',learning:()=>`<section id="learning-root" aria-label="${settingsUi.display.language==='en'?'Reference help':'補足説明'}"></section>`,settings,"record-start":recordStart,"record-course":recordCourse,course:()=>recordCourse(true),"record-rof":recordRof,"record-more":recordMore,"record-compare":recordCompare,"record-reflection":recordReflection,"record-environment":recordEnvironment}[page]?.()||secondary(page);
  const navPage=page==="condition"?"home":page==="result"||page==="dynamic-result"?"result":["measurement","gps-review"].includes(page)?"record":["record-review","record-course","record-rof","record-more","record-compare","record-reflection","record-environment","gps-rof"].includes(page)?"record":page;
  // Return links to the common confirmation when a detail was opened from that screen.
  const detailPages=["record-course","record-rof","record-more","record-compare","record-environment","record-reflection"];

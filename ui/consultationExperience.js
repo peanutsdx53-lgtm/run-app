@@ -85,7 +85,7 @@ export function trendSvg(records,language='ja'){
 }
 export function renderConsultation(entry={}){
  const back=entry.fromExplore&&/^#\/exploration-tree(?:\?|$)/.test(entry.returnHref||'')?entry.returnHref:'#/exploration-tree';
- const markup=entry.fromExplore?MARKUP.replace('href="#/home" class="cp-back" aria-label="ホームに戻る"','href="'+esc(back)+'" class="cp-back" aria-label="探究に戻る"'):MARKUP;
+ const markup=entry.fromExplore?MARKUP.replace('href="#/home" class="cp-back" aria-label="ホームに戻る"','href="'+esc(back)+'" class="cp-back" aria-label="記事一覧に戻る"'):MARKUP;
  return '<section id="consultation-root" aria-label="相談・共有">'+markup+'</section>';
 }
 // Explore never substitutes the most recent record for a missing or unselected one.
@@ -159,7 +159,7 @@ export function mountConsultation(host,source,entry={}){
  previewScope.className='rl-output-check';previewScope.dataset.inquiryLocalized='';
  previewScope.innerHTML='<div class="rl-output-scope" data-cp-scope="preview"></div><div class="rl-shared-fields"></div>';
  outputActions.before(previewScope);
- if(entry.fromExplore){const hint=host.ownerDocument.createElement('p');hint.className='cp-description';hint.textContent='共有する記録と情報はここで確認・選択してください。探究のメモは自動で転記しません。';target.insertAdjacentElement('afterend',hint);}
+ if(entry.fromExplore){const hint=host.ownerDocument.createElement('p');hint.className='cp-description';hint.textContent='共有する記録と情報はここで確認・選択してください。記事メモは自動で転記しません。';target.insertAdjacentElement('afterend',hint);}
  const reportScope=host.ownerDocument.createElement('p');reportScope.className='cp-txtmeta cp-report-scope';reportScope.dataset.cpScope='print';
  host.querySelector('[data-activity-source]').insertAdjacentElement('beforebegin',reportScope);
  const records=()=>state.includeGpsV2?sorted([...standardRecords,...v2Records]):standardRecords;

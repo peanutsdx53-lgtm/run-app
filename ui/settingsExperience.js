@@ -4,7 +4,7 @@ import {validDisplayPreferences,normalizeDisplayPreferences} from './dataManagem
 export const PROFILE_KEY='running-app-v2-user-profile-v1';
 export const DISPLAY_KEY='running-app-v2-display-preferences-v1';
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const purposeOptions=Object.freeze([['','選択しない'],['health','健康のため'],['record','ランニングの記録'],['learn','身体への理解・探究'],['other','その他']]);
+const purposeOptions=Object.freeze([['','選択しない'],['health','健康のため'],['record','ランニングの記録'],['learn','身体の理解'],['other','その他']]);
 const ageOptions=Object.freeze([['','回答しない'],['under18','18歳未満'],['18-29','18〜29歳'],['30-39','30〜39歳'],['40-49','40〜49歳'],['50-59','50〜59歳'],['60plus','60歳以上']]);
 const within=(value,min,max)=>{const n=Number(value);return value!==''&&Number.isFinite(n)&&n>=min&&n<=max?n:null};
 function parse(storage,key){try{const v=JSON.parse(storage?.getItem(key)||'null');return v&&typeof v==='object'&&!Array.isArray(v)?v:null}catch{return null}}
@@ -95,7 +95,7 @@ export function renderSettings({profile,display,notice='',dataUi}){
  const textOptions=`<div class="s2-choice-row" role="group" aria-label="文字サイズ"><button type="button" data-settings-text="standard" aria-pressed="${d.textSize==='standard'}">標準</button><button type="button" data-settings-text="large" aria-pressed="${d.textSize==='large'}">大きめ</button></div>`;
  const motionOptions=`<div class="s2-choice-row" role="group" aria-label="画面の動き"><button type="button" data-settings-motion="system" aria-pressed="${d.motion==='system'}">端末に合わせる</button><button type="button" data-settings-motion="reduce" aria-pressed="${d.motion==='reduce'}">動きを抑える</button></div>`;
  const languageOptions=`<div class="s2-choice-row" role="group" aria-label="表示言語 / Display language"><button type="button" data-settings-language="ja" aria-pressed="${d.language!=='en'}">日本語</button><button type="button" data-settings-language="en" aria-pressed="${d.language==='en'}">English</button></div>`;
- const compactPurposes={'':'No selection',health:'For health',record:'Run records',learn:'Explore my body',other:'Other'};
+ const compactPurposes={'':'No selection',health:'For health',record:'Run records',learn:'Know my body',other:'Other'};
  const purposeChoices=choice(d.language==='en'?purposeOptions.map(([key])=>[key,compactPurposes[key]]):purposeOptions,p.purpose);
  const ages=d.language==='en'?ageOptions.map(([key,label])=>[key,key===''?'No answer':label]):ageOptions;
  const profileForm=`<div class="s3-profile-intro"><p>入力した項目は端末内に保存します。<br>自動送信はありません。</p></div>

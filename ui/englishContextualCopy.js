@@ -136,10 +136,9 @@ export const ENGLISH_CONTEXTUAL_COPY=Object.freeze({
  '日':'Sun',
  '水曜日':'Wednesday',
  '保存済み 0件':'0 Saved Records',
- // Explore, guides, observations
+ // Articles, guides, observations
  '坂道の方向':'Hill Direction',
  '探し方':'How to Browse',
- 'ふり返りノート':'Reflection Notes',
  '自分のコース入力を確認 ›':'Review Your Course Entry ›',
  'ふり返り':'Reflections',
  'どれから読んでみる？':'Where Would You Like to Start?',
@@ -150,7 +149,7 @@ export const ENGLISH_CONTEXTUAL_COPY=Object.freeze({
  '記録からも広がる発見':'Discover More from Your Records',
  '押して進む':'Push Uphill',
  '目的と':'Goals &',
- '探究の使い方':'How to Use Explore',
+ '記事とメモの使い方':'How to Use Articles & Notes',
  '内容の根拠と注意点':'Sources and Important Limitations',
  'この情報からは言えないこと':'What This Information Cannot Tell You',
  '何を見てみる？':'What Could You Look At?',

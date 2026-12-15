@@ -8,7 +8,7 @@ export const fieldTitles=Object.freeze({
  [DATA_KEYS[2]]:"日々の体調・睡眠",
  [DATA_KEYS[3]]:"保存コース",
  [DATA_KEYS[4]]:"コンディションの振り返り",
- [DATA_KEYS[5]]:"探究メモ",
+ [DATA_KEYS[5]]:"記事メモ",
  [DATA_KEYS[6]]:"確認事項",
  [DATA_KEYS[7]]:"ホームの表示設定",
  [DATA_KEYS[8]]:"プロフィール",

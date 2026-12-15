@@ -77,7 +77,7 @@ export const ENGLISH_BACKUP_COPY=Object.freeze({
  "日々の体調・睡眠": "Daily Condition and Sleep",
  "保存コース": "Saved Courses",
  "コンディションの振り返り": "Condition Reflections",
- "探究メモ": "Explore Notes",
+ "記事メモ": "Article Notes",
  "ホームの表示設定": "Home Display Preferences",
  "プロフィール": "Profile",
  "GPS記録・結果": "GPS Records and Results",

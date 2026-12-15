@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Running Records & Reflection",
   "short_name": "Running Records",
-  "description": "Review your running activities and experiences and form questions to explore.",
+  "description": "Review your runs, read related articles and jot down observations or questions.",
   "lang": "en",
   "start_url": "./#/home",
   "scope": "./",
@@ -43,7 +43,7 @@
       "url": "./#/result"
     },
     {
-      "name": "Explore",
+      "name": "Articles",
       "url": "./#/exploration-tree"
     }
   ]

@@ -5,11 +5,11 @@ const ids=tips.map(t=>t.id);
 const names={ 'home.record':['記録の入口','Start a record','ホームで「手入力で記録」を選びます。','On Home, choose the manual entry option.'], 'record.required':['基本情報','Required fields','日付・距離・時間・活動種目を入力します。追加情報は任意です。','Enter date, distance, time and activity type. Extra details are optional.'], 'record.review':['入力内容の確認','Review entry','「入力内容を確認」を選びます。修正が必要な場合は、保存前に入力画面へ戻れます。','Review the entry and edit it if necessary.'], 'review.confirm':['保存前の確認','Before saving','日付や距離、時間を確認します。内容が正しければ「走行記録を保存する」を選びます。','Review the save details and choose whether to save.'] };
 Object.assign(names,{'method.manual':['手入力','Manual entry','記録方法の選択画面で「手入力で記録」を選び、走行距離や時間を入力します。','Choose manual entry, then enter the distance and time for your run.'],
  'review.jump':['保存内容','Save details','「保存前の内容を見る」を選ぶと、保存する情報の確認欄へ移動します。','Review what will be saved.'],
- 'result.explore':['走行の関連記事を開く','Open related articles','結果画面で「この走行の関連記事を読む」を選びます。','Select “Read articles about this run” on the results screen.'],
+ 'result.explore':['関連記事を読む','Read Related Articles','結果画面で「関連記事を読む」を選びます。','Select “Read Related Articles” on the results screen.'],
  'result.file':['記録ファイル','Record file','走行の記録とメモを確認できます。','View activity records and notes.'],
  'explore.file':['記録ファイル','Record file','選んだ走行の記録を確認できます。','View the selected run record.']});
 Object.assign(names,{'explore.article':['関連記事','Related articles','走行を選ぶと、関連する記事に印が付きます。「記録に関連」を押すと、該当する記事に絞り込めます。','Choose a run to mark related articles. Select “Related to run” to show only those articles.'],
- 'explore.note':['探究メモ','Exploration note','走行を選んで記事を開き、「探究メモを書く」を押すと、気づきや疑問を残せます。','Choose a run, open an article and select “Write an exploration note” to save observations or questions.']});
+ 'explore.note':['記事メモ','Article Notes','走行を選んで記事を開き、「メモを書く」を押すと、気づきや疑問を残せます。','Choose a run, open an article and select “Write a Note” to save observations or questions.']});
 Object.assign(names,{
  'review.rest':['休養日の保存','Save a rest day','手入力で「休養」を選び、日付を確認します。「入力内容を確認」に進み、「休養日を保存する」を選びます。','Choose Rest in manual entry, check the date, then review the entry and save the rest day.'],
  'course.return':['コース条件を反映','Apply course conditions','コース名や坂道、路面を確認し、「条件を反映して記録に戻る」を選びます。今回の走行に条件が反映されます。','Check the course name, slope and surface. Select “Apply Conditions & Return” to use these details for this run.'],
@@ -19,9 +19,9 @@ Object.assign(names,{
  'environment.return':['環境の画面から戻る','Return from environment','走ったときの環境を確認したら「記録に戻る」を選びます。','Check the conditions during your run, then return to your entry.'],
  'explore.review':['メモの保存内容を確認','Review a note','メモを入力して「保存内容を確認」を選びます。保存する前に、選んだ走行とメモの内容を確認できます。','Enter a note and select “Review before saving”. Check the selected run and your note before saving.'],
  'history.result':['履歴から結果を開く','Open results from history','履歴で見たい走行を選び、「結果を開く」を押します。','In History, select a run and choose “Open results”.'],
- 'explore.complete':['メモの保存後に戻る','Return after saving a note','「探究トップへ戻る」で記事一覧に戻れます。記事からメモを開いた場合は「記事に戻る」も選べます。','Use “Back to Explore” for the list. If you started from an article, you can also select “Back to article”.'],
+ 'explore.complete':['メモの保存後に戻る','Return after saving a note','「記事一覧に戻る」を選びます。記事からメモを開いた場合は「記事に戻る」も選べます。','Select “Back to Articles”. If you started from an article, you can also select “Back to article”.'],
  'home.result':['ホームから結果を開く','Open results from Home','ホームに表示された走行の日付を確認し、「保存した走行の結果を見る」を選びます。','Check the run date on Home, then open the saved run’s results.'],
- 'report.article':['記録ファイルから記事を開く','Open articles from a record file','記録ファイルで「記事を読んでメモを残す」を選びます。記事を読むだけでも構いません。','Select “Read an article and add a note” in the record file. Adding a note is optional.']
+ 'report.article':['記録ファイルから記事を開く','Open articles from a record file','記録ファイルで「関連記事を読む」を選びます。記事を読むだけでも構いません。','Select “Read Related Articles” in the record file. Adding a note is optional.']
 });
 const valid=x=>x&&x.version===1&&typeof x.enabled==='boolean'&&x.history&&typeof x.history==='object'&&!Array.isArray(x.history)&&Object.entries(x.history).every(([id,h])=>preferenceIds.includes(id)&&h&&Number.isInteger(h.count)&&h.count>=0&&h.count<=2&&typeof h.used==='boolean'&&typeof h.dismissed==='boolean');
 export function createOperationGuide({app,storage,context}){

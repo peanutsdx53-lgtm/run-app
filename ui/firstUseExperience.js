@@ -70,14 +70,14 @@ function relationGuide(state){
  const items=[
   [t('走行記録を選ぶ','Choose a saved run'),t('保存直後は今回の記録が選ばれます。選択は変更・解除できます。','After saving, the current run is selected. You can change or clear the selection.')],
   [t('関連する記事を開く','Open a related article'),t('目印のある記事を開くと、チェックマークに変わります。関連記事だけに絞ることもできます。','Opening a marked article changes its mark to a check. You can filter to related articles.')],
-  [t('気づきを残す（任意）','Keep a note (optional)'),t('必要な記事だけ読み、「探究メモを書く」から自分の言葉を残せます。すべての記事を読む必要はありません。','Read the articles you need and use Write an exploration note to keep your own thoughts. You do not need to read every article.')]
+  [t('気づきを残す（任意）','Keep a note (optional)'),t('必要な記事だけ読み、「メモを書く」から自分の言葉を残せます。すべての記事を読む必要はありません。','Read the articles you need and select “Write a Note” to keep your own thoughts. You do not need to read every article.')]
  ];
- return '<section class="fu-panel fu-relation-guide" data-onboard-localized lang="'+lang+'"><h3>'+t('記録から探究へ','From recording to exploration')+'</h3><ol class="fu-guide-flow">'+items.map(([title,desc])=>'<li><strong>'+title+'</strong><p>'+desc+'</p></li>').join('')+'</ol><p class="fu-guide-boundary">'+t('チェックは記事を開いたことを示すだけで、理解度・原因・危険性を示しません。未閲覧の関連記事がなくなると探究ナビの目印は消えます。閲覧の目印はページの新規起動でリセットされますが、保存済み記録やメモは残ります。','A check only indicates that an article was opened, not understanding, cause or risk. The Explore navigation mark disappears when no related articles remain unopened. Marks reset on a new page session; saved records and notes remain.')+'</p></section>';
+ return '<section class="fu-panel fu-relation-guide" data-onboard-localized lang="'+lang+'"><h3>'+t('走行記録から関連記事を読む','Find articles related to a run')+'</h3><ol class="fu-guide-flow">'+items.map(([title,desc])=>'<li><strong>'+title+'</strong><p>'+desc+'</p></li>').join('')+'</ol><p class="fu-guide-boundary">'+t('チェックは記事を開いたことを示すだけで、理解度・原因・危険性を示しません。未閲覧の関連記事がなくなるとナビゲーションの「記事」の目印は消えます。閲覧の目印はページの新規起動でリセットされますが、保存済み記録やメモは残ります。','A check only indicates that an article was opened, not understanding, cause or risk. The mark on the Articles tab disappears when no related articles remain unopened. Marks reset on a new page session; saved records and notes remain.')+'</p></section>';
 }
 function explore(state){
-  const guide=relationGuide(state)+'<section class="fu-panel" data-onboard-localized lang="'+(state.language==='en'?'en':'ja')+'"><h3>'+localized(state,'メモを残す（任意）','Write a note (optional)')+'</h3><p>'+localized(state,'自分の言葉で自由に記述できます。必要な場合は「文章のヒントを使う（任意）」を開き、保存前に内容を確認します。','Write in your own words. If helpful, open Use writing prompts (optional). Review the text before saving.')+'</p></section>';
-  const reportGuide='<section class="fu-panel" data-onboard-localized lang="'+(state.language==='en'?'en':'ja')+'"><h3>'+localized(state,'記録ファイル','Record File')+'</h3><p>'+localized(state,'同じ走行の記録・疲労感・メモをまとめて読み返せます。ホーム・履歴・結果・探究の「記録ファイル」から開きます。','Revisit activity details, reported fatigue and notes for the same run. Open Record File from Home, History, Results or Explore.')+'</p></section>';
-  if(!state.replay)return shell("探究","",guide+reportGuide,"");
+  const guide=relationGuide(state)+'<section class="fu-panel" data-onboard-localized lang="'+(state.language==='en'?'en':'ja')+'"><h3>'+localized(state,'メモを書く（任意）','Write a Note (optional)')+'</h3><p>'+localized(state,'自分の言葉で自由に記述できます。必要な場合は「文章のヒントを使う（任意）」を開き、保存前に内容を確認します。','Write in your own words. If helpful, open Use writing prompts (optional). Review the text before saving.')+'</p></section>';
+  const reportGuide='<section class="fu-panel" data-onboard-localized lang="'+(state.language==='en'?'en':'ja')+'"><h3>'+localized(state,'記録ファイル','Record File')+'</h3><p>'+localized(state,'同じ走行の記録・疲労感・メモをまとめて読み返せます。ホーム、履歴、結果、または「記事とメモ」から「記録ファイル」を開きます。','Revisit activity details, reported fatigue and notes for the same run. Open Record File from Home, History, Results or Articles & Notes.')+'</p></section>';
+  if(!state.replay)return shell("記事とメモ","",guide+reportGuide,"");
   return shell("情報を確認・共有する","運動記録に関連する情報を調べたり、必要な内容を整理して共有したりできます。",
     guide+reportGuide+'<div class="fu-two-col">'+panel("関連情報を調べる",'<div class="fu-icon-graphic">✧</div><p>運動、身体、環境、疲労等の分野から情報を選び、記録と照らし合わせて確認できます。</p>')
     +panel("相談・共有",'<div class="fu-icon-graphic">▤</div><p>共有する項目を選択して、記録の内容を印刷又はPDFに保存できます。指導者等に提供する前に内容を確認してください。</p>')+'</div>'
@@ -108,7 +108,7 @@ export function renderFirstUse(state){
   const current=step===2&&!state.replay?compactIntro():pages[step](state);
   const canAdvance=step!==1 || (state.termsAccepted===true && state.privacyConfirmed===true);
   const final=step===7,guideEnd=state.replay&&step===6;
-  const stepName=id=>id===6&&!state.replay?"探究":FIRST_USE_STEPS[id];
+  const stepName=id=>id===6&&!state.replay?"記事とメモ":FIRST_USE_STEPS[id];
   const currentStep='<span class="fu-step-indicator" data-onboard-step-indicator><span class="fu-step-name">'+h(stepName(step))+'</span><span class="fu-step-count">'+(index+1)+' / '+total+'</span></span>';
   const progress='<div class="fu-progress" style="--fu-step-total:'+total+'" role="progressbar" aria-label="初回利用の進行状況" aria-valuenow="'+(index+1)+'" aria-valuemin="1" aria-valuemax="'+total+'">'+sequence.map((_,i)=>'<span class="'+(i<=index?'is-done':'')+'"></span>').join('')+'</div>';
   const sidebar='<aside class="fu-rail"><span class="fu-rail-mark" aria-hidden="true">◈</span><strong>走行記録</strong><ol>'
