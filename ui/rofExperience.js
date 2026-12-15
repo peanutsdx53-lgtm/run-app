@@ -123,10 +123,12 @@ export function setExerciseClockTime(d,phase,rawTime,endDayRule){
 const compactPositionLabels=['0','2–3','5','7–8','10'];
 /** The author's full description is retained, but the parenthetical qualifier
  * is visually grouped on its own line at narrow widths. */
-export function anchorDescriptionMarkup(descriptor){
+export function anchorDescriptionMarkup(descriptor,language=globalThis.document?.documentElement?.lang||'ja'){
  const raw=String(descriptor??''),split=raw.match(/^(.*?)(（[^（）]+）)$/);
+ // Translate the separated qualifier at render time; the source descriptor is unchanged.
+ const detail=split&&language==='en'&&split[2]==='（何も残っていない状態）'?'(Nothing Left)':split?.[2];
  return split
-  ?'<span class="rv4-description-main">'+esc(split[1])+'</span><span class="rv4-description-detail">'+esc(split[2])+'</span>'
+  ?'<span class="rv4-description-main">'+esc(split[1])+'</span><span class="rv4-description-detail">'+esc(detail)+'</span>'
   :'<span class="rv4-description-main">'+esc(raw)+'</span>';
 }
 export function rofPage(d,ui,options={}){
