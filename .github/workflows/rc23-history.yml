@@ -1,0 +1,53 @@
+name: RC23 history card acceptance
+on:
+  push:
+    branches: [rc23-history-candidate]
+    paths: ['.github/workflows/rc23-history.yml','verification/rc23_history.py']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, chromium]
+        lang: [ja, en]
+        theme: [dark, light]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify exact product and cache aliases
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse 345bc567e17110aac766fc7211a8ecea7b1cf0d1^{tree})" = d6ccd29e91e30ee3923c2a7dcad3033a3d881c6c
+          mkdir -p "$RUNNER_TEMP/product" "$RUNNER_TEMP/baseline" evidence
+          git archive 345bc567e17110aac766fc7211a8ecea7b1cf0d1 | tar -xf - -C "$RUNNER_TEMP/product"
+          git archive 334e243c019abc23f18d802460a4c99ef47de0ab | tar -xf - -C "$RUNNER_TEMP/baseline"
+          test "$(git ls-tree -r 345bc567e17110aac766fc7211a8ecea7b1cf0d1 | wc -l)" -eq 236
+          git show 76c4e17c38d2143ec638e92ce774912bf04ea9cd:verification/static_cache.cjs > "$RUNNER_TEMP/static_cache.cjs"
+          node "$RUNNER_TEMP/static_cache.cjs" "$RUNNER_TEMP/product" | tee evidence/cache.json
+          for f in app.js ui/historyExperience.js; do node --input-type=module --check < "$RUNNER_TEMP/product/$f"; done
+          node --check "$RUNNER_TEMP/product/sw.js"
+      - name: Browser
+        run: |
+          pip install playwright==1.65.1 pillow
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Check history card contrast and perimeter
+        run: |
+          python verification/rc23_history.py --baseline "$RUNNER_TEMP/baseline" --product "$RUNNER_TEMP/product" --out evidence --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme "${{ matrix.theme }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc23-history-${{ matrix.engine }}-${{ matrix.lang }}-${{ matrix.theme }}
+          path: evidence/
