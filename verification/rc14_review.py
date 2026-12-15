@@ -55,11 +55,16 @@ with sync_playwright() as pw:
  def cs(s,n,i=0):
   if c(s,i):shot(n)
  def basic(day='2026-12-13'):
-  go('record');fill('date',day);fill('distance','6.00');fill('minutes',33);c('manual-gait=RUNNING')
+  go('record');run=loc('record-type=run');run.wait_for(state='visible')
+  if run.get_attribute('aria-pressed')!='true':assert c('record-type=run')
+  assert loc('record-type=run').get_attribute('aria-pressed')=='true'
+  assert fill('date',day) and fill('distance','6.00') and fill('minutes',33) and c('manual-gait=RUNNING')
+  assert float(loc('[data-draft=distance]').input_value())==6 and float(loc('[data-draft=minutes]').input_value())==33
  def save():
-  c('open-record-review')
-  if loc('review-jump-scope').count():c('review-jump-scope')
-  c('manual-run-save');wait(600)
+  assert c('open-record-review')
+  loc('manual-run-save').wait_for(state='visible',timeout=12000)
+  assert c('manual-run-save');page.wait_for_function("location.hash.startsWith('#/result?record=')",timeout=12000)
+  q('.rv4-hero').wait_for(state='visible',timeout=12000);wait(350)
  def course():c('rv-grade=FLAT');c('rv-surface-mode=SINGLE');c('rv-surface=paved')
  def attempt(label,fn):
   try:fn()
@@ -74,22 +79,19 @@ with sync_playwright() as pw:
   for i in range(4,7):cs('onboard-next','I0'+str(i))
   c('onboard-skip-profile');wait();shot('H01');cs('home-guide-toggle','H02');c('home-guide-toggle');cs('home-edit','H03');cs('home-preview','H04');c('home-edit')
   for r,n in [('history','Y01'),('condition','C01'),('consultation','Q01'),('exploration-tree','X01'),('result','R00'),('record-start','S01'),('measurement','G01'),('gps-review','G02'),('gps-rof','G03'),('dynamic-result','G04'),('body-part-detail','G05'),('record-more','M01'),('record-review','V00'),('record','E01')]:at(r,n)
-  fill('distance',-1);cs('open-record-review','E02');basic('2026-12-06');go('record-course');course();c('rv-apply');go('record-rof');c('rof-v4-anchor="0"');c('rof-v4-phase=after');c('rof-v4-anchor="2"');c('.rv4-done');save();shot('R01');cs('tab=radar','R02')
-  go('record');cs('record-type=rest','E03');fill('date','2026-12-12');cs('open-record-review','V01');c('rest-day-save');wait(400);at('home','H05');at('history','Y02')
+  fill('distance',-1);shot('E06');cs('open-record-review','E02');basic('2026-12-06');go('record-course');course();c('rv-apply');go('record-rof');c('rof-v4-anchor="0"');c('rof-v4-phase=after');c('rof-v4-anchor="2"');c('.rv4-done');save();shot('R01');cs('tab=radar','R02')
+  go('record');cs('record-type=rest','E03');fill('date','2026-12-13');cs('open-record-review','V01');assert c('rest-day-save');wait(650);at('home','H05');at('history','Y02')
   basic('2026-12-11');save();shot('R03');cs('tab=fatigue','R04')
   basic();shot('E04');at('record-course','K01');cs('rv-grade=SUMMARY','K02');cs('rv-grade=SECTIONS','K03');c('rv-grade=FLAT');cs('rv-surface-mode=MIXED','K04');c('rv-surface=paved');cs('rv-surface=track','K05');course();fill('courseName','River 01');shot('K06');c('course-save');c('rv-apply')
-  at('record-rof','F01');cs('rof-v4-anchor="0"','F02');c('rof-v4-phase=after');cs('rof-v4-anchor="2"','F03');cs('rof-v4-clear','F04');c('rof-v4-anchor="2"');c('.rv4-done')
+  at('record-rof','F01');cs('rof-v4-anchor="0"','F02');c('rof-v4-phase=after');cs('rof-v4-anchor="2"','F03');assert loc('rof-v4-clear').is_disabled();shot('F04');c('.rv4-done')
   at('record-compare','W01');cs('g4-format=RUN_WALK','W02');c('g4-format=CONTINUOUS_RUN');fill('steps',5500);cs('g4-source=DEVICE_MEASURED','W03');c('g4-apply')
   at('record-environment','N01');fill('temperatureC',0);fill('environmentNote','風向きが変わった。Wind changed. '*10);c('e4-weather=SUN');cs('e4-flag=WIND','N02');c('e4-done')
   at('record-reflection','L01');cs('map-view=back','L02');cs('map-view=sole','L03');cs('picker-toggle','L04');c('picker-id');fill('memo','川沿いで歩幅を意識した。River loop. '*10);shot('L05');c('apply')
-  at('record','E05');cs('open-record-review','V02');center('[data-manual-run-save]');shot('V03');c('manual-run-save');wait(650);shot('R05')
+  at('record','E05');assert c('open-record-review');loc('manual-run-save').wait_for(state='visible',timeout=12000);shot('V02');center('[data-manual-run-save]');shot('V03');assert c('manual-run-save');page.wait_for_function("location.hash.startsWith('#/result?record=')",timeout=12000);q('.rv4-hero').wait_for(state='visible',timeout=12000);shot('R05')
   res=page.evaluate('location.hash.slice(2)')
-  if not res.startswith('result?record='):
-   # obtain only synthetic saved record through application's read-only API
-   records=page.evaluate("""async()=>{const c=await import('./ui/manualRunCanonical.js');const x=await c.readCanonical();return x.ok?x.read.records:[]}""")
-   if records:res='result?record='+records[-1]['id']
+  assert res.startswith('result?record='),res
   rid=res.split('record=')[-1].split('&')[0];assert rid and res.startswith('result?record='),res
-  page.reload();wait(800);shot('R06')
+  page.reload();q('.rv4-hero').wait_for(state='visible',timeout=12000);shot('R06')
   def home():
    at('home','H06');cs('achievement-open','H07');c('home-close');cs('condition-open','C02');c('sleep-mode=duration');fill('[name=durationHours]',7);fill('[name=durationMinutes]',30);c('[name=dailyChoices]');cs('[data-condition-form] [type=submit]','H08')
    at('condition','C03');c('cj-range="30"');shot('C04');fill('[data-cj-note]','朝は風が弱かった。');c('cj-save-insight');shot('C05');cs('cj-create-intent','C06')
@@ -104,24 +106,30 @@ with sync_playwright() as pw:
   def history():
    at('history','Y03')
    if q('[data-detail-back]:visible').count():cs('detail-back','Y04')
-   cs('calendar-toggle','Y05');c('calendar-toggle');cs('history-advanced','Y06');c('history-advanced');fill('[id=hx-search]','zzz');shot('Y07');fill('[id=hx-search]','');c('history-scope=all');shot('Y08');cs('select-id','Y09');go('history');cs('.h10-run','Y10')
+   cs('calendar-toggle','Y05');c('calendar-toggle');cs('history-advanced','Y06');c('history-advanced');fill('[id=hx-search]','zzz');shot('Y07');fill('[id=hx-search]','');c('history-scope=all');shot('Y08');cs('select-id','Y09');go('history');
+   if q('[data-detail-back]:visible').count():c('detail-back')
+   c('history-scope=all');cs('.h10-run','Y10')
   attempt('history',history)
   def annotation():
    at('annotation?source=manual&record='+rid,'A01')
    for i,k in enumerate('bodyObservation shoeName courseName gradeBundle surfaceBundle temperatureC environmentNote runWalkBundle stepsBundle memo'.split()):
     cs('ax-field='+k,'A%02d'%(i+2))
     if k!='memo':c('ax-back-items')
-   cs('[data-ax-form] summary','A12');fill('[data-ax-form] textarea','次は風向きも確認。');cs('ax-save','A13');at('annotation','A14')
+   cs('[data-ax-form] summary','A12');fill('[data-ax-form] textarea','次は風向きも確認。');cs('ax-save','A13');at('annotation','A14');go('annotation?source=manual&record='+rid);c('ax-field=stepsBundle');c('ax-save');center('[data-ax-save]');shot('A15')
   attempt('annotation',annotation)
   def explore():
    r='exploration-tree?source=manual&record='+rid;at(r,'X02');cs('xv2-select-run','X03');go('home');go(r);cs('xv2-related-only','X04')
    cs('xv2-field=A','X16');fill('[data-xv2-search]','zz__no_article__zz');shot('X17');c('xv2-reset');shot('X18');cs('xv2-topic','X05');cs('v2-supplement','X06');c('xv2-back');cs('v2-open-runfile','X07');fill('[data-rfv2-text]','前半にペースを上げた。次回はどうか。');shot('X08');cs('rfv2-review','X09');cs('rfv2-save','X10');cs('xv2-complete-top','X11');cs('xv2-runfile-list','X12');cs('xv2-clear-run','X13')
+   go(r);c('xv2-runfile-list');assert fill('[data-xv2-runfile-topic]','distance-time-pace');assert fill('[data-rfv2-text]','次回は？');assert c('rfv2-review') and c('rfv2-save');loc('xv2-complete-top').wait_for(state='visible',timeout=12000);shot('X14')
+   if not q('.xv2-saved-details[open]').count():c('.xv2-saved-details summary')
+   cs('xv2-note-delete','X15')
   attempt('explore',explore)
   def rest():
    for i,k in enumerate(['','?lesson=activity-types','?lesson=pace-basics','?lesson=slope-body','?lesson=speed-motion']):at('learning'+k,'T0'+str(i+1))
+   go('learning?lesson=slope-body');cs('main details summary','T06')
    at('practice','P01');fill('[id=kind]','run');shot('P02');fill('[id=kind]','rest');shot('P03');cs('#save','P04');cs('#guideNav','P05');cs('[data-guide]','P06')
    at('consultation','Q02');cs('mode-button=period','Q03');c('share=notes');cs('switch=preview','Q04');cs('#cp-show-full','Q05')
-   at('record-rof','F05');c('rof-v4-phase=before');fill('[data-rof-v4-range]',0);shot('F06');c('rof-v4-phase=after');fill('[data-rof-v4-range]',5);shot('F07');cs('rof-v4-clear','F08')
+   basic('2026-12-10');at('record-rof','F05');c('rof-v4-phase=before');assert fill('[data-rof-v4-range]',0);shot('F06');c('rof-v4-phase=after');assert fill('[data-rof-v4-range]',5);shot('F07');cs('rof-v4-clear','F08');assert fill('[data-rof-v4-range]',5);c('.rv4-done');go('record-course');course();c('rv-apply');go('record');save();shot('R14');cs('tab=fatigue','R15')
    at('course','D01')
    page.evaluate("""()=>{let k='running-app-v2-course-presets-v1',a=JSON.parse(localStorage[k]||'null');if(!a?.records?.length)return;while(a.records.length<50){let b=structuredClone(a.records[0]);b.id='course-v1-'+crypto.randomUUID();b.data.courseName='River '+String(a.records.length+1).padStart(2,'0')+' 川沿いの周回コース';a.records.push(b)}localStorage[k]=JSON.stringify(a)}""")
    for r,prefix in [('record-course','K'),('course','D')]:
@@ -133,7 +141,7 @@ with sync_playwright() as pw:
     sel='[data-settings-item='+t+'] summary';c(sel);center(sel);shot('Z%02d'%(2+i))
     if t=='guide':cs('.og-manual-open','Z10');cs('.og-topic','Z11');cs('.og-topic-back','Z15');c('.og-detail-close')
     c(sel)
-   c('[data-settings-item=legal] summary');cs('legal-open=terms','Z12');go('home');go('settings');cs('settings-text=large','Z13')
+   c('[data-settings-item=legal] summary');cs('legal-open=terms','Z12');c('legal-dismiss');cs('legal-open=privacy','Z14');c('legal-dismiss');go('home');go('settings');cs('settings-text=large','Z13')
   attempt('settings',settings)
  except Exception:issues.append({'fatal':traceback.format_exc()})
  finally:
