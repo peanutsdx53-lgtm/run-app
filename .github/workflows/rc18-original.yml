@@ -1,0 +1,52 @@
+name: RC18 original text and locale acceptance
+on:
+  push:
+    branches: [rc18-original-copy-candidate]
+    paths: ['.github/workflows/rc18-original.yml','verification/rc18_original.py']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, chromium]
+        lang: [ja, en]
+        theme: [dark, light]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Exact product
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse c7f895dcbe1d46251f2efaf3f3bb4a6032fb1449^{tree})" = 7af619bb6f41e46bf5b9910a71829855ba784b87
+          mkdir -p "$RUNNER_TEMP/product" evidence
+          git archive c7f895dcbe1d46251f2efaf3f3bb4a6032fb1449 | tar -xf - -C "$RUNNER_TEMP/product"
+          test "$(git ls-tree -r c7f895dcbe1d46251f2efaf3f3bb4a6032fb1449 | wc -l)" -eq 236
+          git show 76c4e17c38d2143ec638e92ce774912bf04ea9cd:verification/static_cache.cjs > "$RUNNER_TEMP/static_cache.cjs"
+          node "$RUNNER_TEMP/static_cache.cjs" "$RUNNER_TEMP/product" | tee evidence/cache.json
+          node --input-type=module --check < "$RUNNER_TEMP/product/ui/annotationEditor.js"
+          node --check "$RUNNER_TEMP/product/sw.js"
+      - name: Browser
+        run: |
+          pip install playwright==1.65.1 pillow
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Original and history acceptance
+        run: |
+          python verification/rc18_original.py --baseline "$RUNNER_TEMP/product" --product "$RUNNER_TEMP/product" --out evidence --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme "${{ matrix.theme }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc18-original-${{ matrix.engine }}-${{ matrix.lang }}-${{ matrix.theme }}
+          path: evidence/
