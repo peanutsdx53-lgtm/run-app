@@ -1,0 +1,52 @@
+name: RC19 fatigue example layout acceptance
+on:
+  push:
+    branches: [rc19-rof-candidate]
+    paths: ['.github/workflows/rc19-rof.yml','verification/rc19_rof.py']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, chromium]
+        lang: [ja, en]
+        theme: [dark, light]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Exact product and cache
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse c738a6fe628b75cc201ece5259de87bf64d4b906^{tree})" = 53e23329b47c6153a5b31935b057623a37348f38
+          mkdir -p "$RUNNER_TEMP/product" evidence
+          git archive c738a6fe628b75cc201ece5259de87bf64d4b906 | tar -xf - -C "$RUNNER_TEMP/product"
+          test "$(git ls-tree -r c738a6fe628b75cc201ece5259de87bf64d4b906 | wc -l)" -eq 236
+          git show 76c4e17c38d2143ec638e92ce774912bf04ea9cd:verification/static_cache.cjs > "$RUNNER_TEMP/static_cache.cjs"
+          node "$RUNNER_TEMP/static_cache.cjs" "$RUNNER_TEMP/product" | tee evidence/cache.json
+          node --input-type=module --check < "$RUNNER_TEMP/product/app.js"
+          node --check "$RUNNER_TEMP/product/sw.js"
+      - name: Browser
+        run: |
+          pip install playwright==1.65.1 pillow
+          python -m playwright install --with-deps "${{ matrix.engine }}"
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Example layout and rating acceptance
+        run: |
+          python verification/rc19_rof.py --baseline "$RUNNER_TEMP/product" --product "$RUNNER_TEMP/product" --out evidence --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme "${{ matrix.theme }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc19-rof-${{ matrix.engine }}-${{ matrix.lang }}-${{ matrix.theme }}
+          path: evidence/
