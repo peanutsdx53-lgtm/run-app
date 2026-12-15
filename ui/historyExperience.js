@@ -662,6 +662,25 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  :host .h4-stage .h4-stats>div+div{border-inline:0!important;padding-inline:0!important}
  }
  }
+ /* RC23 H-01/H-02: a date group owns the full perimeter. Its rows must
+    never paint over the perimeter or depend on ancestor clipping for rounding.
+    Preserve the existing date grouping and detail navigation. */
+ :host([data-history-theme]) .h4-stage .h5-sheet{overflow:visible}
+ :host([data-history-theme]) .h4-stage .h4-day-rows{position:relative;isolation:isolate;border:1px solid var(--history-card-edge,var(--rl-v4-edge));border-radius:14px;overflow:visible;background:var(--history-card-fill,var(--rl-v4-surface));box-shadow:none}
+ :host([data-history-theme]) .h4-stage .h4-day-rows>.h4-entry{border:0;border-radius:0;background:transparent;background-clip:padding-box;box-shadow:none;color:var(--rl-theme-text);-webkit-tap-highlight-color:transparent}
+ :host([data-history-theme]) .h4-stage .h4-day-rows>.h4-entry:first-child{border-start-start-radius:13px;border-start-end-radius:13px}
+ :host([data-history-theme]) .h4-stage .h4-day-rows>.h4-entry:last-child{border-end-start-radius:13px;border-end-end-radius:13px}
+ :host([data-history-theme]) .h4-stage .h4-day-rows>.h4-entry+.h4-entry{border-top:1px solid var(--history-card-divider,var(--rl-v4-edge))}
+ :host([data-history-theme]) .h4-stage .h4-day-rows>.h4-entry:hover:not(.h4-static){background:transparent}
+ :host([data-history-theme]) .h4-stage .h4-day-rows>.h4-entry:active{background:var(--history-card-active,var(--rl-theme-selected))}
+ :host([data-history-theme]) .h4-stage .h4-day-rows>.h4-entry[aria-pressed=true]{background:var(--history-card-active,var(--rl-theme-selected));outline:2px solid var(--rl-theme-action);outline-offset:-3px}
+ :host([data-history-theme]) .h4-stage .h4-day-rows>.h4-entry:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:-3px}
+ @media(hover:hover) and (pointer:fine){:host([data-history-theme]) .h4-stage .h4-day-rows>.h4-entry:hover:not(.h4-static){background:var(--history-card-active,var(--rl-theme-selected))}}
+ @media screen and (forced-colors:none){
+ :host([data-history-theme="light"]){--history-card-fill:#f9fcff;--history-card-edge:#748996;--history-card-divider:#a7b7c2;--history-card-active:#e2eff4}
+ :host([data-history-theme="dark"]){--history-card-fill:#2a4052;--history-card-edge:#78909e;--history-card-divider:#627b8c;--history-card-active:#345466}
+ }
+ @media(forced-colors:active){:host([data-history-theme]) .h4-stage .h4-day-rows{border-color:ButtonText;background:Canvas}:host([data-history-theme]) .h4-stage .h4-day-rows>.h4-entry+.h4-entry{border-top-color:ButtonText}:host([data-history-theme]) .h4-stage .h4-day-rows>.h4-entry:focus-visible{outline-color:Highlight}}
 `;
 
  const themeRoot=host.ownerDocument.documentElement;
