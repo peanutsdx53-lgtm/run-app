@@ -1,4 +1,4 @@
-// C9 presentation policy. No DOM, storage, networking or product writes.
+// Presentation policy only. No DOM, storage, network or product writes.
 const tip=(id,route,anchor,level,pattern,when,variant='normal',rank=0)=>Object.freeze({id,route,anchor,level,pattern,variant,priority:(4-level)*100+rank,when});
 export const tips=Object.freeze([
  tip('home.record','home','home.manual-entry',1,'CB',c=>c.canRecord===true&&c.todayGuide==='needed'),

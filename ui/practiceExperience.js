@@ -96,7 +96,7 @@ function nav(v){$('planPane').hidden=v!=='plan';$('guidePane').hidden=v!=='guide
 const goalReview={unset:'目的を決めなくても、頻度・時間・休養の配置を確認できます。',habit:'回数だけでなく、生活の中で運動の時間を確保できるかを考えます。予定を守れない日があっても、変更できます。',health:'時間と、本人が想定する運動のきつさを確認します。予定強度は実測ではありません。',weight:'運動を続けられるか、食事・休養との両立を考えます。消費エネルギーは条件付きの参考情報で、達成目標にしません。',endurance:'以前の記録と頻度・時間・距離を見比べ、変更した理由を考えます。増加率から安全性を判定しません。'};
 const oldRender=render;render=function(){oldRender();$("goalReview").textContent=goalReview[w.purpose]};render();
 const planGuide=(()=>{
-// P2c2: arithmetic/description only. Never infer actual effort, safety or prescribe a plan.
+// Arithmetic/description only. Never infer actual effort, safety or prescribe a plan.
 function sampleAllocation(minutes){
  if(typeof minutes!=='number'||!Number.isInteger(minutes)||minutes<1||minutes>1440)return null;
  return [2,3].map(days=>({days,minutesPerDay:minutes,total:days*minutes}));
@@ -109,7 +109,7 @@ function reviewPlanning(w){
  return {runDays:runs.length,counts,longestMinutes:mins.length?Math.max(...mins):null,knownMinutes:mins.length,allMinutes:mins.length===runs.length&&runs.length>0};
 }
 return {sampleAllocation,reviewPlanning};})();
-// P2c2: local informational controls; not a new saved field.
+// Local informational controls; not a new saved field.
 const tipKeys=['Time','Freq','Effort'];
 function selectTip(key){for(const k of tipKeys){$('tip'+k).setAttribute('aria-pressed',String(key===k));$('tip'+k+'Panel').hidden=key!==k;}}
 for(const k of tipKeys)$('tip'+k).onclick=()=>selectTip(k);

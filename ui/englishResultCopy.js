@@ -1,4 +1,4 @@
-/* Reviewed English explanations for research results, fatigue and comparisons.
+/* English explanations for research results, fatigue and comparisons.
  * Caveats preserve per-region baseline=100, source applicability, self-report
  * timing uncertainty, and the difference between unanswered and score zero. */
 export const ENGLISH_RESULT_COPY=Object.freeze({

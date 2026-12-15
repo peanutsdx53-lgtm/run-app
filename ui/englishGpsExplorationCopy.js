@@ -1,4 +1,4 @@
-/* Reviewed English copy for GPS consent boundaries and exploration context.
+/* English copy for GPS consent boundaries and exploration context.
  * GPS traces remain opt-in, fatigue remains self-reported, and highlighting
  * is relevance—not a risk assessment. Exact fixed phrases only. */
 export const ENGLISH_GPS_EXPLORATION_COPY=Object.freeze({

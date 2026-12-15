@@ -4,7 +4,7 @@
  *
  * includeGps alone does NOT consent to exporting a private reflection.
  * Only includeGps:true AND includeGpsReflections:true may produce a bundle.
- * C2 must revalidate original GPS parents inside one IDB readonly transaction;
+ * The snapshot reader must revalidate original GPS parents inside one IDB readonly transaction;
  * this pure function cannot authorize a database read, export, or import.
  */
 import {normalizeRecordRef} from './recordRef.js';
@@ -41,7 +41,7 @@ export function inspectGpsPrivateBackupChoice(input={}){
 }
 
 /**
- * Verified source IDs are supplied by a future C2 snapshot transaction.
+ * Verified source IDs are supplied by the snapshot transaction.
  * Validate complete metadata streams and ONLY the current mutable text.
  * Prior EDIT text and deleted text must never be reconstructed or exported.
  *

@@ -1,4 +1,4 @@
-/* Shared floating mobile navigation: geometry, safe-area clearance, glass material, selection and press feedback. Load after visualMaterial.css; retain H13 selector specificity and conditional cascade. */
+/* Shared floating mobile navigation: geometry, safe-area clearance, glass material, selection and press feedback. Load after visualMaterial.css; retain selector specificity and conditional cascade. */
 @media screen and (max-width:800px) and (forced-colors:none) and (prefers-contrast:no-preference){
  :root[data-app-theme][data-h9full] #app .app-shell>.mobile-nav[data-slide-navigation]:not([hidden]){left:max(8px,env(safe-area-inset-left,0px))!important;right:max(8px,env(safe-area-inset-right,0px))!important;bottom:max(7px,env(safe-area-inset-bottom,0px))!important;width:auto!important;border-radius:32px!important;height:auto!important;--rl-inverse-track:#19394c;--rl-inverse-gloss:#ffffff55;--rl-inverse-shadow:inset 0 1px 0 #ffffff90,0 2px 8px #061d3280;background:#19394c!important;box-shadow:0 6px 20px #061c3475,inset 0 1px 0 #efffff9c,inset 0 -1px 8px #a5ecff20!important}
  :root[data-app-theme=light][data-h9full] #app .app-shell>.mobile-nav[data-slide-navigation]:not([hidden]){--rl-inverse-track:#e7f0f7;--rl-inverse-shadow:inset 0 1px 0 #fff,0 2px 7px #263a531f;background:#e7f0f7!important;box-shadow:0 7px 20px #1d496a33,inset 0 1px 0 #fff,inset 0 -1px 6px #b8dce970!important}
@@ -54,7 +54,7 @@
  }
 }
 
-/* D4b: W1 surface finish. Preserve selected ink, sliding geometry, hit
+/* Surface finish. Preserve selected ink, sliding geometry, hit
    targets, fallback and reduced transparency. No added animation. */
 @media screen and (max-width:800px) and (forced-colors:none) and (prefers-contrast:no-preference) and (prefers-reduced-transparency:no-preference){
  :root[data-app-theme=dark][data-h9full] #app .app-shell>.mobile-nav[data-slide-navigation]:not([hidden]){box-shadow:0 7px 22px #061a306b,inset 0 1px 2px #d7faff9c,inset 0 -2px 9px #8edcee24!important;}

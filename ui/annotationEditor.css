@@ -1,4 +1,4 @@
-/* HISTORY-04/H3: retrospective editor uses the same shared visual tokens and
+/* Retrospective editor uses the same shared visual tokens and
    navigation as the other record screens. No route-specific nav overrides. */
 #annotation-editor-root{min-width:0;display:block;color:var(--rl-v4-ink,var(--rl-theme-text));}
 .ax-page{box-sizing:border-box;max-width:890px;min-width:0;margin:auto;padding:12px 12px 24px;color:var(--rl-v4-ink,var(--rl-theme-text));overflow-wrap:anywhere;container:annotation-content / inline-size;}
@@ -70,13 +70,13 @@
 @media(forced-colors:active){.ax-card,.ax-compare,.ax-fatigue-link{background:Canvas;color:CanvasText;border-color:ButtonText;box-shadow:none;}.ax-page :is(button,a,input,select,textarea,summary):focus-visible{outline-color:Highlight;}}
 @media print{.ax-back,.ax-footer{display:none!important;}.ax-card{box-shadow:none;}}
 
-/* HISTORY H4: browse editable fields, then a single editing surface. */
+/* Browse editable fields, then a single editing surface. */
 .ax-page [hidden]{display:none!important}
 .ax-header{margin-bottom:9px;gap:0}.ax-record{padding:11px 13px;margin-bottom:16px}.ax-record-top{margin-bottom:7px}.ax-record dl{margin-bottom:8px}.ax-record dd strong{font-size:1.25rem}.ax-record .ax-boundary{padding-top:8px}
 .ax-h4-picker>h2,.ax-h4-edit>h2{font-size:1.125rem;margin:0 0 12px}.ax-h4-group{margin:0 0 14px}.ax-h4-group>h3{font-size:.8rem;color:var(--rl-v4-muted);margin:0 0 5px 3px;font-weight:700}.ax-h4-rows{border:1px solid var(--rl-v4-edge);border-radius:14px;background:var(--rl-theme-surface);overflow:hidden}.ax-page .ax-h4-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;border:0;background:transparent;color:var(--rl-theme-text);font:inherit;font-size:.95rem;font-weight:650;text-decoration:none;text-align:left;padding:10px 13px;cursor:pointer;overflow-wrap:anywhere}.ax-h4-row+.ax-h4-row{border-top:1px solid var(--rl-v4-edge)}.ax-h4-row>span:last-child{color:var(--rl-theme-action);font-size:1.3em;flex:none}.ax-h4-row:hover{background:var(--rl-theme-selected)}.ax-h4-edit{padding:0 2px}.ax-page .ax-h4-back{background:none;border:0;padding:0;color:var(--rl-theme-action);cursor:pointer}.ax-h4-edit .ax-compare{margin-top:0}.ax-h4-retract{margin-top:14px;border-top:1px solid var(--rl-v4-edge);padding-top:6px}.ax-h4-retract button{min-height:44px;border:1px solid var(--rl-theme-warning-border);color:var(--rl-theme-warning-text);background:transparent;padding:8px 12px;border-radius:10px;font-weight:650;width:100%}.ax-h4-edit .ax-history{margin-bottom:6px}.ax-page .ax-h4-row:focus-visible{outline-offset:-3px}
 @media(forced-colors:active){.ax-h4-rows,.ax-h4-row{background:Canvas;color:CanvasText;border-color:ButtonText}.ax-h4-row>span:last-child{color:LinkText}}
 
-/* H5: concise record identity and a responsive field directory; input provenance stays visible. */
+/* Concise record identity and a responsive field directory; input provenance stays visible. */
 .ax-header{margin-bottom:10px}.ax-page .ax-back{gap:6px}
 .ax-record{padding:10px 13px;margin-bottom:12px}.ax-record-top{margin-bottom:5px}.ax-record dl{margin-bottom:7px}.ax-record .ax-boundary{padding-top:7px}
 .ax-h4-group{margin-bottom:10px}.ax-h4-group>h3{margin-bottom:4px}.ax-page .ax-h4-row{min-height:48px;padding:8px 11px;gap:6px;line-height:1.4}.ax-h4-picker>h2,.ax-h4-edit>h2{margin-bottom:9px}
@@ -87,7 +87,7 @@
 
 .ax-page .ax-h5-legend{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 
-/* H6: title follows the chosen field, input status remains explicit. */
+/* Title follows the chosen field, input status remains explicit. */
 .ax-h5-editing .ax-header{margin-bottom:8px}
 .ax-h5-editing .ax-record{margin-bottom:12px}
 .ax-h5-editing .ax-heading h1{margin-top:5px}
@@ -97,14 +97,14 @@
 .ax-h5-editing .ax-footer{margin-top:8px;padding-top:8px;border-top:1px solid var(--rl-v4-edge)}
 @container annotation-content (min-width:35rem){.ax-h6-context{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 
-/* H7: back actions share a stable icon/text layout; do not change global control typography. */
+/* Back actions share a stable icon/text layout; do not change global control typography. */
 .ax-page :is(a.ax-back,button.ax-back){display:inline-flex;align-items:center;justify-content:flex-start;gap:9px!important;min-height:44px;max-width:100%;width:fit-content;padding:8px 12px 8px 8px!important;line-height:1.55!important;letter-spacing:.025em!important;text-align:start;font-weight:650;text-decoration:none!important;white-space:normal;overflow-wrap:normal;border-radius:10px;}
 .ax-page .ax-back-icon{display:block;width:1.15em;height:1.15em;flex:0 0 auto;}
 .ax-page .ax-back-label{min-width:0;line-height:1.55;letter-spacing:.025em;overflow-wrap:anywhere;white-space:normal;}
 .ax-page .ax-back:hover{background:var(--rl-theme-selected);}
 @media(forced-colors:active){.ax-page .ax-back{color:LinkText!important;}}
 
-/* H8: quiet grouped fields; native radios allow wrapping without changing enum values. */
+/* Quiet grouped fields; native radios allow wrapping without changing enum values. */
 .ax-page .ax-h4-group{margin-bottom:16px}.ax-page .ax-h4-group>h3{margin:0 0 7px 4px;font-size:.86rem}
 .ax-page .ax-h4-rows{background:var(--rl-v4-surface);border-color:var(--rl-v4-edge);border-radius:14px}
 .ax-page .ax-h4-rows .ax-h4-row{min-width:0;min-height:52px;padding:10px 12px}
@@ -128,7 +128,7 @@
 @media screen and (forced-colors:none){:root[data-app-theme=light] .ax-page:not(.ax-h5-editing) .ax-record{background:radial-gradient(ellipse at 95% 0%,#b2c8e266,transparent 55%),linear-gradient(145deg,#f9fcff,#e0e9f4 78%);box-shadow:0 5px 16px #28425d18,inset 0 1px 0 #fff}:root[data-app-theme=dark] .ax-page:not(.ax-h5-editing) .ax-record{background:radial-gradient(ellipse at 96% 0%,#93b5e13b,transparent 55%),linear-gradient(145deg,#354b64,#1c2d40 82%);box-shadow:0 6px 19px #02081155,inset 0 1px 0 #a6c2df44}.ax-page.ax-h5-editing .ax-record{background:var(--rl-v4-surface)}}
 @media(forced-colors:active){.ax-page .ax-h8-choice,.ax-page .ax-h8-choice:has(input:checked),.ax-page :is(a.ax-back,button.ax-back){background:Canvas;color:CanvasText;border-color:ButtonText}.ax-page .ax-h8-choice:has(input:focus-visible){outline-color:Highlight}}
 
-/* H8 refinement: one surface for each semantic choice group, not seven cards. */
+/* One surface for each semantic choice group, not seven cards. */
 .ax-page .ax-h8-options{gap:0;border:1px solid var(--rl-theme-control-border);border-radius:12px;background:var(--rl-v4-surface)}
 .ax-page .ax-h8-choice{border:0;border-radius:0;background:transparent;min-height:44px;padding:8px 11px}
 .ax-page .ax-h8-choice:first-child{border-radius:11px 11px 0 0}.ax-page .ax-h8-choice:last-child{border-radius:0 0 11px 11px}
@@ -138,10 +138,10 @@
 .ax-page .ax-h8-choice:has(input:focus-visible){position:relative;z-index:1;outline-offset:-3px}
 @media(forced-colors:active){.ax-page .ax-h8-options,.ax-page .ax-h8-choice:has(input:checked){background:Canvas;color:CanvasText;border-color:ButtonText}}
 
-/* H8: record units remain legible against the instrument surface. */
+/* Record units remain legible against the instrument surface. */
 .ax-page .ax-record dd small{color:var(--rl-v4-muted);-webkit-text-fill-color:currentColor}
 
-/* H9: whitespace and semantic groups, not uniformly dense boxes. */
+/* Whitespace and semantic groups, not uniformly dense boxes. */
 .ax-page{padding:16px 18px 32px;max-width:890px}
 .ax-page .ax-header,.ax-page.ax-h5-editing .ax-header{gap:10px;margin-bottom:20px}
 .ax-page .ax-heading h1{margin:3px 0 10px;line-height:1.35}
@@ -180,7 +180,7 @@
 }
 @media(max-width:350px){.ax-page{padding-inline:14px}.ax-page .ax-record,.ax-page.ax-h5-editing .ax-record{padding:14px}.ax-page .ax-h4-edit .ax-compare{padding-inline:14px}}
 
-/* H10: concise reference, clearly bounded touch targets, readable optional provenance. */
+/* Concise reference, clearly bounded touch targets, readable optional provenance. */
 .ax-page .ax-header,.ax-page.ax-h5-editing .ax-header{margin-bottom:14px;gap:8px}
 .ax-page .ax-record,.ax-page.ax-h5-editing .ax-record{padding:12px 15px;margin-bottom:18px;border-radius:14px}
 .ax-page .ax-record-top{margin-bottom:6px}
@@ -220,7 +220,7 @@
 .ax-page .ax-h8-options .ax-h8-choice:has(input:checked),.ax-page .ax-h8-choices:first-child .ax-h8-options .ax-h8-choice:has(input:checked){border:1px solid var(--rl-theme-action);border-radius:10px}
 @media(forced-colors:active){.ax-page .ax-h8-options .ax-h8-choice,.ax-page .ax-h8-options .ax-h8-choice:has(input:checked),.ax-page .ax-h8-choices:first-child .ax-h8-options .ax-h8-choice:nth-child(n){background:Canvas;color:CanvasText;border-color:ButtonText}}
 
-/* H11 — semantic editorial groups; compact reference, calm editing surface. */
+/* Semantic editorial groups; compact reference, calm editing surface. */
 .ax-page .ax-record .ax-h11-course{font-size:1rem;font-weight:700;line-height:1.45;margin:4px 0 10px;overflow-wrap:anywhere}
 .ax-page.ax-h5-editing .ax-record{padding:12px 16px;box-shadow:none;background:var(--rl-v4-surface);margin-bottom:18px}
 .ax-page.ax-h5-editing .ax-record dl{margin-bottom:0}
@@ -270,6 +270,6 @@
 .ax-page .ax-h11-context-line>strong{color:var(--rl-theme-text)}
 .ax-page.ax-h5-editing .ax-record .ax-h10-boundary{display:none}
 
-/* RC15 F-01: keep the native select and its popup in the active app theme. */
+/* Keep the native select and its popup in the active app theme. */
 :root[data-app-theme="dark"] .ax-field select{color-scheme:dark;}
 :root[data-app-theme="light"] .ax-field select{color-scheme:light;}

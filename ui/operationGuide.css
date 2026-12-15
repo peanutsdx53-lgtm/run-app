@@ -1,4 +1,4 @@
-/* C5: semantic base UI, no auto overlay, bounded direction/unit cues. */
+/* Semantic base UI, no auto overlay, bounded direction/unit cues. */
 #app .og-settings{padding:12px;display:grid;gap:10px;color:var(--rl-theme-text,#fff);}
 #app .og-setting-row{display:flex;align-items:center;gap:12px;min-height:44px;}
 #app .og-setting-row span{flex:1;min-width:0;}#app .og-setting-row small{display:block;line-height:1.5;margin-top:4px;}
@@ -83,7 +83,7 @@
 #app .og-initial-choice p:empty{display:none;}
 #app .og-initial-choice p{margin:4px 0;color:var(--rl-theme-error-text);}
 
-/* C6: explicit feedback is base UI, not an automatic guide. */
+/* Explicit feedback is base UI, not an automatic guide. */
 #app .rv-manual .og-field-error{margin:0;color:var(--rl-theme-error-text,#a13a42);font-size:.8rem;font-weight:600;line-height:1.5;overflow-wrap:anywhere;min-width:0;}
 #app .rv-manual .og-field-error[hidden]{display:none!important;}
 #app .rv-manual .rv-numbers .rv-field{grid-template-rows:auto auto;align-content:start;}
@@ -91,6 +91,6 @@
 #app .rr-save{display:flex;align-items:center;justify-content:center;gap:.45em;}
 #app .rr-save>span{min-width:0;overflow-wrap:break-word;}
 #app .og-save-icon{width:1.1em;height:1.1em;flex:none;}
-/* C7 motion layers are aria-hidden and pointer-transparent; they do not alter target geometry. */
+/* Motion layers are aria-hidden and pointer-transparent; they do not alter target geometry. */
 .og-motion-layer{pointer-events:none!important;user-select:none;}
 @media print{.og-motion-layer{display:none!important;}}

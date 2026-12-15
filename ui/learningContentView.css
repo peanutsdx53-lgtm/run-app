@@ -171,7 +171,7 @@
 .lc-root[data-context-help] :is(figcaption,.lc-caption,.lc-output p,.atlas-figcaption){text-wrap:pretty}
 .lc-root[data-context-help] .lc-visual-grid>div :is(strong,p){text-wrap:balance}
 
-/* Editorial reading layout for the individually reviewed contextual explanations. */
+/* Editorial reading layout for the contextual explanations. */
 .lc-root.atlas-detail.lc-editorial-help .lc-top h1{font-size:1.65rem;line-height:1.3;letter-spacing:.01em;text-wrap:balance}
 .lc-root.atlas-detail.lc-editorial-help .lc-article{gap:1.75rem;line-height:1.78;font-size:1rem}
 .lc-root.atlas-detail.lc-editorial-help .lc-article>h2{font-size:1.375rem;line-height:1.4;margin-bottom:-.75rem;font-weight:750;text-wrap:balance}
@@ -373,7 +373,7 @@
 
 :root[data-app-theme="dark"] .lc-root.atlas-detail .lc-interaction svg circle.q23-sole-mark,:root[data-app-theme="dark"] .lc-root.atlas-detail .lc-worked-svg circle.q23-sole-mark{stroke:#fff;stroke-width:2}
 
-/* I10-06: Activity types reference help. Preserve native details semantics,
+/* Activity types reference help. Preserve native details semantics,
  * content, existing surfaces and all illustration controls. Use the article's
  * grid gap once instead of adding a second gap around the experiment. */
 .lc-root.atlas-detail.lc-editorial-help[data-context-help="activity-types"] .lc-article>details.lc-experiment{

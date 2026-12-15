@@ -126,7 +126,7 @@ const RESULT_HELP_RIGHT_STYLES=String.raw`
 }}
 `;
 
-// T01: legible interpretation-supporting copy that scales with root text size.
+// Legible interpretation-supporting copy that scales with root text size.
 // Keep anatomy geometry and numeric reference values unchanged; the upper cap
 // prevents narrow 320–414px comparisons from becoming unreadable through overflow.
 /* Result is a shadow root. Global button-role CSS does not cross it. */
@@ -173,7 +173,7 @@ const RESULT_READABILITY_STYLES=String.raw`
 .rv4-app .rv4-comparison-caution,
 .rv4-app .rv4-comparison-empty,
 .rv4-app .rv4-comparison-memos small,
-/* T02/T06: disclosure-only sources and scope must remain readable at root 200%. */
+/* Disclosure-only sources and scope must remain readable at root 200%. */
 .rv4-app .rv4-hero-source-grid p,
 .rv4-app .rv4-hero-source-grid strong,
 .rv4-app .rv4-method-disclosure>summary,
@@ -211,7 +211,7 @@ export function mountResult(host,inputDraft={},options={}){
   hours:Math.floor(gpsSeconds/3600),minutes:Math.floor(gpsSeconds%3600/60),seconds:gpsSeconds%60}:inputDraft;
  const fromGps=!!gps,fromSaved=options.saved===true&&typeof options.recordId==="string"&&options.recordId.length>0;
  const root=host.shadowRoot||host.attachShadow({mode:'open'});
- // I02: keep only same-mount disclosure and unsaved form state across local redraws.
+ // Keep only same-mount disclosure and unsaved form state across local redraws.
  // Explicitly bounded to known controls: never persist drafts or mix different runs.
  const disclosureSelectors=Object.freeze([
   '.rv4-export-menu','.rv4-header-help','.rv4-hero-sources',
@@ -946,7 +946,7 @@ export function mountResult(host,inputDraft={},options={}){
   :host .rv4-app .rv4-comparison-table tbody td:last-child{grid-column:2;grid-row:1;font-weight:600;font-size:.78rem}
   :host .rv4-app .rv4-comparison-table tbody td:last-child::before{content:attr(data-difference-label);font-weight:500}
  }
- /* RC25 F-07: allow full English words in the existing two-column comparison layout. */
+ /* Allow full English words in the existing two-column comparison layout. */
  @container result-comparison (max-width:28rem){
   :host .rv4-app .rv4-comparison-table:lang(en){display:block;width:100%;min-width:0}
   :host .rv4-app .rv4-comparison-table:lang(en) :is(caption,thead,tbody){display:block}
@@ -966,7 +966,7 @@ export function mountResult(host,inputDraft={},options={}){
  :host .rv4-app :is(.rv4-native-region-selection select,.rv4-region-compare-picker select,[data-compare-select]){border-color:var(--result-material-edge);border-radius:10px;box-shadow:inset 0 1px 0 var(--result-material-rim),0 2px 4px color-mix(in srgb,var(--rl-v4-ink) 6%,transparent);min-height:44px;padding-inline:10px 20px;appearance:auto;-webkit-appearance:auto;background-color:var(--rl-v4-surface);background-image:none}
  :host .rv4-app .rv4-region-compare{padding:10px 10px 4px;border:1px solid var(--result-material-edge);border-radius:18px;background:radial-gradient(ellipse at 95% 0%,var(--result-blue-wash),transparent 72%),var(--result-satin);box-shadow:var(--result-shadow);margin-top:8px}
  :host .rv4-app .rv4-history select[data-compare-select]{margin-bottom:5px;max-width:100%;min-width:0;box-sizing:border-box}
- /* RC24 F-05: native selection remains available; full identification never relies on its single line. */
+ /* Native selection remains available; full identification never relies on its single line. */
  :host .rv4-app .rv4-compare-caption{display:grid;gap:4px;min-width:0;max-width:100%;box-sizing:border-box;margin:2px 0 12px;padding:8px 10px;border-inline-start:2px solid var(--result-material-edge);color:var(--rl-theme-text);line-height:1.5;overflow-wrap:anywhere}
  :host .rv4-app .rv4-compare-caption>small{font-size:.8125rem;color:var(--rl-theme-muted)}
  :host .rv4-app .rv4-compare-caption>strong{font-size:1rem;line-height:1.45;overflow-wrap:anywhere;min-width:0}

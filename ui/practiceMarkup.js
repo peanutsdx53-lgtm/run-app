@@ -48,7 +48,7 @@ p{line-height:1.7}small,.muted{font-size:.875rem}button,input,select{border:1px 
 :host([data-large]) .pr-purpose .grid,:host([data-large]) .fact-grid,:host([data-large]) #guideCategories{grid-template-columns:1fr}:host([data-large]) .week button,:host([data-large]) .week button[aria-pressed=true]{display:grid;grid-template-columns:1fr 1fr 1.4fr;min-height:48px;padding:.5rem .65rem}:host([data-large]) .guide-figures{grid-template-columns:1fr}
 `;
 
-// Second review: reduce control density and keep weekly editing and saving adjacent.
+// Reduce control density and keep weekly editing and saving adjacent.
 export const PRACTICE_REFINEMENT_CSS=`
 #purposeSelect{width:100%;min-width:0}#goalTip{margin:.45rem 0 0}.pr-purpose{padding:.85rem 0}.pr-week{padding-bottom:.8rem}.pr-save{padding-top:1rem}.pr-save>.actions{grid-template-columns:1fr}.pr-save .primary{order:-1}.pr-management{margin-top:.6rem}.pr-management>summary{padding:.6rem 0;min-height:44px}.pr-management .actions{margin-top:.5rem}.pr-planning-help{border-bottom:0}.pr-guide-detail #guideBasic{margin:.8rem 0}.pr-guide-detail .guide-figures{margin:.6rem 0}.pr-guide-safety .notice{line-height:1.65}
 @container (min-width:22rem){:host(:not([data-large])) .week{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}:host(:not([data-large])) .week button,:host(:not([data-large])) .week button[aria-pressed=true]{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:82px;padding:.35rem .05rem;gap:3px;text-align:center;line-height:1.3}:host(:not([data-large])) .week button small{font-size:.69rem;white-space:nowrap}:host(:not([data-large])) .week button span{font-size:.72rem;text-align:center;overflow-wrap:normal}}
@@ -232,7 +232,7 @@ export const PRACTICE_EDITORIAL_CSS=`
  :host([data-theme]) main #editPanel{background:radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--pr-editor) 22%,transparent),transparent 38%),linear-gradient(155deg,var(--rl-v4-glint),transparent 50%),var(--rl-v4-surface)}
 }
 
-/* P5 — semantic spacing: label 4, item 8, group 12, section 16. */
+/* Semantic spacing: label 4, item 8, group 12, section 16. */
 @media screen {
  :host([data-theme]) main{--pr-label-gap:4px;--pr-item-gap:8px;--pr-group-gap:12px;--pr-section-gap:16px}
  :host([data-theme]) main #planPane>.pr-week,:host([data-theme]) main #planPane>.pr-save,:host([data-theme]) main #planPane>.pr-planning-help{margin-block-start:var(--pr-section-gap)}
@@ -280,7 +280,7 @@ export const PRACTICE_EDITORIAL_CSS=`
  :host([data-theme]) main #guideDetail #guideEnd{margin-top:var(--pr-group-gap)!important}
 }
 
-/* P5.1 — local row variant inside the existing important control layer. */
+/* Local row variant inside the existing important control layer. */
 @layer rl-control-contract {
  @media screen {
   :host([data-theme]) main #guideList button[data-guide]{
@@ -312,7 +312,7 @@ export const PRACTICE_EDITORIAL_CSS=`
  }
 }
 
-/* D4b: distinguish saving a plan from importing a hypothetical layout.
+/* Distinguish saving a plan from importing a hypothetical layout.
    No automatic motion and no change to the plan/confirmation logic. */
 @media screen and (forced-colors:none) and (prefers-contrast:no-preference){
  :host([data-theme=light]) main .pr-save #save:not(:disabled,[aria-disabled=true],[aria-invalid=true],.e4-disabled){

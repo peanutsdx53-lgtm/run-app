@@ -84,7 +84,6 @@ export function draftFromLaterReport(event){
  return d;
 }
 const EDIT_GROUPS=[['身体・メモ','Body & notes',['bodyObservation','shoeName','memo','rofBefore','rofAfter']],['コース・環境','Course & environment',['courseName','gradeBundle','surfaceBundle','temperatureC','environmentNote']],['走り方・歩数','Activity & steps',['runWalkBundle','stepsBundle']]];
-const groupOptions=(fields,english)=>EDIT_GROUPS.map(([ja,en,keys])=>{const rows=keys.map(key=>fields.find(([k])=>k===key)).filter(Boolean);return rows.length?`<optgroup label="${esc(english?en:ja)}">${rows.map(([k,label])=>`<option value="${k}">${esc(label)}</option>`).join('')}</optgroup>`:''}).join('');
 function dataOf(form){return Object.fromEntries(new FormData(form));}
 const labels=Object.fromEntries(EDIT_FIELDS);
 const sourceLabel={MANUAL:'手入力',GPS_V2:'GPS計測'};

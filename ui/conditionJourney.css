@@ -201,7 +201,7 @@
  :root #app .cj-controls select{--rl-control-font:min(1rem,max(16px,7cqi))}
 }
 
-/* K1: independent reading surfaces; no changes to dates, chart scale or records. */
+/* Independent reading surfaces; no changes to dates, chart scale or records. */
 #app .cj-screen{--cj-violet-wash:#c4b5fd19;--cj-mint-wash:#86c8b31a;--cj-blue-wash:#86b6df1a;--cj-gold-wash:#e8c69014;--cj-card-line:var(--condition-line);--cj-card-shadow:0 5px 18px #0002}
 :root[data-app-theme="light"] #app .cj-screen{--cj-violet-wash:#aa91e122;--cj-mint-wash:#84c7ad25;--cj-blue-wash:#8bb8dc28;--cj-gold-wash:#e1bb8326;--cj-card-shadow:0 3px 12px #27344912}
 :root #app .cj-screen .cj-panel{display:grid;gap:16px;padding:0;margin:0 0 24px;border:0;border-radius:0;background:transparent;box-shadow:none}
@@ -247,7 +247,7 @@
 @media (max-width:359px){#app .cj-screen .cj-controls{grid-template-columns:1fr}}
 @media(forced-colors:active){:root #app .cj-screen :is(.cj-daily-history,.cj-trend-section,.cj-detail,.cj-context,.cj-saved){background:Canvas;border-color:CanvasText;box-shadow:none}:root #app .cj-screen .cj-day[aria-pressed=true]{outline:2px solid Highlight}}
 
-/* K2: reading order, native select width and semantic line wrapping. No chart or data changes. */
+/* Reading order, native select width and semantic line wrapping. No chart or data changes. */
 :root #app .cj-screen :is(.cj-daily-history,.cj-trend-section,.cj-detail,.cj-context,.cj-saved){overflow-wrap:normal;word-break:normal;background:radial-gradient(ellipse at 100% 0%,var(--cj-tint,transparent),transparent 78%),var(--condition-surface);padding:14px;box-shadow:var(--cj-card-shadow)}
 #app .cj-screen :is(.cj-panel h2,.cj-panel h3,.cj-panel summary,.cj-write label){text-wrap:balance;word-break:auto-phrase;overflow-wrap:break-word}
 #app .cj-screen .cj-daily-history{gap:10px}
@@ -292,7 +292,7 @@
 @container condition-controls (max-width:12rem){#app .cj-screen .cj-legend-scale-value{white-space:normal;overflow-wrap:break-word}}
 #app .cj-screen .cj-detail-head strong{text-wrap:balance;hyphens:none;max-width:100%}
 
-/* K3: a restrained shared palette; cards differ by hierarchy and subtle finish, not colored text. */
+/* A restrained shared palette; cards differ by hierarchy and subtle finish, not colored text. */
 :root[data-app-theme] #app .cj-screen{
  --condition-bg:#111d29;--condition-surface:#1a2734;--condition-raised:#233342;--condition-text:#f2f5f8;--condition-secondary:#bdc9d3;--condition-line:#687d90;--condition-accent:#a2c0d6;--condition-on-accent:#152535;--condition-selected:#31495d;
  --cj-violet-wash:#a2c0d610;--cj-mint-wash:#a2c0d607;--cj-blue-wash:#a2c0d612;--cj-gold-wash:#c9bca70c;--cj-card-line:#506171;--cj-card-shadow:0 3px 12px #0002;
@@ -321,7 +321,7 @@
 :root[data-app-theme] #app .cj-screen :is(button,a,select,textarea,summary):focus-visible{outline:3px solid var(--condition-accent)!important;outline-offset:2px}
 @media(forced-colors:active){:root[data-app-theme] #app .cj-screen :is(.cj-daily-history,.cj-trend-section,.cj-detail,.cj-context,.cj-saved,.cj-range,.cj-chart-viewport){background:Canvas!important;border-color:CanvasText!important;box-shadow:none!important}:root[data-app-theme] #app .cj-screen :is(.cj-range>button[aria-pressed=true],.cj-day--selected):not(:disabled){outline:2px solid Highlight!important;outline-offset:-2px;box-shadow:none!important}:root[data-app-theme] #app .cj-screen .cj-bar{background:CanvasText!important;forced-color-adjust:none}}
 
-/* K3: local shared-control tokens; common rules resolve the same palette. */
+/* Local shared-control tokens; common rules resolve the same palette. */
 :root[data-app-theme] #app .cj-screen{
  --rl-theme-surface:var(--k3-control);--rl-theme-text:var(--condition-text);--rl-theme-muted:var(--condition-secondary);--rl-theme-control-border:var(--condition-line);
  --rl-theme-selected:var(--condition-selected);--rl-theme-selected-text:var(--condition-text);--rl-theme-selected-border:var(--condition-accent);--rl-control-choice-bg:var(--condition-selected);--rl-control-selected-shadow:inset 0 -3px 0 var(--condition-accent);

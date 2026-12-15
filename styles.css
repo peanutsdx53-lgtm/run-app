@@ -614,7 +614,7 @@ a:focus-visible,button:focus-visible{outline-offset:3px}
  .home-head:has(.home-heading-actions) .home-heading-actions>.btn{font-size:.61rem;padding:5px 5px}
 }}
 
-/* H2: long-press drag handles, accessible order buttons remain the fallback. */
+/* Long-press drag handles, accessible order buttons remain the fallback. */
 .widget-drag-title{display:flex;align-items:center;gap:8px;min-width:0}
 .widget-drag-title>.widget-edit-label{overflow-wrap:anywhere}
 .widget-drag-handle{

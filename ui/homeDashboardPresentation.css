@@ -251,7 +251,7 @@
 :root[data-app-theme][data-h4][data-h5=B] #app .home-v3 [data-home-dashboard-id=topics] .dashboard-widget-content>.hx-compact-card{background:linear-gradient(150deg,var(--h5-gold-wash),var(--hh-surface) 62%)!important}
 :root[data-app-theme][data-h4][data-h5=B] #app .home-v3 .dashboard-widget .hx-run-trend-list{background:var(--hh-inset);border-radius:13px;padding:12px 8px;}
 @media(prefers-reduced-motion:reduce){:root[data-app-theme][data-h5] #app .home-v3 *{animation:none!important;transition:none!important}}
-/* Final harmonisation: same main hue across header, navigation, selection. */
+/* Use the same main hue across header, navigation, selection. */
 :root[data-app-theme][data-h4][data-h5] #app .home-v3 .home-heading-actions :is(.dashboard-edit-trigger,.hx-help-toggle){background:var(--hh-secondary)!important;color:var(--hh-ink)!important;border-color:var(--hh-border)!important;box-shadow:none!important;-webkit-text-fill-color:currentColor}
 :root[data-app-theme][data-h4][data-h5] #app .home-v3 .home-heading-actions :is(.dashboard-edit-trigger[aria-pressed=true],.hx-help-toggle[aria-expanded=true]){background:var(--main-wash)!important;border-color:var(--main-blue)!important}
 :root[data-app-theme][data-h4][data-h5] #app .home-v3 .dashboard-widget .hc-day[aria-pressed=true]{background:var(--main-wash)!important;border-color:var(--main-blue)!important;color:var(--hh-ink)!important;box-shadow:0 2px 5px #10223817!important}
@@ -357,7 +357,7 @@
 @media(prefers-reduced-motion:no-preference){:root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8] #app .home-v3 :is(.hx-start-primary,.hx-shortcut,.hc-day,.h4-condition-record){transition:transform 120ms ease-out,box-shadow 120ms ease-out,background-color 120ms ease-out}:root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8] #app .home-v3 :is(.hx-start-primary,.hx-shortcut,.hc-day,.h4-condition-record):active{transform:scale(.98)}}
 /* Existing blue spine already marks the journal; avoid a second competing line. */
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8] #app .home-v3 .dashboard-widget .hx-reflection-preview.h8-journal-text{border-left:0!important;padding:9px 2px!important;border-radius:0!important}
-/* Final card composition. */
+/* Card layout. */
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full] #app .home-v3 .home-head h1{font-size:1.8rem!important;line-height:1.18!important;font-weight:850!important;letter-spacing:-.045em!important}
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full] #app .home-v3 .hx-start-actions a.hx-start-primary{min-height:58px!important;border-radius:18px!important;font-size:1.03rem!important;box-shadow:0 5px 13px #b44d2925,inset 0 1px 0 #ffffff65!important}
 :root[data-app-theme][data-h4][data-h5][data-h6][data-h7][data-h8][data-h9full] #app .home-v3 .dashboard-widget .dashboard-widget-content>.hx-card.hx-card{border-radius:22px!important;padding:16px!important;isolation:isolate;overflow:hidden}
@@ -511,7 +511,7 @@
 /* Keep the control row level with two-line localized titles, without clipping. */
 :root.rl-text-large[data-app-theme][data-h9full] #app .home-v3 .h10-edit-list .widget-drag-title{min-height:calc(2 * .9rem * 1.4 + 4px)}
 /* aligned editing controls, material finish and feedback. The hit areas
-   and H11 grid stay intact. Labels remain visible in addition to state color. */
+   and editing grid stay intact. Labels remain visible in addition to state color. */
 :root[data-app-theme][data-h9full] #app .home-v3 .h10-edit-list [data-widget-action=toggle]{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px!important;padding:3px 2px!important;font-size:.68rem!important;line-height:1.2!important;white-space:nowrap!important}
 :root[data-app-theme][data-h9full] #app .home-v3 .h12-switch{width:29px;height:15px;flex:none;border-radius:99px;border:1px solid currentColor;position:relative;display:block;background:transparent}
 :root[data-app-theme][data-h9full] #app .home-v3 .h12-switch>span{display:block;position:absolute;width:9px;height:9px;top:2px;left:2px;border-radius:50%;background:currentColor}

@@ -25,7 +25,7 @@ export function durationLabel(d){return activityDuration(secondsFromDraft(d));}
 export function paceLabel(d){const secs=secondsFromDraft(d),km=Number(d.distance);if(secs===null||!present(d.distance)||!Number.isFinite(km)||km<=0)return '—';return paceClock(averagePaceSeconds(secs,km))}
 export function reviewView(d={},opts={}){
  const isGps=opts.source==='gps',isRest=opts.recordType==='rest';
- // The GPS engine is not connected: unverified preview clocks/distances may not be shown as facts.
+ // Do not present unverified GPS preview times or distances as recorded facts.
  const values=isGps?{date:'',distance:'',hours:'',minutes:'',seconds:'',courseName:'',gradeMode:'UNKNOWN',surfaceMode:'UNKNOWN',rofBefore:null,rofAfter:null,steps:'',stepsProvenance:'UNKNOWN',runningFormat:'UNKNOWN',temperatureC:'',environmentNote:'',bodyObservation:'',shoeName:'',memo:''}:d;
  const audit=checkRecordDraft(values,!isRest);
  const required=!isGps&&!isRest?checkManualRequiredFields(values):null;

@@ -164,7 +164,7 @@ body > .fu-doc-backdrop .fu-doc-scroll{min-height:0;overflow-y:auto;overscroll-b
 /* Stroke remains visibly distinct from the guide's figure background. */
 :root[data-app-theme="light"] .fu-body-map svg>g path{stroke:var(--rl-theme-body-stroke);stroke-width:1;vector-effect:non-scaling-stroke}
 
-/* A4: bilingual release notice and actual screen examples. */
+/* Bilingual release notice and actual screen examples. */
 .fu-publication{margin-bottom:16px;display:grid;gap:14px;min-width:0}
 .fu-publication>div+div{border-top:1px solid var(--rl-theme-divider);padding-top:12px}
 .fu-publication p{margin:6px 0;line-height:1.6;overflow-wrap:break-word}
@@ -190,7 +190,7 @@ body > .fu-doc-backdrop .fu-doc-scroll{min-height:0;overflow-y:auto;overscroll-b
  :root[data-app-theme] .fu-shell .fu-guide-flow li p,:root[data-app-theme] .fu-shell .fu-guide-boundary{color:var(--rl-v4-muted)}
 }
 
-/* U1 — first-use and legal reading surfaces only. Preserve consent and copy. */
+/* First-use and legal reading surfaces only. Preserve consent and copy. */
 :root[data-app-theme="light"] :is(.fu-shell,.fu-doc-dialog){
  --fu-bg:#f4f6f9;--fu-paper:#ffffff;--fu-panel:#fdfefe;--fu-header:#edf1f6;--fu-ink:#20303f;--fu-muted-ink:#485a6b;--fu-edge:#c8d3df;--fu-accent:#3c6088;--fu-select:#e3ecf7;--fu-select-edge:#6b89ab;--fu-accent-on:#fff;--fu-tint:#e8eef5;--fu-wash:radial-gradient(ellipse at 85% 0%,#dce6f580,transparent 57%);--fu-focus:#315f9c;
 }
@@ -309,7 +309,7 @@ body > .fu-doc-backdrop .fu-doc-scroll{min-height:0;overflow-y:auto;overscroll-b
 }
 :root[data-app-theme] #app .fu-shell .fu-topbar [data-onboard-close]{min-height:44px!important;min-width:44px;--rl-theme-surface:var(--fu-paper);--rl-theme-control-border:var(--fu-edge);--rl-theme-text:var(--fu-ink);--rl-control-font:.875rem;--rl-control-rest-shadow:none}
 
-/* U2: editorial spacing and hierarchy. No change to text, control contract or legal body. */
+/* Editorial spacing and hierarchy. No change to text, control contract or legal body. */
 :root[data-app-theme] .fu-shell .fu-relation-guide{padding:16px 12px 12px;margin-top:0;background:linear-gradient(135deg,var(--fu-paper) 65%,var(--fu-tint));}
 :root[data-app-theme] .fu-shell .fu-relation-guide .fu-guide-flow{margin:4px 0 0;}
 :root[data-app-theme] .fu-shell .fu-relation-guide .fu-guide-flow li{padding:8px 0;grid-template-columns:1.5rem minmax(0,1fr);column-gap:8px;row-gap:4px;}

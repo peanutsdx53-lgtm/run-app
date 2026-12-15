@@ -4,7 +4,7 @@
  * legal copy, scientific values, localStorage, or translation preferences.
  *
  * "Navigate" opens a screen; it MUST NOT imply save, apply, select, or delete.
- * Other action kinds are catalogued for future, separately reviewed migrations.
+ * Other action kinds are catalogued.
  */
 const action=(ja,en,kind)=>Object.freeze({ja,en,kind});
 export const UI_ACTION_COPY=Object.freeze({

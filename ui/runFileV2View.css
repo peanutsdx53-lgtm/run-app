@@ -232,7 +232,7 @@
 .xv2-screen .xv2-inline-lesson[open]>summary{color:var(--xv2-reading-accent);border-bottom:1px solid var(--xv2-reading-rule)}
 .xv2-screen [data-xv2-lesson-host] .lc-root{line-height:1.7}
 @media(forced-colors:active){.xv2-screen [data-reading-kind="safety"] .xv2-chapter[data-reading-role="safety"]{border:1px solid CanvasText;background:Canvas;color:CanvasText}.xv2-screen [data-reading-kind="safety"] .xv2-chapter[data-reading-role="safety"]>h2{color:CanvasText}}
-/* English approved anatomy text uses a leading strong region label instead of h3.
+/* English anatomy text uses a leading strong region label instead of h3.
    Preserve its text/semantics and match the Japanese visual hierarchy. */
 .xv2-screen [data-reading-kind="anatomy"] .xv2-chapter>p>strong:first-child{display:block;font-size:1.08rem;line-height:1.5;margin:1.05rem 0 .45rem;padding:.24rem 0 .24rem .65rem;border-inline-start:2px solid var(--xv2-reading-accent);font-weight:700;text-wrap:pretty}
 
@@ -727,15 +727,15 @@
  margin:.5rem 0 0;padding:4px;scroll-padding-block:4px;
 }
 
-/* RC14: relatedness is an independent filter, not a field. Share the chip geometry; retain the relation dot and the selected check. */
+/* Relatedness is an independent filter, not a field. Share the chip geometry; retain the relation dot and the selected check. */
 #app .xv2-screen[data-xv2-page=index] .xv2-fields>[data-xv2-related-only] .relation-mark{margin:0;flex:none;width:12px;height:12px}
 @media(forced-colors:active){#app .xv2-screen .xv2-fields>[data-xv2-related-only] .relation-mark{background:ButtonText;border-color:ButtonText}}
 
-/* RC15 F-01: native article picker must follow the active app theme. */
+/* Native article picker must follow the active app theme. */
 :root[data-app-theme="dark"] .xv2-screen select[data-xv2-runfile-topic]{color-scheme:dark;}
 :root[data-app-theme="light"] .xv2-screen select[data-xv2-runfile-topic]{color-scheme:light;}
 
-/* RC22 F-04: a read-only summary of active non-default chip conditions.
+/* A read-only summary of active non-default chip conditions.
  * Hidden in the default state; no extra filter controls, no scroll-dependent reflow. */
 #app .xv2-screen[data-xv2-page=index] .xv2-filter-status{grid-column:1/-1;min-width:0;max-width:100%;margin:.18rem 0 .08rem;padding:.3rem .15rem 0;border-top:1px solid var(--rl-theme-divider);color:var(--inquiry-filter-ink);font-size:.82rem;font-weight:650;line-height:1.45;overflow-wrap:anywhere;white-space:normal;}
 #app .xv2-screen[data-xv2-page=index] .xv2-filter-status[hidden]{display:none!important}

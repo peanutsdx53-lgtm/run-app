@@ -104,7 +104,7 @@
 
 /* the Home Edit control is text, not a 20px help glyph. Make
    its lettering comfortably legible on a 320px screen without shrinking
-   touch targets or changing the approved Edit -> Help order. */
+   touch targets or changing the Edit -> Help order. */
 .home-v3 .home-head .dashboard-edit-trigger{
  font-size:.875rem!important;font-weight:850;
  min-height:44px!important;line-height:1.25;

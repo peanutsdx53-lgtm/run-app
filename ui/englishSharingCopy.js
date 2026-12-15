@@ -49,8 +49,6 @@ export const ENGLISH_SHARING_COPY=Object.freeze({
  "共有レポート": "Shared Report",
  "活動記録・相談共有レポート": "Activity and Consultation Report",
  "活動記録と相談したい内容": "Activity Records and Topics for Discussion",
- "1回の運動": "Single Activity",
- "一定期間": "Date Range",
  "共有・相談の目的": "Purpose of Sharing or Consultation",
  "（入力なし）": "(Not Entered)",
  "活動種別": "Activity Type",

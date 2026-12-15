@@ -30,7 +30,6 @@ const formattedSeconds=s=>activityDuration(finite(s));
 const distanceText=n=>positive(n)===null?'—':n.toFixed(2);
 const activityName=r=>({RUNNING:'ランニング',JOGGING:'ジョギング',WALK:'ウォーキング',RUN_WALK:'走歩混在'})[r.activityGait]||'活動種別不明';
 const pace=r=>paceClock(averagePaceSeconds(positive(r.durationSeconds)===null?null:Math.round(r.durationSeconds),positive(r.distanceKm)));
-const humanDate=iso=>{const p=dateParts(iso);return p?`${p.y}年${p.m}月${p.d}日`:'日付未取得';};
 const weekday=iso=>{const p=dateParts(iso);return p?['日','月','火','水','木','金','土'][new Date(Date.UTC(p.y,p.m-1,p.d)).getUTCDay()]:'';};
 // A saved record must carry a stable explicit identity, valid date, and type.
 // Invalid rows are *not* guessed from drafts or substituted with unrelated records.
@@ -282,7 +281,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  @container content-pane (max-width:24rem){:host .stage .hx-run-row .hx-run-head{flex-wrap:wrap}}
  @media(max-width:350px){:host .stage .hx-run-row .hx-run-head{flex-wrap:wrap}}
 
- /* HISTORY-01: selected actions and original supplemental facts are one adjacent group. */
+ /* Selected actions and original supplemental facts are one adjacent group. */
  :host .stage .hx-selection-details{min-width:0;display:grid;gap:6px;margin:-5px 0 5px;padding:5px 10px 9px;border-inline-start:3px solid var(--rl-theme-selected-border);border-radius:0 0 12px 12px}
  :host .stage .hx-selection-details .selected-footer{margin:0;padding:8px 0;border:0;background:none;box-shadow:none;display:grid;gap:8px;min-width:0}
  :host .stage .hx-selection-details .focus-panel{display:block;padding:0;background:none;border:0;box-shadow:none;border-radius:0;margin:0;min-width:0}
@@ -320,7 +319,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  }
  @media(forced-colors:active){:host .stage .hx-selection-details{border-color:Highlight}:host .stage .hx-run-row.selected{outline:2px solid Highlight}}
 
- /* HISTORY-03/H2: local editorial hierarchy. The original font stack and shared controls are unchanged. */
+ /* Local editorial hierarchy. The original font stack and shared controls are unchanged. */
  :host .stage .list-panel .list-head{padding-right:0;min-height:44px;margin:0 0 5px;gap:8px;flex-wrap:wrap}
  :host .stage .hx-filter-panel{padding:12px;margin-bottom:12px}
  :host .stage .list-panel .search{margin-bottom:8px;min-height:44px}
@@ -353,7 +352,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  :host([data-history-theme]) .stage .hx-filter-panel{border-color:var(--rl-v4-edge)}
  }
  @media(forced-colors:active){:host .stage :is(.hx-record-extra,.hx-more-records)>summary{border:1px solid ButtonText;color:ButtonText;background:ButtonFace}}
- /* HISTORY-04/H3: local editorial polish. */
+ /* History filters, rows and selection details. */
  @media screen and (forced-colors:none){
  :host([data-history-theme]) .stage .hx-filter-panel{box-shadow:0 2px 7px color-mix(in srgb,var(--rl-v4-ink) 8%,transparent),inset 0 1px 0 var(--rl-material-rim);}
  :host([data-history-theme]) .stage .hx-run-row:not(.selected):not(:hover){box-shadow:inset 0 1px 0 var(--rl-material-rim);}
@@ -423,7 +422,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  :host .h4-stage .h4-management{padding-top:8px;border-top:1px solid var(--rl-v4-edge)}
  :host .h4-stage button:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:-3px}
  @media(max-width:350px){:host .h4-stage .h4-stats{grid-template-columns:repeat(2,minmax(0,1fr))}:host .h4-stage .h4-stats>div:last-child{grid-column:1/-1;border-inline-start:0;border-top:1px solid var(--rl-v4-edge);padding:8px 0 0}:host .h4-stage .h4-searchbar{grid-template-columns:minmax(0,1fr)}}
- /* H5: one list surface, bounded paging and a distinct detail dashboard. */
+ /* One list surface, bounded paging and a distinct detail dashboard. */
  :host .h4-stage .h4-summary{padding:9px 12px;margin-bottom:10px}
  :host .h4-stage .h4-month{margin-bottom:4px}
  :host .h4-stage .h4-stats>div{gap:3px}
@@ -452,7 +451,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  :host .h4-stage .h5-detail-metrics dd small{font-size:.9rem}
  :host .h4-stage .h4-detail-facts{border:1px solid var(--rl-v4-edge);border-radius:14px;background:var(--rl-theme-surface)}
  @media(max-width:350px){:host .h4-stage .h5-page-controls{grid-template-columns:1fr 1fr}:host .h4-stage .h5-page-controls select{grid-row:1;grid-column:1/-1}}
- /* H6: retain access to paging before long lists; distinguish original facts and later notes. */
+ /* Retain access to paging before long lists; distinguish original facts and later notes. */
  :host .h4-stage .h6-page-jump{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;color:var(--rl-theme-muted);font-size:.82rem;margin:0 0 8px}
  :host .h4-stage .h6-page-jump label{display:flex;align-items:center;gap:8px;min-width:0}
  :host .h4-stage .h6-page-jump select{font:inherit;min-height:44px;max-width:100%;border:1px solid var(--rl-theme-control-border);border-radius:10px;background:var(--rl-theme-surface);color:var(--rl-theme-text);padding:6px 9px}
@@ -472,7 +471,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  @media(forced-colors:active){:host .h4-stage .h5-sheet,:host .h4-stage .h4-day h3{background:Canvas;color:CanvasText;border-color:ButtonText}}
  @media(forced-colors:active){:host .h4-stage .h4-day-rows,:host .h4-stage .h4-entry,:host .h4-stage .h4-filter-toggle,:host .h4-stage .h4-pagination button{background:Canvas;color:CanvasText;border-color:ButtonText}:host .h4-stage button:focus-visible{outline-color:Highlight}}
 
- /* H8: local satin instrument surfaces; quiet record rows, no scientific meaning encoded by color. */
+ /* Local satin instrument surfaces; quiet record rows, no scientific meaning encoded by color. */
  :host .h4-stage .h4-stats{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:5px 12px;align-items:start}
  :host .h4-stage .h4-stats>div,:host .h4-stage .h4-stats>div+div{border:0;padding:0;gap:3px}
  :host .h4-stage .h4-stats>div:first-child{grid-row:span 2;align-self:stretch;align-content:center;border-inline-end:1px solid var(--rl-v4-edge);padding-inline-end:12px}
@@ -509,7 +508,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  @media(max-width:350px){:host .h4-stage .h4-stats,:host .h4-stage .h5-detail-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}:host .h4-stage .h4-stats>div:first-child,:host .h4-stage .h5-detail-metrics>div:first-child{grid-column:1/-1;grid-row:auto;border-inline-end:0;border-bottom:1px solid var(--rl-v4-edge);padding:0 0 8px}:host .h4-stage .h4-stats>div:last-child{grid-column:auto}}
  @media(forced-colors:active){:host .h4-stage :is(.h4-summary,.h4-detail-record,.h4-back){background:Canvas;color:CanvasText;border-color:ButtonText}}
 
- /* H9: space separates semantic groups; local satin reflection only on major surfaces. */
+ /* Space separates semantic groups; local satin reflection only on major surfaces. */
  :host .h4-stage .topline{margin-bottom:18px}
  :host .h4-stage .h4-summary{padding:16px 18px 17px;margin-bottom:22px;border-radius:20px}
  :host .h4-stage .h4-month{margin-bottom:12px;gap:8px}
@@ -556,7 +555,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  }
  @media(max-width:350px){:host .h4-stage .h4-summary,:host .h4-stage .h4-detail-record{padding:14px}:host .h4-stage .h4-stats>div:first-child{padding:0 0 10px}:host .h4-stage .h4-entry{padding:12px}:host .h4-stage .h4-detail-facts{padding:14px}}
 
- /* H10: an index rather than a dashboard. Comparable metrics, readable metadata, independent action hierarchy. */
+ /* An index rather than a dashboard. Comparable metrics, readable metadata, independent action hierarchy. */
  :host .h4-stage .topline{margin-bottom:14px}
  :host .h4-stage .h4-summary{padding:14px 16px;margin-bottom:18px;border-radius:18px}
  :host .h4-stage .h4-month{margin-bottom:5px}
@@ -612,7 +611,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  :host([data-history-theme]) .h4-stage .h4-day h3{color:var(--rl-theme-text)}
  :host([data-history-theme]) .h4-stage .h4-searchbar .search{background:var(--rl-v4-surface);border-color:var(--rl-theme-control-border)}
  :host .h4-stage .h4-detail-record time,:host .h4-stage .h5-detail-meta{font-size:.875rem;line-height:1.5}
- /* H11: role-based surfaces, summary disclosure, readable action groups. */
+ /* Role-based surfaces, summary disclosure, readable action groups. */
  :host .h4-stage .h11-time-short{font-size:.8125rem;line-height:1.5;color:var(--rl-theme-muted);margin:10px 0 0}
  :host .h4-stage .h11-summary-foot{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;margin-top:10px;padding-top:4px;border-top:1px solid var(--rl-v4-edge);font-size:.875rem;color:var(--rl-theme-muted)}
  :host .h4-stage .h11-rest{font-weight:650;line-height:1.5}
@@ -635,7 +634,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  :host .h4-stage .selected-footer.with-annotation>.h11-action-group{grid-column:auto;width:100%}
  :host .h4-stage .selected-footer .h11-action-group{display:grid;align-content:start;gap:8px;min-width:0;text-align:center}
  :host .h4-stage .selected-footer .h11-action-group>button.h10-action{--rl-control-height:var(--rl-control-primary-height,52px);width:100%;padding:10px 12px;display:flex;align-items:center;justify-content:center;line-height:1.45}
- /* C9.1: legacy selected-footer rules hide nested spans; retain the label and arrow. */
+ /* Legacy selected-footer rules hide nested spans; retain the label and arrow. */
  :host .h4-stage .selected-footer .h11-action-group>[data-open-record]{gap:6px}
  :host .h4-stage .selected-footer .h11-action-group>[data-open-record]>span{display:inline-block;color:inherit;font-size:inherit;position:static;padding:0}
  :host .h4-stage .selected-footer .h11-action-group>[data-open-record]>span:first-child{min-width:0;overflow-wrap:anywhere}
@@ -663,7 +662,7 @@ export function mountHistory(host,{records=[],connected=false,gpsReadFailed=fals
  :host .h4-stage .h4-stats>div+div{border-inline:0!important;padding-inline:0!important}
  }
  }
- /* RC23 H-01/H-02: a date group owns the full perimeter. Its rows must
+ /* A date group owns the full perimeter. Its rows must
     never paint over the perimeter or depend on ancestor clipping for rounding.
     Preserve the existing date grouping and detail navigation. */
  :host([data-history-theme]) .h4-stage .h5-sheet{overflow:visible}

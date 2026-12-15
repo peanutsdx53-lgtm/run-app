@@ -35,7 +35,7 @@ export function requiredProgress(d){
  if(r.ok||(!filled(d.distance)&&!filled(d.minutes)&&!r.fields.activity))return '';
  return '要入力：'+[['distance','距離'],['time','時間'],['activity','活動種目']].filter(([key])=>!r.fields[key]).map(([,label])=>label).join('・');
 }
-// C6: presentation of the existing required-field verdict; no alternate validator.
+// Presentation of the existing required-field verdict; no alternate validator.
 export function requiredFeedback(d={},key,{attempted=false,badInput=false,english=false}={}){
  const verdict=checkManualRequiredFields(d);if(verdict.fields[key])return '';
  const has=key==='distance'?filled(d.distance):key==='time'?[d.hours,d.minutes,d.seconds].some(filled):false;

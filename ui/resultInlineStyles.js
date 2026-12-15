@@ -372,7 +372,7 @@ export const RESULT_LIGHT_STYLES=String.raw`
 :host([data-result-theme="light"]) .rv4-app input::placeholder,:host([data-result-theme="light"]) .rv4-app textarea::placeholder{color:var(--rl-theme-muted);opacity:1}
 @media (max-width:800px), print{@media(max-width:430px){:host([data-result-theme="light"]) .rv4-app :is(.rv4-compare-provenance-ids span){white-space:normal;overflow-wrap:anywhere}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){:host([data-result-theme="light"]) .rv4-app :is(.rv4-compare-provenance-ids span){white-space:normal;overflow-wrap:anywhere}}}
 
-/* Final visual review: retain figure colors, strengthen meaningful outlines and action affordances. */
+/* Retain figure colors, strengthen meaningful outlines and action affordances. */
 :host([data-result-theme="light"]) .rv4-app .rv4-export-chevron{border-color:var(--rl-theme-action)}
 :host([data-result-theme="light"]) .rv4-app .rv4-empty-card .rv4-icon{opacity:1}
 :host([data-result-theme="light"]) .rv4-body .rv4-region{stroke:#0d252d}

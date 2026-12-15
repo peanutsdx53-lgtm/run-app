@@ -157,7 +157,7 @@
 .xc-root .atlas-photo-frame img{max-height:24rem;max-width:100%}
 @container(max-width:16rem){}
 
-/* Final visual audit: at high text scale put the article title below its two controls. */
+/* At high text scale put the article title below its two controls. */
 @container(max-width:12rem){
 
 }
@@ -202,7 +202,7 @@ html[data-app-theme="light"] :is(.xc-root,.lc-root) .atlas-thumb rect:is([fill="
 html[data-app-theme="light"] :is(.xc-root,.lc-root) .atlas-thumb g[stroke="#626d91"]{stroke:#505e83;fill:#505e83}
 html[data-app-theme="light"] :is(.xc-root,.lc-root) .atlas-thumb rect:is([fill="#f3e9d9"],[fill="#eae7dc"]){fill:#f3e9d9}
 html[data-app-theme="light"] :is(.xc-root,.lc-root) .atlas-thumb g:is([stroke="#936a38"],[stroke="#816a43"]){stroke:#765127;fill:#765127}
-/* Scientific SVGs are reviewed individually. Do not change underlying coordinates/measurements. */
+/* Do not change the underlying coordinates or measurements of scientific SVGs. */
 html[data-app-theme="light"] :is(.xc-root,.lc-root) :is(.atlas-figure,.lc-worked-svg) svg text[fill="#dceff4"]{fill:var(--atlas-figure-ink)}
 html[data-app-theme="light"] :is(.xc-root,.lc-root) :is(.atlas-figure,.lc-worked-svg) svg [stroke="#b2cdd6"]{stroke:var(--atlas-figure-stroke)}
 /* Narrow light-theme layout. */
@@ -325,7 +325,7 @@ html[data-app-theme="light"] :is(.xc-root,.lc-root) .rl-screen-help>p{background
 @media (max-width:800px), print{@media(max-width:360px){}}
 
 /* quiet article chrome, one title and one content surface.
-   Scoped to the approved representative article; do not alter other topics. */
+   Scoped to the representative article; do not alter other topics. */
 
 @container(max-width:19rem){
 
@@ -460,7 +460,7 @@ html[data-app-theme="light"] :is(.xc-root,.lc-root) .rl-screen-help>p{background
 @container rr-layout (min-width:18em){}
 
 /* new ten articles only; expanded record and optional reflection.
-   Keep shared approved articles untouched. Stack label/value groups at narrow effective text widths. */
+   Keep shared articles untouched. Stack label/value groups at narrow effective text widths. */
 
 .xc-root:has([data-rr-article]) :is(.xc-hill-optional,.xc-hill-record-expanded,.rl-screen-help) :is(h3,h4,summary,button,dt,dd,a,label){text-wrap:balance;word-break:normal;overflow-wrap:break-word;line-break:strict}
 

@@ -1,4 +1,4 @@
-// Screen controller for the approved 22-article experience. Host owns canonical reads,
+// Screen controller for the 22-article experience. Host owns canonical reads,
 // existing header/help, route lifecycle, trusted figure renderer and supplementary lessons.
 import {EXPLORATION_V2 as data} from './explorationV2Data.js';
 import {articleByTopic,findArticles,renderArticle,renderSupplement,photoCredits,parseCurrentTopic} from './explorationV2Model.js';

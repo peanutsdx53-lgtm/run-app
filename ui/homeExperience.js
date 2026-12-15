@@ -277,7 +277,7 @@ export function shortcutsCard(language="ja"){
  const links=[["practice",language==="en"?"Practice":"実践","learn"],["course","コース設計","map"],["consultation","相談・共有","share"]];
  return '<section class="hx-card hx-shortcuts">'+head("クイックアクセス","bolt")+'<div class="hx-shortcut-grid">'+links.map(([url,label,ico])=>'<a href="#/'+url+'" class="hx-shortcut hx-shortcut-'+ico+'"><span>'+icon(ico)+'</span><strong>'+label+'</strong></a>').join("")+'</div></section>';
 }
-/** C F18: optional trend reads only confirmed, saved manual running records.
+/** Optional trend reads only confirmed, saved manual running records.
  * Each point is a recorded run (not a day); unrecorded days have no zero.
  * An inaccessible save is an error, never a zero-run history. */
 export function trendCard(savedRuns={ok:true,records:[]},language="ja"){

@@ -776,7 +776,7 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
  #app .home-v3 .hx-dialog .hx-dialog-scroll{padding:16px 14px}
 }}@media screen and (min-width:801px){@container content-pane (min-width:0px){#app .home-v3 .hx-dialog .hx-dialog-head{padding:8px 14px}#app .home-v3 .hx-dialog .hx-dialog-scroll{padding:16px 14px}}}
 
-/* Auto-save toolbar has only one action; the obsolete three-column
+/* Auto-save toolbar has only one action; the three-column
    mobile grid must not shrink Restore Defaults on 320px. */
 #app .home-v3 .dashboard-edit-buttons [data-home-reset]{
  min-height:44px;padding:9px 13px;font-size:.77rem;line-height:1.35;
@@ -790,7 +790,7 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
   width:100%;grid-template-columns:minmax(0,1fr);
  }#app .home-v3 .dashboard-edit-buttons [data-home-reset]{width:100%;font-size:.76rem}}}
 
-/* U-20261115-03: reserve iOS top-chrome space; keep the title and close button crisp. */
+/* Reserve iOS top-chrome space; keep the title and close button crisp. */
 #app .home-v3 .hx-dialog.hx-condition-dialog .hx-dialog-head{background:var(--condition-surface);border-bottom-color:var(--condition-line)}
 #app .home-v3 .hx-dialog.hx-ach-dialog .hx-dialog-head{background:#3b2d27;border-bottom-color:#ae8257}
 #app .home-v3 .hx-dialog .hx-ach-help{position:static;margin-left:auto}
@@ -895,7 +895,7 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 @media (max-width:800px), print{@media(max-width:520px){#app .home-v3 .hx-shortcut{flex-direction:column;justify-content:center;text-align:center;padding:9px 4px}}}@media screen and (min-width:801px){@container content-pane (min-width:0px){#app .home-v3 .hx-shortcut{flex-direction:column;justify-content:center;text-align:center;padding:9px 4px}}}
 @media (max-width:800px), print{@media(max-width:350px){#app .home-v3 .hx-shortcut-grid,#app .home-v3 .hx-awards{grid-template-columns:minmax(0,1fr)}#app .home-v3 .hx-shortcut{flex-direction:row;justify-content:flex-start;text-align:left;padding:8px 12px}}}
 
-/* Final visual audit: allow the home title and action group to reflow instead of exceeding a narrow viewport. */
+/* Allow the home title and action group to reflow instead of exceeding a narrow viewport. */
 @media (max-width:800px), print{@media(max-width:430px){
  #app .home-v3 .home-head:has(.home-heading-actions){display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%}
  #app .home-v3 .home-head:has(.home-heading-actions)>div:first-child{flex:1 1 auto;min-width:0;max-width:100%}
@@ -1154,7 +1154,7 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
  :root #app .home-v3 .hc-day .hc-plan-kind{white-space:normal}
 }
 
-/* K1: condition modal only; keep home widgets and achievement dialog unchanged. */
+/* Condition modal only; keep home widgets and achievement dialog unchanged. */
 :root #app .home-v3 .hx-condition-dialog{--hx-sleep-wash:#c4b5fd16;--hx-mood-wash:#81bfa61a;--hx-note-wash:#e8bf8214}
 :root[data-app-theme="light"] #app .home-v3 .hx-condition-dialog{--hx-sleep-wash:#aa91e120;--hx-mood-wash:#81bfa623;--hx-note-wash:#e8bf8220}
 :root #app .home-v3 .hx-condition-dialog form{display:grid;gap:16px;min-width:0}
@@ -1195,7 +1195,7 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 :root[data-app-theme="light"] #app .home-v3 .hx-condition-dialog .hx-time-card{background:transparent}
 :root #app .home-v3 .hx-condition-dialog .hx-date-row .rl-date-control{justify-self:stretch;inline-size:100%;max-inline-size:none}
 
-/* K2: editorial condition entry. Scope to this modal, including common-button overrides. */
+/* Editorial condition entry. Scope to this modal, including common-button overrides. */
 :root #app .home-v3 .hx-condition-dialog{--k2-rhythm:12px;--k2-mood:#8ac5b1;--k2-violet:#b9a5e9;--k2-gold:#d8b37d}
 :root #app .home-v3 .hx-condition-dialog form{gap:16px}
 :root #app .home-v3 .hx-condition-dialog .hx-sleep-section{gap:12px;padding:12px;background:radial-gradient(ellipse at 100% 0%,var(--hx-sleep-wash),transparent 72%),var(--condition-surface)}
@@ -1237,7 +1237,7 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 @media(forced-colors:active){:root[data-app-theme] #app .home-v3 .hx-condition-dialog .hx-sleep-modes>button[aria-pressed=true]:not(:disabled){outline:2px solid Highlight!important;outline-offset:-2px;box-shadow:none!important}}
 @container hx-condition-form (max-width:16rem){:root #app .home-v3 .hx-condition-dialog .hx-dialog-foot{grid-template-columns:1fr}:root #app .home-v3 .hx-condition-dialog .hx-dialog-foot button{white-space:normal;word-break:normal;overflow-wrap:break-word}}
 
-/* K3: quiet slate / linen editorial palette, local to the condition editor. */
+/* Quiet slate / linen editorial palette, local to the condition editor. */
 :root[data-app-theme] #app .home-v3 .hx-condition-dialog{
  --condition-bg:#111d29;--condition-surface:#1a2734;--condition-raised:#233342;--condition-text:#f2f5f8;--condition-secondary:#bdc9d3;--condition-line:#687d90;--condition-accent:#a2c0d6;--condition-on-accent:#152535;--condition-selected:#31495d;
  --hx-sleep-wash:#a2c0d612;--hx-mood-wash:#c9bca70b;--hx-note-wash:#c9bca70b;
@@ -1267,7 +1267,7 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 :root[data-app-theme] #app .home-v3 .hx-condition-dialog :is(button,input,select,textarea,summary,a):focus-visible{outline:3px solid var(--condition-accent)!important;outline-offset:2px}
 @media(forced-colors:active){:root[data-app-theme] #app .home-v3 .hx-condition-dialog :is(.hx-sleep-section,.hx-daily-state,.hx-dialog-trend,.hx-sleep-result){background:Canvas!important;border-color:CanvasText!important;box-shadow:none!important}:root[data-app-theme] #app .home-v3 .hx-condition-dialog :is(.hx-sleep-modes>button,.hx-duration-picks>button)[aria-pressed=true]:not(:disabled){outline:2px solid Highlight!important;outline-offset:-2px;box-shadow:none!important}:root[data-app-theme] #app .home-v3 .hx-condition-dialog .hx-bar:not(.hx-missing){background:CanvasText!important;forced-color-adjust:none}}
 
-/* K3: local shared-control tokens; common rules resolve the same palette. */
+/* Local shared-control tokens; common rules resolve the same palette. */
 :root[data-app-theme] #app .home-v3 .hx-condition-dialog{
  --rl-theme-surface:var(--k3-control);--rl-theme-text:var(--condition-text);--rl-theme-muted:var(--condition-secondary);--rl-theme-control-border:var(--condition-line);
  --rl-theme-selected:var(--condition-selected);--rl-theme-selected-text:var(--condition-text);--rl-theme-selected-border:var(--condition-accent);--rl-control-choice-bg:var(--condition-selected);--rl-control-selected-shadow:inset 0 -3px 0 var(--condition-accent);
@@ -1276,7 +1276,7 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 }
 :root[data-app-theme] #app .home-v3 .hx-condition-dialog :is(.hx-sleep-modes>button,.hx-duration-picks>button)[aria-pressed=true]:not(:disabled):not([aria-disabled=true]){--rl-control-choice-bg:var(--condition-selected);--rl-theme-selected-border:var(--condition-accent);--rl-theme-selected-text:var(--condition-text)}
 
-/* A1: milestone details only. Home card, calculation and modal lifecycle stay unchanged. */
+/* Milestone details only. Home card, calculation and modal lifecycle stay unchanged. */
 :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog{
  --a1-bg:#202931;--a1-header:#252d34;--a1-ink:#f1f3f5;--a1-muted:#c0c9d0;--a1-line:#53616b;
  --a1-panel:#29343d;--a1-wash:#d2b47e18;--a1-accent:#e1c38d;--a1-icon-bg:#a98d5330;
@@ -1332,7 +1332,7 @@ html[lang="en"] .home-v3 .hx-condition-stats :is(small,strong,.hx-wake-time,em){
 
 :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-ach-phrase{white-space:nowrap;display:inline;padding:0;margin:0;border:0;border-radius:0;background:none;font:inherit;color:inherit;box-shadow:none}
 
-/* A2: keep the standard detail composition; adapt the compact summary and
+/* Keep the standard detail composition; adapt the compact summary and
    non-interactive milestone rows without shrinking readable text or controls. */
 :root[data-app-theme] #app .home-v3 .hx-dialog.hx-ach-dialog .hx-dialog-head{
  --rl-theme-focus:var(--a1-focus);--rl-theme-control-border:var(--a1-line);

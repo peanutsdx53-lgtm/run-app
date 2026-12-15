@@ -1,4 +1,4 @@
-/* Reviewed English fixed UI copy for manual recording, review, and history.
+/* English fixed UI copy for manual recording, review, and history.
  * Exact-match display translation only; stored records remain Japanese/user-authored. */
 export const ENGLISH_RECORD_HISTORY_COPY=Object.freeze({
  "日付を指定して探す": "Find by Date",

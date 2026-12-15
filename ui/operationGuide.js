@@ -61,8 +61,8 @@ export function createOperationGuide({app,storage,context}){
   if(direction&&!arrow)return false;
   if(direction&&reduced){if(t.level===3)completedHints.add(t.id);return false;}
   const fg=getComputedStyle(target).color.match(/[\d.]+/g)?.map(Number);const lightInk=fg?.length>=3?(.2126*fg[0]+.7152*fg[1]+.0722*fg[2])>160:document.documentElement.getAttribute('data-app-theme')!=='light';
-  // D2/D3: role-aware optical accents only on existing eligible targets.
-  // In forced colors, enhanced contrast, or reduced motion use the C9 fallback.
+  // Role-aware optical accents only on existing eligible targets.
+  // In forced colors, enhanced contrast, or reduced motion use the fallback.
   const role=({'home.record':'warm','method.manual':'warm','record.review':'review','review.confirm':'save','review.rest':'save','record.required':'warm','review.jump':'save','result.explore':'explore','explore.article':'explore','explore.note':'note','explore.review':'review','history.result':'result'})[t.id];
   const enhanced=!!role&&!reduced&&ordinaryContrast.matches;
   const optics=enhanced?({warm:lightInk?['#ffd2a2','#fff8dd','#8fddda']:['#a65a38','#fff5d9','#287b86'],review:lightInk?['#c5b3f5','#fff6e9','#a6e4f5']:['#6651a5','#fff5e9','#28769c'],save:lightInk?['#a1e9c6','#f5ffdf','#8dd8f4']:['#247b67','#f5ffdf','#2f729a'],explore:lightInk?['#a8e2bf','#f1ffd7','#9bd6eb']:['#326e50','#edfbd0','#286d80'],note:lightInk?['#f5d7a3','#fff5d7','#a7d9cd']:['#896529','#fff5d7','#356f68'],result:lightInk?['#a9ccef','#e7f5ff','#a4e5dd']:['#345e91','#e7f5ff','#277a77']})[role]:null;
@@ -117,7 +117,7 @@ export function createOperationGuide({app,storage,context}){
    animate(g,[{opacity:0},{opacity:1,offset:.5},{opacity:0}],p.first);
    const scan=phase('I'),clipGroup=svgEl('g',{'clip-path':'url(#og-c9-clip)'}),grad=svgEl('linearGradient',{id:'og-c9-edge',x1:'0%',x2:'100%'});for(const [o,alpha,ink]of (optics?[[0,0,optics[0]],[24,.74,optics[0]],[50,1,optics[1]],[72,.94,optics[2]],[100,0,optics[2]]]:[[0,0,hot],[50,1,hot],[100,0,hot]]))grad.append(svgEl('stop',{offset:o+'%','stop-color':ink,'stop-opacity':alpha}));defs.append(grad);scan.append(clipGroup);if(optics)svg.setAttribute('data-og-optics','AO');
    for(const [y,reverse]of [[1,false],[h-5,true]]){const bw=w*.45,e=svgEl('rect',{x:0,y,width:bw,height:4,rx:2,fill:'url(#og-c9-edge)'});clipGroup.append(e);animate(e,[{transform:`translateX(${reverse?w:-bw}px)`},{transform:`translateX(${reverse?-bw:w}px)`}],p.second,p.secondStart);}
-   // S candidate: a narrow texture travels with the existing I edge scan.
+   // Texture S travels with the existing I edge scan.
    // No additional phase, no decoration over inputs or data, no geometry change.
    if(optics&&t.id==='record.required'&&w>=120&&h>=48){
     const bw=w*.45,edgeMask=svgEl('clipPath',{id:'og-d4c-texture'});
@@ -134,7 +134,7 @@ export function createOperationGuide({app,storage,context}){
   }else if(!reduced&&direction){
    const ar=arrow.getBoundingClientRect(),cx=ar.left-r.left+ar.width/2,cy=ar.top-r.top+ar.height/2,down=arrow.textContent.trim()==='↓';
    if(kind==='E'){
-    // V candidate: replace only the already-present right-arrow glyph for a
+    // For effect V, replace only the already-present right-arrow glyph for a
     // single draw. Keep the label, target geometry, direction, and E fallback.
     const returnArrow=optionalRoutes.has(t.route)&&arrow.textContent.trim()==='→';
     if(returnArrow&&ordinaryContrast.matches&&ar.width>=12&&ar.height>=12){

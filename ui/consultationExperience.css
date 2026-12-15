@@ -458,7 +458,7 @@
  :root[data-app-theme] #app .cp-app #consultation-root .cp-output-hint{background:color-mix(in srgb,var(--cp-tone-preview) 8%,var(--rl-v4-detail));border-radius:0 9px 9px 0}
 }
 
-/* C2.3: semantic spacing, edit and preview controls only; never the paper. */
+/* Semantic spacing, edit and preview controls only; never the paper. */
 @media screen {
  :root[data-app-theme] #app .cp-app #consultation-root{--cp-label-gap:4px;--cp-item-gap:8px;--cp-group-gap:12px;--cp-section-gap:16px}
  :root[data-app-theme] #app .cp-app #consultation-root .cp-edit{gap:var(--cp-section-gap)}

@@ -399,7 +399,7 @@
  :root[data-app-theme] #app .app-shell:has(:is(#practice-root,[data-measurement-v2],[data-gps-review],#consultation-root))>.main-frame,
  :root[data-app-theme] #app .app-shell:has(:is(#practice-root,[data-measurement-v2],[data-gps-review],#consultation-root))>.main-frame>.main-content{background:var(--rl-v4-canvas)!important}
 }
-/* I10-07: continue the existing practice canvas below short content on
+/* Continue the existing practice canvas below short content on
    mobile. Do not alter the content height, navigation geometry, desktop
    gutters or the forced-colors palette. */
 @media screen and (max-width:800px) and (forced-colors:none){
@@ -521,7 +521,7 @@
 
 /* legacy ownership cleanup, manual entry only. The control contract owns
    enabled/selected/disabled controls; native inputs and warning colors remain.
-   This is a cascade repair, not an approved new palette. */
+   Preserve the existing palette across the cascade. */
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .record-v3.rv-manual{
   --rl-control-rest-shadow:0 1px 3px color-mix(in srgb,var(--rl-theme-text) 9%,transparent),inset 0 1px 0 var(--rl-material-rim);
@@ -800,8 +800,8 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
 :root[data-app-theme] #app .main-content .record-v3.rv-manual .rv-primary>.rv-record-type-slider>.rv-record-type-option::before,:root[data-app-theme] #app .main-content .record-v3.rv-manual .rv-primary>.rv-record-type-slider>.rv-record-type-option::after{content:none!important}
 :root[data-app-theme] #app .main-content .record-v3.rv-manual .rv-primary>.rv-record-type-slider>.rv-record-type-option:focus-visible{outline:3px solid var(--rl-theme-focus)!important;outline-offset:-3px!important}
 
-/* H11 reproduction repair: the approved editor's canvas is owned by the
-   actual application shell, not a screenshot wrapper. Keep all H11 cards,
+/* The editor's canvas is owned by the
+   actual application shell, not a screenshot wrapper. Keep all cards,
    typography, editor behavior and shared navigation unchanged. */
 @media screen and (forced-colors:none){
  :root[data-app-theme] #app .app-shell:has(#annotation-editor-root)>.main-frame{
@@ -819,7 +819,7 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
  }
 }
 
-/* Integrated design D1 candidate: local role palettes. Keep warning, selection,
+/* Local role palettes. Keep warning, selection,
    science and completion semantics independent. All previous guides/conditions remain. */
 @media screen and (forced-colors:none) and (prefers-contrast:no-preference){
  :root[data-app-theme] #app .home-v3 .hx-start-primary[href="#/record"]:not([aria-disabled=true]){
@@ -842,7 +842,7 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
  }
 }
 
-/* D3/D4 candidate: role materials for optional reflection and draft returns. */
+/* Role materials for optional reflection and draft returns. */
 @media screen and (forced-colors:none) and (prefers-contrast:no-preference){
  :root[data-app-theme="light"] #app .xv2-screen[data-xv2-page="article"] .xv2-reflection [data-v2-open-runfile]:not(:disabled,[aria-disabled=true],[aria-invalid=true],.e4-disabled){background:linear-gradient(155deg,#f9f1e0,#e5d1a5 58%,#d1b77d)!important;color:#594321!important;-webkit-text-fill-color:currentColor!important;border-color:#8a713e!important;box-shadow:0 3px 9px #142c3a26,inset 0 1px 0 #ffffff44!important;}
  :root[data-app-theme="dark"] #app .xv2-screen[data-xv2-page="article"] .xv2-reflection [data-v2-open-runfile]:not(:disabled,[aria-disabled=true],[aria-invalid=true],.e4-disabled){background:linear-gradient(155deg,#443c33,#5e503a 58%,#6e5c40)!important;color:#fff9e9!important;-webkit-text-fill-color:currentColor!important;border-color:#b7a175!important;box-shadow:0 3px 9px #142c3a26,inset 0 1px 0 #ffffff44!important;}
@@ -852,10 +852,10 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
  :root[data-app-theme="dark"] #app .main-content :is(.rv-optional-course,.rv4-manual,.gait-v4,.environment-v4,.cx-page) .rl-record-footer .rl-record-return:not(:disabled,[aria-disabled=true],[aria-invalid=true],.e4-disabled){background:linear-gradient(155deg,#263747,#35495b 58%,#445b70)!important;color:#f3f9fc!important;-webkit-text-fill-color:currentColor!important;border-color:#8ba5b9!important;box-shadow:0 3px 9px #142c3a26,inset 0 1px 0 #ffffff44!important;}
 }
 
-/* D4b — non-guided screens: local finishes, shared role colors and native
+/* Non-guided screens: local finishes, shared role colors and native
    disclosure feedback. No automatic guide targets or state changes. */
 @media screen and (forced-colors:none) and (prefers-contrast:no-preference){
- /* Condition: preserve K3's neutral data surfaces and chart colors. */
+ /* Preserve the condition editor's neutral data surfaces and chart colors. */
  :root[data-app-theme] #app .cj-screen :is(.cj-daily-history,.cj-trend-section,.cj-detail,.cj-context,.cj-saved){
   background:radial-gradient(ellipse at 98% 0%,var(--cj-tint,transparent),transparent 60%),linear-gradient(160deg,var(--rl-v4-glint),transparent 42%),var(--condition-surface);
   box-shadow:var(--cj-card-shadow),inset 0 1px 0 var(--rl-v4-glint);
@@ -892,7 +892,7 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
  :root:not(.rl-reduce-motion)[data-app-theme] #app .s2-page .s2-item:not([data-settings-item=delete])>summary .s2-chevron{transition:transform 160ms ease-out;}
 }
 
-/* Integrated candidate. Keep form controls in the role contract. */
+/* Keep form controls in the role contract. */
 @media screen {
  :root[data-app-theme]{scroll-padding-block-end:var(--rl-rail-room,6rem)}
  @media(max-width:800px){
@@ -1180,7 +1180,7 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
  }
 }
 
-/* RC20 F-02: one shared coordinate system for the five examples and 0–10 ruler.
+/* One shared coordinate system for the five examples and 0–10 ruler.
  * Equal cells put example centers at 10/30/50/70/90% of the inner width.
  * The native range has 14px endpoint insets, so its track and ticks share those centers.
  * At exceptionally narrow widths scroll the examples AND the ruler together, never reflow into rows. */
