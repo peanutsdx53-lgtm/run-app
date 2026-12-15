@@ -943,6 +943,23 @@ export function mountResult(host,inputDraft={},options={}){
   :host .rv4-app .rv4-comparison-table tbody td:last-child{grid-column:2;grid-row:1;font-weight:600;font-size:.78rem}
   :host .rv4-app .rv4-comparison-table tbody td:last-child::before{content:attr(data-difference-label);font-weight:500}
  }
+ /* RC25 F-07: allow full English words in the existing two-column comparison layout. */
+ @container result-comparison (max-width:28rem){
+  :host .rv4-app .rv4-comparison-table:lang(en){display:block;width:100%;min-width:0}
+  :host .rv4-app .rv4-comparison-table:lang(en) :is(caption,thead,tbody){display:block}
+  :host .rv4-app .rv4-comparison-table:lang(en) tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;position:relative}
+  :host .rv4-app .rv4-comparison-table:lang(en) thead th{padding:8px 6px;text-align:start;border-radius:8px;min-width:0}
+  :host .rv4-app .rv4-comparison-table:lang(en) thead th:is(:first-child,:last-child){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  :host .rv4-app .rv4-comparison-table:lang(en) tbody tr{padding:7px 0 6px;border-bottom:1px solid var(--result-material-edge)}
+  :host .rv4-app .rv4-comparison-table:lang(en) tbody tr:nth-child(4){border-top:2px solid var(--result-material-edge)}
+  :host .rv4-app .rv4-comparison-table:lang(en) tbody tr:nth-child(4)>*{border-top:0}
+  :host .rv4-app .rv4-comparison-table:lang(en) tbody :is(th,td){border:0;text-align:start;min-width:0;overflow-wrap:anywhere;padding:4px 6px;line-height:1.4}
+  :host .rv4-app .rv4-comparison-table:lang(en) tbody th{grid-column:1;grid-row:1;font-weight:750;width:auto}
+  :host .rv4-app .rv4-comparison-table:lang(en) tbody td:nth-child(2){grid-column:1;grid-row:2;font-size:1rem}
+  :host .rv4-app .rv4-comparison-table:lang(en) tbody td:nth-child(3){grid-column:2;grid-row:2;font-size:1rem;border-radius:6px}
+  :host .rv4-app .rv4-comparison-table:lang(en) tbody td:last-child{grid-column:2;grid-row:1;font-weight:600;font-size:.78rem}
+  :host .rv4-app .rv4-comparison-table:lang(en) tbody td:last-child::before{content:attr(data-difference-label);font-weight:500}
+ }
  :host .rv4-app :is(.rv4-native-region-selection select,.rv4-region-compare-picker select,[data-compare-select]){border-color:var(--result-material-edge);border-radius:10px;box-shadow:inset 0 1px 0 var(--result-material-rim),0 2px 4px color-mix(in srgb,var(--rl-v4-ink) 6%,transparent);min-height:44px;padding-inline:10px 20px;appearance:auto;-webkit-appearance:auto;background-color:var(--rl-v4-surface);background-image:none}
  :host .rv4-app .rv4-region-compare{padding:10px 10px 4px;border:1px solid var(--result-material-edge);border-radius:18px;background:radial-gradient(ellipse at 95% 0%,var(--result-blue-wash),transparent 72%),var(--result-satin);box-shadow:var(--result-shadow);margin-top:8px}
  :host .rv4-app .rv4-history select[data-compare-select]{margin-bottom:5px;max-width:100%;min-width:0;box-sizing:border-box}
