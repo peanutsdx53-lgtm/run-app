@@ -958,7 +958,7 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
   :root[data-app-theme] #app .rv-course-library .rv-library-manage-row button[data-course-delete]:not(:active){
    color:var(--rl-quiet-red)!important;-webkit-text-fill-color:currentColor!important;background:transparent!important;box-shadow:none!important;border:1px solid currentColor!important
   }
-  :root[data-app-theme] #app .xv2-save-complete .xv2-complete-actions:has([data-xv2-complete-article]) button:not(:active){
+  :root[data-app-theme] #app .xv2-save-complete .xv2-complete-actions button[data-xv2-complete-article]:not(:active){
    color:var(--rl-theme-text)!important;background:linear-gradient(160deg,var(--rl-top),var(--rl-tint))!important;
    box-shadow:inset 0 1px var(--rl-shine),0 3px 7px var(--rl-shadow)!important;border-color:var(--rl-vein)!important
   }
