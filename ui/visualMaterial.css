@@ -1180,13 +1180,17 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
  }
 }
 
-/* RC19 F-02: English examples need more room than five equal columns.
- * Keep the original order and the independent continuous numeric ruler. */
-@container rof-scale (17rem < width <= 32rem){
- :root[lang="en"] #app .main-content :is(.rv4-manual,.rv4-gps) .rv4-anchor-row{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
- :root[lang="en"] #app .main-content :is(.rv4-manual,.rv4-gps) .rv4-anchor{grid-column:span 2}
- :root[lang="en"] #app .main-content :is(.rv4-manual,.rv4-gps) .rv4-anchor:nth-child(4){grid-column:2 / span 2}
- :root[lang="en"] #app .main-content :is(.rv4-manual,.rv4-gps) .rv4-anchor:last-child{grid-column:4 / span 2;width:100%;justify-self:stretch}
-}
-:root[lang="en"] #app .main-content :is(.rv4-manual,.rv4-gps) .rv4-anchor>strong,
-:root[lang="en"] #app .main-content :is(.rv4-manual,.rv4-gps) .rv4-anchor>small{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+/* RC20 F-02: one shared coordinate system for the five examples and 0–10 ruler.
+ * Equal cells put example centers at 10/30/50/70/90% of the inner width.
+ * The native range has 14px endpoint insets, so its track and ticks share those centers.
+ * At exceptionally narrow widths scroll the examples AND the ruler together, never reflow into rows. */
+:root[data-app-theme] #app .main-content .rv4-page .rv4-aligned-scroll{min-width:0;max-width:100%;overflow-x:auto;padding-block:4px 8px;scrollbar-width:thin}
+:root[data-app-theme] #app .main-content .rv4-page .rv4-aligned-scroll:focus-visible{outline:2px solid var(--rl-theme-focus);outline-offset:2px;border-radius:8px}
+:root[data-app-theme] #app .main-content .rv4-page .rv4-aligned-inner{width:100%;min-width:240px;box-sizing:border-box}
+:root[data-app-theme] #app .main-content .rv4-page .rv4-aligned-inner .rv4-anchor-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;height:auto;margin:0 0 8px;align-items:stretch}
+:root[data-app-theme] #app .main-content .rv4-page .rv4-aligned-inner .rv4-anchor{grid-column:auto;position:relative;left:auto;top:auto;transform:none;justify-self:center;width:calc(100% - 4px);max-width:100%;min-width:44px;min-height:44px;box-sizing:border-box;padding:6px 2px;justify-content:flex-start}
+:root[data-app-theme] #app .main-content .rv4-page .rv4-aligned-inner .rv4-anchor>strong{min-width:0;max-width:100%;min-height:0;white-space:nowrap;font-size:clamp(12px,.74rem,20px);line-height:1.3;letter-spacing:normal;text-align:center}
+:root[data-app-theme] #app .main-content .rv4-page .rv4-aligned-inner .rv4-picture{width:min(100%,72px);max-width:100%;padding:2px}
+:root[data-app-theme] #app .main-content .rv4-page .rv4-aligned-inner .rv4-axis{box-sizing:border-box;width:auto;margin-inline:0;padding-inline:0}
+:root[data-app-theme] #app .main-content .rv4-page .rv4-aligned-inner .rv4-track{width:auto;margin-inline:calc(10% - 14px);padding-inline:0}
+:root[data-app-theme] #app .main-content .rv4-page .rv4-aligned-inner .rv4-ticks{width:auto;margin-inline:10%}
