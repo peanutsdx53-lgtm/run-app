@@ -8,6 +8,7 @@ import {RESULT_STYLES,RESULT_GAIT_STYLES,RESULT_VISUAL_STYLES,RESULT_BODY_LAYOUT
 import {REGIONS} from './bodyContextExperience.js';
 import {comparableRunChoices,compareSavedRuns,gaitOf} from './runReflection.js';
 import {compareBodyReferenceRows} from './regionReferenceComparison.js';
+import {ENGLISH_RESULT_COPY} from './englishResultCopy.js';
 import {calculateActivityReference,ACTIVITY_LABELS} from '../core/activity/activityReference.js';
 import {describeRegionEvidence} from './referenceEvidenceInfo.js';
 import {explorationHref} from './explorationLinkPolicy.js';
@@ -400,6 +401,8 @@ export function mountResult(host,inputDraft={},options={}){
     options.record,other,reference,calculateActivityReference(other),bodyReferenceEngineId(chosen)):null;
   // The compared record may share a date or be later than the selected record.
    const provenance=fromSaved&&other&&comparison?.status!=='ready'?'<div class="rv4-compare-summary" aria-label="比較中の記録"><div><small>比較相手</small><strong>'+clean(other.date)+(selectedSequence?' · '+(document.documentElement.lang==='en'?'Record ':'記録')+clean(selectedSequence):'')+'</strong>'+comparisonFacts(other)+'</div><div><small>選択中</small><strong>'+clean(options.record.date)+'</strong>'+comparisonFacts(options.record)+'</div></div>':'';
+   // Localize the system-generated comparison explanation at render time.
+   const regionCopy=message=>clean(english?(ENGLISH_RESULT_COPY[message]||message):message);
    const regionCmpView=fromSaved&&other&&comparison?.status==='ready'?'<section class="rv4-region-compare" aria-label="同一部位の文献参考値比較">'+
     '<div class="rv4-region-compare-heading"><h3>部位の文献参考値</h3><span>同一部位</span></div>'+
     '<label class="rv4-region-compare-picker">比較する部位 <select data-reference-compare-region aria-label="文献参考値を比較する部位">'+
@@ -411,8 +414,8 @@ export function mountResult(host,inputDraft={},options={}){
         '<div><small>選択中</small><strong>'+format(regionCmp.currentValue,1)+'</strong></div>'+
         '<div class="rv4-region-compare-change"><small>参考値の差</small><strong>'+(regionCmp.difference>0?'+':'')+format(regionCmp.difference,1)+' <em>ポイント</em></strong></div>'+
       '</div>':
-      '<p class="rv4-region-compare-unavailable" role="status">この部位の参考値は比較できません</p>')+
-    '<details class="rv4-region-compare-method"><summary>'+(regionCmp?.status==='ready'?'比較値の算出条件と限界':'比較できない理由')+'</summary><p>'+(regionCmp?.status==='ready'?'保存した走行情報を現在の同一モデルで再計算した参考値です。記録当時の結果を再現したものではありません。'+clean(regionCmp.note):clean(regionCmp?.reason||'両方の記録について参考情報を確認できません'))+'</p></details></section>':'';
+      '<p class="rv4-region-compare-unavailable" role="status" data-inquiry-localized>'+(english?'Reference values for this region cannot be compared.':'この部位の参考値は比較できません')+'</p>')+
+    '<details class="rv4-region-compare-method"><summary data-inquiry-localized>'+(regionCmp?.status==='ready'?(english?'Calculation Conditions and Limits':'比較値の算出条件と限界'):(english?'Why Comparison Is Unavailable':'比較できない理由'))+'</summary><p data-inquiry-localized>'+(regionCmp?.status==='ready'?regionCopy('保存した走行情報を現在の同一モデルで再計算した参考値です。記録当時の結果を再現したものではありません。')+(english?' ':'')+regionCopy(regionCmp.note):regionCopy(regionCmp?.reason||'両方の記録について参考情報を確認できません'))+'</p></details></section>':'';
   const comparisonCell=(r,record,value)=>{
    const metric=r.key==='distance'?'distanceKm':r.key==='duration'?'durationSeconds':null;
    if(!metric)return clean(value);
