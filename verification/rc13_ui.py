@@ -36,6 +36,7 @@ try:
    click('[data-open-record-review]');shown('.rr-hero');click('[data-review-jump-scope]');shown('#rr-save-scope');click('[data-manual-run-save]');shown('.rv4-distance strong')
    original=page.evaluate(READ);check('actual UI saved original',len(original)==1 and original[0]['distanceKm']==5)
    def shot(name):
+    page.wait_for_timeout(320)
     page.screenshot(path=a.out/(name+'.png'),animations='disabled')
    def center(el):
     el.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
@@ -83,6 +84,22 @@ try:
    rows.last.tap();expect(q('.og-guide-copy h2')).to_have_text(last)
    q('.og-topic-back').tap();expect(rows.last).to_be_focused()
    check('return to same item',inside(rows.last) and abs(offset-q('.og-library-scroll').evaluate('e=>e.scrollTop'))<2)
+   if a.width==390 and a.theme=='dark':
+    visited=[]
+    for i in range(20):
+     row=rows.nth(i);label=row.inner_text()
+     row.scroll_into_view_if_needed()
+     row.tap()
+     expect(q('.og-guide-copy h2')).to_have_text(label)
+     expect(q('.og-guide-copy h2')).to_be_focused()
+     copy=q('.og-instruction').inner_text()
+     assert len(copy)>10 and '(optional action)' not in copy and '任意の操作です' not in copy
+     assert inside(q(close)) and inside(q('.og-topic-back')) and inside(q('.og-dismiss'))
+     visited.append([label,copy])
+     if i in [6,12]:shot('topic'+str(i))
+     q('.og-topic-back').tap();expect(row).to_be_focused()
+     assert inside(row)
+    check('all guide topics and back',len(visited)==20,visited)
    q(close).tap();expect(q(dialog)).to_have_count(0);expect(q(openGuide)).to_be_focused()
    q('.og-setting-row input').uncheck();tap(openGuide)
    page.add_style_tag(content='#app .og-detail-dialog{--og-top:83px;--og-bottom:50px}')

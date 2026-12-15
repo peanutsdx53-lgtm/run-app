@@ -41,7 +41,7 @@ jobs:
             git add -A
             git ls-files -s | awk '{print $1"\t"$2"\t"$4}' > "$GITHUB_WORKSPACE/evidence/files.tsv"
             git write-tree | tee "$GITHUB_WORKSPACE/evidence/tree.txt"
-            test "$(git write-tree)" = 17c680312d5567ff3d554b89af793e85c628be53
+            test "$(git write-tree)" = 0e7baac6be6e0d65a53a39f6a5d8a6d383907a95
             rm -rf .git
           )
           diff -u verification/rc13_manifest.tsv evidence/files.tsv
@@ -64,6 +64,7 @@ jobs:
           case_ui 320 568 dark large
           case_ui 430 932 light large
           case_ui 844 390 dark standard
+          python verification/publication13_guide.py --product "$RUNNER_TEMP/candidate" --engine "${{ matrix.engine }}" --lang "${{ matrix.lang }}" --theme dark --out evidence/automatic || ret=1
           exit "$ret"
       - uses: actions/upload-artifact@v4
         if: always()
