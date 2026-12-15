@@ -42,7 +42,7 @@ with sync_playwright() as pw:
    def inspect(name,cid,compatible):
     expect(loc('[data-compare-select]')).to_have_value(cid);q('.rv4-comparison-table').wait_for(state='visible' if compatible else 'hidden')
     options=q('[data-compare-select] option').evaluate_all('es=>es.map(e=>e.textContent)')
-    state={'options':options,'table':loc('.rv4-comparison-table').inner_text() if compatible else None,'notice':loc('.rv4-comparison-empty').inner_text() if not compatible else None}
+    state={'options':options,'table':loc('.rv4-comparison-table').evaluate("e=>[...e.querySelectorAll('caption,th,td')].map(x=>({tag:x.tagName,text:x.textContent.replace(/\\s+/g,' ').trim(),differenceLabel:x.getAttribute('data-difference-label')}))") if compatible else None,'notice':loc('.rv4-comparison-empty').inner_text() if not compatible else None}
     v['states'][name]=state
     if compatible:
      table=loc('.rv4-comparison-table')
