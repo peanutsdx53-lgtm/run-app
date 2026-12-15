@@ -730,3 +730,7 @@
 /* RC14: relatedness is an independent filter, not a field. Share the chip geometry; retain the relation dot and the selected check. */
 #app .xv2-screen[data-xv2-page=index] .xv2-fields>[data-xv2-related-only] .relation-mark{margin:0;flex:none;width:12px;height:12px}
 @media(forced-colors:active){#app .xv2-screen .xv2-fields>[data-xv2-related-only] .relation-mark{background:ButtonText;border-color:ButtonText}}
+
+/* RC15 F-01: native article picker must follow the active app theme. */
+:root[data-app-theme="dark"] .xv2-screen select[data-xv2-runfile-topic]{color-scheme:dark;}
+:root[data-app-theme="light"] .xv2-screen select[data-xv2-runfile-topic]{color-scheme:light;}

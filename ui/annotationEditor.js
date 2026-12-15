@@ -142,7 +142,7 @@ export async function mountAnnotationEditor(root,hash,services={}){
  if(!root)return;
  editorGuards.delete(root);
  const parsed=parseEditorLink(hash);
- const style='<link rel="stylesheet" href="./ui/annotationEditor.css?v=20261213.publication13">';
+ const style='<link rel="stylesheet" href="./ui/annotationEditor.css?v=20261215.rc15">';
  if(!parsed.ok){
   const en=document.documentElement.lang==='en';
   root.innerHTML=style+`<section class="ax-page gd-return rl-recover" data-inquiry-localized>

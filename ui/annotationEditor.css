@@ -269,3 +269,7 @@
 .ax-page .ax-h11-context>summary{color:var(--rl-theme-text)}
 .ax-page .ax-h11-context-line>strong{color:var(--rl-theme-text)}
 .ax-page.ax-h5-editing .ax-record .ax-h10-boundary{display:none}
+
+/* RC15 F-01: keep the native select and its popup in the active app theme. */
+:root[data-app-theme="dark"] .ax-field select{color-scheme:dark;}
+:root[data-app-theme="light"] .ax-field select{color-scheme:light;}
