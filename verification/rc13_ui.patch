@@ -1,0 +1,414 @@
+diff --git a/app.js b/app.js
+index b0004f1f88a6f0c188b60d0bd187863035cbc661..88dec140972c30cadffae10b70525aea066cb52c 100644
+--- a/app.js
++++ b/app.js
+@@ -1,6 +1,6 @@
+-import {createOperationGuide,dailyGuideState} from "./ui/operationGuide.js?v=20261213.publication13";
++import {createOperationGuide,dailyGuideState} from "./ui/operationGuide.js?v=20261215.rc13";
+ import {decorateHome,captureHomeRows,animateHomeRows} from "./ui/homeDashboardPresentation.js?v=20261211.home1";
+-import {installButtonDesign} from './ui/buttonDesignSystem.js';
++import {installButtonDesign} from './ui/buttonDesignSystem.js?v=20261215.rc13';
+ import {bindSlideNavigation,disposeSlideNavigation,disposeViewSwitch,markRouteArrival} from "./ui/navigationMotion.js";
+ import {mountUnifiedReflection} from './ui/runArticle.js';
+ import {createPracticeIntegration} from './ui/practiceExperience.js';
+@@ -76,7 +76,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261213.publication
+     import("./ui/gpsReplayIndexedDbStore.js?v=20261202.2"),
+     import("./ui/gpsDynamicResult.js?v=20261202.2.30"),
+     import("./ui/gpsStorageHealth.js?v=20261202.2.02"),
+-    import("./ui/resultExperience.js?v=20261213.publication13"),
++    import("./ui/resultExperience.js?v=20261215.rc13"),
+     import("./ui/runQuestionContinuation.js"),
+     import("./ui/historyExperience.js?v=20261213.publication13"),
+     import("./ui/settingsExperience.js?v=20261213.publication13"),
+diff --git a/index.html b/index.html
+index 41a2a1f170f577aafe800de40961b41b5b596351..c14affc031f2a6d2d8ec7349b1ba272fdf4a9f7c 100644
+--- a/index.html
++++ b/index.html
+@@ -26,24 +26,24 @@
+   <meta name="description" content="走行記録を振り返り、自分のペースで探究する">
+   <title>走行記録と振り返り</title>
+   <link rel="stylesheet" href="./styles.css?v=20261205.review1">
+-  <link rel="stylesheet" href="./ui/homeExperience.css?v=20261215.rc12">
+-  <link rel="stylesheet" href="./ui/recordExperience.css?v=20261215.rc12">
++  <link rel="stylesheet" href="./ui/homeExperience.css?v=20261215.rc13">
++  <link rel="stylesheet" href="./ui/recordExperience.css?v=20261215.rc13">
+   <link rel="stylesheet" href="./ui/gaitExperience.css?v=20261205.layout1">
+   <link rel="stylesheet" href="./ui/environmentExperience.css?v=20261205.review3">
+-  <link rel="stylesheet" href="./ui/bodyContextExperience.css?v=20261215.rc12">
+-  <link rel="stylesheet" href="./ui/recordReviewExperience.css?v=20261215.rc12">
+-  <link rel="stylesheet" href="./ui/rofExperience.css?v=20261215.rc12">
+-  <link rel="stylesheet" href="./ui/measurementExperience.css?v=20261215.rc12">
++  <link rel="stylesheet" href="./ui/bodyContextExperience.css?v=20261215.rc13">
++  <link rel="stylesheet" href="./ui/recordReviewExperience.css?v=20261215.rc13">
++  <link rel="stylesheet" href="./ui/rofExperience.css?v=20261215.rc13">
++  <link rel="stylesheet" href="./ui/measurementExperience.css?v=20261215.rc13">
+   <link rel="stylesheet" href="./ui/saveReviewShared.css?v=20261205.layout1">
+   <link rel="stylesheet" href="./ui/gpsDynamicResult.css?v=20261205.review1">
+-  <link rel="stylesheet" href="./ui/settingsExperience.css?v=20261215.rc12">
++  <link rel="stylesheet" href="./ui/settingsExperience.css?v=20261215.rc13">
+   <link rel="stylesheet" href="./ui/dataManagement.css?v=20261205.review1">
+-  <link rel="stylesheet" href="./ui/firstUseExperience.css?v=20261215.rc12">
+-  <link rel="stylesheet" href="./ui/explorationContentView.css?v=20261215.rc12">
+-  <link rel="stylesheet" href="./ui/runFileV2View.css?v=20261215.rc12">
+-  <link rel="stylesheet" href="./ui/learningContentView.css?v=20261215.rc12">
+-  <link rel="stylesheet" href="./ui/conditionJourney.css?v=20261215.rc12">
+-  <link rel="stylesheet" href="./ui/consultationExperience.css?v=20261215.rc12">
++  <link rel="stylesheet" href="./ui/firstUseExperience.css?v=20261215.rc13">
++  <link rel="stylesheet" href="./ui/explorationContentView.css?v=20261215.rc13">
++  <link rel="stylesheet" href="./ui/runFileV2View.css?v=20261215.rc13">
++  <link rel="stylesheet" href="./ui/learningContentView.css?v=20261215.rc13">
++  <link rel="stylesheet" href="./ui/conditionJourney.css?v=20261215.rc13">
++  <link rel="stylesheet" href="./ui/consultationExperience.css?v=20261215.rc13">
+   <link rel="stylesheet" href="./ui/unifiedLearningShell.css?v=20261205.review1">
+   <link rel="stylesheet" href="./ui/screenHelpAndCards.css?v=20261205.layout1">
+   <link rel="stylesheet" href="./ui/historyAndLessonLayout.css?v=20261205.layout1">
+@@ -53,7 +53,7 @@
+   <link rel="stylesheet" href="./ui/recordReturnActions.css?v=20261205.layout1">
+   <link rel="stylesheet" href="./ui/responsiveFeatureLayout.css?v=20261205.layout1">
+   <link rel="stylesheet" href="./ui/mobileInputFocus.css?v=20261205.layout1">
+-  <link rel="stylesheet" href="./ui/desktopContentLayout.css?v=20261215.rc12">
++  <link rel="stylesheet" href="./ui/desktopContentLayout.css?v=20261215.rc13">
+ 
+   <style>
+     .boot-screen{box-sizing:border-box;min-height:100vh;min-height:100dvh;padding:32px 20px calc(32px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;text-align:center;background:radial-gradient(ellipse at 50% 32%,#103951 0%,#061b2a 57%,#061725 100%);color:#f0fbfd;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif}
+@@ -80,11 +80,11 @@
+     @keyframes boot-pulse{from{background:#2c6273;opacity:.6}to{background:#73e2e1;opacity:1}}
+     @media(prefers-reduced-motion:reduce){.boot-dots span{animation:none}.boot-dots span:first-child{background:#73e2e1}}
+   </style>
+-  <link rel="stylesheet" href="./ui/navigationMotion.css?v=20261215.rc12">
+-  <link rel="stylesheet" href="./ui/visualMaterial.css?v=20261215.rc12">
+-  <link rel="stylesheet" href="./ui/homeDashboardPresentation.css?v=20261215.rc12">
+-  <link rel="stylesheet" href="./ui/sharedGlassNavigation.css?v=20261215.rc12">
+-<link rel="stylesheet" href="./ui/operationGuide.css?v=20261215.rc12">
++  <link rel="stylesheet" href="./ui/navigationMotion.css?v=20261215.rc13">
++  <link rel="stylesheet" href="./ui/visualMaterial.css?v=20261215.rc13">
++  <link rel="stylesheet" href="./ui/homeDashboardPresentation.css?v=20261215.rc13">
++  <link rel="stylesheet" href="./ui/sharedGlassNavigation.css?v=20261215.rc13">
++<link rel="stylesheet" href="./ui/operationGuide.css?v=20261215.rc13">
+ </head>
+ <body>
+   <div id="app">
+@@ -117,7 +117,7 @@
+       },true);
+     })();
+   </script>
+-  <script type="module" src="./app.js?v=20261215.rc12"></script>
+-  <script type="module" src="./pwa.js?v=20261215.rc12"></script>
++  <script type="module" src="./app.js?v=20261215.rc13"></script>
++  <script type="module" src="./pwa.js?v=20261215.rc13"></script>
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/sw.js b/sw.js
+index 655616b3781a1e1a3aa414d507bcffc36af2c317..f55d4df062b2605b25e17ce6befbb7ed939ed4c4 100644
+--- a/sw.js
++++ b/sw.js
+@@ -2,7 +2,7 @@
+ // The cached entry document and registered assets belong to the active release.
+ // Exact registered aliases share one release-local cache entry per resource.
+ // Unregistered query revisions are not mapped to a cached resource.
+-const RELEASE="20261215.rc12";
++const RELEASE="20261215.rc13";
+ const BASE=new URL("./",self.location.href);
+ const CACHE="running-app-ui-shell-"+encodeURIComponent(BASE.pathname)+"-"+RELEASE;
+ const ASSETS=["./ui/sharedGlassNavigation.css","./ui/sharedGlassNavigation.css?v=20261211.home1","./ui/homeDashboardPresentation.css","./ui/homeDashboardPresentation.css?v=20261211.home1","./ui/homeDashboardPresentation.js","./ui/homeDashboardPresentation.js?v=20261211.home1","./assets/editorial/body-study-body-thumb.svg","./assets/editorial/body-study-motion-thumb.svg","./assets/editorial/body-study-phase0.svg","./assets/editorial/body-study-phase1.svg","./assets/editorial/body-study-phase2.svg","./assets/editorial/body-study-phase3.svg","./assets/editorial/body-study-strike0.svg","./assets/editorial/body-study-strike1.svg","./assets/editorial/body-study-strike2.svg","./assets/editorial/effort-talk.svg","./assets/editorial/effort-breath.svg","./assets/editorial/pace-jogging-thumb.webp","./ui/knowledgeNavigation.js","./ui/unifiedLearningShell.css","./ui/screenHelpAndCards.css","./ui/historyAndLessonLayout.css","./ui/screenTypographyAndActions.css","./","./index.html","./styles.css","./app.js","./pwa.js","./assets/bodyRegionVisuals.js","./ui/homeDashboardLayout.js?v=20261211.home1","./ui/homeDashboardDrag.js","./ui/homeExperience.js","./ui/homeExperience.css","./ui/recordExperience.js","./ui/coursePresetStore.js","./ui/recordExperience.css","./ui/gaitExperience.js","./ui/environmentExperience.js","./ui/recordNoteSelections.js","./ui/bodyContextExperience.js","./ui/bodyContextExperience.css","./ui/resultExperience.js","./ui/localInstantDisplay.js","./ui/referenceEvidenceInfo.js","./ui/bodyReferencePresentation.js","./ui/resultInlineStyles.js","./ui/historyExperience.js","./ui/historyInlineStyles.js","./ui/settingsExperience.js","./ui/settingsExperience.css","./ui/dataManagement.js","./ui/portableDataV2.js","./ui/annotationBackup.js","./ui/annotationStore.js","./ui/annotationSchema.js","./ui/annotationReadModel.js","./ui/recordRef.js","./ui/gpsReflectionPreflight.js","./ui/gpsReflectionEventContract.js","./ui/annotationEditor.js","./ui/annotationEditorCore.js","./ui/annotationEditor.css","./ui/explorationLinkPolicy.js","./ui/explorationInquiry.js","./ui/explorationComparisonInquiry.js","./ui/explorationBodyInquiry.js","./ui/explorationConditionInquiry.js","./ui/resultSharingPolicy.js","./ui/dataManagementUi.js","./ui/dataManagement.css","./ui/firstUseExperience.js","./ui/legalDocuments.js","./ui/firstUseExperience.css","./ui/consultationExperience.js","./ui/consultationExperience.css","./ui/explorationReadAdapter.js","./ui/interpretationRules.js","./ui/actionIntentStore.js","./ui/restDayStore.js","./ui/manualRunStore.js","./ui/manualRunLock.js","./ui/manualRunCanonical.js","./ui/runReflection.js","./ui/activityDisplay.js","./ui/regionReferenceComparison.js","./ui/noteRunLink.js","./ui/runQuestionContinuation.js","./ui/conditionJourney.js","./ui/conditionInsights.js","./ui/conditionJourney.css","./ui/mobileInputFocus.css","./ui/buttonContrastSystem.css","./ui/recordReturnActions.css","./ui/screenHelpUnified.css","./ui/recordIcons.js","./ui/recordReviewExperience.js","./ui/recordReviewExperience.css","./ui/rofExperience.js","./ui/rofExperience.css","./ui/gpsPlatform.js","./ui/measurementExperience.js","./ui/gpsLiveMap.js","./ui/gpsMeasurementCore.js","./ui/gpsMeasurementValidation.js","./ui/gpsReplayIndexedDbStore.js","./ui/gpsReplayReference.js","./ui/gpsMeasurementEnergy.js","./ui/gpsEnergyDisplay.js","./ui/gpsDynamicResult.js","./ui/gpsDynamicResult.css","./ui/gpsStorageHealth.js","./ui/measurementExperience.css","./ui/rofJScale.js","./assets/rof/rof-visual-lowest.png","./assets/rof/rof-visual-low.png","./assets/rof/rof-visual-moderate.png","./assets/rof/rof-visual-high.png","./assets/rof/rof-visual-highest.png","./ui/recordDraftReview.js","./core/activity/activityReference.js","./core/activity/running.js","./core/activity/jogging.js","./core/activity/walking.js","./core/runningEvidence/runningEvidenceProductBridge.js","./core/runningEvidence/runningEvidenceEngine.js","./core/runningEvidence/runningEvidenceRegistry.js","./core/internal/mobileWalkJogSpeedModel.js","./core/internal/mobileWalkJogRegistry.js","./manifest.webmanifest","./icons/icon.svg","./icons/icon-192.png","./icons/icon-512.png","./ui/englishUi.js","./ui/actionCopyKeys.js","./ui/englishContextualCopy.js","./ui/englishResultExport.js","./ui/englishRecordHistoryCopy.js","./ui/englishRecordHistoryCopy.js?v=20261202.2.47","./ui/englishResultCopy.js","./ui/englishGpsExplorationCopy.js","./ui/englishSettingsCopy.js","./ui/englishSettingsCopy.js?v=20261202.2.44","./ui/englishGuideCopy.js","./ui/englishGuideCopy.js?v=20261202.2.44","./ui/englishSharingCopy.js","./ui/englishSharingCopy.js?v=20261202.2.28","./ui/responsiveFeatureLayout.css","./ui/responsiveFeatureLayout.css?v=20261202.2.30","./ui/englishConsultationReport.js","./ui/englishErrorsCopy.js","./ui/englishErrorsCopy.js?v=20261202.2.46","./ui/englishLegalDocuments.js","./ui/englishLegalDocuments.js?v=20261203.2","./ui/englishOnboardingCopy.js","./ui/englishOnboardingCopy.js?v=20261203.11","./ui/englishRecordingCopy.js","./ui/englishConditionsCopy.js?v=20261203.11","./ui/englishHomeDataCopy.js","./ui/englishHomeDataCopy.js?v=20261203.11","./ui/englishBackupCopy.js","./ui/englishGpsCopy.js","./ui/englishAnnotationCopy.js","./ui/englishAnnotationCopy.js?v=20261202.2.46","./ui/englishInquiryCopy.js","./ui/englishAppShellCopy.js?v=20261203.11","./manifest.en.webmanifest","./manifest.webmanifest?v=20261202.2.10","./pwa.js?v=20261203.11","./styles.css?v=20261202.2.39","./ui/actionIntentStore.js?v=20261202.2","./ui/annotationEditor.css?v=20261202.2.30","./ui/annotationEditor.js?v=20261202.2.36","./ui/bodyContextExperience.css?v=20261202.2.30","./ui/bodyContextExperience.js?v=20261202.2.33","./ui/conditionInsights.js?v=20261202.2","./ui/conditionJourney.css?v=20261202.2.25","./ui/conditionJourney.js?v=20261203.11","./ui/consultationExperience.css?v=20261202.2.30","./ui/consultationExperience.js?v=20261202.2.37","./ui/coursePresetStore.js?v=20261202.2","./ui/dataManagement.css?v=20261202.2.11","./ui/dataManagementUi.js?v=20261202.2","./ui/englishBackupCopy.js?v=20261202.2.35","./ui/englishGpsExplorationCopy.js?v=20261202.2.43","./ui/environmentExperience.css?v=20261202.2.22","./ui/environmentExperience.js?v=20261203.11","./ui/explorationLinkPolicy.js?v=20261202.2.05","./ui/firstUseExperience.css?v=20261203.11","./ui/firstUseExperience.js?v=20261203.11","./ui/gaitExperience.css?v=20261202.2.06","./ui/gaitExperience.js?v=20261202.2.30","./ui/gpsDynamicResult.css?v=20261202.2.32","./ui/gpsDynamicResult.js?v=20261202.2.30","./ui/gpsMeasurementCore.js?v=20261202.2","./ui/gpsPlatform.js?v=20261202.2.03","./ui/gpsStorageHealth.js?v=20261202.2.02","./ui/homeExperience.css?v=20261203.11","./ui/homeExperience.js?v=20261203.11","./ui/interpretationRules.js?v=20261202.2.30","./ui/legalDocuments.js?v=20261203.2","./ui/manualRunStore.js?v=20261202.2","./ui/measurementExperience.css?v=20261202.2","./ui/mobileInputFocus.css?v=20261202.2.01","./ui/buttonContrastSystem.css?v=20261202.2","./ui/recordReturnActions.css?v=20261202.2.22","./ui/screenHelpUnified.css?v=20261203.11","./ui/portableDataV2.js?v=20261202.2.30","./ui/recordExperience.css?v=20261203.11","./ui/recordExperience.js?v=20261203.11","./ui/recordIcons.js?v=20261202.2.04","./ui/recordReviewExperience.css?v=20261202.2.30","./ui/rofExperience.css?v=20261202.2.21","./ui/rofExperience.js?v=20261202.2.42","./ui/screenHelpAndCards.css?v=20261202.2.07","./ui/screenTypographyAndActions.css?v=20261203.11","./ui/historyAndLessonLayout.css?v=20261202.2.08","./ui/settingsExperience.css?v=20261202.2.30","./ui/settingsExperience.js?v=20261203.11","./ui/unifiedLearningShell.css?v=20261202.2.18","./ui/recordReviewExperience.js?v=20261203.11","./ui/measurementExperience.js?v=20261203.11","./ui/gpsReplayIndexedDbStore.js?v=20261202.2","./ui/saveReviewShared.js","./ui/saveReviewShared.css","./ui/saveReviewShared.js?v=20261202.2.12","./ui/saveReviewShared.css?v=20261202.2.12","./app.js?v=20261203.11","./ui/actionCopyKeys.js?v=20261202.2.19","./ui/resultExperience.js?v=20261203.11","./ui/historyExperience.js?v=20261203.11","./ui/historyGpsAdapter.js","./ui/historyGpsAdapter.js?v=20261202.2.13","./ui/gpsReflectionScreen.js","./ui/gpsPrivatePortableUiFlow.js","./ui/gpsReflectionBackupScope.js","./ui/gpsReflectionBackupSnapshot.js","./ui/gpsReflectionPortableV3.js","./ui/gpsPrivateAtomicRestore.js","./ui/englishUi.js?v=20261203.11","./ui/englishRecordingCopy.js?v=20261203.11","./ui/englishGpsCopy.js?v=20261202.2","./ui/inquiryIntegration.js","./ui/inquiryRelationSession.js","./ui/inquiryNotes.js","./ui/sessionReceiptCleanup.js","./ui/inquiryTopics.js","./ui/explorationCatalog.js","./ui/explorationContentView.js","./ui/explorationContentView.css","./ui/explorationEvidenceView.js","./ui/learningContent.js","./ui/learningContentView.js","./ui/learningContentView.css","./ui/learningContentView.css?v=20261203.11","./ui/learningContentView.css?v=20261204.b06p5c3","./ui/explorationContentView.css?v=20261203.11","./ui/environmentPhotos.js","./assets/environment/01_surface_asphalt.jpg","./assets/environment/02_surface_packed_gravel.jpg","./assets/environment/03_surface_wet_cracks.jpg","./assets/environment/04_weather_sun_and_shade.jpg","./assets/environment/ATTRIBUTION.json","./ui/editorialPhotos.js","./assets/editorial/ATTRIBUTION.json","./assets/editorial/track-day-thumb.webp","./assets/editorial/track-day-article.webp","./assets/editorial/hill-road-thumb.webp","./assets/editorial/hill-road-article.webp","./assets/editorial/water-outdoor-thumb.webp","./assets/editorial/water-outdoor-article.webp","./assets/editorial/track-night-thumb.webp","./assets/editorial/track-night-article.webp","./assets/editorial/sleep-thumb.webp","./assets/editorial/sleep-article.webp","./assets/editorial/existing-surface-thumb.webp","./assets/editorial/existing-weather-thumb.webp","./assets/editorial/banana-article.webp","./assets/editorial/banana-thumb.webp","./ui/englishContextualCopy.js?v=20261203.4","./ui/englishResultCopy.js?v=20261203.4","./ui/historyInlineStyles.js?v=20261203.4","./ui/resultInlineStyles.js?v=20261203.4","./ui/homeDashboardLayout.js"];
+@@ -54,7 +54,7 @@ for(const name of ASSETS.slice()){if(name.endsWith("?v="+RELEASE))for(const prio
+ ASSETS.push(...["./ui/settingsExperience.css","./ui/consultationExperience.js","./ui/englishSharingCopy.js"].map(path=>path+"?v="+RELEASE));
+ // Preserve previous publication aliases for already-open clients.
+ ASSETS.push(...["./ui/conditionJourney.js","./ui/conditionJourney.css","./ui/firstUseExperience.css","./ui/englishHomeDataCopy.js"].map(path=>path+"?v="+RELEASE));
+-for(const name of ASSETS.slice())if(name.endsWith("?v="+RELEASE))for(const prior of ["20261213.publication7","20261213.publication8","20261213.publication9","20261213.publication10","20261213.publication11","20261213.publication12","20261213.publication13","20261213.publication14","20261214.work1","20261214.work2","20261214.work5","20261214.rc1","20261214.rc2","20261214.rc3","20261214.rc4","20261214.rc5b","20261214.rc6","20261214.rc7","20261214.rc8","20261214.rc9","20261214.rc10","20261215.rc11"])ASSETS.push(name.replace("?v="+RELEASE,"?v="+prior));
++for(const name of ASSETS.slice())if(name.endsWith("?v="+RELEASE))for(const prior of ["20261213.publication7","20261213.publication8","20261213.publication9","20261213.publication10","20261213.publication11","20261213.publication12","20261213.publication13","20261213.publication14","20261214.work1","20261214.work2","20261214.work5","20261214.rc1","20261214.rc2","20261214.rc3","20261214.rc4","20261214.rc5b","20261214.rc6","20261214.rc7","20261214.rc8","20261214.rc9","20261214.rc10","20261215.rc11","20261215.rc12"])ASSETS.push(name.replace("?v="+RELEASE,"?v="+prior));
+ const assetAliases=new Map();
+ const resourceKeys=new Map();
+ for(const name of ASSETS){
+diff --git a/ui/buttonDesignSystem.js b/ui/buttonDesignSystem.js
+index b2b9bd7b5601f71d0517babf6fed39342af87909..d85c28733f9ff283e0595d1a83c53ec1a7101948 100644
+--- a/ui/buttonDesignSystem.js
++++ b/ui/buttonDesignSystem.js
+@@ -120,6 +120,7 @@ export const BUTTON_ROLES = Object.freeze({
+    '.cp-app .cp-mode-button','.record-v3 .rv-surface-tile','.record-v3 .rv-slope-tile',
+    '.environment-v4 .e4-chip','.fu-language-option'],
+   compact: [
++   ".xv2-context-selection button",
+    ".gps-reflect [data-gps-n-select]",
+    ".rv4-page [data-rof-v4-clear]",
+    ".home-v3 .hc-mini-link",
+@@ -169,7 +170,7 @@ export const COMPONENT_ROLES=Object.freeze({
+   articleCard:['.atlas-entry-row'],
+   articleRow:['.xv2-item','[data-v2-supplement]','[data-xv2-lesson]','.atlas-row:not(.atlas-entry-row):not(.rr-link)'],
+   science:['.rv4-anchor','.lc-bar-row','.cx-region-hit'],
+-  auxiliaryLink:['.rr-page .rr-date-edit','.rr-page .rr-jump-scope','.gps-v2 .r9-choice-group .activity-knowledge-link','.rv-manual .activity-knowledge-link','.rv-course .rv-library-manage-link button','.xv2-context-selection button'],
++  auxiliaryLink:['.rr-page .rr-date-edit','.rr-page .rr-jump-scope','.gps-v2 .r9-choice-group .activity-knowledge-link','.rv-manual .activity-knowledge-link','.rv-course .rv-library-manage-link button'],
+   featureLink:['.home-v3 .hx-condition .hx-condition-explore'],
+   disclosure:['summary'],
+   input:['select'],
+diff --git a/ui/operationGuide.css b/ui/operationGuide.css
+index 2ae68f90f6cfbcf408b718a47f8a8a0f1bb6522a..e14881715a5aa8eac17282bfdeaf9dfc2bf5f601 100644
+--- a/ui/operationGuide.css
++++ b/ui/operationGuide.css
+@@ -9,14 +9,63 @@
+ #app .og-setting-status:empty{display:none;}
+ #app .rv-manual .rv-secondary .rv-section-title{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:3px;}
+ #app .rv-manual .rv-secondary .rv-section-title>.og-optional-label{flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:break-word;margin-inline-start:auto;}
+-#app .og-detail-dialog{box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:clamp(12px,4vw,24px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--rl-theme-control-border,#71839a);border-radius:18px;background:var(--rl-theme-surface,#173347);color:var(--rl-theme-text,#fff);font-size:1rem;line-height:1.55;overflow-wrap:break-word;}
+-#app .og-detail-dialog::backdrop{background:#0005;}
+-#app .og-detail-dialog header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;}
+-#app .og-detail-dialog h2{font-size:1.15em;line-height:1.3;margin:0;min-width:0;}
+-#app .og-detail-dialog .og-dismiss{width:100%;}
+-#app :is(.og-detail-close,.og-dismiss):focus-visible{outline:2px solid var(--rl-theme-action,#6995c2);outline-offset:2px;}
+-
+-#app .og-detail-close{min-width:44px;min-height:44px;padding:6px 12px;border:1px solid var(--rl-theme-control-border);border-radius:10px;background:var(--rl-theme-surface);color:var(--rl-theme-text);font:inherit;cursor:pointer;}
++/* Keep the guide controls inside the unobscured screen, including installed iOS. */
++#app .og-detail-dialog{
++ --og-top:max(min(84px,10vh),calc(env(safe-area-inset-top,0px) + 24px));
++ --og-bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
++ --og-side:max(12px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
++ --og-gap:clamp(14px,4vw,22px);
++ --og-line:color-mix(in srgb,var(--rl-theme-control-border) 56%,transparent);
++ --og-tint:color-mix(in srgb,var(--rl-theme-focus) 8%,transparent);
++ box-sizing:border-box;position:fixed;inset:var(--og-top) 0 var(--og-bottom);margin:auto;
++ width:min(560px,calc(100vw - 2 * var(--og-side)));max-width:none;
++ max-height:calc(100vh - var(--og-top) - var(--og-bottom));
++ max-height:calc(100dvh - var(--og-top) - var(--og-bottom));
++ padding:0;overflow:hidden;overscroll-behavior:contain;
++ border:1px solid var(--rl-theme-control-border);border-radius:20px;
++ background:var(--rl-theme-surface);color:var(--rl-theme-text);box-shadow:0 12px 40px #0004;
++ font-size:1rem;line-height:1.55;overflow-wrap:anywhere;
++}
++#app .og-detail-dialog[open]{display:flex;flex-direction:column}
++#app .og-detail-dialog::backdrop{background:rgba(4,13,23,.64)}
++#app .og-library-head{
++ flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
++ padding:12px var(--og-gap);border-bottom:1px solid var(--og-line)
++}
++#app .og-detail-dialog .og-library-title{margin:0;font-size:1.16em;line-height:1.4;color:inherit;min-width:0}
++#app .og-library-scroll{overflow:auto;min-height:0;overscroll-behavior:contain;scroll-padding:8px}
++#app .og-detail-dialog button{
++ min-height:44px;min-width:44px;max-width:100%;box-sizing:border-box;cursor:pointer;
++ white-space:normal;overflow-wrap:anywhere;font:inherit;font-size:.94em;font-weight:600;
++ background:transparent;color:inherit;border:1px solid var(--rl-theme-control-border);border-radius:11px;padding:8px 12px
++}
++#app .og-detail-dialog .og-detail-close{flex:none;background:var(--og-tint)}
++#app .og-detail-dialog .og-group-title{
++ margin:0;padding:12px var(--og-gap);font-size:.88em;letter-spacing:.03em;color:var(--rl-theme-focus);background:var(--og-tint)
++}
++#app .og-detail-dialog :is(.og-topic,.og-topic-back){
++ display:flex;align-items:center;gap:12px;text-align:start;border:0;border-radius:0
++}
++#app .og-detail-dialog .og-topic{
++ width:100%;justify-content:space-between;min-height:52px;padding:13px var(--og-gap);font-size:1em
++}
++#app .og-topic+.og-topic{border-top:1px solid var(--og-line)}
++#app .og-detail-dialog .og-topic-back{padding-inline:4px;color:var(--rl-theme-focus)}
++#app .og-topic::after,#app .og-topic-back::before{
++ content:"";flex:none;width:.45em;height:.45em;border:solid currentColor;border-width:0 2px 2px 0;
++ transform:rotate(-45deg);margin-inline-end:4px;color:var(--rl-theme-focus)
++}
++#app .og-topic-back::before{transform:rotate(135deg);margin:0}
++#app .og-guide-copy{padding:calc(var(--og-gap) + 4px) var(--og-gap)}
++#app .og-guide-copy .og-instruction{margin:12px 0 0;font-size:1em;line-height:1.8;color:inherit}
++#app .og-guide-options{padding:var(--og-gap);border-top:1px solid var(--og-line);background:var(--og-tint)}
++#app .og-guide-options .og-dismiss{width:100%;text-align:center;background:var(--rl-theme-surface)}
++#app .og-guide-options .og-dismiss:disabled{opacity:.65;cursor:default}
++#app .og-library-status{margin:10px 0 0;font-size:.9em}
++#app .og-library-status:empty{display:none}
++#app .og-detail-dialog button:active{background:var(--og-tint)}
++#app .og-detail-dialog button:focus-visible{outline:3px solid var(--rl-theme-focus);outline-offset:-3px}
++@media(hover:hover){#app .og-detail-dialog button:enabled:hover{background:var(--og-tint)}}
+ #app .og-help-topics{margin-block:12px;}
+ #app .og-help-topics details{border-bottom:1px solid var(--rl-theme-control-border);}
+ #app .og-help-topics summary{min-height:44px;padding:10px 0;box-sizing:border-box;font-weight:650;cursor:pointer;overflow-wrap:break-word;}
+@@ -42,10 +91,6 @@
+ #app .rr-save{display:flex;align-items:center;justify-content:center;gap:.45em;}
+ #app .rr-save>span{min-width:0;overflow-wrap:break-word;}
+ #app .og-save-icon{width:1.1em;height:1.1em;flex:none;}
+-#app .og-topic,#app .og-topic-back{display:block;width:100%;text-align:start;min-height:44px;border:0;border-bottom:1px solid var(--rl-theme-control-border);background:transparent;color:inherit;font:inherit;font-weight:600;white-space:normal;overflow-wrap:anywhere;padding:10px 4px;}
+-#app .og-topic-back{font-weight:500;}
+-#app .og-topic:focus-visible,#app .og-topic-back:focus-visible{outline:2px solid var(--rl-theme-focus,var(--rl-theme-action));outline-offset:-2px;}
+-#app .og-detail-dialog h3{font-size:1em;margin:12px 0 4px;}
+ /* C7 motion layers are aria-hidden and pointer-transparent; they do not alter target geometry. */
+ .og-motion-layer{pointer-events:none!important;user-select:none;}
+ @media print{.og-motion-layer{display:none!important;}}
+diff --git a/ui/operationGuide.js b/ui/operationGuide.js
+index 6b3c3cfe42c69530563779eea1274d64c963b54d..f73f7cbf4c626e3f15563216662c5d4b19ce4d0f 100644
+--- a/ui/operationGuide.js
++++ b/ui/operationGuide.js
+@@ -3,7 +3,7 @@ export {dailyGuideState};
+ export const GUIDE_KEY='running-app-operation-guide-v1';
+ const ids=tips.map(t=>t.id);
+ const names={ 'home.record':['記録の入口','Start a record','ホームの「手入力で記録」から始められます。','Use Enter a Record Manually on Home.'], 'record.required':['基本情報','Required fields','日付・距離・時間・活動種目を入力します。追加情報は任意です。','Enter date, distance, time and activity type. Extra details are optional.'], 'record.review':['入力内容の確認','Review entry','入力内容を確認し、必要なら修正できます。','Review the entry and edit it if necessary.'], 'review.confirm':['保存前の確認','Before saving','保存前の内容を確認し、保存するか自分で決めます。','Review the save details and choose whether to save.'] }; 
+-Object.assign(names,{'method.manual':['手入力','Manual entry','手入力で走行を記録できます。','Enter a run manually.'],'review.jump':['保存内容','Save details','保存前の内容を確認できます。','Review what will be saved.'],'result.explore':['探究','Explore','関心に応じて関連記事を読めます。','Read related articles if you wish.'],'result.file':['記録ファイル','Record file','走行の記録とメモを確認できます。','View activity records and notes.'],'explore.file':['記録ファイル','Record file','選んだ走行の記録を確認できます。','View the selected run record.']});
++Object.assign(names,{'method.manual':['手入力','Manual entry','手入力で走行を記録できます。','Enter a run manually.'],'review.jump':['保存内容','Save details','保存前の内容を確認できます。','Review what will be saved.'],'result.explore':['走行の関連記事を開く','Open related articles','結果画面で「この走行の関連記事を読む」を選びます。','Select “Read articles about this run” on the results screen.'],'result.file':['記録ファイル','Record file','走行の記録とメモを確認できます。','View activity records and notes.'],'explore.file':['記録ファイル','Record file','選んだ走行の記録を確認できます。','View the selected run record.']});
+ Object.assign(names,{'explore.article':['関連記事','Related articles','関心のある記事を選べます。','Choose an article that interests you.'],'explore.note':['探究メモ','Exploration note','記事から得た気づきや疑問を任意で残せます。','Optionally note your observations or questions.']});
+ const valid=x=>x&&x.version===1&&typeof x.enabled==='boolean'&&x.history&&typeof x.history==='object'&&!Array.isArray(x.history)&&Object.entries(x.history).every(([id,h])=>preferenceIds.includes(id)&&h&&Number.isInteger(h.count)&&h.count>=0&&h.count<=2&&typeof h.used==='boolean'&&typeof h.dismissed==='boolean');
+ export function createOperationGuide({app,storage,context}){
+@@ -165,10 +165,91 @@ export function createOperationGuide({app,storage,context}){
+  const error=()=>{status.textContent=c.english?'Could not save guide settings. Reload and try again.':'ガイド設定を保存できません。再読み込みして確認してください。';input.checked=state.enabled;stop();};input.addEventListener('change',()=>{if(!persist(transition(state,{type:'toggle',enabled:input.checked})))error();else if(!state.enabled)stop();});box.querySelector('button').addEventListener('click',()=>{if(!persist(transition(state,{type:'reset'})))error();else {visitedResults.clear();status.textContent=c.english?'Hint preferences reset. Your records are unchanged.':'ガイド設定をリセットしました。走行記録は変更していません。';}});const list=document.createElement('button');list.type='button';list.className='og-manual-open';list.textContent=c.english?'View operation guides':'操作ガイド一覧';box.insertBefore(list,box.querySelector('.og-reset'));list.addEventListener('click',()=>openLibrary(list,c));}
+  function openLibrary(control,c){
+   if(typeof HTMLDialogElement==='undefined'||!HTMLDialogElement.prototype.showModal)return;
+-  stop();const dialog=document.createElement('dialog');dialog.className='og-detail-dialog';dialog.dataset.onboardLocalized='';dialog.setAttribute('aria-label',c.english?'Operation guide list':'操作ガイド一覧');
+-  const header=document.createElement('header'),title=document.createElement('h2'),close=document.createElement('button'),body=document.createElement('div'),status=document.createElement('p');title.textContent=c.english?'Operation guides':'操作ガイド一覧';close.type='button';close.className='og-detail-close';close.textContent=c.english?'Close':'閉じる';status.setAttribute('role','status');header.append(title,close);dialog.append(header,body,status);
+-  const list=()=>{body.replaceChildren();for(const id of ids){const b=document.createElement('button');b.type='button';b.className='og-topic';b.textContent=names[id][c.english?1:0];b.addEventListener('click',()=>detail(id,b.textContent));body.append(b);}};
+-  const detail=(id,label)=>{body.replaceChildren();const back=document.createElement('button'),h=document.createElement('h3'),p=document.createElement('p'),toggle=document.createElement('button');back.type=toggle.type='button';back.className='og-topic-back';toggle.className='og-dismiss';back.textContent=c.english?'‹ All guides':'‹ 一覧へ';h.textContent=label;p.textContent=names[id][c.english?3:2];const refresh=()=>{const disabled=!!state.history[id]?.dismissed;toggle.textContent=disabled?(c.english?'Allow automatic hint again':'自動案内を再許可'):(c.english?'Disable this automatic hint':'この自動案内を停止');toggle.disabled=fault;};refresh();toggle.addEventListener('click',()=>{if(persist(transition(state,{type:state.history[id]?.dismissed?'allow':'dismiss',id}))) {refresh();status.textContent=c.english?'Guide preference updated.':'案内設定を更新しました。';}else{stop();refresh();status.textContent=c.english?'Could not save. Automatic hints stopped.':'保存できません。自動案内を停止しました。';}});back.addEventListener('click',()=>{list();[...body.querySelectorAll('.og-topic')].find(x=>x.textContent===label)?.focus({preventScroll:true});});body.append(back,h,p,toggle);back.focus({preventScroll:true});dialog.scrollTop=0;};list();app.append(dialog);close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{dialog.remove();if(control.isConnected)control.focus({preventScroll:true});},{once:true});try{dialog.showModal();close.focus({preventScroll:true});}catch{dialog.remove();}
++  stop();
++  const t=(ja,en)=>c.english?en:ja;
++  const node=(tag,cls,text='')=>{
++   const el=document.createElement(tag);
++   el.className=cls;
++   el.textContent=text;
++   if(tag==='button')el.type='button';
++   return el;
++  };
++  const dialog=node('dialog','og-detail-dialog'),header=node('header','og-library-head');
++  const title=node('h2','og-library-title',t('操作ガイド一覧','Operation guides'));
++  const close=node('button','og-detail-close',t('閉じる','Close'));
++  const body=node('div','og-library-scroll'),status=node('p','og-library-status');
++  dialog.dataset.onboardLocalized='';
++  status.setAttribute('role','status');
++  dialog.append(header,body);
++  // Keep the original buttons, including their identity and scroll position.
++  const topics=node('div','og-library-topics');
++  const groups=[
++   [t('記録と保存','Recording and saving'),id=>/^(home\.record|method\.|record\.|review\.)/.test(id)],
++   [t('追加情報の入力','Optional details'),id=>id.endsWith('.return')],
++   [t('結果・記事・メモ','Results, articles and notes'),()=>true]
++  ];
++  const sections=groups.map(([label])=>{
++   const section=node('section','og-library-group');
++   section.append(node('h3','og-group-title',label));
++   topics.append(section);
++   return section;
++  });
++  for(const id of ids){
++   const label=names[id][c.english?1:0],button=node('button','og-topic',label);
++   button.addEventListener('click',()=>detail(id,button));
++   sections[groups.findIndex(([,matches])=>matches(id))].append(button);
++  }
++  function list(button,offset=0){
++   dialog.setAttribute('aria-label',title.textContent);
++   header.replaceChildren(title,close);
++   body.replaceChildren(topics);
++   body.scrollTop=offset;
++   if(button){
++    button.focus({preventScroll:true});
++    const box=button.getBoundingClientRect(),view=body.getBoundingClientRect();
++    if(box.top<view.top||box.bottom>view.bottom)button.scrollIntoView({block:'nearest'});
++   }
++  }
++  function detail(id,button){
++   const offset=body.scrollTop;
++   const back=node('button','og-topic-back',t('一覧に戻る','All guides'));
++   const heading=node('h2','og-library-title',button.textContent);
++   const text=node('p','og-instruction',names[id][c.english?3:2]);
++   const article=node('article','og-guide-copy'),options=node('div','og-guide-options');
++   const toggle=node('button','og-dismiss');
++   const refresh=()=>{
++    const disabled=!!state.history[id]?.dismissed;
++    toggle.textContent=disabled?t('この自動案内を再開','Allow automatic hint again'):t('この自動案内を停止','Disable this automatic hint');
++    toggle.disabled=fault;
++   };
++   refresh();
++   status.textContent='';
++   toggle.addEventListener('click',()=>{
++    if(persist(transition(state,{type:state.history[id]?.dismissed?'allow':'dismiss',id}))){
++     status.textContent=t('案内設定を更新しました。','Guide preference updated.');
++    }else{
++     stop();status.textContent=t('保存できません。自動案内を停止しました。','Could not save. Automatic hints stopped.');
++    }
++    refresh();
++    status.scrollIntoView({block:'nearest'});
++   });
++   back.addEventListener('click',()=>list(button,offset));
++   dialog.setAttribute('aria-label',heading.textContent);
++   header.replaceChildren(back,close);
++   article.append(heading,text);
++   options.append(toggle,status);
++   body.replaceChildren(article,options);
++   body.scrollTop=0;
++   heading.tabIndex=-1;
++   heading.focus({preventScroll:true});
++  }
++  list();app.append(dialog);
++  close.addEventListener('click',()=>dialog.close());
++  dialog.addEventListener('close',()=>{
++   dialog.remove();
++   if(control.isConnected)control.focus({preventScroll:true});
++  },{once:true});
++  try{dialog.showModal();close.focus({preventScroll:true});}catch{dialog.remove();}
+  }
+  // Final optional profile screen only, independent of legal consent and profile values.
+  function initialChoice(c){const form=app.querySelector('[data-onboard-profile-footer]')&&app.querySelector('.fu-profile-form');if(!form||form.querySelector('.og-initial-choice'))return;
+diff --git a/ui/resultExperience.js b/ui/resultExperience.js
+index c86666991eb1a28b7c7d21c9fdd9fc8014cd2a5d..16fdc811a0112511aba9afa47f4d4e00d4a9ec9c 100644
+--- a/ui/resultExperience.js
++++ b/ui/resultExperience.js
+@@ -450,7 +450,7 @@ export function mountResult(host,inputDraft={},options={}){
+    return `<nav class="rv4-next-phase" aria-label="${en?'Related actions':'次にできること'}">
+     <a class="rv4-next-link" href="${clean(explore)}" data-result-knowledge="explore">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14"/></svg>
+-     <span><strong>${en?'Explore related articles':'探究で関連記事を読む'}</strong><small>${en?'Learn about your run and note what you notice.':'走行について知り、気づきをメモに残せます。'}</small></span><span aria-hidden="true">›</span>
++     <span><strong>${en?'Read articles about this run':'この走行の関連記事を読む'}</strong><small>${en?'Save observations or questions for each article.':'記事ごとに気づきや疑問をメモできます。'}</small></span><span aria-hidden="true">›</span>
+     </a>
+     <a class="rv4-next-link" data-result-reflection-entry href="#/result?${recordQuery}&amp;report=1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3zM3 6V4h8l2 2h8v2"/></svg>
+diff --git a/ui/visualMaterial.css b/ui/visualMaterial.css
+index 0c9456ad4924a61f1948327d2ba783a542062615..818b7dfb71886a689e66ac63dc409e0b5ece08fa 100644
+--- a/ui/visualMaterial.css
++++ b/ui/visualMaterial.css
+@@ -951,7 +951,7 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
+  :root[data-app-theme] #app :is(.cx-field-card,.g4-panel-top,.e4-note-group,.ax-card,.s2-panel,.ra-file-sheet,.fu-panel,.lc-panel,.cj-panel){
+   box-shadow:inset 0 1px var(--rl-shine),0 5px 14px var(--rl-shadow)!important
+  }
+- :root[data-app-theme] #app :is(.ra-tabs,.rv4-tabs,.xv2-context-selection,.s2-choice-row){
++ :root[data-app-theme] #app :is(.ra-tabs,.rv4-tabs,.s2-choice-row){
+   border-radius:16px;box-shadow:inset 0 2px 4px var(--rl-shadow),0 1px var(--rl-shine)
+  }
+  @layer rl-control-contract {
+@@ -1075,14 +1075,27 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
+  #app .rr-summary .rr-summary-jump{display:flex;justify-content:flex-start;background:var(--rl-pearl);border-radius:12px;padding-inline:.56em;margin-block:.45em}
+  #app .rr-save-target{scroll-margin-block:14vh;border-top:3px solid var(--rl-vein)}
+  #app .xv2-context.xv2-context-selected{padding:10px 12px;gap:4px;border-inline-start:3px solid var(--rl-vein)}
+- #app .xv2-context-selected .xv2-context-copy{gap:5px}
++ /* Keep navigation separate from note disclosure, even at phone widths. */
+  #app .xv2-context-selected .xv2-run-card{padding-block:2px;gap:4px}
+- @media(min-width:365px) and (max-width:700px){
+-  #app .xv2-context-selected .xv2-context-copy{display:flex;flex-wrap:wrap;align-items:stretch}
+-  #app .xv2-context-selected .xv2-run-summary{flex:1 0 100%;min-width:0}
+-  #app .xv2-context-selected .xv2-context-links{flex:2 1 12rem;min-width:0;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:0!important}
+-  #app .xv2-context-selected [data-xv2-runfile-list]{flex:1 1 6rem;width:auto;min-height:44px;min-width:0}
++ #app .xv2-context-selected .xv2-context-selection{
++  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:100%;margin-inline-start:auto
+  }
++ #app .xv2-context-selected .xv2-context-selection button{
++  display:grid;place-items:center;min-width:3.75rem;padding:6px .7rem;text-align:center
++ }
++ #app .main-content .xv2-screen[data-xv2-page=index] .xv2-context-selected{padding-block:12px;row-gap:4px}
++ #app .xv2-context-selected .xv2-context-copy{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
++ #app .xv2-context-selected .xv2-context-copy .xv2-run-summary{margin:0}
++ #app .xv2-context-selected .xv2-context-copy .xv2-context-links{
++  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr));gap:10px;margin:0
++ }
++ #app .xv2-context-selected .xv2-context-copy .xv2-context-links a{padding:8px 4px;text-wrap:balance}
++ #app .xv2-context-selected .xv2-context-copy .xv2-context-links a::after{display:none}
++ #app .xv2-context-selected .xv2-context-copy [data-xv2-runfile-list]{
++  margin:0;min-height:44px;width:100%;padding:10px 14px;border:1px solid var(--inquiry-summary-rule);
++  border-radius:12px!important;background:var(--inquiry-summary-action)!important
++ }
++ #app .xv2-context-selected .xv2-context-copy [data-xv2-runfile-list][aria-expanded=true]{border-color:currentColor}
+  @layer rl-control-contract{
+   :root[data-app-theme] #app .rl-paths a.btn.rl-route:not(:active),:root[data-app-theme] #app .cj-daily-history+[data-cj-jump]:not(:active){background:var(--rl-pearl)!important;color:var(--rl-theme-text)!important;box-shadow:var(--rl-lift)!important;border-inline-start:4px solid var(--rl-vein)!important;height:auto!important}
+  }
+@@ -1104,13 +1117,6 @@ html[lang=ja] #app .main-content :is(.environment-v4,.cx-page) textarea{word-bre
+  #app .rl-paths a.rl-route small{white-space:normal}
+  #app .xv2-context-selected .xv2-context-copy .xv2-context-links a{min-width:0;overflow-wrap:anywhere;white-space:normal;min-height:44px}
+ }
+-@media screen and (min-width:365px) and (max-width:700px){
+- :root:lang(ja) #app .xv2-context-selected .xv2-context-copy .xv2-context-links{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)!important}
+- :root:lang(ja) #app .xv2-context-selected .xv2-context-copy .xv2-context-links a{padding-inline:4px;line-height:1.4;text-wrap:balance}
+- :root:lang(ja) #app .xv2-context-selected .xv2-context-copy .xv2-context-links a::after{display:none}
+- :root:lang(ja) #app .xv2-context-selected .xv2-context-copy [data-xv2-runfile-list]{flex-grow:.65;margin-block:0}
+-}
+-
+ /* Separate the reusable course name and the choices for this activity. */
+ @media screen{
+  :root[data-app-theme] #app .rv-course:not(.rv-optional-course) .rv-course-setup .rv-course-name-inline{margin-top:.55rem;border-top:1px solid var(--rl-theme-control-border);padding-top:.75rem}
