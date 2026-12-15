@@ -1,6 +1,6 @@
-import {createOperationGuide,dailyGuideState} from "./ui/operationGuide.js?v=20261215.rc16";
+import {createOperationGuide,dailyGuideState} from "./ui/operationGuide.js?v=20261215.rc17";
 import {decorateHome,captureHomeRows,animateHomeRows} from "./ui/homeDashboardPresentation.js?v=20261211.home1";
-import {installButtonDesign} from './ui/buttonDesignSystem.js?v=20261215.rc16';
+import {installButtonDesign} from './ui/buttonDesignSystem.js?v=20261215.rc17';
 import {bindSlideNavigation,disposeSlideNavigation,disposeViewSwitch,markRouteArrival} from "./ui/navigationMotion.js";
 import {mountUnifiedReflection} from './ui/runArticle.js';
 import {createPracticeIntegration} from './ui/practiceExperience.js';
@@ -65,7 +65,7 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261213.publication
     import("./ui/manualRunStore.js?v=20261202.2"),
     import("./ui/manualRunLock.js"),
     import("./ui/manualRunCanonical.js"),
-    import("./ui/recordExperience.js?v=20261213.publication13"),
+    import("./ui/recordExperience.js?v=20261215.rc17"),
     import("./ui/coursePresetStore.js?v=20261202.2"),
     import("./ui/gaitExperience.js?v=20261213.publication13"),
     import("./ui/environmentExperience.js?v=20261213.publication13"),
@@ -76,14 +76,14 @@ import {setSaveReviewBusy} from './ui/saveReviewShared.js?v=20261213.publication
     import("./ui/gpsReplayIndexedDbStore.js?v=20261202.2"),
     import("./ui/gpsDynamicResult.js?v=20261202.2.30"),
     import("./ui/gpsStorageHealth.js?v=20261202.2.02"),
-    import("./ui/resultExperience.js?v=20261215.rc16"),
+    import("./ui/resultExperience.js?v=20261215.rc17"),
     import("./ui/runQuestionContinuation.js"),
     import("./ui/historyExperience.js?v=20261213.publication13"),
     import("./ui/settingsExperience.js?v=20261213.publication13"),
     import("./ui/portableDataV2.js?v=20261202.2.30"),
     import("./ui/recordRef.js"),
     import("./ui/explorationLinkPolicy.js?v=20261202.2.05"),
-    import("./ui/annotationEditor.js?v=20261215.rc16"),
+    import("./ui/annotationEditor.js?v=20261215.rc17"),
     import("./ui/dataManagementUi.js?v=20261202.2"),
     import("./ui/firstUseExperience.js?v=20261213.publication13"),
     import("./ui/legalDocuments.js?v=20261203.2"),

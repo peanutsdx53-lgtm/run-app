@@ -169,9 +169,45 @@ function surfaceSection(d,ui){
  <p class="rv-hint ${state.valid?'rv-ok':'rv-invalid'}" data-rv-surface-warning>${state.valid?'割合の合計は100%です。':'選択した路面の割合を合計100%にしてください。'}</p>`:'';
  return `<section class="rv-panel"><h2 class="rv-section-title">路面の種類</h2>${optionGroup('data-rv-surface-mode',[['UNKNOWN','不明'],['SINGLE','1種類'],['MIXED','複数・割合']],mode)}${tiles}${mix}</section>`;
 }
+// Localize only system-generated course notices, preserving the course name verbatim.
+// State and storage remain language-independent; translate at render time.
+const COURSE_NOTICE_EN=Object.freeze({
+  "この端末の保存領域にアクセスできません": "Storage is unavailable on this device.",
+  "保存コースを安全に読み取れません。元のデータは変更しません": "Saved courses could not be read safely. Original data is unchanged.",
+  "コースの入力を確認できません": "The course input could not be verified.",
+  "80文字以内のコース名を入力してください": "Enter a course name of up to 80 characters.",
+  "コースの坂道・路面の条件を確認してください": "Check the course gradient and surface conditions.",
+  "保存されたコースを使用できません": "The saved course cannot be used.",
+  "保存できるデータ容量を超えました": "The storage size limit has been exceeded.",
+  "ほかの画面で保存コースが変更されています。再読込してください": "Saved courses have changed in another view. Reload the page.",
+  "保存した内容を確認できませんでした。再読込してください": "The saved content could not be verified. Reload the page.",
+  "保存領域に書き込めませんでした。元のコースを確認してください": "Could not write to storage. Check the original course.",
+  "更新対象の保存コースが見つかりません": "The saved course to update was not found.",
+  "保存コースは最大50件です": "You can save up to 50 courses.",
+  "削除対象のコースがありません": "The course to delete was not found.",
+  "削除対象を再確認してください": "Check which course you want to delete.",
+  "保存したコースを削除しました。現在の入力内容や走行記録は変更されません": "The saved course was deleted. The current entry and activity records are unchanged.",
+  "上り・下りの割合を両方入力し、合計100%以下にしてください。": "Enter both uphill and downhill shares, with a total of 100% or less.",
+  "区間を追加してください。": "Add a segment.",
+  "各区間の割合の合計を100%にしてください。": "Segment shares must add up to 100%.",
+  "路面を1種類選択してください。": "Select one surface.",
+  "路面を2種類以上選択してください。": "Select at least two surfaces.",
+  "選択した路面の割合を合計100%にしてください。": "Selected surface shares must add up to 100%."
+});
+export function localizeCourseNotice(message,language='ja'){
+ const raw=String(message??'');if(language!=='en'||!raw)return raw;
+ const saved=/^「([\s\S]*)」を保存しました$/.exec(raw);
+ if(saved)return 'Saved “'+saved[1]+'”.';
+ const loaded=/^「([\s\S]*)」を今回のコースとして読み込みました$/.exec(raw);
+ if(loaded)return 'Loaded “'+loaded[1]+'” for this entry.';
+ if(Object.hasOwn(COURSE_NOTICE_EN,raw))return COURSE_NOTICE_EN[raw];
+ const parts=raw.split(' ');
+ if(parts.every(p=>Object.hasOwn(COURSE_NOTICE_EN,p)))return parts.map(p=>COURSE_NOTICE_EN[p]).join(' ');
+ return raw;
+}
 export function coursePage(state,ui,library={ok:true,records:[]},fromHome=false,language='ja'){
  const t=(ja,en)=>language==='en'?en:ja;
- const d=state.recordDraft,s=courseSummary(d,ui),summary=state.recordCourseUi?.notice||'';
+ const d=state.recordDraft,s=courseSummary(d,ui),summary=localizeCourseNotice(state.recordCourseUi?.notice,language);
  const selected=ui.selectedPresetId||'',pending=ui.pendingDelete||'',records=library.ok?library.records:[];
  const selectedPreset=selected&&library.ok?records.find(p=>p.id===selected):null;
  // A saved preset and the editable draft are separate. Show only the last
@@ -179,14 +215,14 @@ export function coursePage(state,ui,library={ok:true,records:[]},fromHome=false,
  const conditions=p=>{const v=courseSummary(p.data,initialCourseUi(p.data));return `<small class="rv-preset-conditions"><span data-rv-preset-grade>${escape(v.slope)}</span><span aria-hidden="true"> / </span><span data-rv-preset-surface>${escape(v.surface)}</span></small>`;};
  const info=p=>`<span class="rv-course-row-copy"><strong data-user-authored>${escape(p.data.courseName)}</strong>${conditions(p)}${p.id===selected?'<small class="rv-course-loaded">'+t('読込済み','Loaded')+'</small>':''}</span>`;
  const listing=mode=>records.slice().reverse().map(p=>`<article class="rv-preset-item rv-library-row" data-course-row="${escape(p.id)}">${mode==='pick'?`<button type="button" class="rv-library-choice" data-course-use="${escape(p.id)}">${info(p)}<span aria-hidden="true" class="rv-library-arrow">›</span></button>`:`<div class="rv-library-manage-row">${info(p)}<button type="button" aria-label="${t('削除…','Delete…')} · ${escape(p.data.courseName)}" class="rv-library-delete rv-delete-review" data-course-delete="${escape(p.id)}">${t('削除…','Delete…')}</button></div>${pending===p.id?`<div class="rv-course-confirm" role="group" aria-label="${t('コース削除の確認','Confirm course deletion')}"><p><span>${t('削除するコース：','Course to delete:')}</span> <strong data-user-authored>${escape(p.data.courseName)}</strong><br><span>${t('保存済みの走行記録は変わりません。','Saved activity records will not change.')}</span></p><button type="button" data-course-confirm-delete="${escape(p.id)}">${t('削除を確定','Confirm deletion')}</button><button type="button" data-course-cancel-delete>${t('キャンセル','Cancel')}</button></div>`:''}`}</article>`).join('');
- const dialog=mode=>`<dialog class="rv-course-library" data-course-dialog="${mode}" data-course-revision="${escape(library.revision??0)}" aria-labelledby="rv-course-${mode}-title"><header class="rv-library-head"><h2 id="rv-course-${mode}-title" tabindex="-1">${mode==='pick'?t('コースを選ぶ','Choose a course'):t('保存コースを管理','Manage saved courses')}</h2><button type="button" data-course-close autofocus aria-label="${t('閉じる','Close')}">×</button></header><p class="rv-library-help">${mode==='pick'?t('選択すると今回の入力に反映します。','Choosing a course applies it to this entry.'):t('削除は保存コースだけが対象です。過去の走行記録は変わりません。','Deletion affects saved courses only, not past activity records.')}</p><label class="rv-library-search"><span>${t('コース名で検索','Search by course name')}</span><input type="search" data-course-search autocomplete="off" maxlength="80" placeholder="${t('コース名','Course name')}"></label><div class="rv-library-count" role="status"><span data-course-visible-count>${records.length}</span> / ${records.length}</div><div class="rv-library-list" data-course-scroll>${listing(mode)}<p data-course-no-match hidden>${t('該当するコースはありません。','No matching courses.')}</p></div>${summary?'<p class="rv-library-notice" role="status">'+escape(summary)+'</p>':''}</dialog>`;
+ const dialog=mode=>`<dialog class="rv-course-library" data-course-dialog="${mode}" data-course-revision="${escape(library.revision??0)}" aria-labelledby="rv-course-${mode}-title"><header class="rv-library-head"><h2 id="rv-course-${mode}-title" tabindex="-1">${mode==='pick'?t('コースを選ぶ','Choose a course'):t('保存コースを管理','Manage saved courses')}</h2><button type="button" data-course-close autofocus aria-label="${t('閉じる','Close')}">×</button></header><p class="rv-library-help">${mode==='pick'?t('選択すると今回の入力に反映します。','Choosing a course applies it to this entry.'):t('削除は保存コースだけが対象です。過去の走行記録は変わりません。','Deletion affects saved courses only, not past activity records.')}</p><label class="rv-library-search"><span>${t('コース名で検索','Search by course name')}</span><input type="search" data-course-search autocomplete="off" maxlength="80" placeholder="${t('コース名','Course name')}"></label><div class="rv-library-count" role="status"><span data-course-visible-count>${records.length}</span> / ${records.length}</div><div class="rv-library-list" data-course-scroll>${listing(mode)}<p data-course-no-match hidden>${t('該当するコースはありません。','No matching courses.')}</p></div>${summary?'<p class="rv-library-notice" role="status" data-inquiry-localized>'+escape(summary)+'</p>':''}</dialog>`;
  const quickSave=selectedPreset?`<div class="rv-inline-preset-tools" role="group" aria-label="選択中の保存コース"><div class="rv-course-save-actions"><button type="button" data-course-save>保存コースを更新</button><button type="button" data-course-save-new>別名で保存</button></div></div>`:'';
   return `<div class="record-v3 rv-course rv-proposed-desk${fromHome?'':' rv-optional-course'}">
  <header class="rv-head"><a href="${fromHome?'#/home':'#/record'}" class="rv-back" aria-label="${fromHome?'ホーム':'手入力'}へ戻る">‹</a><div><h1>コース・走行条件</h1></div><details class="rv-screen-help"><summary aria-label="コースと走行条件の使い方">？</summary><p>コース名・坂道・路面を確認します。不明な条件は「不明」を選べます。「条件を反映して記録に戻る」は今回の入力に反映し、保存コースは次回も再利用できます。保存コースの編集・削除は過去の記録を変更しません。</p></details></header>
  ${fromHome?`<div class="rv-flow-rail" aria-label="操作の順番"><span><b>01</b> コースを選ぶ<small>保存済み・新規作成</small></span><span><b>02</b> 条件を整える<small>坂道・路面</small></span><span><b>03</b> ${selectedPreset?'内容を確認':'使い方を選ぶ'}<small>今回の記録${selectedPreset?'':'・保存コース'}</small></span></div>`:''}
  <div class="rv-course-grid rv-course-flow">
  <section class="rv-panel rv-course-setup rv-course-step" aria-label="コースの選択と名前"><div class="rv-section-title rv-block-heading"><span class="rv-step-index">01</span><h2 data-rv-course-heading>コースの選択</h2><small data-rv-course-count>${library.ok?'保存済み '+records.length+'件':'読取失敗'}</small></div>
- <div class="rv-course-select-strip"><div class="rv-block-label"><strong>${t('保存コース','Saved courses')}</strong></div>${library.ok?(records.length?`<button type="button" class="rv-course-picker" data-course-open="pick" aria-haspopup="dialog"><span class="rv-course-row-copy">${selectedPreset?info(selectedPreset):'<strong>'+t('保存コースを選ぶ','Choose a saved course')+'</strong>'}</span><span aria-hidden="true">⌄</span></button><div class="rv-library-manage-link"><button type="button" data-course-open="manage" aria-haspopup="dialog">${t('保存コースを管理','Manage saved courses')}</button></div>`:'<p class="rv-empty-mini">'+t('保存したコースはありません。','No saved courses yet.')+'</p>'):'<p class="rv-error" role="alert">'+escape(library.reason)+'</p>'}</div>
+ <div class="rv-course-select-strip"><div class="rv-block-label"><strong>${t('保存コース','Saved courses')}</strong></div>${library.ok?(records.length?`<button type="button" class="rv-course-picker" data-course-open="pick" aria-haspopup="dialog"><span class="rv-course-row-copy">${selectedPreset?info(selectedPreset):'<strong>'+t('保存コースを選ぶ','Choose a saved course')+'</strong>'}</span><span aria-hidden="true">⌄</span></button><div class="rv-library-manage-link"><button type="button" data-course-open="manage" aria-haspopup="dialog">${t('保存コースを管理','Manage saved courses')}</button></div>`:'<p class="rv-empty-mini">'+t('保存したコースはありません。','No saved courses yet.')+'</p>'):'<p class="rv-error" role="alert" data-inquiry-localized>'+escape(localizeCourseNotice(library.reason,language))+'</p>'}</div>
  <div class="rv-course-name-inline"><label class="rv-field"><span>コース名 <small>${fromHome?'保存コースの保存・更新時のみ必須／走行記録では任意':'コース保存時のみ必須'}</small></span><input type="text" maxlength="80" data-draft="courseName" value="${courseValue(d,'courseName')}" placeholder="例：川沿い往復"></label></div>
  ${fromHome?quickSave:''}
  </section>
@@ -200,7 +236,7 @@ export function coursePage(state,ui,library={ok:true,records:[]},fromHome=false,
   <div class="rv-course-save-actions"><button type="button" data-course-save ${!library.ok?'disabled':''}>コースを保存</button></div>
   </div></div>`:''}
  ${!fromHome&&selectedPreset?`<div class="rv-r6-reuse"><p>次回も使うコースを更新・保存</p>${quickSave}</div>`:''}
- ${summary?`<div class="rv-error" role="alert">${escape(summary)}</div>`:''}
+ ${summary?`<div class="rv-error" role="alert" data-inquiry-localized>${escape(summary)}</div>`:''}
  </section>
  <footer class="rl-record-footer rv-course-return">
    <button type="button" data-rv-apply class="rv-main-button rl-record-return">条件を反映して記録に戻る <span aria-hidden="true">→</span></button>

@@ -306,15 +306,16 @@ export async function mountAnnotationEditor(root,hash,services={}){
  };
  const tryPending=async()=>{
   const req=state.pending;if(!req||state.busy)return;
-  state.busy=true;state.notice='後日申告の保存と原本照合を確認しています…';state.error='';renderContent();
+  state.busy=true;state.notice=english?'Verifying the later report and original record…':'後日申告の保存と原本照合を確認しています…';state.error='';renderContent();
   let saved;try{saved=await commitPostHocRequest(req,services)}catch{saved=err('WRITE_FAILED','結果を確認できません')}
   state.busy=false;
-  if(saved.ok){contextOpen=false;void refreshPickerStatus();state.dirty=false;state.pending=null;state.rawDraft={};state.notice='この記録の'+labels[req.fieldKey]+'に、本人の後日申告を保存しました。元の記録は変更していません。';
+  if(saved.ok){contextOpen=false;void refreshPickerStatus();state.dirty=false;state.pending=null;state.rawDraft={};state.notice=req.operation==='RETRACT'?(english?'The later report was withdrawn. The original record is unchanged.':'後日申告を撤回しました。元の記録は変更していません。'):(english?'Your later report for this detail was saved. The original record is unchanged.':'この記録の'+labels[req.fieldKey]+'に、本人の後日申告を保存しました。元の記録は変更していません。');
    const result=await inspectPostHoc(ref,req.fieldKey,services);state.outcome=result;
    if(result?.ok&&result.value.status==='ACTIVE'){state.rawDraft=draftFromLaterReport(result.value.latest);state.declaredPhase=result.value.latest.declaredPhase||'UNSPECIFIED';state.timeBasis=result.value.latest.timeBasis||'UNKNOWN';}
    if(result?.ok&&result.value.status!=='ACTIVE'){state.declaredPhase='UNSPECIFIED';state.timeBasis='UNKNOWN';}
-   if(!result.ok)state.error='保存は確認しましたが、再表示の読み取りに失敗しました。';
+   if(!result.ok)state.error=english?'The save was confirmed, but the updated details could not be read.':'保存は確認しましたが、再表示の読み取りに失敗しました。';
   }else{
+   state.notice='';
    state.error=saved.code==='HEAD_CONFLICT'?'他の画面でこの項目が更新された可能性があります。保存の状況を確認し、必要に応じて再読み込みしてください。':saved.code==='REQUEST_CONFLICT'?'同じ保存操作で異なる内容が見つかりました。重複を避けるため、内容を確認してください。':'保存状態を確認できません。元の記録は変更されていません。';
   }
   if(root.isConnected)renderContent();
