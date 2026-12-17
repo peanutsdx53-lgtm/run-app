@@ -1,0 +1,178 @@
+name: Figure 3 alignment release regression
+on:
+  push:
+    branches: [verify/figure3-release-tests-20261217]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [static, journey-chromium, explore-chromium, update-chromium, guide-ja-light-chromium, app-ja-light-chromium, guide-ja-dark-chromium, app-ja-dark-chromium, guide-en-light-chromium, app-en-light-chromium, guide-en-dark-chromium, app-en-dark-chromium, journey-webkit, explore-webkit, update-webkit, guide-ja-light-webkit, app-ja-light-webkit, guide-ja-dark-webkit, app-ja-dark-webkit, guide-en-light-webkit, app-en-light-webkit, guide-en-dark-webkit, app-en-dark-webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Extract exact fixed product and existing tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=5061392778b1f8c91985c4df2f5a37afb5832cc8
+          candidate=dd89a8f1d1940dc718123ce943f2817096d2b9e0
+          testsrc=76c4e17c38d2143ec638e92ce774912bf04ea9cd
+          mkdir -p evidence "$RUNNER_TEMP/product" "$RUNNER_TEMP/old" "$RUNNER_TEMP/tests"
+          git diff --name-only "$base" "$candidate" | sort > evidence/product-delta.txt
+          printf '%s\n' app.js index.html sw.js ui/resultExperience.js ui/resultInlineStyles.js | diff -u - evidence/product-delta.txt
+          git diff --exit-code "$base" "$candidate" -- core/
+          git diff --exit-code "$candidate" HEAD -- . ':!.github/'
+          git archive "$candidate" | tar -xf - -C "$RUNNER_TEMP/product"
+          git archive "$base" | tar -xf - -C "$RUNNER_TEMP/old"
+          git archive "$testsrc" verification | tar -xf - -C "$RUNNER_TEMP/tests"
+          git ls-tree -r "$candidate" > evidence/product-tree.tsv
+          git rev-parse "$candidate^{tree}" > evidence/product-tree.txt
+          git rev-parse "$candidate" > evidence/product-commit.txt
+          git rev-parse "$testsrc" > evidence/test-source.txt
+          test "$(git hash-object "$RUNNER_TEMP/product/ui/resultInlineStyles.js")" = 8f88ec2e090594f896debcd7250def247bd1ef86
+      - name: Static, cache, unit and storage regression
+        if: matrix.suite == 'static'
+        shell: bash
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/product"
+          t="$RUNNER_TEMP/tests/verification"
+          out="$GITHUB_WORKSPACE/evidence"
+          python "$t/static_audit.py" --root "$p" --out "$out"
+          node "$t/static_cache.cjs" "$p" | tee "$out/cache.json"
+          node - "$p" "$RUNNER_TEMP/old" <<'JS'
+          const fs=require('fs'), vm=require('vm');
+          function read(root){let c=vm.createContext({URL,self:{location:{href:'https://example.invalid/run-app/sw.js'},addEventListener(){}}});vm.runInContext(fs.readFileSync(root+'/sw.js','utf8'),c);return vm.runInContext('({release:RELEASE,keys:cacheKeys,aliases:[...assetAliases]})',c);}
+          let a=read(process.argv[3]),b=read(process.argv[2]);let n=new Map(b.aliases);let absent=a.aliases.filter(([k])=>!n.has(k));
+          if(absent.length)throw Error(JSON.stringify(absent));
+          if(b.release!=='20261217.figure3align1')throw Error('wrong release');
+          console.log('PASS preserved all '+a.aliases.length+' prior aliases');
+          JS
+          cp -a "$p" "$RUNNER_TEMP/unit"
+          cp -a "$t" "$RUNNER_TEMP/unit/verification"
+          cd "$RUNNER_TEMP/unit"
+          status=0
+          for f in smoke persistence phase6 integration legacy-cleanup rc1-context-only resource-compatibility; do
+            node --experimental-default-type=module "verification/$f.test.mjs" > "$out/$f.log" 2>&1 || { cat "$out/$f.log"; status=1; }
+          done
+          for f in publication11_distance publication11_canonical publication13_policy rc12_contracts rc12_additional; do
+            node --experimental-default-type=module "verification/$f.mjs" > "$out/$f.log" 2>&1 || { cat "$out/$f.log"; status=1; }
+          done
+          exit "$status"
+      - name: Install actual browser
+        if: matrix.suite != 'static'
+        shell: bash
+        run: |
+          suite="${{ matrix.suite }}"
+          pip install playwright==1.65.1 pillow
+          python -m playwright install --with-deps "${suite##*-}"
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Existing actual-app and update regression
+        if: matrix.suite != 'static'
+        shell: bash
+        run: |
+          set -euo pipefail
+          suite="${{ matrix.suite }}"
+          engine="${suite##*-}"
+          p="$RUNNER_TEMP/product"
+          t="$RUNNER_TEMP/tests/verification"
+          if [[ "$suite" == guide-* ]]; then
+            IFS=- read -r _ lang theme _ <<< "$suite"
+            python "$t/publication13_guide.py" --product "$p" --lang "$lang" --theme "$theme" --engine "$engine" --out evidence/guide
+            python "$t/publication12_safety.py" --product "$p" --lang "$lang" --theme "$theme" --engine "$engine" --out evidence/safety
+            if [[ "$suite" == guide-ja-light-chromium ]]; then
+              python "$t/rc1_guide_faults.py" --product "$p" --out evidence/faults
+              python "$t/rc1_targets.py" --product "$p" --out evidence/targets --engine chromium
+            fi
+          elif [[ "$suite" == app-* ]]; then
+            IFS=- read -r _ lang theme _ <<< "$suite"
+            python "$t/publication9_reproduction.py" --product "$p" --lang "$lang" --theme "$theme" --engine "$engine" --out evidence/new
+            python "$t/publication8_reproduction.py" --product "$p" --lang "$lang" --theme "$theme" --engine "$engine" --out evidence/prior
+            for test in rc12_foreground rc2_picker rc3_learning_practice; do
+              python "$t/$test.py" --product "$p" --lang "$lang" --theme "$theme" --engine "$engine" --out "evidence/$test"
+            done
+            python "$t/rc12_stored_gps.py" --product "$p" --lang "$lang" --theme "$theme" --engine "$engine" --out evidence/gps
+            python - "$p" "$engine" "$lang" "$theme" <<'PY'
+          import sys,json,hashlib
+          from pathlib import Path
+          from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+          from functools import partial
+          from threading import Thread
+          from playwright.sync_api import sync_playwright,expect
+          product,engine,lang,theme=sys.argv[1:]
+          server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=product))
+          Thread(target=server.serve_forever,daemon=True).start()
+          base=f'http://127.0.0.1:{server.server_port}/'
+          report=[]
+          try:
+            with sync_playwright() as pw:
+              b=getattr(pw,engine).launch()
+              for w in (320,390,430):
+                ctx=b.new_context(viewport={'width':w,'height':844},is_mobile=True,has_touch=True,device_scale_factor=1,color_scheme=theme,reduced_motion='reduce')
+                ctx.add_init_script("""(()=>{if(sessionStorage.getItem('align-init'))return;sessionStorage.setItem('align-init','1');localStorage.setItem('running-app-v2-introduction-preview-v1',JSON.stringify({completed:true,language:LANG}));localStorage.setItem('running-app-v2-display-preferences-v1',JSON.stringify({language:LANG,theme:THEME,textSize:'standard',motion:'reduce'}));})()""".replace('LANG',json.dumps(lang)).replace('THEME',json.dumps(theme)))
+                page=ctx.new_page();page.set_default_timeout(20000)
+                errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+                q=page.locator
+                def click(sel):q(sel).first.click()
+                def shown(sel):expect(q(sel).first).to_be_visible()
+                ids=[]
+                for date,minutes in [('2026-11-25','32'),('2026-11-28','30')]:
+                  page.goto(base+'#/home')
+                  page.wait_for_function('window.appBoot?.isReady===true',timeout=30000)
+                  shown('.hx-start-primary');click('.hx-start-primary')
+                  q('[data-draft=date]').fill(date);q('[data-draft=distance]').fill('5.4');q('[data-draft=minutes]').fill(minutes)
+                  click('[data-manual-gait=RUNNING]');click('[data-open-record-review]');shown('.rr-hero');click('[data-review-jump-scope]');shown('#rr-save-scope');click('[data-manual-run-save]');shown('.rv4-distance strong')
+                  ids.append(page.url.split('record=')[-1].split('&')[0])
+                assert ids[0]!=ids[1] and all(i.startswith('run-v1-') for i in ids),ids
+                page.goto(base+'#/result?record='+ids[1]+'&compare='+ids[0]+'&view=compare')
+                shown('[data-reference-compare-region]')
+                q('[data-reference-compare-region]').select_option('BA-DISP-014')
+                page.evaluate('document.fonts.ready')
+                def measure():
+                  return q('.rv4-region-compare-stats').evaluate("""e=>({columns:getComputedStyle(e).gridTemplateColumns, values:[...e.querySelectorAll('strong')].map(x=>({text:x.textContent,top:x.getBoundingClientRect().top,overflow:x.scrollWidth>x.clientWidth+1})),width:document.documentElement.scrollWidth,viewport:innerWidth})""")
+                v=measure();vals=v['values'];same=vals if len(v['columns'].split())==3 else vals[:2]
+                assert len(vals)==3 and [x['text'].strip().split()[0] for x in vals]==['127.0','143.1','+16.1'],v
+                assert max(x['top'] for x in same)-min(x['top'] for x in same)<1 and not any(x['overflow'] for x in vals) and v['width']==v['viewport'],v
+                page.wait_for_function('!!navigator.serviceWorker.controller')
+                dig=page.evaluate("""async()=>{const r=await fetch('./ui/resultInlineStyles.js?v=20261217.figure3align1');const b=await r.arrayBuffer();return [...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('')}""")
+                assert dig==hashlib.sha256((Path(product)/'ui/resultInlineStyles.js').read_bytes()).hexdigest()
+                q('.rv4-region-compare').screenshot(path=f'evidence/figure3-{w}.png')
+                ctx.set_offline(True);page.reload();shown('[data-reference-compare-region]');q('[data-reference-compare-region]').select_option('BA-DISP-014');v2=measure()
+                assert [x['text'] for x in v2['values']]==[x['text'] for x in vals] and not errors,(v2,errors)
+                report.append({'width':w,'online':v,'offline':v2,'errors':errors,'sha256':dig})
+                ctx.close()
+              b.close()
+          finally:
+            server.shutdown()
+            Path('evidence/figure3.json').write_text(json.dumps(report,indent=2,ensure_ascii=False))
+          PY
+          elif [[ "$suite" == journey-* ]]; then
+            python "$t/rc1_history_reproduction.py" --release 20261217.figure3align1 --product "$p" --lang ja --theme dark --engine "$engine" --out evidence/history-ja-dark
+            python "$t/rc1_history_reproduction.py" --release 20261217.figure3align1 --product "$p" --lang en --theme light --engine "$engine" --out evidence/history-en-light
+            for variant in en-dark en-light ja-light ja-dark; do
+              python "$t/rc11_design.py" "$p" "evidence/design-$variant" "$variant-$engine"
+            done
+            python "$t/consultation_pdf.py" --product "$p" --engine "$engine" --out evidence
+          elif [[ "$suite" == explore-* ]]; then
+            python "$t/exploration_reproduction.py" --product "$p" --lang ja --theme dark --engine "$engine" --out evidence
+          else
+            python "$t/update_h11.py" --old "$RUNNER_TEMP/old" --candidate "$p" --engine "$engine" --out evidence/update
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: figure3-release-${{ matrix.suite }}
+          path: evidence/
