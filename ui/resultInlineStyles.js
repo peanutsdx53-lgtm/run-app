@@ -44,6 +44,10 @@ export const RESULT_REFLECTION_STYLES=`
 .rv4-region-compare-picker select{color-scheme:dark;min-width:0;width:100%;min-height:46px;border:1px solid #65a4b0;border-radius:10px;background:#092b3b;color:#f0ffff;font:inherit;font-size:14px;padding:10px 12px}
 .rv4-region-compare-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0 12px}
 .rv4-region-compare-stats>div{min-width:0;padding:10px 7px;background:transparent;border:0;border-bottom:1px solid var(--rl-v4-edge,#396c7e);border-radius:0}
+/* Align numeric readings to the same row even when labels wrap differently. */
+@supports (grid-template-rows:subgrid){
+ .rv4-region-compare-stats>div{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0;align-items:start}
+}
 .rv4-region-compare-stats small{display:block;line-height:1.5;font-size:13px;color:#b2d7e0;margin-bottom:3px;overflow-wrap:anywhere}
 .rv4-region-compare-stats strong{display:block;max-width:100%;font-size:clamp(20px,calc(2.4 * var(--content-unit, 1vw)),31px);color:#f4feff;font-variant-numeric:tabular-nums;line-height:1.25}
 .rv4-region-compare-stats .rv4-region-compare-change{grid-column:auto;border:0;background:color-mix(in srgb,var(--rl-v4-accent,#83d5df) 9%,transparent);border-radius:12px;padding:10px 5px}
