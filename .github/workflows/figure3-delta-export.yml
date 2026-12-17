@@ -1,0 +1,26 @@
+name: Export exact Figure 3 release delta
+on:
+  push:
+    branches: [verify/figure3-delta-export-20261217]
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Export five exact product files
+        run: |
+          set -euo pipefail
+          mkdir -p export
+          git archive --format=zip -o export/RunLoad_Figure3_delta.zip dd89a8f1d1940dc718123ce943f2817096d2b9e0 app.js index.html sw.js ui/resultExperience.js ui/resultInlineStyles.js
+          unzip -l export/RunLoad_Figure3_delta.zip
+          sha256sum export/RunLoad_Figure3_delta.zip
+          git ls-tree -r dd89a8f1d1940dc718123ce943f2817096d2b9e0 -- app.js index.html sw.js ui/resultExperience.js ui/resultInlineStyles.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RunLoad-Figure3-delta
+          path: export/RunLoad_Figure3_delta.zip
