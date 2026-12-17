@@ -1,0 +1,116 @@
+name: Figure 3 regression reconciliation
+on:
+  push:
+    branches: [verify/figure3-regression-reconcile-20261217]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [static, journey-chromium, journey-webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Extract fixed products and tests
+        run: |
+          set -euo pipefail
+          mkdir -p evidence "$RUNNER_TEMP/old" "$RUNNER_TEMP/product" "$RUNNER_TEMP/tests"
+          git archive 5061392778b1f8c91985c4df2f5a37afb5832cc8 | tar -xf - -C "$RUNNER_TEMP/old"
+          git archive dd89a8f1d1940dc718123ce943f2817096d2b9e0 | tar -xf - -C "$RUNNER_TEMP/product"
+          git archive 76c4e17c38d2143ec638e92ce774912bf04ea9cd verification | tar -xf - -C "$RUNNER_TEMP/tests"
+          git diff --name-only 5061392778b1f8c91985c4df2f5a37afb5832cc8 dd89a8f1d1940dc718123ce943f2817096d2b9e0 | sort > evidence/product-delta.txt
+          printf '%s\n' app.js index.html sw.js ui/resultExperience.js ui/resultInlineStyles.js | diff -u - evidence/product-delta.txt
+          git diff --exit-code dd89a8f1d1940dc718123ce943f2817096d2b9e0 HEAD -- . ':!.github/'
+      - name: Reconcile old golden markup against unchanged current main
+        if: matrix.suite == 'static'
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/product"
+          old="$RUNNER_TEMP/old"
+          t="$RUNNER_TEMP/tests/verification"
+          out="$GITHUB_WORKSPACE/evidence"
+          python "$t/static_audit.py" --root "$p" --out "$out"
+          node "$t/static_cache.cjs" "$p" | tee "$out/cache.json"
+          for root in "$old" "$p"; do cp -a "$t" "$root/verification"; done
+          # Preserve the original RC1 assertion and demonstrate its baseline outcome.
+          for kind in old product; do
+            (cd "$RUNNER_TEMP/$kind"; node --experimental-default-type=module verification/rc1-context-only.test.mjs) > "$out/$kind-original.log" 2>&1 || true
+          done
+          python - "$old" "$p" "$out" <<'PY'
+          import sys,re
+          from pathlib import Path
+          old,p,out=map(Path,sys.argv[1:])
+          # Replace only the two historical golden-hash assertions in disposable test copies.
+          # Emit both actual hashes, preserve every functional assertion, compare entire outputs.
+          for root in (old,p):
+            f=root/'verification/rc1-context-only.test.mjs'
+            s=f.read_text()
+            pattern=r"assert\.equal\((createHash\('sha256'\)\.update\((?:rawHashes|hashes)\.join\('\\n'\)\)\.digest\('hex'\)),\s*'[0-9a-f]{64}',\s*'[^']+'\);"
+            s,n=re.subn(pattern,r"console.log('CURRENT_MARKUP_HASH', \1);",s)
+            assert n==2,n
+            f.write_text(s)
+          PY
+          for kind in old product; do
+            (cd "$RUNNER_TEMP/$kind"; node --experimental-default-type=module verification/rc1-context-only.test.mjs) > "$out/$kind-context.log" 2>&1
+          done
+          diff -u "$out/old-context.log" "$out/product-context.log"
+          cat "$out/product-context.log"
+          cd "$p"
+          for f in smoke persistence phase6 integration legacy-cleanup resource-compatibility; do
+            node --experimental-default-type=module "verification/$f.test.mjs" > "$out/$f.log" 2>&1
+          done
+          for f in publication11_distance publication11_canonical publication13_policy rc12_contracts rc12_additional; do
+            node --experimental-default-type=module "verification/$f.mjs" > "$out/$f.log" 2>&1
+          done
+      - name: Install browser
+        if: matrix.suite != 'static'
+        run: |
+          suite="${{ matrix.suite }}"
+          pip install playwright==1.65.1 pillow
+          python -m playwright install --with-deps "${suite##*-}"
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Verify unchanged registered alias and complete journey suite
+        if: matrix.suite != 'static'
+        run: |
+          set -euo pipefail
+          suite="${{ matrix.suite }}"
+          engine="${suite##*-}"
+          p="$RUNNER_TEMP/product"
+          old="$RUNNER_TEMP/old"
+          t="$RUNNER_TEMP/tests/verification"
+          cmp "$old/ui/annotationEditor.js" "$p/ui/annotationEditor.js"
+          grep -F 'annotationEditor.css?v=20261215.rc15' "$p/ui/annotationEditor.js"
+          python - "$t/rc1_history_reproduction.py" <<'PY'
+          import sys
+          from pathlib import Path
+          p=Path(sys.argv[1]);s=p.read_text()
+          old="('?v=20261213.publication13','?v='+a.release)"
+          assert s.count(old)==1
+          # The current product explicitly uses rc15; check that exact alias, not arbitrary URLs.
+          p.write_text(s.replace(old,"('?v=20261215.rc15',)"))
+          PY
+          for variant in ja-dark en-light; do
+            IFS=- read -r lang theme <<< "$variant"
+            python "$t/rc1_history_reproduction.py" --release 20261217.figure3align1 --product "$p" --lang "$lang" --theme "$theme" --engine "$engine" --out "evidence/history-$variant"
+          done
+          for variant in en-dark en-light ja-light ja-dark; do
+            python "$t/rc11_design.py" "$p" "evidence/design-$variant" "$variant-$engine"
+          done
+          python "$t/consultation_pdf.py" --product "$p" --engine "$engine" --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: figure3-reconcile-${{ matrix.suite }}
+          path: evidence/
