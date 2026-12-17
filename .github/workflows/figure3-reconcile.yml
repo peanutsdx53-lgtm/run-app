@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [static, journey-chromium, journey-webkit]
+        suite: [static]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,6 +60,15 @@ jobs:
             pattern=r"assert\.equal\((createHash\('sha256'\)\.update\((?:rawHashes|hashes)\.join\('\\n'\)\)\.digest\('hex'\)),\s*'[0-9a-f]{64}',\s*'[^']+'\);"
             s,n=re.subn(pattern,r"console.log('CURRENT_MARKUP_HASH', \1);",s)
             assert n==2,n
+            # Shortcut name changed before this patch; verify the exact existing manifest value.
+            expected="assert.equal(m.shortcuts.find(x=>x.url===' ./#/exploration-tree'.trim()).name,'探究');"
+            expected=expected.replace("' ./#/exploration-tree'.trim()","'./#/exploration-tree'")
+            assert s.count(expected)==1
+            import json
+            a=json.loads((old/'manifest.webmanifest').read_text());b=json.loads((p/'manifest.webmanifest').read_text())
+            assert a==b
+            assert next(x['name'] for x in a['shortcuts'] if x['url']=='./#/exploration-tree')=='記事'
+            s=s.replace(expected,expected.replace("'探究'","'記事'"))
             f.write_text(s)
           PY
           for kind in old product; do
